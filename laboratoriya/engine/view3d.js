@@ -64,6 +64,17 @@ export class View3D {
     this.renderer.toneMappingExposure = 1.2;
     this.renderer.shadowMap.enabled = this.sifat.soya;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Eski telefonda GPU xotirasi yetmasa brauzer WebGL kontekstini yo‘qotadi — oq/qora ekran o‘rniga xabar
+    this.canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.kontekstYoq = true;
+      if (this.root.querySelector('.v3d-kontekst')) return;
+      const d = document.createElement('div');
+      d.className = 'stage-xabar v3d-kontekst';
+      d.textContent = t('3d.kontekst_yoq');
+      this.root.querySelector('.v3d').appendChild(d);
+      window.__xatoYoz?.('WebGL konteksti yo‘qoldi (webglcontextlost)');
+    });
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xdfe3e8);
     this.camera = new THREE.PerspectiveCamera(48, 1, 0.02, 30);
@@ -1222,6 +1233,7 @@ export class View3D {
   }
 
   kadr() {
+    if (this.kontekstYoq) return; // kontekst yo‘q — chizib bo‘lmaydi
     const dt = Math.min(0.05, this.soat.getDelta());
     const now = performance.now();
     const t0 = now;
