@@ -1056,8 +1056,7 @@ export class View3D {
   }
 
   /** VR: nishon (kamera markazi) ostidagi narsaga «bosish» — sichqoncha bilan bosishning o‘zi. */
-  markazniBos() {
-    const u = this.tanlaNdc(0, 0);
+  markazniBos(u = this.tanlaNdc(0, 0)) {
     if (!u) { this.lab.bosh(); return null; }
     if (u.tur === 'kl') this.lab.klemmaBosish(u.full);
     else if (u.tur === 'sim') this.lab.simBosish(u.id);
@@ -1150,7 +1149,8 @@ export class View3D {
     this.root.querySelectorAll('[data-fokus]').forEach((b) => b.addEventListener('click', () => this.fokus(b.dataset.fokus)));
   }
 
-  fokus(elId) {
+  /** Oldindan belgilangan ko‘rinish: kamera joyi va qarash nuqtasi ('' — umumiy, '__shit' — avto shit, element id). */
+  fokusNuqta(elId) {
     let pos, nishon;
     if (!elId) { pos = this.umumiy.pos.clone(); nishon = this.umumiy.nishon.clone(); }
     else if (elId === '__shit') {
@@ -1171,6 +1171,11 @@ export class View3D {
       else if (this.avto?.joy.get(elId)?.tur === 'shift') { nishon.y -= 0.1; pos = nishon.clone().add(new THREE.Vector3(0.25, -0.6, 0.75)); }
       else { nishon.z += 0.04; pos = nishon.clone().add(new THREE.Vector3(0.1, 0.03, 0.48)); }
     }
+    return { pos, nishon };
+  }
+
+  fokus(elId) {
+    const { pos, nishon } = this.fokusNuqta(elId);
     this.tween = { t0: performance.now(), d: 650, p0: this.camera.position.clone(), n0: this.controls.target.clone(), p1: pos, n1: nishon };
   }
 
