@@ -18,7 +18,11 @@ Statik sayt (HTML/CSS/JS, bundler yo‘q), Vercel'da joylashgan. Bosh sahifa: `i
   (`tests/laboratoriya/yigish.test.mjs` yig‘ilgan fayl eskirmaganini tekshiradi). `i18n.js`, `ranglar.js`, `elements/*` yig‘ilmaydi.
 - Sinovlar: `node --test tests/laboratoriya/*.test.mjs`. Brauzer sinovi (iOS 15 simulyatsiyasi, Playwright):
   `NODE_PATH=$(npm root -g) node tests/laboratoriya/ios15.e2e.cjs`; VR ekrani (iPhone 7 667×375 / 667×260, menyu, yo‘riqnoma):
-  `NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-ekran.e2e.cjs`.
+  `NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-ekran.e2e.cjs`; VR tiniqligi (4 stansiya skrinshoti + renderer.info):
+  `NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-tiniqlik.e2e.cjs [papka] [teg]`.
+- Render sifati (`engine/sifat.js`, `engine/render-sozlama.js`): barcha darajalarda MSAA, pixelRatio moslashuvchan (1–2,
+  kadr vaqtiga qarab), soya statik (bir marta chiziladi). Postprocessing (FXAA/SMAA/composer) qo‘shilmaydi — iPhone 7 uchun qimmat.
+  `?quality=` / `?pr=` qo‘lda berilsa moslashuv o‘chadi; `?exp=` — exposure A/B; `?vrfov=` — VR FOV (standart 75).
 - PWA faqat `/laboratoriya/` uchun: `laboratoriya/manifest.webmanifest`, ikonkalar `laboratoriya/ikonka/` (sayt logotipidan). Service worker yo‘q.
 
 ### QAT’IY QOIDA: yangi sxema faqat egasining aniq buyrug‘i bilan

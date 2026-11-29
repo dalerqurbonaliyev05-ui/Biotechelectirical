@@ -90,13 +90,18 @@ test('eski iPhone: iOS versiyasi UA dan (Safari va iOS Chrome)', () => {
   assert.equal(iosVersiya(ANDROID), null);
 });
 
-test('eski iPhone: iPhone 7 (iOS 15, 375×667@2) — past daraja, pixelRatio 1, antialias yo‘q, soya yo‘q', () => {
+test('eski iPhone: iPhone 7 (iOS 15, 375×667@2) — past daraja, pr 1.5 dan moslashuvchan (1–2), MSAA, statik soya', () => {
+  // feat/vr-tiniqlik: avval pr 1 + antialias yo‘q majburlangan edi (VR da har ko‘z 333×375 px — xiralikning asosiy sababi).
   for (const ua of [IPHONE7_SAFARI, IPHONE7_CHROME]) {
     const s = sifatAniqla('', { ua, ekranW: 375, ekranH: 667, dpr: 2 });
     assert.equal(s.nom, 'past');
-    assert.equal(s.pr, 1);
-    assert.equal(s.aa, false);
-    assert.equal(s.soya, false);
+    assert.equal(s.pr, 1.5);
+    assert.equal(s.prMin, 1);
+    assert.equal(s.prMax, 2);
+    assert.equal(s.adaptiv, true);
+    assert.equal(s.aa, true);
+    assert.equal(s.soya, true);
+    assert.equal(s.soyaStatik, true);
     assert.equal(s.eski, true);
     assert.match(s.sabab, /eski iPhone/);
   }
@@ -114,8 +119,13 @@ test('eski iPhone: qo‘lda berilgan ?quality / ?pr / ?aa baribir ustun', () => 
   assert.equal(sifatAniqla('?quality=yuqori', m).aa, true);
   assert.equal(sifatAniqla('?pr=1.5', m).pr, 1.5);
   assert.equal(sifatAniqla('?aa=1', m).aa, true);
-  // VR rejimida ham eski iPhone yengil sozlamalari saqlanadi
+  // VR rejimida ham eski iPhone — past daraja, moslashuvchan pr
   const v = sifatAniqla('?rejim=vr', m);
   assert.equal(v.nom, 'past');
-  assert.equal(v.pr, 1);
+  assert.equal(v.pr, 1.5);
+  assert.equal(v.adaptiv, true);
+  // qo‘lda daraja yoki pr — moslashuv o‘chadi
+  assert.equal(sifatAniqla('?quality=past', m).adaptiv, false);
+  assert.equal(sifatAniqla('?pr=2', m).adaptiv, false);
+  assert.equal(sifatAniqla('?aa=0', m).aa, false);
 });
