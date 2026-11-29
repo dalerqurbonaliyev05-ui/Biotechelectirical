@@ -368,7 +368,9 @@ body.fs .ws { margin-top: 6px; }
 .vr-ipd input { width: 100%; }
 .vr-karta .vr-kir { width: 100%; height: 44px; }
 .vr-qatlam { position: absolute; inset: 0; z-index: 8; touch-action: none; user-select: none; -webkit-user-select: none; }
-.vr-orta { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #000; }
+/* Markaz chizig‘i: qutidagi o‘rta chiziqqa to‘g‘rilash uchun; joy egallamaydi va bosishga xalaqit bermaydi */
+.vr-orta { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, .7); pointer-events: none; z-index: 1; }
+.vr-ipd-izoh { font-size: 12px !important; color: #71717a !important; }
 .vr-nishon { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #000a; pointer-events: none; transition: transform .1s; }
 .vr-nishon.chap { left: 25%; } .vr-nishon.ong { left: 75%; }
 .vr-nishon.faol { background: #ffb020; transform: scale(1.5); }

@@ -10,7 +10,7 @@
 // Tugma kodlari: docs/vr-pult-spec.md, 4-bo‘lim (KeyboardEvent.code).
 import * as THREE from 'three';
 import { t } from './i18n.js';
-import { qurilmaKvaternioni, yonalishBurchagi, markazlashBurchagi, sensorMalumotimi } from './vr-matematika.js';
+import { qurilmaKvaternioni, yonalishBurchagi, markazlashBurchagi, sensorMalumotimi, IPD, ipdQirq } from './vr-matematika.js';
 
 const IPD_KEY = 'energyvibe-vr-ipd';
 const Y = new THREE.Vector3(0, 1, 0);
@@ -27,9 +27,9 @@ export class VRRejim {
     this.faol = false;
     this.stereo = new THREE.StereoCamera();
     this.fov = parseFloat(new URLSearchParams(location.search).get('vrfov')) || 80;
-    let mm = 64;
-    try { mm = parseFloat(localStorage.getItem(IPD_KEY)) || 64; } catch (e) { /* e’tiborsiz */ }
-    this.ipdMm = Math.min(75, Math.max(55, mm));
+    let saqlangan = null;
+    try { saqlangan = localStorage.getItem(IPD_KEY); } catch (e) { /* xotira yopiq — boshlang‘ich qiymat */ }
+    this.ipdMm = saqlangan == null ? IPD.boshlangich : ipdQirq(saqlangan); // eski 55–75 qiymatlar ham oraliqqa qirqiladi
     this.bosilgan = new Set();
     this._q = new THREE.Quaternion();
     this._yq = new THREE.Quaternion();
@@ -72,15 +72,17 @@ export class VRRejim {
         <p>${esc(t('vr.matn'))}</p>
         <ul>
           <li>${esc(t('vr.q1'))}</li><li>${esc(t('vr.q2'))}</li><li>${esc(t('vr.q3'))}</li><li>${esc(t('vr.q4'))}</li>
+          <li>${esc(t('vr.chiziq'))}</li>
         </ul>
-        <label class="vr-ipd">${esc(t('vr.ipd'))}: <b>${this.ipdMm}</b> mm
-          <input type="range" min="55" max="75" step="1" value="${this.ipdMm}">
+        <label class="vr-ipd">${esc(t('vr.ipd'))}: <b>${this.ipdMm.toFixed(1)}</b> mm
+          <input type="range" min="${IPD.min}" max="${IPD.max}" step="${IPD.qadam}" value="${this.ipdMm}">
         </label>
+        <p class="vr-ipd-izoh">${esc(t('vr.ipd_izoh'))}</p>
       </div>`;
     const inp = this.kirish.querySelector('input');
     inp.addEventListener('input', () => {
-      this.ipdMm = +inp.value;
-      this.kirish.querySelector('.vr-ipd b').textContent = String(this.ipdMm);
+      this.ipdMm = ipdQirq(inp.value);
+      this.kirish.querySelector('.vr-ipd b').textContent = this.ipdMm.toFixed(1);
       try { localStorage.setItem(IPD_KEY, String(this.ipdMm)); } catch (e) { /* e’tiborsiz */ }
     });
     this.kirish.querySelector('.vr-kir').addEventListener('click', () => this.kir());
@@ -124,7 +126,8 @@ export class VRRejim {
     const eu = new THREE.Euler().setFromQuaternion(cam.quaternion, 'YXZ');
     this.yaw = eu.y; this.pitch = eu.x; // sensor yo‘q bo‘lsa — surish bilan qarash shu nuqtadan boshlanadi
     this.markazlashKerak = true;
-    this.sensor = ruxsat ? 'kutilmoqda' : 'yoq';
+    // Ruxsat javobi 'granted' bo‘lmasa ham (ba’zi brauzerlar 'prompt' qaytaradi) hodisalarni kutamiz: qaror — 1.2 s ichida haqiqiy ma’lumot kelishiga qarab
+    this.sensor = 'kutilmoqda';
     this.oxirgi = null;
     this.v.controls.enabled = false;
     this.v.tween = null;
@@ -281,7 +284,8 @@ export class VRRejim {
     r.setScissorTest(true);
     r.setScissor(0, 0, w, h); r.setViewport(0, 0, w, h);
     r.render(sah, this.stereo.cameraL);
-    r.setScissor(w, 0, s.x - w, h); r.setViewport(w, 0, s.x - w, h);
+    // Ikki yarim ekran ekran o‘rtasiga nisbatan simmetrik: kenglik toq bo‘lsa, o‘rtadagi 1 px ustun bo‘sh qoladi (markaz chizig‘i ostida)
+    r.setScissor(s.x - w, 0, w, h); r.setViewport(s.x - w, 0, w, h);
     r.render(sah, this.stereo.cameraR);
     r.setScissorTest(false);
     r.setViewport(0, 0, s.x, s.y);

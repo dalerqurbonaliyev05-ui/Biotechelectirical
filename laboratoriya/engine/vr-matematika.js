@@ -24,6 +24,17 @@ export function markazlashBurchagi(THREE, qurilmaQ, maqsad) {
   return maqsad - yonalishBurchagi(THREE, qurilmaQ);
 }
 
+/** Ko‘z oralig‘i (IPD, mm) slayderi chegaralari — Shinecon SC-G12 qutisi: 58.5–70.5 mm (g‘ildirakcha bilan). */
+export const IPD = { min: 58.5, max: 70.5, qadam: 0.5, boshlangich: 64.5 };
+
+/** IPD qiymatini oraliqqa qirqadi va 0.5 mm qadamga yaxlitlaydi; son bo‘lmasa — boshlang‘ich qiymat. */
+export function ipdQirq(v) {
+  const n = typeof v === 'string' && v.trim() === '' ? NaN : Number(v);
+  if (!Number.isFinite(n)) return IPD.boshlangich;
+  const yaxlit = Math.round(n / IPD.qadam) * IPD.qadam;
+  return Math.min(IPD.max, Math.max(IPD.min, yaxlit));
+}
+
 /** DeviceOrientation hodisasi haqiqiy ma’lumot beradimi (sensor bormi). Sensor bo‘lmasa brauzer null yuboradi. */
 export function sensorMalumotimi(e) {
   return !!e && [e.alpha, e.beta, e.gamma].some((v) => typeof v === 'number' && !Number.isNaN(v));
