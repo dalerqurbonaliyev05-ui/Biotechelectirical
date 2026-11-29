@@ -69,6 +69,7 @@ async function menyuOlchov(pg) {
         panel: panel && r(panel),
         tugmalar: panel ? [...panel.querySelectorAll('.vr-mt')].map((t) => ({ k: t.dataset.k, ...r(t), shrink: getComputedStyle(t).flexShrink })) : [],
         display: panel && getComputedStyle(panel).display,
+        nishon: (() => { const n = document.querySelector(`.vr-nishon.${tomon}`).getBoundingClientRect(); return { x: n.left + n.width / 2, y: n.top + n.height / 2 }; })(),
       };
     });
   });
@@ -114,9 +115,10 @@ async function sina(nom, b, port) {
       const ichida = t.every((x) => x.left >= koz.koz.left - 0.5 && x.right <= koz.koz.right + 0.5 && x.top >= koz.koz.top - 0.5 && x.bottom <= koz.koz.bottom + 0.5);
       ok(ichida, `[${tag}] ${tomon} ko‘z: hamma tugma o‘z ko‘z yarmi ichida`);
       const pcx = (koz.panel.left + koz.panel.right) / 2, pcy = (koz.panel.top + koz.panel.bottom) / 2;
-      const kcx = (koz.koz.left + koz.koz.right) / 2, kcy = (koz.koz.top + koz.koz.bottom) / 2;
+      // fix/vr-stereo-linza: menyu nazar nuqtasida — linza rejimida bu linza o‘qi (nishon), yarim markazi emas
+      const kcx = koz.nishon.x, kcy = koz.nishon.y;
       const dx = pcx - kcx, dy = pcy - kcy;
-      ok(Math.abs(dx) <= 8 && Math.abs(dy) <= 8, `[${tag}] ${tomon} ko‘z: menyu markazi ko‘z markazidan dx ${dx.toFixed(1)} dy ${dy.toFixed(1)} px (±8)`);
+      ok(Math.abs(dx) <= 8 && Math.abs(dy) <= 8, `[${tag}] ${tomon} ko‘z: menyu markazi nishon (linza o‘qi) dan dx ${dx.toFixed(1)} dy ${dy.toFixed(1)} px (±8)`);
       if (viewport.height <= 260) {
         const ustunlar = new Set(t.map((x) => Math.round(x.left))).size;
         ok(koz.display === 'grid' && ustunlar === 2, `[${tag}] ${tomon} ko‘z: ikki ustunli to‘r (display ${koz.display}, ustunlar ${ustunlar})`);

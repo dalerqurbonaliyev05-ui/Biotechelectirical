@@ -1051,6 +1051,7 @@ export class View3D {
     if (!this.sifat.debug) return;
     // Yuqori o‘ng burchakdagi konteyner: sahifaning pastki bildirishnomasi (toast) bosishga xalaqit bermasligi uchun
     this.dbgBox = document.createElement('div');
+    this.dbgBox.className = 'v3d-dbg';
     this.dbgBox.style.cssText = 'position:absolute;right:8px;top:8px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:64%;pointer-events:none';
     this.dbg = document.createElement('div');
     this.dbg.style.cssText = 'background:#000c;color:#9f9;font:11px/1.35 ui-monospace,monospace;padding:5px 8px;white-space:pre';
@@ -1122,7 +1123,7 @@ export class View3D {
       + `calls ${i.calls}  tri ${(i.triangles / 1000).toFixed(1)}k  geo ${mem.geometries}  tex ${mem.textures}\n`
       + `${this.sifat.nom} pr ${rn.getPixelRatio()}${this.moslash ? ` (moslash ${this.moslash.min}–${this.moslash.max})` : ' (qo‘lda)'}  buf ${gl.drawingBufferWidth}×${gl.drawingBufferHeight}\n`
       + `MSAA ${gl.getContextAttributes().antialias ? gl.getParameter(gl.SAMPLES) + 'x' : 'yo‘q'}  ${rn.capabilities.isWebGL2 ? 'WebGL2' : 'WebGL1'}  soya ${sm.enabled ? `${soyaXar} ${sm.autoUpdate ? 'har kadr' : 'statik'}` : 'yo‘q'}${this.sifat.birlash ? '  merge' : ''}\n`
-      + `fov ${this.camera.fov} near ${this.camera.near} exp ${rn.toneMappingExposure}  dpr ${window.devicePixelRatio} ${window.innerWidth}×${window.innerHeight}\n${this.sifat.sabab}`;
+      + `fov ${+this.camera.fov.toFixed(1)} near ${this.camera.near} exp ${rn.toneMappingExposure}  dpr ${window.devicePixelRatio} ${window.innerWidth}×${window.innerHeight}\n${this.sifat.sabab}`;
     this.dbgT = now; this.dbgN = 0;
   }
 
@@ -1267,7 +1268,8 @@ export class View3D {
     if (o.vr && elId) {
       const h = this.stansiyaOlcham(elId);
       if (h) {
-        const d = stansiyaMasofasi(h, o.fov || 75, o.aspect || 1, 0.5, 0.4, 1.2);
+        // o.min: linza rejimida ≥ 1.0 m (stereo disparitet byudjeti uchun — engine/vr-geometriya.js), eski rejimda 0.4 m
+        const d = stansiyaMasofasi(h, o.fov || 75, o.aspect || 1, 0.5, o.min ?? 0.4, o.max ?? 1.2);
         const yon = pos.clone().sub(nishon).normalize();
         pos = nishon.clone().add(yon.multiplyScalar(d));
         this.chegaralaV(pos);

@@ -6,7 +6,7 @@
 //   tanlash     — ekranga qisqa tegish (yoki ko‘zoynak tugmasi), pultda A (KeyE / KeyO).
 //   markazlash  — ekranni uzoq bosib turish, pultda Menyu (KeyG / KeyM).
 //   yurish      — pult joystick'i: W/S, I/K — oldinga/orqaga; A/D — yon qadam; J/L — yon qadam (giroskop yo‘q bo‘lsa burilish).
-//   maslahat    — pultda C (KeyT / KeyH).   chiqish — «×» tugmasi yoki Esc.
+//   maslahat    — pultda C (KeyT / KeyH).   chiqish — «✕» belgisi (nazar bilan, tasdiq bilan), menyu yoki Esc.
 // Pultsiz (telefon qutida, ekranga tegib bo‘lmaydi) — nazar bilan:
 //   dwell       — nishonni klemma/tugmaga ~1.2 s qaratib turish = tanlash (atrofida aylana to‘ladi).
 //   o‘tish      — ko‘z sathidan pastroqda suzib turgan belgilar (UMUMIY, SHIT, QUTI, KALIT, LAMPA): qarab turish = o‘sha joyga o‘tish.
@@ -17,20 +17,37 @@
 // Stereo o‘lchami ko‘rinadigan maydondan (visualViewport / window.inner*) — brauzer paneli ko‘rinib turganda ham ko‘z markazlari to‘g‘ri.
 // Belgilar va menyu DOM orqali, har bir ko‘zga proyeksiya qilib chiziladi — sahnaga mesh qo‘shilmaydi (draw call o‘zgarmaydi).
 // Tugma kodlari: docs/vr-pult-spec.md, 4-bo‘lim (KeyboardEvent.code).
+//
+// Stereo geometriya (?vr_center=lens — standart; engine/vr-geometriya.js, engine/vr-linza.js):
+//   - har ko‘z kamerasi parallel o‘qli, orasi s·IPD (s — stereo kuchi, avtomatik: eng yaqin obyekt disparitet ≤ 1.5%);
+//   - principal point (rasm markazi) yarim ekran markazida emas, LINZA O‘QIDA (IPD + ekran o‘lchami bo‘yicha);
+//   - linza buzilishi (k1, k2) RT + to‘liq ekranli pass bilan tuzatiladi, linza doirasidan tashqarisi qora; FPS < 30 — o‘chadi;
+//   - nishon va nazar nuqtasi — linza o‘qida (kameraning «oldinga» yo‘nalishi shu yerga proyeksiyalanadi);
+//   - DOM belgilar yo‘nalish bo‘yicha (cheksizlikda) joylashadi — nol disparitet, nishon bilan bir tekislikda.
+// ?vr_center=half&vr_stereo=1&vr_k1=0&vr_mask=0&vr_dark=0 — eski xulq (yarim markazi, to‘liq IPD, THREE.StereoCamera).
 import * as THREE from 'three';
 import { t, tx } from './i18n.js';
 import { Dwell, DWELL, dwellQirq, burchakFarqi, yoyBurchaklari } from './nazar.js';
 import { EkranUygoq } from './uygoq.js';
 import { stereoViewportlar, soyaBirMarta } from './render-sozlama.js';
 import { iosmi, joriyKorinish, yoriqnomaTuri, korinadiganMaydon, menyuTorlimi, menyuHolati, MENYU_HISTEREZIS } from './vr-ekran.js';
+import { vrParametrlar, ekranMm, ndcShift, sAuto, disparitetFoiz, diagonalTop, rtYarim, DIAGONALLAR, DIAG_STANDART } from './vr-geometriya.js';
+import { LinzaRender } from './vr-linza.js';
 import { qurilmaKvaternioni, yonalishBurchagi, markazlashBurchagi, sensorMalumotimi, IPD, ipdQirq } from './vr-matematika.js';
 
-const IPD_KEY = 'energyvibe-vr-ipd';
+const IPD_KEY = 'vr.ipd', IPD_KEY_ESKI = 'energyvibe-vr-ipd';
+const DIAG_KEY = 'vr.diag', STEREO_KEY = 'vr.stereo';
+const oqi = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const yoz = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) { /* xotira yopiq */ } };
 const DWELL_KEY = 'energyvibe-vr-dwell';
 const YORIQ_KEY = 'energyvibe-vr-yoriqnoma'; // iOS: «Bosh ekranga qo‘shish» yo‘riqnomasi ko‘rildi (Davom etish)
 const D2R = Math.PI / 180;
 const SNAP = 1.5 * D2R;                      // klemmaga yopishish: nishon atrofidagi qo‘shimcha qabul burchagi
 const JOY_PITCH = -22 * D2R, JOY_ORALIQ = 20 * D2R, JOY_YAW_YARIM = 6.5 * D2R, JOY_PITCH_YARIM = 4.5 * D2R;
+// Linza rejimi: belgilar linza doirasi ichida (≈ ±15°) — 2 qator × 3 ustun, ixcham
+const JOY_L = { qatorlar: [-11 * D2R, -18 * D2R], ustunlar: [10 * D2R, 0, -10 * D2R], yawYarim: 4.8 * D2R, pitchYarim: 3.2 * D2R };
+const CHIQISH_ID = '__chiqish';
+const ZMIN_YAQIN = 1.15; // m — linza rejimida stansiya nishondan kamida shu masofada: chiqib turgan qismlar bilan ham eng yaqin obyekt ≥ ~1 m
 const MENYU_MASOFA = 2.0; // menyu paneli (jahonda) — 2 m: ko‘zlar orasidagi siljish kichik (panel ko‘z markaziga yaqin)
 const MENYU_CHET = 10;     // px: nazar panel chetidan shuncha tashqarida bo‘lsa ham «panel ustida» (yopilmaydi)
 const BELGI_MASOFA = 1.0;
@@ -51,9 +68,16 @@ export class VRRejim {
     // Vertikal FOV: 75° — iPhone 7 da har ko‘z 750 fizik px → 10 px/° (80° da 9.4). Shinecon linzasi kattalashtiradi, 70° dan
     // kichigida masshtab «yaqinlashgan» his etiladi. ?vrfov= bilan (va ?debug=1 dagi tugmalar) 65/70/75/80 sinab ko‘rish mumkin.
     this.fov = parseFloat(new URLSearchParams(location.search).get('vrfov')) || 75;
-    let saqlangan = null;
-    try { saqlangan = localStorage.getItem(IPD_KEY); } catch (e) { /* xotira yopiq — boshlang‘ich qiymat */ }
+    const saqlangan = oqi(IPD_KEY) ?? oqi(IPD_KEY_ESKI);
     this.ipdMm = saqlangan == null ? IPD.boshlangich : ipdQirq(saqlangan); // eski 55–75 qiymatlar ham oraliqqa qirqiladi
+    // Stereo parametrlari: URL (?vr_center, vr_stereo, vr_k1, vr_mask, vr_dark, vr_f, vr_r, vr_ca) > localStorage > standart
+    this.prm = vrParametrlar(location.search, { stereo: oqi(STEREO_KEY) });
+    this.eski = this.prm.center === 'half';
+    const d0 = parseFloat(oqi(DIAG_KEY));
+    this.diag = d0 >= 3.5 && d0 <= 8 ? d0 : (diagonalTop(screen.width, screen.height, window.devicePixelRatio || 1) || DIAG_STANDART);
+    this.fovQolda = new URLSearchParams(location.search).has('vrfov');
+    this.buzilishAvtoOchiq = false; // FPS < 30 bo‘lsa buzilish pass'i o‘chiriladi (to‘g‘ridan-to‘g‘ri yo‘l, markaz siljishi saqlanadi)
+    this.zMin = 2; this.sJoriy = null; this._sT = 0;
     let dw = null;
     try { dw = localStorage.getItem(DWELL_KEY); } catch (e) { /* e’tiborsiz */ }
     this.dwellVaqt = dw == null ? DWELL.boshlangich : dwellQirq(dw);
@@ -90,16 +114,24 @@ export class VRRejim {
       <i class="vr-halqa chap"></i><i class="vr-halqa ong"></i>
       <i class="vr-nishon chap"></i><i class="vr-nishon ong"></i>
       <div class="vr-qora"></div>
-      <p class="vr-xabar chap"></p><p class="vr-xabar ong"></p>
-      <button type="button" class="vr-chiq" aria-label="×">×</button>`;
+      <i class="vr-maska chap"></i><i class="vr-maska ong"></i>
+      <p class="vr-xabar chap"></p><p class="vr-xabar ong"></p>`;
+    this.qatlam.classList.toggle('vr-linza', !this.eski);
     ota.appendChild(this.qatlam);
     this.nishonlar = this.qatlam.querySelectorAll('.vr-nishon');
     this.halqalar = this.qatlam.querySelectorAll('.vr-halqa');
     this.kozlar = [...this.qatlam.querySelectorAll('.vr-koz')];
     this.qora = this.qatlam.querySelector('.vr-qora');
     this.xabarlar = this.qatlam.querySelectorAll('.vr-xabar');
-    this.qatlam.querySelector('.vr-chiq').addEventListener('click', (e) => { e.stopPropagation(); this.chiq(); });
+    this.maskalar = this.qatlam.querySelectorAll('.vr-maska');
     if (this.v.sifat.debug) {
+      // ?debug=1: geometriya paneli (chap yarim ichida) va principal point markerlari (qizil +)
+      this.dbgEl = document.createElement('pre');
+      this.dbgEl.className = 'vr-dbg';
+      this.qatlam.appendChild(this.dbgEl);
+      this.ppMarker = ['chap', 'ong'].map((k) => { const m = document.createElement('i'); m.className = `vr-pp ${k}`; this.qatlam.appendChild(m); return m; });
+    }
+    if (this.v.sifat.debug && this.eski) {
       // ?debug=1: FOV tez almashtirgichi (A/B; standart 75)
       const fb = document.createElement('div');
       fb.className = 'vr-fov-tugmalar';
@@ -138,6 +170,14 @@ export class VRRejim {
           <input type="range" min="${IPD.min}" max="${IPD.max}" step="${IPD.qadam}" value="${this.ipdMm}">
         </label>
         <p class="vr-ipd-izoh">${esc(t('vr.ipd_izoh'))}</p>
+        <label class="vr-ipd vr-diag">${esc(t('vr.diag'))}: <b>${this.diag.toFixed(1)}″</b>
+          <select>${DIAGONALLAR.map((x) => `<option value="${x.d}">${esc(x.nom)} — ${x.d}″</option>`).join('')}<option value="qolda">${esc(t('vr.diag_boshqa'))}</option></select>
+          <input type="number" min="3.5" max="8" step="0.1" value="${this.diag}" hidden>
+        </label>
+        <label class="vr-ipd vr-stereo">${esc(t('vr.stereo'))}:
+          <select><option value="auto">${esc(t('vr.stereo_avto'))}</option>${[0, 0.1, 0.2, 0.3, 0.5, 0.75, 1].map((x) => `<option value="${x}">${Math.round(x * 100)}%</option>`).join('')}</select>
+        </label>
+        <p class="vr-ipd-izoh">${esc(t('vr.stereo_izoh'))}</p>
         <label class="vr-ipd vr-dwell">${esc(t('vr.dwell'))}: <b>${this.dwellVaqt.toFixed(1)}</b> s
           <input type="range" min="${DWELL.min}" max="${DWELL.max}" step="${DWELL.qadam}" value="${this.dwellVaqt}">
         </label>
@@ -169,9 +209,31 @@ export class VRRejim {
     inp.addEventListener('input', () => {
       this.ipdMm = ipdQirq(inp.value);
       this.kirish.querySelector('.vr-ipd b').textContent = this.ipdMm.toFixed(1);
-      try { localStorage.setItem(IPD_KEY, String(this.ipdMm)); } catch (e) { /* e’tiborsiz */ }
+      yoz(IPD_KEY, this.ipdMm);
     });
     this.kirish.querySelector('.vr-kir').addEventListener('click', () => this.kirishSorov());
+    // Ekran diagonali: ro‘yxatdan yoki qo‘lda (fizik o‘lcham → linza o‘qi va principal point)
+    const dsel = this.kirish.querySelector('.vr-diag select'), dinp2 = this.kirish.querySelector('.vr-diag input');
+    const mos = DIAGONALLAR.find((x) => Math.abs(x.d - this.diag) < 0.01);
+    dsel.value = mos ? String(mos.d) : 'qolda';
+    dinp2.hidden = !!mos;
+    const diagQoy = (v) => {
+      const d = parseFloat(v);
+      if (!(d >= 3.5 && d <= 8)) return;
+      this.diag = d;
+      yoz(DIAG_KEY, d);
+      this.kirish.querySelector('.vr-diag b').textContent = `${d.toFixed(1)}″`;
+    };
+    dsel.addEventListener('change', () => { dinp2.hidden = dsel.value !== 'qolda'; if (dsel.value !== 'qolda') diagQoy(dsel.value); });
+    dinp2.addEventListener('input', () => diagQoy(dinp2.value));
+    // Stereo kuchi: Avto (disparitet byudjeti) yoki qo‘lda
+    const ssel = this.kirish.querySelector('.vr-stereo select');
+    ssel.value = this.prm.stereo === 'auto' ? 'auto' : String(this.prm.stereo);
+    if (ssel.value === '' || ssel.selectedIndex < 0) ssel.value = 'auto';
+    ssel.addEventListener('change', () => {
+      this.prm.stereo = ssel.value === 'auto' ? 'auto' : +ssel.value;
+      yoz(STEREO_KEY, ssel.value);
+    });
   }
 
   /** «VR ga kirish»: iPhone brauzerida (bosh ekran ikonkasidan emas) avval bir martalik yo‘riqnoma, keyin VR. */
@@ -233,6 +295,16 @@ export class VRRejim {
     const cam = this.v.camera;
     this.eskiFov = cam.fov;
     cam.fov = this.fov;
+    // Qorong‘i fon va past ekspozitsiya (?vr_dark=1): linza chetlarida «arvoh» va qo‘shilmaslik kamayadi
+    if (this.prm.dark) {
+      this._eskiFon = this.v.scene.background;
+      this._eskiExp = this.v.renderer.toneMappingExposure;
+      this.v.scene.background = new THREE.Color(0x0b0b10);
+      this.v.renderer.toneMappingExposure = this.v.sifat.exp ?? 0.6;
+    }
+    this._fps = null;
+    this._kirT = performance.now();
+    this.sJoriy = null; this._sT = 0; this._zT = 0; // stereo kuchi yangi joyda qaytadan hisoblanadi
     this.boshYaw = yonalishBurchagi(THREE, cam.quaternion);
     const eu = new THREE.Euler().setFromQuaternion(cam.quaternion, 'YXZ');
     this.yaw = eu.y; this.pitch = eu.x; // sensor yo‘q bo‘lsa — surish bilan qarash shu nuqtadan boshlanadi
@@ -293,6 +365,69 @@ export class VRRejim {
     this.maydon = m;
     this.qatlam.classList.toggle('vr-past', menyuTorlimi(m.h)); // ≤ 260 px — menyu ikki ustunli
     this.v.olcham();
+    this.joylashuvYangila();
+  }
+
+  /** Linza rejimi: buzilish pass'i ishlaydimi (k1 > 0, FPS bo‘yicha avtomatik o‘chirilmagan). */
+  buzilishYoqmi() { return !this.eski && this.prm.k1 > 0 && !this.buzilishAvtoOchiq; }
+
+  /** Joriy fizik geometriya (CSS px va mm). */
+  geom() {
+    const W = this.qatlam.clientWidth || 1, H = this.qatlam.clientHeight || 1;
+    const sv = stereoViewportlar(W, H);
+    const e = ekranMm(this.diag, screen.width || W, screen.height || H);
+    const ppm = e.L / e.Wmm;
+    const ns = ndcShift(e.Wmm, this.ipdMm);
+    const ndc = this.eski ? [0, 0] : [ns.chap, ns.ong];
+    const hw = sv.chap[2];
+    return {
+      W, H, hw, vh: H, vp: [sv.chap, sv.ong], Wmm: e.Wmm, ppm, ndc, ox: ndc.map((n) => (hw / 2) * (1 + n)), cy: H / 2,
+      f: this.prm.f, R: this.prm.r, k1: this.prm.k1, mask: this.prm.mask, ca: this.prm.ca,
+      rtMasshtab: this.v.sifat.nom === 'past' ? 0.75 : 1, ndcShift: ns.chap,
+    };
+  }
+
+  /** Linza rejimida fizik vertikal FOV (gradus): to‘g‘ridan-to‘g‘ri yo‘l — viewport balandligi / f, RT yo‘li — 2·atan(S/f). */
+  fizikFov(g = this.geom()) {
+    if (this.buzilishYoqmi()) return (2 * Math.atan(rtYarim(g.R, g.f, g.k1) / g.f)) / D2R;
+    return (2 * Math.atan(g.vh / 2 / (g.ppm * g.f))) / D2R;
+  }
+
+  /** Nishon, aylana, xabarlar va maska — linza o‘qiga (eski rejimda CSS: yarim markazlari). */
+  joylashuvYangila() {
+    if (!this.faol) return;
+    const g = this.geom();
+    this.g = g;
+    if (!this.eski) {
+      if (!this.fovQolda) { this.v.camera.fov = this.fizikFov(g); this.v.camera.updateProjectionMatrix(); }
+      const Rpx = g.R * g.ppm;
+      [0, 1].forEach((i) => {
+        const x = g.vp[i][0] + g.ox[i];
+        for (const el of [this.nishonlar[i], this.halqalar[i]]) { el.style.left = `${x}px`; el.style.top = `${g.cy}px`; }
+        const xb = this.xabarlar[i];
+        xb.style.left = `${x - Rpx * 0.82}px`; xb.style.width = `${Rpx * 1.64}px`; xb.style.top = `${Math.max(4, g.cy - Rpx * 0.92)}px`;
+        const mk = this.maskalar[i];
+        mk.style.background = `radial-gradient(circle ${Rpx.toFixed(1)}px at ${g.ox[i].toFixed(1)}px ${g.cy.toFixed(1)}px, transparent ${(Rpx - 1).toFixed(1)}px, #000 ${Rpx.toFixed(1)}px)`;
+      });
+    }
+    this.maskaYangila();
+  }
+
+  /** CSS maska faqat to‘g‘ridan-to‘g‘ri linza yo‘lida (RT yo‘lida qora doira shader'da). */
+  maskaYangila() {
+    const kor = !this.eski && this.prm.mask && !this.buzilishYoqmi();
+    this.maskalar.forEach((m) => { m.hidden = !kor; });
+  }
+
+  /** Stereo kuchi s: qo‘lda (0..1) yoki avtomatik (eng yaqin interaktiv obyekt Zmin bo‘yicha, yumshoq o‘zgaradi). */
+  stereoKuchi(g = this.g || this.geom()) {
+    if (this.prm.stereo !== 'auto') return this.prm.stereo;
+    const maqsad = sAuto(g.Wmm, this.zMin, g.f, this.ipdMm / 1000);
+    // Vaqtga bog‘liq yumshatish (τ ≈ 0.3 s): FPS dan qat’i nazar bir xil tezlikda; birinchi qiymat — darhol
+    const now = performance.now(), dt = this._sT ? Math.min(1, (now - this._sT) / 1000) : 1;
+    this._sT = now;
+    this.sJoriy = this.sJoriy == null ? maqsad : this.sJoriy + (maqsad - this.sJoriy) * (1 - Math.exp(-dt / 0.3));
+    return this.sJoriy;
   }
 
   chiq() {
@@ -319,6 +454,11 @@ export class VRRejim {
       try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch (e) { /* e’tiborsiz */ }
     }
     document.body.classList.remove('vr-faol');
+    if (this._eskiExp != null) {
+      this.v.scene.background = this._eskiFon;
+      this.v.renderer.toneMappingExposure = this._eskiExp;
+      this._eskiExp = null; this._eskiFon = null;
+    }
     const cam = this.v.camera;
     cam.fov = this.eskiFov || 48;
     // OrbitControls kamera qarab turgan nuqtadan davom etsin (sakrab ketmasin)
@@ -431,7 +571,45 @@ export class VRRejim {
     const now = performance.now();
     const rdt = this._oldT ? Math.min(0.25, (now - this._oldT) / 1000) : 0;
     this._oldT = now;
+    this.zMinYangila(now);
+    this.fpsNazorat(now, rdt);
     this.nazarYangila(rdt);
+  }
+
+  /** Eng yaqin interaktiv obyekt (klemma, bosiladigan qurilma) gacha chuqurlik — ko‘rish markazi atrofida (≤ 30°). ~4 Hz. */
+  zMinYangila(now) {
+    if (this._zT && now - this._zT < 250) return;
+    this._zT = now;
+    const cam = this.v.camera;
+    const f = this._f.set(0, 0, -1).applyQuaternion(cam.quaternion);
+    let eng = Infinity;
+    const tekshir = (p) => {
+      const d = p.sub(cam.position);
+      const z = d.dot(f);
+      if (z > 0.05 && f.angleTo(d) < 30 * D2R && z < eng) eng = z;
+    };
+    for (const k of this.v.kl.values()) tekshir(k.hit.getWorldPosition(this._p));
+    for (const m of this.v.bosiladigan) tekshir(m.getWorldPosition(this._p));
+    this.zMin = Number.isFinite(eng) ? Math.max(0.2, eng) : 2;
+  }
+
+  /**
+   * Buzilish pass'i FPS nazorati: 4 s kutishdan keyin 3 s davomida o‘rtacha kadr > 33.3 ms (FPS < 30) bo‘lsa — buzilish
+   * avtomatik o‘chiriladi va to‘g‘ridan-to‘g‘ri (scissor) yo‘lga qaytiladi; principal point siljishi saqlanadi.
+   */
+  fpsNazorat(now, rdt) {
+    if (!rdt) return;
+    const f = this._fps || (this._fps = { t0: now, yig: 0, n: 0, ort: 0 });
+    f.yig += rdt * 1000; f.n++;
+    if (now - f.t0 < 3000) return;
+    f.ort = f.yig / f.n;
+    const kutish = now - this._kirT < 4000;
+    if (!kutish && this.prm.fpsNazorat && this.buzilishYoqmi() && f.ort > 1000 / 30) {
+      this.buzilishAvtoOchiq = true;
+      window.__xatoYoz?.(`VR: FPS ${(1000 / f.ort).toFixed(0)} < 30 — linza buzilishi o‘chirildi (to‘g‘ridan-to‘g‘ri yo‘l)`);
+      this.joylashuvYangila();
+    }
+    f.t0 = now; f.yig = 0; f.n = 0;
   }
 
   // ---------- nazar bilan boshqarish ----------
@@ -440,7 +618,9 @@ export class VRRejim {
     const chiplar = [...this.v.root.querySelectorAll('.v3d-fokus [data-fokus]')];
     // Qisqa yorliq: «SHIT · Q1» → «SHIT» (belgilar bir-birini to‘smasin)
     this.joylar = chiplar.map((b) => ({ id: b.dataset.fokus, nom: b.textContent.replace(/\s+/g, ' ').trim().split(' · ')[0] }));
-    this.joylar.forEach((j) => { j.dom = this.belgiDom(j.nom, 'joy'); });
+    // Chiqish — o‘rta chiziqdagi «×» o‘rniga: belgilar qatorida, nazar bilan (tasdiq menyusi orqali)
+    this.joylar.push({ id: CHIQISH_ID, nom: '✕' });
+    this.joylar.forEach((j) => { j.dom = this.belgiDom(j.nom, j.id === CHIQISH_ID ? 'joy chiqish' : 'joy'); });
   }
 
   belgiDom(matn, tur) {
@@ -500,8 +680,16 @@ export class VRRejim {
     const f = this._f.set(0, 0, -1).applyQuaternion(cam.quaternion);
     const gYaw = Math.atan2(-f.x, -f.z), gPitch = Math.asin(Math.max(-1, Math.min(1, f.y)));
     this.gYaw = gYaw; this.gPitch = gPitch;
-    const yaws = yoyBurchaklari(this.joylar.length, this.boshYaw, JOY_ORALIQ);
-    this.joylar.forEach((j, i) => { j.yaw = yaws[i]; j.pitch = JOY_PITCH; });
+    let yawY = JOY_YAW_YARIM, pitchY = JOY_PITCH_YARIM;
+    if (this.eski) {
+      const yaws = yoyBurchaklari(this.joylar.length, this.boshYaw, JOY_ORALIQ);
+      this.joylar.forEach((j, i) => { j.yaw = yaws[i]; j.pitch = JOY_PITCH; });
+    } else {
+      // Linza doirasi ichida: 2 qator × 3 ustun (−11° va −18°; ±10°)
+      const u = JOY_L.ustunlar.length;
+      this.joylar.forEach((j, i) => { j.yaw = this.boshYaw + JOY_L.ustunlar[i % u]; j.pitch = JOY_L.qatorlar[Math.min(JOY_L.qatorlar.length - 1, Math.floor(i / u))]; });
+      yawY = JOY_L.yawYarim; pitchY = JOY_L.pitchYarim;
+    }
 
     let maqsad = null, u = null;
     if (this.menyu) {
@@ -517,7 +705,7 @@ export class VRRejim {
       // Yopiladi: yuqoriga qaradi (≥ −25°) va panel ustida emas; yoki panel ko‘rinmay qolgancha uzoq (2.5 s) boshqa tomonga qaradi
       if (!yosh && (h.yopildi || m.tashqarida > 2.5)) { this.menyuYop(); maqsad = null; }
     } else {
-      let j = this.joylar.find((x) => x.id !== this.joriyJoy && Math.abs(burchakFarqi(gYaw, x.yaw)) < JOY_YAW_YARIM && Math.abs(gPitch - x.pitch) < JOY_PITCH_YARIM);
+      let j = this.joylar.find((x) => x.id !== this.joriyJoy && Math.abs(burchakFarqi(gYaw, x.yaw)) < yawY && Math.abs(gPitch - x.pitch) < pitchY);
       // O‘tishdan keyin yoy yangi yo‘nalishga qayta joylashadi va nazar uning o‘rtasiga tushishi mumkin —
       // ketma-ket o‘tib ketmaslik uchun belgilar nazar ulardan bir marta chiqmaguncha faol emas
       if (!j) this.joyKutish = false;
@@ -561,14 +749,16 @@ export class VRRejim {
 
   faollashtir(m) {
     if (m.tur === 'sahna') this.v.markazniBos(m.u);
-    else if (m.tur === 'joy') this.joygaOt(m.j.id);
+    else if (m.tur === 'joy') { if (m.j.id === CHIQISH_ID) this.menyuOch(['chiqish_ha', 'bekor']); else this.joygaOt(m.j.id); }
     else if (m.tur === 'menyu') this.menyuBajar(m.it.k);
   }
 
   /** Belgilangan ko‘rinishga o‘tish: qisqa qorayish (~200 ms), uzluksiz harakatsiz — bosh aylanmasligi uchun. */
   joygaOt(id) {
     if (this.otish) return;
-    const n = this.v.fokusNuqta(id, { vr: true, fov: this.fov, aspect: this.v.camera.aspect });
+    // Linza rejimi: stansiya ≥ 1.0 m (eng yaqin obyekt disparitet byudjetiga sig‘sin); FOV — fizik (linza)
+    const n = this.v.fokusNuqta(id, this.eski ? { vr: true, fov: this.fov, aspect: this.v.camera.aspect }
+      : { vr: true, fov: this.v.camera.fov, aspect: this.v.camera.aspect, min: ZMIN_YAQIN, max: 1.8 });
     this.otish = true;
     this.qora.classList.add('on');
     setTimeout(() => {
@@ -622,7 +812,9 @@ export class VRRejim {
     const m = this.menyu;
     if (!m || !this.faol) return { it: null, ustida: false };
     const koz = this.kozlar[0].getBoundingClientRect();
-    const cx = koz.left + koz.width / 2, cy = koz.top + koz.height / 2;
+    // Nishon nuqtasi: eski rejimda yarim markazi, linza rejimida — linza o‘qi (principal point)
+    const g = this.g;
+    const cx = koz.left + (this.eski || !g ? koz.width / 2 : g.ox[0]), cy = koz.top + (this.eski || !g ? koz.height / 2 : g.cy);
     const ichi = (r, chet = 0) => r.width > 0 && cx >= r.left - chet && cx <= r.right + chet && cy >= r.top - chet && cy <= r.bottom + chet;
     const ustida = ichi(m.panellar[0].getBoundingClientRect(), MENYU_CHET);
     const it = ustida ? m.items.find((x) => ichi(x.dom[0].getBoundingClientRect())) || null : null;
@@ -654,6 +846,7 @@ export class VRRejim {
   /** Belgilar va menyu: jahondagi nuqtani har bir ko‘z kamerasiga proyeksiya qilib, DOM'ni joylash. */
   belgilarJoyla() {
     if (!this.faol) return;
+    if (!this.eski) { this.belgilarJoylaLinza(); return; }
     const W = this.qatlam.clientWidth, H = this.qatlam.clientHeight, w = W / 2;
     const cam = this.v.camera;
     const kameralar = [this.stereo.cameraL, this.stereo.cameraR];
@@ -663,9 +856,11 @@ export class VRRejim {
       const p = this._p.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(masofa).add(cam.position);
       dom.forEach((d, i) => {
         const q = this._p2.copy(p).project(kameralar[i]);
-        const kor = q.z > -1 && q.z < 1 && Math.abs(q.x) < 1.3 && Math.abs(q.y) < 1.3;
+        const x = ((q.x + 1) / 2) * w, y = ((1 - q.y) / 2) * H;
+        // Yarim chetida qirqilib ko‘rinmasin: butunlay sig‘masa — yashiriladi
+        const kor = q.z > -1 && q.z < 1 && this.sigadimi(d, x, y, w, H);
         d.style.display = kor ? '' : 'none';
-        if (kor) d.style.transform = `translate(${(((q.x + 1) / 2) * w).toFixed(1)}px, ${(((1 - q.y) / 2) * H).toFixed(1)}px) translate(-50%, -50%)`;
+        if (kor) d.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
         d.classList.toggle('faol', holat === 'faol');
         d.classList.toggle('xira', holat === 'xira');
       });
@@ -677,10 +872,58 @@ export class VRRejim {
     } else this.joylar.forEach((j) => joyla(j.dom, j.yaw, j.pitch, j.id === this.joriyJoy ? 'xira' : m?.j === j ? 'faol' : ''));
   }
 
+  /** Belgi (markazi x, y) o‘z ko‘z yarmiga (w × h) va — maska bo‘lsa — linza doirasiga to‘liq sig‘adimi. O‘lcham keshlanadi. */
+  sigadimi(d, x, y, w, h, doira = null) {
+    if (!d._olcham || !d._olcham[0] || d._matn !== d.textContent) { d._olcham = [d.offsetWidth, d.offsetHeight]; d._matn = d.textContent; }
+    const [bw, bh] = d._olcham;
+    if (!bw && !bh) return true; // hali o‘lchanmagan (display:none) — keyingi kadrda tekshiriladi
+    if (x - bw / 2 < 1 || x + bw / 2 > w - 1 || y - bh / 2 < 1 || y + bh / 2 > h - 1) return false;
+    if (doira) for (const [dx, dy] of [[-bw / 2, -bh / 2], [bw / 2, -bh / 2], [-bw / 2, bh / 2], [bw / 2, bh / 2]]) if (Math.hypot(x + dx - doira.x, y + dy - doira.y) > doira.r) return false;
+    return true;
+  }
+
+  /** Linza rejimi: belgilar YO‘NALISH bo‘yicha (cheksizlikda, nol disparitet), har ko‘z kamerasi + buzilish orqali; doiradan tashqarisi yashirin. */
+  belgilarJoylaLinza() {
+    const g = this.g, L = this.linza;
+    if (!g || !L) return;
+    const buz = this.buzilishYoqmi();
+    const m = this.maqsad;
+    const joyla = (dom, yaw, pitch, holat) => {
+      const dir = this._p.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+      dom.forEach((d, i) => {
+        const e = L.ekranda(dir, i, g, buz);
+        const kor = !!e && this.sigadimi(d, e.x, e.y, g.hw, g.vh, g.mask ? { x: g.ox[i], y: g.cy, r: g.R * g.ppm } : null);
+        d.style.display = kor ? '' : 'none';
+        if (kor) d.style.transform = `translate(${e.x.toFixed(1)}px, ${e.y.toFixed(1)}px) translate(-50%, -50%)`;
+        d.classList.toggle('faol', holat === 'faol');
+        d.classList.toggle('xira', holat === 'xira');
+      });
+    };
+    if (this.menyu) {
+      const mn = this.menyu;
+      joyla(mn.panellar, mn.yaw, mn.pitch, '');
+      mn.items.forEach((it) => it.dom.forEach((d) => d.classList.toggle('faol', m?.it === it)));
+    } else this.joylar.forEach((j) => joyla(j.dom, j.yaw, j.pitch, j.id === this.joriyJoy ? 'xira' : m?.j === j ? 'faol' : ''));
+  }
+
   chiz() {
     const r = this.v.renderer, cam = this.v.camera, sah = this.v.scene;
     cam.updateMatrixWorld();
-    this.stereo.eyeSep = this.ipdMm / 1000;
+    if (!this.eski) {
+      const g = this.g || this.geom();
+      if (!this.linza) this.linza = new LinzaRender(r);
+      const tikla = soyaBirMarta(r.shadowMap); // soya xaritasi bir kadrda bir marta
+      this.sKadr = this.stereoKuchi(g);
+      this.yolKadr = this.linza.chiz(sah, cam, g, this.sKadr * (this.ipdMm / 1000), this.buzilishYoqmi());
+      tikla();
+      r.setViewport(0, 0, g.W, g.H);
+      this.belgilarJoyla();
+      this.debugYangila(g);
+      return;
+    }
+    // Eski yo‘l (?vr_center=half): THREE.StereoCamera, principal point — yarim markazida, kameralar orasi s·IPD
+    this.sKadr = this.stereoKuchi();
+    this.stereo.eyeSep = this.sKadr * (this.ipdMm / 1000);
     this.stereo.update(cam);
     const s = r.getSize(this._v2); // CSS px; setViewport/setScissor ularni joriy pixelRatio ga o‘zi ko‘paytiradi
     // Ikki yarim ekran ekran o‘rtasiga nisbatan simmetrik: kenglik toq bo‘lsa, o‘rtadagi 1 px ustun bo‘sh qoladi (markaz chizig‘i ostida)
@@ -695,10 +938,47 @@ export class VRRejim {
     r.setScissorTest(false);
     r.setViewport(0, 0, s.x, s.y);
     this.belgilarJoyla(); // DOM belgilar (render chaqiruvlari o‘zgarmaydi)
+    this.debugYangila(this.g || this.geom());
+  }
+
+  /** ?debug=1: geometriya va disparitet; principal point markerlari (kamera «oldinga» proyeksiyasi). */
+  debugYangila(g) {
+    if (!this.dbgEl) return;
+    const t0 = performance.now();
+    if (this._dbgT && t0 - this._dbgT < 250) return;
+    this._dbgT = t0;
+    const s = this.sKadr ?? 0, b = s * this.ipdMm; // mm
+    const dFoiz = this.disparitetFoizi(g, s);
+    const pp = [0, 1].map((i) => (this.eski ? null : this.linza?.oldingaEkranda(this.v.camera, i, g, this.buzilishYoqmi())));
+    pp.forEach((p, i) => {
+      const m = this.ppMarker[i];
+      m.hidden = !p;
+      if (p) { m.style.left = `${g.vp[i][0] + p.x}px`; m.style.top = `${p.y}px`; }
+    });
+    const ppNdc = pp[0] ? ((pp[0].x / g.hw) * 2 - 1).toFixed(3) : '–';
+    this.dbgEl.textContent = [
+      `rejim ${this.eski ? 'half (eski)' : 'lens'}  yo‘l ${this.yolKadr?.yol || 'stereo'}${this.yolKadr?.N ? ` RT ${this.yolKadr.N}²` : ''}${this.buzilishAvtoOchiq ? ' (FPS<30: buzilish o‘chirildi)' : ''}`,
+      `diag ${this.diag}″  Wmm ${g.Wmm.toFixed(1)}  ppm ${g.ppm.toFixed(2)}  IPD ${this.ipdMm}`,
+      `ndcShift ${g.ndcShift.toFixed(3)}  pp ${ppNdc}  fov ${this.v.camera.fov.toFixed(1)}°`,
+      `s ${this.prm.stereo === 'auto' ? 'auto ' : ''}${s.toFixed(3)}  b ${b.toFixed(1)} mm  Zmin ${this.zMin.toFixed(2)} m`,
+      `disparitet ${dFoiz.toFixed(2)}% (yarim eni)`,
+      `f ${g.f}  R ${g.R}  k1 ${g.k1}  mask ${+g.mask}  dark ${+this.prm.dark}  ca ${g.ca}`,
+      this._fps ? `kadr ${this._fps.ort.toFixed(1)} ms` : '',
+    ].join('\n');
+  }
+
+  /** Eng yaqin obyekt (Zmin) disparitetining yarim ekran eniga nisbati (%), haqiqiy proyeksiya bo‘yicha. */
+  disparitetFoizi(g, s = this.sKadr ?? 0) {
+    const b = s * (this.ipdMm / 1000);
+    if (!this.eski) return disparitetFoiz((g.f * b) / this.zMin, g.Wmm); // mm / tan = f
+    // eski: StereoCamera (focus 10 m), FOV — kamera; P00 · b · (1/Z − 1/10) · 50
+    const tanY = Math.tan((this.v.camera.fov * D2R) / 2), asp = this.v.camera.aspect;
+    return (1 / (tanY * asp)) * b * (1 / this.zMin - 1 / 10) * 50;
   }
 
   yoqot() {
     this.chiq();
+    this.linza?.yoqot();
     this.ochir?.();
     this.kirish.remove();
     this.qatlam.remove();
