@@ -28,21 +28,52 @@ export function qurilmaniAniqla() {
   return { tel, belgi: `coarse=${+b.coarse} hover:none=${+b.hoverYoq} touch=${b.touch} mobil=${+b.mobil}${b.ipad ? ' ipad' : ''}` };
 }
 
-export function sifatAniqla(qs = (typeof location !== 'undefined' ? location.search : '')) {
+/** UA dan iOS versiyasi [katta, kichik] (iPhone/iPad/iPod; iOS'dagi Chrome ham WebKit — UA'da «iPhone OS 15_8»). iOS bo‘lmasa — null. */
+export function iosVersiya(ua) {
+  const m = /(?:iPhone|iPad|iPod)[^)]*? OS (\d+)[_.](\d+)/.exec(ua || '');
+  return m ? [+m[1], +m[2]] : null;
+}
+
+/**
+ * Eski iPhone (6s/7/8/SE sinfi) taxmini — modelni aniq bilib bo‘lmaydi. Belgilar: iOS ≤ 15 (iPhone 7 uchun oxirgisi 15.8)
+ * yoki kichik ekran 375×667 / 320×568 va devicePixelRatio ≤ 2.
+ */
+export function eskiIphone({ ua = '', ekranW = 0, ekranH = 0, dpr = 1 } = {}) {
+  const v = iosVersiya(ua);
+  if (!v) return { eski: false, belgi: '' };
+  const kichik = ekranW > 0 && Math.min(ekranW, ekranH) <= 375 && Math.max(ekranW, ekranH) <= 667 && dpr <= 2;
+  return { eski: v[0] <= 15 || kichik, belgi: `iOS ${v[0]}.${v[1]}, ${ekranW}×${ekranH}@${dpr}` };
+}
+
+function joriyMuhit() {
+  return {
+    ua: typeof navigator !== 'undefined' ? navigator.userAgent || '' : '',
+    ekranW: typeof screen !== 'undefined' ? screen.width || 0 : 0,
+    ekranH: typeof screen !== 'undefined' ? screen.height || 0 : 0,
+    dpr: typeof devicePixelRatio !== 'undefined' ? devicePixelRatio || 1 : 1,
+  };
+}
+
+export function sifatAniqla(qs = (typeof location !== 'undefined' ? location.search : ''), muhit = joriyMuhit()) {
   const p = new URLSearchParams(qs);
   let nom = (p.get('quality') || '').toLowerCase();
   nom = ALIAS[nom] || nom;
   let sabab = 'qo‘lda (?quality)';
+  // Eski iPhone (iPhone 7 va h.k.): avtomatik eng yengil daraja — pixelRatio 1, antialias yo‘q, soya yo‘q.
+  // Qo‘lda berilgan ?quality= / ?pr= / ?aa= baribir ustun.
+  const eski = !SIFAT[nom] ? eskiIphone(muhit) : { eski: false };
+  if (eski.eski) { nom = 'past'; sabab = `avto: eski iPhone (${eski.belgi})`; }
   if (!SIFAT[nom] && p.get('rejim') === 'vr') { nom = 'past'; sabab = 'VR rejimi'; } // VR — har doim yengil daraja
   if (!SIFAT[nom]) {
     const q = qurilmaniAniqla();
     nom = q.tel ? 'past' : 'yuqori';
     sabab = `avto: ${q.belgi}`;
   }
-  const s = { ...SIFAT[nom], sabab };
+  const s = { ...SIFAT[nom], sabab, eski: eski.eski };
+  if (eski.eski) s.pr = 1;
   const pr = parseFloat(p.get('pr'));
   if (pr >= 0.5 && pr <= 3) s.pr = pr;
-  s.aa = p.get('aa') !== '0';
+  s.aa = p.has('aa') ? p.get('aa') !== '0' : !eski.eski;
   if (p.has('merge')) s.birlash = p.get('merge') !== '0';
   s.debugDaraja = parseInt(p.get('debug'), 10) || 0; // 1 — ko‘rsatkichlar, 2 — jonli o‘chirib ko‘rish tugmalari ham
   s.debug = s.debugDaraja > 0;

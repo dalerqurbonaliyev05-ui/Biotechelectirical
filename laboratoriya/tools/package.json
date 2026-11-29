@@ -1,0 +1,12 @@
+{
+  "name": "energyvibe-lab-tools",
+  "private": true,
+  "type": "module",
+  "description": "Laboratoriya 3D/VR kodini bitta faylga yig'ish (engine/uch.min.js). Sayt build'siz deploy qilinadi — natija commit qilinadi.",
+  "scripts": {
+    "yig": "node yig.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
