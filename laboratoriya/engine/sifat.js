@@ -66,9 +66,12 @@ export function sifatAniqla(qs = (typeof location !== 'undefined' ? location.sea
   // Eski iPhone (iPhone 7 va h.k.): avtomatik 'past' (pixelRatio 1.5 dan moslashuvchan, MSAA, statik soya).
   // Avval bu yerda pixelRatio 1 + antialias yo‘q majburlangan edi — VR da har ko‘z 333×375 piksel, xira tasvirning asosiy sababi.
   // Qo‘lda berilgan ?quality= / ?pr= / ?aa= baribir ustun.
-  const eski = !SIFAT[nom] ? eskiIphone(muhit) : { eski: false };
+  // VR (?rejim=vr): standart 'orta' (fix/vr-tiniq-menyu: 'past' standart emas — VR tiniqligi pixelRatio/RT dan, FPS bo‘yicha
+  // moslashuv engine/vr.js da). Qo‘lda ?quality=past baribir ishlaydi.
+  const vr = !SIFAT[nom] && p.get('rejim') === 'vr';
+  const eski = !SIFAT[nom] && !vr ? eskiIphone(muhit) : { eski: false };
   if (eski.eski) { nom = 'past'; sabab = `avto: eski iPhone (${eski.belgi})`; }
-  if (!SIFAT[nom] && p.get('rejim') === 'vr') { nom = 'past'; sabab = 'VR rejimi'; } // VR — har doim yengil daraja
+  if (vr) { nom = 'orta'; sabab = 'VR rejimi'; }
   if (!SIFAT[nom]) {
     const q = qurilmaniAniqla();
     nom = q.tel ? 'past' : 'yuqori';

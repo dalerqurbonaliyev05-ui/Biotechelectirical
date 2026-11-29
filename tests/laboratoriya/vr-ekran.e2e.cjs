@@ -131,26 +131,26 @@ async function sina(nom, b, port) {
     const qulf = await pg.evaluate(() => ({ ochiq: !!window.__vr.menyu, ostida: window.__vr.maqsad?.it?.k || null, qulf: window.__vr.dwell.qulf }));
     ok(qulf.ochiq && (!qulf.ostida || qulf.qulf === `menyu:${qulf.ostida}`), `[${tag}] ochilganda nishon ostidagi tugma (${qulf.ostida}) qulflangan — 2.2 s da o‘z-o‘zidan bajarilmadi`);
 
-    // (5) histerezis: pitch bilan (sensor yo‘q — vr.pitch)
-    await pg.evaluate(() => { window.__vr.menyuYop(); window.__vr.pauza = 0; window.__vr.pitch = -40 * Math.PI / 180; });
-    await pg.waitForTimeout(2200);
-    const qurolsiz = await pg.evaluate(() => !!window.__vr.menyu);
-    ok(!qurolsiz, `[${tag}] histerezis: yopilgandan keyin pastga qarab tursa ham qayta ochilmadi (miltillash yo‘q)`);
+    // (5) histerezis — linza rejimi chiplar menyusi (fix/vr-tiniq-menyu): pastga ≤ −30° 0.6 s → ochiladi; yopilgach qayta ochilishi
+    //     uchun avval −25° dan yuqoriga; 1.5 s menyuga qaralmasa yopiladi (sensor yo‘q — vr.pitch)
+    const cm = () => pg.evaluate(() => !!window.__vr.chipM?.ochiq);
+    await pg.evaluate(() => { window.__vr.menyuYop(); window.__vr.chipYop(); window.__vr.pauza = 0; window.__vr.pitch = -40 * Math.PI / 180; });
+    await pg.waitForTimeout(1500);
+    ok(!(await cm()), `[${tag}] histerezis: yopilgandan keyin pastga qarab tursa ham qayta ochilmadi (miltillash yo‘q)`);
     await pg.evaluate(() => { window.__vr.pitch = -20 * Math.PI / 180; });
-    await pg.waitForTimeout(200);
-    await pg.evaluate(() => { window.__vr.pitch = -40 * Math.PI / 180; });
-    await pg.waitForTimeout(1100);
-    const erta = await pg.evaluate(() => !!window.__vr.menyu);
-    await pg.waitForTimeout(800);
-    const ochildi = await pg.evaluate(() => !!window.__vr.menyu);
-    ok(!erta && ochildi, `[${tag}] histerezis: −25° dan yuqoriga chiqib, −40° da 1.5 s dan keyin ochildi (1.1 s da: ${erta}, 1.9 s da: ${ochildi})`);
-    await pg.evaluate(() => { window.__vr.pitch = -30 * Math.PI / 180; });
-    await pg.waitForTimeout(500);
-    const ortada = await pg.evaluate(() => !!window.__vr.menyu);
+    await pg.waitForTimeout(300);
+    await pg.evaluate(() => { window.__vr.pitch = -40 * Math.PI / 180; window.__vr.pauza = 0; });
+    await pg.waitForTimeout(250);
+    const erta = await cm();
+    await pg.waitForTimeout(900);
+    const ochildi = await cm();
+    ok(!erta && ochildi, `[${tag}] histerezis: −25° dan yuqoriga chiqib, −40° da 0.6 s dan keyin chiplar menyusi ochildi (0.25 s da: ${erta}, 1.15 s da: ${ochildi})`);
     await pg.evaluate(() => { window.__vr.pitch = 0; });
-    await pg.waitForTimeout(500);
-    const yopildi = await pg.evaluate(() => !window.__vr.menyu);
-    ok(ortada && yopildi, `[${tag}] histerezis: −30° da ochiq qoldi (${ortada}), 0° da (panel tashqarisi) yopildi (${yopildi})`);
+    await pg.waitForTimeout(700);
+    const ortada = await cm();
+    await pg.waitForTimeout(1400);
+    const yopildi = !(await cm());
+    ok(ortada && yopildi, `[${tag}] menyuga 1.5 s qaralmasa yopildi (0.7 s da ochiq: ${ortada}, 2.1 s da yopiq: ${yopildi})`);
 
     // (4) o‘lcham o‘zgarishi (panel chiqdi/yashirindi) — qayta hisoblanadi
     const boshqa = viewport.height === 375 ? 260 : 375;

@@ -46,8 +46,8 @@ test('VR: sensor aniqlash — null qiymatlar sensor yo‘q degani', () => {
   assert.equal(sensorMalumotimi({ alpha: null, beta: 0, gamma: null }), true);
 });
 
-test('VR: ?rejim=vr bo‘lsa standart sifat — past (qo‘lda berilsa — o‘sha)', () => {
-  assert.equal(sifatAniqla('?rejim=vr').nom, 'past');
+test('VR: ?rejim=vr bo‘lsa standart sifat — orta (qo‘lda berilsa — o‘sha)', () => {
+  assert.equal(sifatAniqla('?rejim=vr').nom, 'orta'); // fix/vr-tiniq-menyu: VR standarti 'orta' ('past' — faqat qo‘lda)
   assert.equal(sifatAniqla('?rejim=vr&quality=orta').nom, 'orta');
   assert.equal(sifatAniqla('?rejim=3d').nom, 'yuqori');
 });

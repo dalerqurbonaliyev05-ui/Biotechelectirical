@@ -5,7 +5,7 @@
 // Shader GLSL ES 1.0 sintaksisida (WebGL1 bilan ham mos; three WebGL2 da o‘zi moslashtiradi).
 // Geometriya formulalari — engine/vr-geometriya.js (vr-test.html bilan umumiy).
 import * as THREE from 'three';
-import { rtYarim, rtOlcham, kozFrustum, buzilishTeskari, LINZA } from './vr-geometriya.js';
+import { rtYarim, rtKerakli, kozFrustum, buzilishTeskari, LINZA } from './vr-geometriya.js';
 
 const VERT = 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const FRAG = `
@@ -67,8 +67,10 @@ export class LinzaRender {
     const r = this.r;
     this.rt = new THREE.WebGLRenderTarget(N, N, {
       type: this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
-      samples: r.capabilities.isWebGL2 ? 4 : 0,
+      samples: r.capabilities.isWebGL2 ? 4 : 0, // WebGL2: RT da MSAA; WebGL1 — yo‘q (o‘rniga 1.25× supersampling, FPS yetsa)
+      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, // pass'da bitta bilinear namuna
     });
+    this.rt.texture.generateMipmaps = false;
     if (!this.hdr) { this.rt.isXRRenderTarget = true; this.rt.texture.colorSpace = THREE.LinearSRGBColorSpace; } // tone mapping RT ga
     return this.rt;
   }
@@ -83,7 +85,8 @@ export class LinzaRender {
     const ong = this._o.set(1, 0, 0).applyQuaternion(bosh.quaternion);
     const k2 = LINZA.k2k1 * g.k1;
     const S = buzilish ? rtYarim(g.R, g.f, g.k1, k2) : 0;
-    const N = buzilish ? rtOlcham(S, g.ppm, r.getPixelRatio(), g.rtMasshtab) : 0;
+    // RT: markazda texel = ekran fizik pikseli (dpr — qurilmaniki, renderer pixelRatio emas); vrRes — ?vr_res / FPS moslashuvi
+    const N = buzilish ? rtKerakli(S, g.ppm, g.dpr, g.vrRes, Math.min(2048, r.capabilities.maxTextureSize)) : 0;
     const rt = buzilish ? this.rtTayyorla(N) : null;
     this.S = S;
     for (let i = 0; i < 2; i++) {

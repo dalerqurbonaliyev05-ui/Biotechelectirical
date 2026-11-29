@@ -31,7 +31,8 @@ import { Dwell, DWELL, dwellQirq, burchakFarqi, yoyBurchaklari } from './nazar.j
 import { EkranUygoq } from './uygoq.js';
 import { stereoViewportlar, soyaBirMarta } from './render-sozlama.js';
 import { iosmi, joriyKorinish, yoriqnomaTuri, korinadiganMaydon, menyuTorlimi, menyuHolati, MENYU_HISTEREZIS } from './vr-ekran.js';
-import { vrParametrlar, ekranMm, ndcShift, sAuto, disparitetFoiz, diagonalTop, rtYarim, DIAGONALLAR, DIAG_STANDART } from './vr-geometriya.js';
+import { vrParametrlar, ekranMm, ndcShift, sAuto, disparitetFoiz, diagonalTop, rtYarim, DIAGONALLAR, DIAG_STANDART, LINZA } from './vr-geometriya.js';
+const LINZA_ZAXIRA = LINZA.rtZaxira;
 import { LinzaRender } from './vr-linza.js';
 import { qurilmaKvaternioni, yonalishBurchagi, markazlashBurchagi, sensorMalumotimi, IPD, ipdQirq } from './vr-matematika.js';
 
@@ -46,8 +47,17 @@ const SNAP = 1.5 * D2R;                      // klemmaga yopishish: nishon atrof
 const JOY_PITCH = -22 * D2R, JOY_ORALIQ = 20 * D2R, JOY_YAW_YARIM = 6.5 * D2R, JOY_PITCH_YARIM = 4.5 * D2R;
 // Linza rejimi: belgilar linza doirasi ichida (≈ ±15°) — 2 qator × 3 ustun, ixcham
 const JOY_L = { qatorlar: [-11 * D2R, -18 * D2R], ustunlar: [10 * D2R, 0, -10 * D2R], yawYarim: 4.8 * D2R, pitchYarim: 3.2 * D2R };
-const CHIQISH_ID = '__chiqish';
-const ZMIN_YAQIN = 1.15; // m — linza rejimida stansiya nishondan kamida shu masofada: chiqib turgan qismlar bilan ham eng yaqin obyekt ≥ ~1 m
+const CHIQISH_ID = '__chiqish', AMALLAR_ID = '__amallar';
+// Linza rejimi menyusi: standart holatda chiplar yashirin, pastda faqat «MENYU» belgisi (nol disparitet).
+// Ochilish: belgiga 0.8 s qarash yoki pastga (≤ −30°) 0.6 s; chiplar qarash pastidagi yoyda (stansiya pitch'i − 35°);
+// 0.5 s inert; tanlangach yoki 1.5 s qaralmasa yopiladi; sim qo‘lda bo‘lsa ochilmaydi (belgi — «✕ bekor qilish»).
+const CHIP_MENYU = { ochish: -30, ochishS: 0.6, yopish: -25 };
+const MARKER_DWELL = 0.8, CHIP_INERT_MS = 500, CHIP_YOPISH_S = 1.5;
+const MARKER_PAST = 0.85; // belgi doira radiusining shu ulushi pastda (≥ 0.75R)
+const CHIP_T = { ustun: [15 * D2R, 5 * D2R, -5 * D2R, -15 * D2R], qator: [3.5 * D2R, -3.5 * D2R], yaw: 4.8 * D2R, pitch: 3.2 * D2R, past: 35 * D2R };
+const ISHCHI_CHET = 0.08; // HUD ishchi hududi ramkasi 8% kengaytiriladi
+const ISHCHI_ULUSH = 0.7; // linza rejimi: stansiya ishchi hududi doira diametrining ~70% i (65–75%)
+const ZMIN_QULAY = 0.4;   // m — stansiya kamida shu masofada (s ≥ 0.1 — disparitet byudjeti ichida)
 const MENYU_MASOFA = 2.0; // menyu paneli (jahonda) — 2 m: ko‘zlar orasidagi siljish kichik (panel ko‘z markaziga yaqin)
 const MENYU_CHET = 10;     // px: nazar panel chetidan shuncha tashqarida bo‘lsa ham «panel ustida» (yopilmaydi)
 const BELGI_MASOFA = 1.0;
@@ -304,7 +314,21 @@ export class VRRejim {
     }
     this._fps = null;
     this._kirT = performance.now();
+    if (!this.eski) {
+      // Tiniqlik: VR da canvas qurilmaning o‘z piksel zichligida (kompozitor kattalashtirmasin), 3D moslashuvchan pr to‘xtatiladi —
+      // VR o‘zining vr_res moslashuvini yuritadi (faqat FPS < 30 da, ≥ 2 s). Chiqishda tiklanadi.
+      const r = this.v.renderer;
+      this._eskiPr = r.getPixelRatio();
+      this._eskiMoslash = this.v.moslash;
+      this.v.moslash = null;
+      this.vrResMax = this.prm.res ?? (r.capabilities.isWebGL2 ? 1 : 1.25); // WebGL1: RT MSAA yo‘q — FPS yetsa 1.25× supersampling
+      this.vrRes = this.prm.res ?? 1;
+      this.resJurnal = [];
+      this._yaxshiOyna = 0;
+      this.prQoy();
+    }
     this.sJoriy = null; this._sT = 0; this._zT = 0; // stereo kuchi yangi joyda qaytadan hisoblanadi
+    this.chipM = { ochiq: false }; this.stPitch = 0; this.stansiya = null;
     this.boshYaw = yonalishBurchagi(THREE, cam.quaternion);
     const eu = new THREE.Euler().setFromQuaternion(cam.quaternion, 'YXZ');
     this.yaw = eu.y; this.pitch = eu.x; // sensor yo‘q bo‘lsa — surish bilan qarash shu nuqtadan boshlanadi
@@ -383,8 +407,22 @@ export class VRRejim {
     return {
       W, H, hw, vh: H, vp: [sv.chap, sv.ong], Wmm: e.Wmm, ppm, ndc, ox: ndc.map((n) => (hw / 2) * (1 + n)), cy: H / 2,
       f: this.prm.f, R: this.prm.r, k1: this.prm.k1, mask: this.prm.mask, ca: this.prm.ca,
-      rtMasshtab: this.v.sifat.nom === 'past' ? 0.75 : 1, ndcShift: ns.chap,
+      dpr: this.dprV(), vrRes: this.vrRes ?? 1, ndcShift: ns.chap,
     };
+  }
+
+  /** Ekranda doira radiusining `ulush` qismi (linza o‘qidan) qaysi tan burchakka mos: RT yo‘lida d·g(d/f)/f (buzilish), aks holda d/f. */
+  ulushTan(ulush, g = this.g || this.geom()) {
+    const d = ulush * g.R;
+    return (this.buzilishYoqmi() ? d * (1 + g.k1 * (d / g.f) ** 2 + LINZA.k2k1 * g.k1 * (d / g.f) ** 4) : d) / g.f;
+  }
+
+  /** VR uchun qurilma piksel zichligi (≤ 3): canvas va RT shu bo‘yicha — ekran fizik pikseli bilan 1:1. */
+  dprV() { return Math.min(3, window.devicePixelRatio || 1); }
+
+  /** Linza doirasi chetining tan burchagi (buzilmagan fazoda): RT yo‘li — R·g(R/f)/f, to‘g‘ridan-to‘g‘ri — R/f. */
+  doiraTan(g = this.g || this.geom()) {
+    return (this.buzilishYoqmi() ? rtYarim(g.R, g.f, g.k1, undefined, 1) : g.R) / g.f;
   }
 
   /** Linza rejimida fizik vertikal FOV (gradus): to‘g‘ridan-to‘g‘ri yo‘l — viewport balandligi / f, RT yo‘li — 2·atan(S/f). */
@@ -411,6 +449,7 @@ export class VRRejim {
       });
     }
     this.maskaYangila();
+    this.prQoy();
   }
 
   /** CSS maska faqat to‘g‘ridan-to‘g‘ri linza yo‘lida (RT yo‘lida qora doira shader'da). */
@@ -454,6 +493,11 @@ export class VRRejim {
       try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch (e) { /* e’tiborsiz */ }
     }
     document.body.classList.remove('vr-faol');
+    if (this._eskiPr != null) {
+      this.v.renderer.setPixelRatio(this._eskiPr);
+      this.v.moslash = this._eskiMoslash;
+      this._eskiPr = null;
+    }
     if (this._eskiExp != null) {
       this.v.scene.background = this._eskiFon;
       this.v.renderer.toneMappingExposure = this._eskiExp;
@@ -601,15 +645,42 @@ export class VRRejim {
     if (!rdt) return;
     const f = this._fps || (this._fps = { t0: now, yig: 0, n: 0, ort: 0 });
     f.yig += rdt * 1000; f.n++;
-    if (now - f.t0 < 3000) return;
+    if (now - f.t0 < 2000) return; // 2 s oyna
     f.ort = f.yig / f.n;
-    const kutish = now - this._kirT < 4000;
-    if (!kutish && this.prm.fpsNazorat && this.buzilishYoqmi() && f.ort > 1000 / 30) {
-      this.buzilishAvtoOchiq = true;
-      window.__xatoYoz?.(`VR: FPS ${(1000 / f.ort).toFixed(0)} < 30 — linza buzilishi o‘chirildi (to‘g‘ridan-to‘g‘ri yo‘l)`);
-      this.joylashuvYangila();
-    }
     f.t0 = now; f.yig = 0; f.n = 0;
+    if (this.eski || !this.prm.fpsNazorat || now - this._kirT < 3000) return; // kirish silkinishi hisobga kirmaydi
+    if (f.ort > 1000 / 30) {
+      this._yaxshiOyna = 0;
+      if (this.vrRes > 0.75 + 1e-6) {
+        // 1-qadam: piksel zichligini pasaytirish (0.85 qadam, eng kami 0.75)
+        this.resQoy(Math.max(0.75, this.vrRes * 0.85), `FPS ${(1000 / f.ort).toFixed(0)} < 30`);
+      } else if (this.buzilishYoqmi()) {
+        // 2-qadam (zichlik eng kamida): buzilish pass'ini o‘chirish — to‘g‘ridan-to‘g‘ri yo‘l, markaz siljishi saqlanadi
+        this.buzilishAvtoOchiq = true;
+        window.__xatoYoz?.(`VR: FPS ${(1000 / f.ort).toFixed(0)} < 30 — linza buzilishi o‘chirildi (to‘g‘ridan-to‘g‘ri yo‘l)`);
+        this.joylashuvYangila();
+      }
+    } else if (f.ort < 1000 / 45 && this.vrRes < this.vrResMax - 1e-6) {
+      // Zarurat o‘tdi: 2 ta ketma-ket oyna ≥ 45 FPS — qayta ko‘tarish (30…45 oralig‘i — histerezis, tebranmaydi)
+      if (++this._yaxshiOyna >= 2) { this._yaxshiOyna = 0; this.resQoy(Math.min(this.vrResMax, this.vrRes / 0.85), `FPS ${(1000 / f.ort).toFixed(0)} ≥ 45`); }
+    } else this._yaxshiOyna = 0;
+  }
+
+  /** vr_res o‘zgarishi: RT yo‘lida RT o‘lchami (keyingi kadr), to‘g‘ridan-to‘g‘ri yo‘lda renderer pixelRatio. Debug jurnaliga yoziladi. */
+  resQoy(v, sabab) {
+    const eski = this.vrRes;
+    this.vrRes = +v.toFixed(3);
+    this.resJurnal.push(`${((performance.now() - this._kirT) / 1000).toFixed(0)}s: ${eski.toFixed(2)}→${this.vrRes.toFixed(2)} (${sabab})`);
+    if (this.resJurnal.length > 3) this.resJurnal.shift();
+    window.__xatoYoz?.(`VR res ${eski.toFixed(2)} → ${this.vrRes.toFixed(2)} (${sabab})`);
+    this.prQoy();
+  }
+
+  /** Renderer pixelRatio VR da: RT yo‘li — qurilma dpr (canvas native, RT o‘lchami vrRes bilan); to‘g‘ridan-to‘g‘ri — dpr·vrRes. */
+  prQoy() {
+    if (this.eski || !this.faol || this._eskiPr == null) return; // eski (half) rejim — pixelRatio o‘zgarmaydi
+    const pr = this.dprV() * (this.buzilishYoqmi() ? 1 : Math.min(1, this.vrRes));
+    if (Math.abs(this.v.renderer.getPixelRatio() - pr) > 1e-3) { this.v.renderer.setPixelRatio(pr); this.v.olcham(); }
   }
 
   // ---------- nazar bilan boshqarish ----------
@@ -619,8 +690,13 @@ export class VRRejim {
     // Qisqa yorliq: «SHIT · Q1» → «SHIT» (belgilar bir-birini to‘smasin)
     this.joylar = chiplar.map((b) => ({ id: b.dataset.fokus, nom: b.textContent.replace(/\s+/g, ' ').trim().split(' · ')[0] }));
     // Chiqish — o‘rta chiziqdagi «×» o‘rniga: belgilar qatorida, nazar bilan (tasdiq menyusi orqali)
+    if (!this.eski) this.joylar.push({ id: AMALLAR_ID, nom: '☰' }); // amallar menyusi (Topshiriq, Tekshirish…) — linza rejimida shu orqali
     this.joylar.push({ id: CHIQISH_ID, nom: '✕' });
     this.joylar.forEach((j) => { j.dom = this.belgiDom(j.nom, j.id === CHIQISH_ID ? 'joy chiqish' : 'joy'); });
+    this.marker = this.eski ? null : { dom: this.belgiDom(t('vr.menyu'), 'marker') };
+    if (!this.eski) {
+      this.ishchiDbg = this.v.sifat.debug ? this.kozlar.map((k) => { const d = document.createElement('i'); d.className = 'vr-ishchi'; k.appendChild(d); return d; }) : null;
+    }
   }
 
   belgiDom(matn, tur) {
@@ -680,6 +756,7 @@ export class VRRejim {
     const f = this._f.set(0, 0, -1).applyQuaternion(cam.quaternion);
     const gYaw = Math.atan2(-f.x, -f.z), gPitch = Math.asin(Math.max(-1, Math.min(1, f.y)));
     this.gYaw = gYaw; this.gPitch = gPitch;
+    if (!this.eski) { this.nazarYangilaLinza(rdt, gYaw, gPitch); return; }
     let yawY = JOY_YAW_YARIM, pitchY = JOY_PITCH_YARIM;
     if (this.eski) {
       const yaws = yoyBurchaklari(this.joylar.length, this.boshYaw, JOY_ORALIQ);
@@ -747,9 +824,99 @@ export class VRRejim {
     this.nishonlar.forEach((n) => n.classList.toggle('faol', !!maqsad || !!u));
   }
 
+  /** Linza rejimi: nazar — MENYU belgisi, ochiq chiplar, amallar paneli, sahna (klemma/tugma). */
+  nazarYangilaLinza(rdt, gYaw, gPitch) {
+    const now = performance.now();
+    const cm = this.chipM || (this.chipM = { ochiq: false });
+    const simQolda = !!this.lab.tanlangan; // sim ulash jarayoni (birinchi klemma tanlangan)
+    this.markerPitch = (this.stPitch ?? 0) - MARKER_PAST * Math.atan(this.doiraTan());
+    if (simQolda && cm.ochiq) this.chipYop();
+    let maqsad = null, u = null;
+    if (this.menyu) {
+      const m = this.menyu;
+      const n = this.menyuNishon();
+      if (m.yangi) { m.yangi = false; if (n.it) this.dwell.qulfla(`menyu:${n.it.k}`); }
+      if (n.it) maqsad = { kalit: `menyu:${n.it.k}`, tur: 'menyu', it: n.it };
+      m.tashqarida = n.ustida ? 0 : m.tashqarida + rdt;
+      const h = menyuHolati({ ochiq: true }, gPitch / D2R, n.ustida);
+      if (now - m.ochildi >= 300 && (h.yopildi || m.tashqarida > 2.5)) { this.menyuYop(); maqsad = null; }
+    } else if (cm.ochiq) {
+      const j = this.joylar.find((x) => Math.abs(burchakFarqi(gYaw, x.yaw)) < CHIP_T.yaw && Math.abs(gPitch - x.pitch) < CHIP_T.pitch);
+      if (j && j.id !== this.joriyJoy) maqsad = { kalit: `joy:${j.id}`, tur: 'joy', j };
+      // menyu hududida (chiplar to‘ri + chet) qaralmasa — 1.5 s dan keyin yopiladi
+      const ichida = Math.abs(burchakFarqi(gYaw, cm.yaw)) < 22 * D2R && Math.abs(gPitch - cm.pitch) < 10 * D2R;
+      cm.tashqarida = ichida ? 0 : cm.tashqarida + rdt;
+      if (cm.tashqarida > CHIP_YOPISH_S) this.chipYop();
+    } else if (Math.abs(gPitch - this.markerPitch) < 3.2 * D2R) {
+      maqsad = { kalit: simQolda ? 'marker:bekor' : 'marker:menyu', tur: 'marker' }; // belgi nigoh ostida (yaw bo‘yicha ergashadi)
+    } else {
+      u = this.sahnaMaqsadiKesh();
+      const k = this.bosKaliti(u);
+      if (k) maqsad = { kalit: k, tur: 'sahna', u };
+    }
+    if (this.keyinginiQulfla) {
+      if (!maqsad) this.keyinginiQulfla = false;
+      else if (maqsad.tur === 'sahna') { this.dwell.qulfla(maqsad.kalit); this.keyinginiQulfla = false; }
+    }
+    this.maqsad = maqsad;
+    const hover = maqsad?.tur === 'sahna' && maqsad.u.tur === 'kl' ? maqsad.u.full : null;
+    if (hover !== this.v.hover) { this.v.hover = hover; this.v.holatYangila(); }
+    const inert = cm.ochiq && now - cm.t0 < CHIP_INERT_MS; // yangi ochilgan menyu — tasodifiy tanlov bo‘lmasin
+    const ishlaydi = this.faol && !this.otish && !this._barmoq && now >= (this.pauza || 0) && !inert;
+    let menyuP = 0;
+    if (!this.menyu && !cm.ochiq && !simQolda) {
+      // pastga qarash (≤ −30°, 0.6 s) — menyu; yopilgach qayta ochilishi uchun avval −25° dan yuqoriga (histerezis)
+      const h = menyuHolati({ ochiq: false, qurollangan: this.menyuQurol }, gPitch / D2R, false, CHIP_MENYU);
+      this.menyuQurol = h.qurollangan;
+      this.menyuDwell.vaqt = CHIP_MENYU.ochishS;
+      const r = this.menyuDwell.qadam(ishlaydi && h.sanash && maqsad?.tur !== 'marker' ? 'menyu' : null, rdt);
+      menyuP = r.progress;
+      if (r.bajar) this.chipOch();
+    }
+    this.dwell.vaqt = maqsad?.tur === 'marker' ? MARKER_DWELL : this.dwellVaqt;
+    const r = this.dwell.qadam(ishlaydi && maqsad ? maqsad.kalit : null, rdt);
+    if (r.bajar && maqsad) this.faollashtir(maqsad);
+    const p = Math.max(r.bajar ? 0 : r.progress, menyuP);
+    this.halqalar.forEach((h) => {
+      h.style.setProperty('--p', p.toFixed(3));
+      h.classList.toggle('on', p > 0.02);
+      h.classList.toggle('menyu', menyuP > r.progress || maqsad?.tur === 'marker');
+    });
+    this.nishonlar.forEach((n) => n.classList.toggle('faol', !!maqsad || !!u));
+  }
+
+  /** Chiplar menyusini ochish: qarash pastidagi yoyda (stansiya pitch'i − 35°, yoki undan ham pastda qaralsa — o‘sha yerda). */
+  chipOch() {
+    if (this.lab.tanlangan) return;
+    const cm = this.chipM;
+    cm.ochiq = true; cm.t0 = performance.now(); cm.tashqarida = 0;
+    cm.yaw = this.gYaw ?? this.boshYaw;
+    cm.pitch = Math.min(this.gPitch ?? 0, (this.stPitch ?? 0) - CHIP_T.past);
+    const u = CHIP_T.ustun.length;
+    this.joylar.forEach((j, i) => { j.yaw = cm.yaw + CHIP_T.ustun[i % u]; j.pitch = cm.pitch + CHIP_T.qator[Math.min(CHIP_T.qator.length - 1, Math.floor(i / u))]; });
+    this.dwell.tozala();
+    this.menyuDwell.tozala();
+  }
+
+  chipYop() {
+    const cm = this.chipM;
+    if (!cm?.ochiq) return;
+    cm.ochiq = false;
+    this.menyuQurol = false; // pastga qarab turaversa qayta ochilmasin
+    this.dwell.tozala();
+    this.pauza = performance.now() + 400;
+  }
+
   faollashtir(m) {
     if (m.tur === 'sahna') this.v.markazniBos(m.u);
-    else if (m.tur === 'joy') { if (m.j.id === CHIQISH_ID) this.menyuOch(['chiqish_ha', 'bekor']); else this.joygaOt(m.j.id); }
+    else if (m.tur === 'marker') {
+      if (this.lab.tanlangan) { this.lab.bosh(); this.xabar(t('vr.bekor_qilindi')); } else this.chipOch();
+    } else if (m.tur === 'joy') {
+      if (!this.eski) this.chipYop(); // tanlangach darhol yopiladi
+      if (m.j.id === CHIQISH_ID) this.menyuOch(['chiqish_ha', 'bekor']);
+      else if (m.j.id === AMALLAR_ID) this.menyuOch();
+      else this.joygaOt(m.j.id);
+    }
     else if (m.tur === 'menyu') this.menyuBajar(m.it.k);
   }
 
@@ -757,8 +924,10 @@ export class VRRejim {
   joygaOt(id) {
     if (this.otish) return;
     // Linza rejimi: stansiya ≥ 1.0 m (eng yaqin obyekt disparitet byudjetiga sig‘sin); FOV — fizik (linza)
+    // Linza rejimi: stansiya ishchi hududi (klemmalar, qurilmalar) linza doirasi diametrining ~70% ini egallasin;
+    // yaqinlashganda stereo kuchi s avtomatik qayta hisoblanadi (disparitet byudjeti saqlanadi), qulaylik chegarasi 0.4 m
     const n = this.v.fokusNuqta(id, this.eski ? { vr: true, fov: this.fov, aspect: this.v.camera.aspect }
-      : { vr: true, fov: this.v.camera.fov, aspect: this.v.camera.aspect, min: ZMIN_YAQIN, max: 1.8 });
+      : { vr: true, fov: this.v.camera.fov, aspect: this.v.camera.aspect, tanMaqsad: this.ulushTan(ISHCHI_ULUSH), min: ZMIN_QULAY, max: 1.8 });
     this.otish = true;
     this.qora.classList.add('on');
     setTimeout(() => {
@@ -769,6 +938,7 @@ export class VRRejim {
       const d = n.nishon.clone().sub(cam.position);
       const yaw = Math.atan2(-d.x, -d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
       this.boshYaw = yaw; // yangi joyda «oldinga» — maqsad tomoni; belgilar yoyi ham shu tomonga
+      this.stPitch = pitch; this.stansiya = id; // MENYU belgisi va chiplar yoyi shu qarash bo‘yicha
       if (this.sensor === 'bor') this.markazlashKerak = true;
       else { this.yaw = yaw; this.pitch = pitch; }
       this.joriyJoy = id;
@@ -888,22 +1058,87 @@ export class VRRejim {
     if (!g || !L) return;
     const buz = this.buzilishYoqmi();
     const m = this.maqsad;
-    const joyla = (dom, yaw, pitch, holat) => {
+    const dbg = !!this.v.sifat.debug;
+    const ishchi = this.ishchiRamka(g, buz); // har ko‘zda ishchi hudud ramkasi (px), 8% kengaytirilgan
+    this.ishchiDbg?.forEach((d, i) => {
+      const r = ishchi[i];
+      d.hidden = !r;
+      if (r) Object.assign(d.style, { left: `${r.x0}px`, top: `${r.y0}px`, width: `${r.x1 - r.x0}px`, height: `${r.y1 - r.y0}px` });
+    });
+    // HUD qoidasi: element ramkasi ishchi hudud ramkasi bilan kesishmasin — kesishsa yashiriladi (debug: qizil, ko‘rinib turadi)
+    const tekshir = (d, x, y, i) => {
+      const r = ishchi[i];
+      if (!r || !d._olcham) return true;
+      const [bw, bh] = d._olcham;
+      const kes = x + bw / 2 > r.x0 && x - bw / 2 < r.x1 && y + bh / 2 > r.y0 && y - bh / 2 < r.y1;
+      d.classList.toggle('kesish', kes && dbg);
+      return !kes || dbg;
+    };
+    const joyla = (dom, yaw, pitch, holat, hud = true) => {
       const dir = this._p.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
       dom.forEach((d, i) => {
         const e = L.ekranda(dir, i, g, buz);
-        const kor = !!e && this.sigadimi(d, e.x, e.y, g.hw, g.vh, g.mask ? { x: g.ox[i], y: g.cy, r: g.R * g.ppm } : null);
+        const kor = !!e && this.sigadimi(d, e.x, e.y, g.hw, g.vh, g.mask ? { x: g.ox[i], y: g.cy, r: g.R * g.ppm } : null) && (!hud || tekshir(d, e.x, e.y, i));
         d.style.display = kor ? '' : 'none';
         if (kor) d.style.transform = `translate(${e.x.toFixed(1)}px, ${e.y.toFixed(1)}px) translate(-50%, -50%)`;
         d.classList.toggle('faol', holat === 'faol');
         d.classList.toggle('xira', holat === 'xira');
       });
     };
+    const yashir = (dom) => dom.forEach((d) => { d.style.display = 'none'; });
+    const cm = this.chipM || {};
     if (this.menyu) {
+      // amallar paneli — faol muloqot yuzasi (nazar turgan joyda ochiladi, chiplar yoyi pastida); HUD qoidasidan tashqari
       const mn = this.menyu;
-      joyla(mn.panellar, mn.yaw, mn.pitch, '');
+      joyla(mn.panellar, mn.yaw, mn.pitch, '', false);
       mn.items.forEach((it) => it.dom.forEach((d) => d.classList.toggle('faol', m?.it === it)));
-    } else this.joylar.forEach((j) => joyla(j.dom, j.yaw, j.pitch, j.id === this.joriyJoy ? 'xira' : m?.j === j ? 'faol' : ''));
+    }
+    // Chiplar faqat menyu ochiq bo‘lganda (standart holatda yashirin — ishchi hududni yopmaydi)
+    this.joylar.forEach((j) => { if (cm.ochiq && !this.menyu) joyla(j.dom, j.yaw, j.pitch, m?.j === j ? 'faol' : j.id === this.joriyJoy ? 'xira' : ''); else yashir(j.dom); });
+    // MENYU belgisi (sim qo‘lda — «✕» bekor qilish): nigoh ostida, doira pastida
+    if (this.marker) {
+      const sim = !!this.lab.tanlangan;
+      const matn = sim ? '✕' : t('vr.menyu');
+      this.marker.dom.forEach((d) => { if (d.textContent !== matn) d.textContent = matn; d.classList.toggle('bekor', sim); });
+      if (cm.ochiq || this.menyu) yashir(this.marker.dom);
+      else joyla(this.marker.dom, this.gYaw ?? 0, this.markerPitch ?? -0.4, m?.tur === 'marker' ? 'faol' : '');
+    }
+    // Xabarlar: ishchi hududdan yuqorida (pastki cheti ramka tepasida)
+    [0, 1].forEach((i) => {
+      const xb = this.xabarlar[i], r = ishchi[i];
+      const Rpx = g.R * g.ppm;
+      const past = Math.max(18, Math.min(g.cy - Rpx * 0.55, r ? r.y0 - 4 : Infinity));
+      xb.style.top = 'auto';
+      xb.style.bottom = `${(g.vh - past).toFixed(1)}px`;
+    });
+  }
+
+  /**
+   * Joriy stansiya ishchi hududining har ko‘zdagi ramkasi (px, ko‘z viewport'i ichida), ISHCHI_CHET (8%) kengaytirilgan.
+   * Ishchi hudud — view3d.ishchiQutilar (klemmalar). Ulush — doira diametriga nisbatan (debug va sinov uchun).
+   */
+  ishchiRamka(g, buz) {
+    const q = this.stansiya != null ? this.v.ishchiQutilar?.get(this.stansiya) : null;
+    if (!q) { this.ishchiUlush = null; return [null, null]; }
+    const L = this.linza, p = new THREE.Vector3();
+    const natija = [0, 1].map((i) => {
+      const c = L.kozlar[i];
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let k = 0; k < 8; k++) {
+        p.set(k & 1 ? q.max.x : q.min.x, k & 2 ? q.max.y : q.min.y, k & 4 ? q.max.z : q.min.z).sub(c.position).normalize();
+        const e = L.ekranda(p, i, { ...g, mask: false }, buz);
+        if (!e) return null;
+        x0 = Math.min(x0, e.x); x1 = Math.max(x1, e.x); y0 = Math.min(y0, e.y); y1 = Math.max(y1, e.y);
+      }
+      return { x0, y0, x1, y1 };
+    });
+    const r0 = natija[0];
+    this.ishchiUlush = r0 ? Math.max(r0.x1 - r0.x0, r0.y1 - r0.y0) / (2 * g.R * g.ppm) : null;
+    return natija.map((r) => {
+      if (!r) return null;
+      const dx = ((r.x1 - r.x0) * ISHCHI_CHET) / 2, dy = ((r.y1 - r.y0) * ISHCHI_CHET) / 2;
+      return { x0: r.x0 - dx, x1: r.x1 + dx, y0: r.y0 - dy, y1: r.y1 + dy };
+    });
   }
 
   chiz() {
@@ -964,7 +1199,30 @@ export class VRRejim {
       `disparitet ${dFoiz.toFixed(2)}% (yarim eni)`,
       `f ${g.f}  R ${g.R}  k1 ${g.k1}  mask ${+g.mask}  dark ${+this.prm.dark}  ca ${g.ca}`,
       this._fps ? `kadr ${this._fps.ort.toFixed(1)} ms` : '',
+      ...this.tiniqlikQatorlar(g),
     ].join('\n');
+  }
+
+  /** ?debug=1: tiniqlik o‘lchovlari (pixelRatio, drawing buffer, RT haqiqiy/kerakli, filtr, MSAA, tekstura, vr_res jurnali). */
+  tiniqlikQatorlar(g) {
+    if (this.eski) return [];
+    const r = this.v.renderer, gl = r.getContext(), rt = this.linza?.rt;
+    const S = rtYarim(g.R, g.f, g.k1, undefined, LINZA_ZAXIRA);
+    const kerakli = Math.ceil(2 * S * g.ppm * g.dpr);
+    const N = this.yolKadr?.N || 0;
+    if (!this._texOlcham) {
+      const t = [];
+      this.v.scene.traverse((o) => { const mp = o.material?.map; if (mp?.image?.width && o.isMesh) t.push(mp.image.width * mp.image.height > 300000 ? `${mp.image.width}×${mp.image.height}` : null); });
+      this._texOlcham = [...new Set(t.filter(Boolean))].slice(0, 4).join(' ');
+    }
+    return [
+      `pr ${r.getPixelRatio()}  dpr ${window.devicePixelRatio}  buf ${gl.drawingBufferWidth}×${gl.drawingBufferHeight}  ${this.v.sifat.nom}`,
+      N ? `RT ${N} / kerakli ${kerakli} = ${(N / kerakli).toFixed(2)}  ${rt?.samples ? `MSAA ${rt.samples}×` : 'MSAA yo‘q'}  ${this.linza?.hdr ? 'HDR' : 'RGBA8'}  LINEAR, mipmap yo‘q`
+        : `to‘g‘ridan-to‘g‘ri yo‘l: pr ${r.getPixelRatio()} / dpr ${g.dpr} = ${(r.getPixelRatio() / g.dpr).toFixed(2)}`,
+      `vr_res ${(this.vrRes ?? 1).toFixed(2)} (max ${(this.vrResMax ?? 1).toFixed(2)})  aniso ${Math.min(8, r.capabilities.getMaxAnisotropy())}  tekstura ${this._texOlcham}`,
+      ...(this.resJurnal || []).map((x) => `  ${x}`),
+      this.ishchiUlush != null ? `ishchi hudud: ${(this.ishchiUlush * 100).toFixed(0)}% doira diametri` : '',
+    ];
   }
 
   /** Eng yaqin obyekt (Zmin) disparitetining yarim ekran eniga nisbati (%), haqiqiy proyeksiya bo‘yicha. */

@@ -13,7 +13,8 @@ const pw = require('playwright');
 const ILDIZ = path.resolve(__dirname, '../..');
 const PAPKA = process.argv[2] || null;
 const TEG = process.argv[3] || 'keyin';
-const QOSHIMCHA = process.argv[4] ?? (TEG === 'keyin' ? 'pr=2' : '');
+// vr_fps=0: sekin dasturiy GPU da FPS moslashuvi (vr_res, buzilishni o‘chirish) o‘lchovga aralashmasin — u vr-stereo.e2e.cjs da sinaladi
+const QOSHIMCHA = process.argv[4] ?? (TEG === 'keyin' ? 'pr=2&vr_fps=0' : '');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6.6 Mobile/15E148 Safari/604.1';
 const STANSIYALAR = [['shit', 'Q1'], ['quti', 'X1'], ['kalit', 'SA1'], ['lampa', 'HL1']];

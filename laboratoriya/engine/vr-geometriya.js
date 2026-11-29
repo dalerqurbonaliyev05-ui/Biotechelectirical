@@ -106,6 +106,14 @@ export function rtOlcham(S, ppm, pr, masshtab = 1) {
 }
 
 /**
+ * Kerakli RT o‘lchami (px): markazda (g ≈ 1) RT texeli = ekran fizik pikseli → ⌈2 · S · ppm_css · dpr · res⌉.
+ * res — ?vr_res (0.5…1.5) yoki FPS bo‘yicha moslashuv (0.75 gacha). Yuqori chegara — GPU tekstura chegarasi (≤ 2048).
+ */
+export function rtKerakli(S, ppm, dpr, res = 1, chegara = 2048) {
+  return Math.max(128, Math.min(chegara, Math.ceil(2 * S * ppm * dpr * res)));
+}
+
+/**
  * To‘g‘ridan-to‘g‘ri (RT siz) yo‘l uchun ko‘z frustumi (tan birliklarida), principal point linza o‘qida:
  * hw, vh — ko‘z viewport'i (CSS px), ndc — principal point (o‘z yarmidagi NDC x), ppm — CSS px/mm, f — mm.
  */
@@ -137,6 +145,7 @@ export function vrParametrlar(qs = '', saqlangan = {}) {
     f: son('vr_f', 20, 80) ?? VR_STANDART.f,
     r: son('vr_r', 8, 40) ?? VR_STANDART.r,
     ca: son('vr_ca', 0, 1) ?? VR_STANDART.ca,
+    res: son('vr_res', 0.5, 1.5), // null — standart (1.0; WebGL1 da FPS yetsa 1.25 gacha)
     fpsNazorat: bool('vr_fps') ?? true, // ?vr_fps=0 — FPS < 30 da buzilishni avtomatik o‘chirmaslik (sinov / A-B uchun)
   };
 }

@@ -535,3 +535,12 @@ body.embed #dlg-natija a[href="/laboratoriya/simulyator/"] { display: none; }
 /* VR: 3D debug paneli o‘ng yarim ichida (o‘rta chiziqni kesmaydi) */
 body.vr-faol .v3d-dbg { max-width: calc(50% - 16px) !important; }
 body.vr-faol .v3d-dbg > div { white-space: pre-wrap !important; font-size: 9px !important; }
+/* Linza rejimi menyusi: «MENYU» belgisi — kichik, xira, doira pastida; sim ulashda — «✕» bekor qilish */
+.vr-qatlam.vr-linza .vr-belgi.marker { font-size: 8px; padding: 2px 7px; opacity: .55; letter-spacing: .08em; border-radius: 8px; }
+.vr-qatlam.vr-linza .vr-belgi.marker.faol { opacity: 1; background: #c2410c; }
+.vr-qatlam.vr-linza .vr-belgi.marker.bekor { font-size: 10px; opacity: .8; background: #7f1d1dcc; }
+.vr-qatlam.vr-linza .vr-xabar { top: auto; }
+/* ?debug=1: ishchi hudud ramkasi (yashil) va unga kesishgan HUD elementi (qizil) */
+.vr-ishchi { position: absolute; border: 1px dashed #22c55e; pointer-events: none; z-index: 2; }
+.vr-ishchi[hidden] { display: none; }
+.vr-belgi.kesish { outline: 2px solid #ef4444; }
