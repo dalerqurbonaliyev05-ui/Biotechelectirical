@@ -36,6 +36,7 @@ const vaqtMatn = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')
 const darajaHtml = (n) => `<span class="daraja" title="${esc(t('karta.daraja', { n }))}" aria-label="${esc(t('karta.daraja', { n }))}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 
 let lab, v2d, v3d = null, v3dYuklanmoqda = null, rejim = '2d', vr = null, uchModul = null;
+let kutilayotganNatija = null; // VR ichida tugatilsa — natija oynasi VR dan chiqqanda ko‘rsatiladi
 let oxirgiTekshiruv = null;
 
 function holatXabari(matn, daraja = 'info') {
@@ -172,7 +173,20 @@ async function rejimniOrnat(r) {
     v3d?.korinsin(true);
   } else v3d?.korinsin(false);
   if (r === 'vr' && v3d) {
-    if (!vr) { try { const m = uchModul || await import('./engine/uch.min.js'); vr = new m.VRRejim(v3d); window.__vr = vr; } catch (e) { console.error(e); window.__xatoYoz?.(`VR xato: ${e && e.message}`); } }
+    if (!vr) {
+      try {
+        const m = uchModul || await import('./engine/uch.min.js');
+        vr = new m.VRRejim(v3d);
+        window.__vr = vr;
+        // VR menyusi uchun sahifa amallari (2D/3D tugmalari bilan bir xil natija)
+        vr.amallar = {
+          topshiriq: () => tx(lab.sxema.topshiriq),
+          tekshir: () => { const r = lab.tekshir(); return r.togri ? t('vr.natija', { b: lab.ballHisob() }) : t(r.xatolar[0].kalit, parametr(r.xatolar[0].p)); },
+          qayta: () => { oxirgiTekshiruv = null; natijalarniChiz(); lab.qayta(); v2d.sigdir(); },
+        };
+        vr.chiqqanda = () => { if (kutilayotganNatija) { const n = kutilayotganNatija; kutilayotganNatija = null; natijaniKorsat(n); } };
+      } catch (e) { console.error(e); window.__xatoYoz?.(`VR xato: ${e && e.message}`); }
+    }
     vr?.korsat(true);
   } else vr?.korsat(false);
 }
@@ -282,7 +296,7 @@ async function boshlash() {
     if (tur === 'xabar') holatXabari(d.matn, d.daraja);
     if (tur === 'ozgardi') panelniYangila();
     if (tur === 'tekshiruv') { oxirgiTekshiruv = d; natijalarniChiz(); if (!d.togri) panelniOch(true); otaga('tekshiruv', { togri: !!d.togri }); }
-    if (tur === 'tugadi') { natijaniKorsat(d); otaga('tugadi', { ball: d.ball, vaqt: d.vaqt, xatolar: d.xatolar, maslahat: d.maslahat, javob: !!d.javob }); }
+    if (tur === 'tugadi') { if (vr?.faol) { kutilayotganNatija = d; vr.xabar(t('vr.natija', { b: d.ball }), 9000); } else natijaniKorsat(d); otaga('tugadi', { ball: d.ball, vaqt: d.vaqt, xatolar: d.xatolar, maslahat: d.maslahat, javob: !!d.javob }); }
   });
 
   // Asboblar paneli
