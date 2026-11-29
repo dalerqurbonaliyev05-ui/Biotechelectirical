@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VR ko‘zoynak sinovi | EnergyVibe</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; color: #e5e5e5; font: 14px/1.45 system-ui, -apple-system, sans-serif; }
+  #panel { position: fixed; inset: 0; overflow: auto; padding: 14px; background: #0b0b10; z-index: 2; }
+  #panel[hidden] { display: none; }
+  h1 { font-size: 17px; margin-bottom: 8px; }
+  p, li { color: #b5b5bd; font-size: 13px; }
+  ul { padding-left: 18px; margin: 6px 0 10px; }
+  .qator { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+  button, select, input { font: inherit; color: #fff; background: #1d1d24; border: 1px solid #3a3a44; border-radius: 6px; padding: 8px 12px; }
+  button.on { background: #c2410c; border-color: #ffb020; }
+  a { color: #7dd3fc; }
+  code { font-size: 12px; color: #fde68a; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+  #yop { position: fixed; left: 8px; top: 8px; z-index: 3; padding: 4px 10px; font-size: 12px; opacity: .6; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="yop" hidden>sozlamalar</button>
+<div id="panel">
+  <h1>VR ko‘zoynak sinovi (Shinecon SC-G12 va h.k.)</h1>
+  <p>Telefonni landshaftga burang, «Boshlash» ni bosing va qutiga soling. Har ko‘zda doira (linza ko‘radigan maydon), markaz nishoni va
+    yaqin turgan «obyekt» chiziladi. Rasm BITTA bo‘lib qo‘shilsa — o‘sha rejim to‘g‘ri. Ekranga tegsangiz — bu sahifa qaytadi.</p>
+  <ul>
+    <li><b>A</b> — hozirgi sayt: rasm markazi yarim ekran markazida, stereo 100%.</li>
+    <li><b>B</b> — A + stereo 0% (ikkala ko‘zga bir xil rasm).</li>
+    <li><b>C</b> — B + rasm markazi linza o‘qida (IPD va ekran o‘lchami bo‘yicha).</li>
+    <li><b>D</b> — tavsiya: linza o‘qi + avtomatik stereo (≈1.5%) + linza buzilishi tuzatilgan + qora fon.</li>
+  </ul>
+  <div class="qator" id="rejimlar"></div>
+  <div class="qator">
+    <label>Ekran diagonali <select id="diag"></select></label>
+    <label>IPD <input id="ipd" type="range" min="58.5" max="70.5" step="0.5"> <b id="ipdQ"></b> mm</label>
+  </div>
+  <div class="qator"><button id="bosh">Boshlash</button></div>
+  <p>Asosiy ilovada (laboratoriya VR) xuddi shu to‘rt rejim:</p>
+  <ul id="havolalar"></ul>
+  <p>Geometriya: <code>/laboratoriya/engine/vr-geometriya.js</code> — asosiy ilova bilan BIR XIL modul (f, R, k2/k1, markaz formulasi).
+    Qiymatlar taxminiy: <code>?vr_f=</code>, <code>?vr_r=</code>, <code>?vr_k1=</code> bilan o‘zgartiring.</p>
+  <p id="hisob"></p>
+</div>
+<script type="module">
+import { LINZA, DIAGONALLAR, DIAG_STANDART, diagonalTop, ekranMm, ndcShift, sAuto, disparitetMm, disparitetFoiz, gBuzilish, buzilishTeskari, vrParametrlar } from '/laboratoriya/engine/vr-geometriya.js';
+
+const REJIM = {
+  A: 'vr_center=half&vr_stereo=1&vr_k1=0&vr_mask=0&vr_dark=0',
+  B: 'vr_center=half&vr_stereo=0&vr_k1=0&vr_mask=0&vr_dark=0',
+  C: 'vr_center=lens&vr_stereo=0&vr_k1=0&vr_mask=0&vr_dark=0',
+  D: 'vr_center=lens&vr_stereo=auto&vr_k1=0.34&vr_mask=1&vr_dark=1',
+};
+const $ = (id) => document.getElementById(id);
+const oqi = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const yoz = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) { /* yopiq */ } };
+let rejim = 'D';
+let diag = parseFloat(oqi('vr.diag')) || diagonalTop(screen.width, screen.height, devicePixelRatio || 1) || DIAG_STANDART;
+let ipd = parseFloat(oqi('vr.ipd')) || 64.5;
+const qo = new URLSearchParams(location.search); // ?vr_f= ?vr_r= ?vr_k1= (asosiy ilova bilan bir xil)
+
+for (const k of Object.keys(REJIM)) {
+  const b = document.createElement('button'); b.textContent = k; b.onclick = () => { rejim = k; chizTugma(); hisob(); };
+  b.dataset.k = k; $('rejimlar').appendChild(b);
+  const li = document.createElement('li');
+  const url = `/laboratoriya/yoritish-01?rejim=vr&${REJIM[k]}`;
+  li.innerHTML = `<b>${k}</b>: <a href="${url}">${url.replace(/&/g, '&amp;')}</a>`;
+  $('havolalar').appendChild(li);
+}
+const chizTugma = () => document.querySelectorAll('#rejimlar button').forEach((b) => b.classList.toggle('on', b.dataset.k === rejim));
+for (const x of DIAGONALLAR) { const o = document.createElement('option'); o.value = x.d; o.textContent = `${x.nom} — ${x.d}″`; $('diag').appendChild(o); }
+$('diag').value = String(diag);
+$('diag').onchange = () => { diag = +$('diag').value; yoz('vr.diag', diag); hisob(); };
+$('ipd').value = ipd; $('ipdQ').textContent = ipd;
+$('ipd').oninput = () => { ipd = +$('ipd').value; $('ipdQ').textContent = ipd; yoz('vr.ipd', ipd); hisob(); };
+chizTugma();
+
+function param() {
+  const p = vrParametrlar(`?${REJIM[rejim]}&${qo.toString()}`); // sinov rejimi + ?vr_f/r/k1 qo‘lda
+  const e = ekranMm(diag, screen.width, screen.height);
+  const Z = 1.0; // «yaqin obyekt» masofasi (m)
+  const s = p.stereo === 'auto' ? sAuto(e.Wmm, Z, p.f, ipd / 1000) : p.stereo;
+  return { p, e, s, Z, ndc: p.center === 'lens' ? ndcShift(e.Wmm, ipd) : { chap: 0, ong: 0 } };
+}
+function hisob() {
+  const { p, e, s, Z, ndc } = param();
+  const d = disparitetMm(p.f, s, ipd / 1000, Z);
+  $('hisob').textContent = `Wmm ${e.Wmm.toFixed(1)} · ndcShift ${ndc.chap.toFixed(3)} · stereo ${(s * 100).toFixed(0)}% · disparitet (Z = ${Z} m) ${d.toFixed(2)} mm = ${disparitetFoiz(d, e.Wmm).toFixed(2)}% · f ${p.f} R ${p.r} k1 ${p.k1}`;
+}
+hisob();
+
+const cv = $('c'), ctx = cv.getContext('2d');
+function chiz() {
+  const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const { p, e, s, Z, ndc } = param();
+  const ppm = e.L / e.Wmm, hw = Math.floor(W / 2), cy = H / 2, k2 = LINZA.k2k1 * p.k1;
+  ctx.fillStyle = p.dark ? '#000' : '#e8e6e1'; ctx.fillRect(0, 0, W, H);
+  const dispPx = disparitetMm(p.f, s, ipd / 1000, Z) * ppm; // yaqin obyekt: crossed (chap ko‘zda o‘ngga, o‘ngda chapga)
+  [0, 1].forEach((i) => {
+    const x0 = i ? W - hw : 0, n = i ? ndc.ong : ndc.chap, ox = x0 + (hw / 2) * (1 + n);
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, hw, H); ctx.clip();
+    // undistorted mm → ekran px (linza o‘qidan), buzilish teskari tuzatiladi
+    const ek = (ux, uy) => { const u = Math.hypot(ux, uy); const d = u ? buzilishTeskari(u, p.f, p.k1, k2) : 0; const k = u ? d / u : 1; return [ox + ux * k * ppm, cy - uy * k * ppm]; };
+    ctx.fillStyle = p.dark ? '#0b0b10' : '#f4f2ee';
+    if (p.mask) { ctx.beginPath(); ctx.arc(ox, cy, p.r * ppm, 0, 7); ctx.fill(); ctx.clip(); } else ctx.fillRect(x0, 0, hw, H); // maska: hammasi linza doirasi ichida
+    // to‘r (har 5 mm) — buzilish bilan
+    ctx.strokeStyle = p.dark ? '#3b82f655' : '#2563eb55'; ctx.lineWidth = 1;
+    for (let a = -30; a <= 30; a += 5) for (const dir of [0, 1]) {
+      ctx.beginPath();
+      for (let b = -30; b <= 30; b += 1) { const [x, y] = dir ? ek(a, b) : ek(b, a); b === -30 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+    // uzoq fon belgisi (cheksizlik — nol disparitet): markaz halqalari
+    ctx.strokeStyle = p.dark ? '#e5e5e5' : '#111'; ctx.lineWidth = 2;
+    for (const r of [2, 6, 12]) { ctx.beginPath(); ctx.arc(ox, cy, r * ppm, 0, 7); ctx.stroke(); }
+    // yaqin obyekt (Z = 1 m): kvadrat, crossed disparitet
+    const sx = (i ? -1 : 1) * dispPx / 2;
+    ctx.fillStyle = '#f97316'; ctx.fillRect(ox + sx - 3 * ppm, cy - 10 * ppm, 6 * ppm, 4 * ppm);
+    ctx.fillStyle = p.dark ? '#fff' : '#000'; ctx.font = `${Math.round(2.4 * ppm)}px system-ui`; ctx.textAlign = 'center';
+    ctx.fillText(`${rejim} · ENERGYVIBE`, ox + sx, cy + 9 * ppm);
+    ctx.restore();
+  });
+  ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(W / 2 - 0.5, 0, 1, H); // o‘rta chiziq (markazlash uchun)
+}
+$('bosh').onclick = async () => {
+  $('panel').hidden = true; $('yop').hidden = false;
+  try { await document.documentElement.requestFullscreen?.(); } catch (e) { /* iPhone: yo‘q */ }
+  chiz();
+};
+$('yop').onclick = () => { $('panel').hidden = false; $('yop').hidden = true; };
+cv.addEventListener('click', () => { $('panel').hidden = false; $('yop').hidden = true; });
+addEventListener('resize', () => { if ($('panel').hidden) chiz(); });
+</script>
+</body>
+</html>

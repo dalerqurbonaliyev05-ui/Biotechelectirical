@@ -23,6 +23,11 @@ Statik sayt (HTML/CSS/JS, bundler yo‘q), Vercel'da joylashgan. Bosh sahifa: `i
 - Render sifati (`engine/sifat.js`, `engine/render-sozlama.js`): barcha darajalarda MSAA, pixelRatio moslashuvchan (1–2,
   kadr vaqtiga qarab), soya statik (bir marta chiziladi). Postprocessing (FXAA/SMAA/composer) qo‘shilmaydi — iPhone 7 uchun qimmat.
   `?quality=` / `?pr=` qo‘lda berilsa moslashuv o‘chadi; `?exp=` — exposure A/B; `?vrfov=` — VR FOV (standart 75).
+- VR stereo geometriyasi (Shinecon SC-G12 kabi ko‘zoynak): `engine/vr-geometriya.js` (sof, f/R/k1 konstantalari BITTA joyda;
+  `/vr-test.html` sinov sahifasi ham shu modulni ishlatadi), `engine/vr-linza.js` (linza o‘qidagi principal point, parallel
+  ko‘z kameralari, buzilish RT pass'i). Standart: `?vr_center=lens&vr_stereo=auto&vr_k1=0.34&vr_mask=1&vr_dark=1`.
+  Eski xulq: `?vr_center=half&vr_stereo=1&vr_k1=0&vr_mask=0&vr_dark=0`. Boshqa: `vr_f`, `vr_r`, `vr_ca`, `vr_fps=0`.
+  Sozlamalar localStorage: `vr.diag`, `vr.ipd`, `vr.stereo`. Brauzer sinovi: `NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-stereo.e2e.cjs`.
 - PWA faqat `/laboratoriya/` uchun: `laboratoriya/manifest.webmanifest`, ikonkalar `laboratoriya/ikonka/` (sayt logotipidan). Service worker yo‘q.
 
 ### QAT’IY QOIDA: yangi sxema faqat egasining aniq buyrug‘i bilan
