@@ -35,7 +35,7 @@ function sxemaId() {
 const vaqtMatn = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const darajaHtml = (n) => `<span class="daraja" title="${esc(t('karta.daraja', { n }))}" aria-label="${esc(t('karta.daraja', { n }))}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 
-let lab, v2d, v3d = null, v3dYuklanmoqda = null, rejim = '2d', vr = null;
+let lab, v2d, v3d = null, v3dYuklanmoqda = null, rejim = '2d', vr = null, uchModul = null;
 let oxirgiTekshiruv = null;
 
 function holatXabari(matn, daraja = 'info') {
@@ -119,13 +119,31 @@ function matnlarniYangila() {
   natijalarniChiz();
 }
 
+// <dialog>.showModal — Safari 15.4+. Yo‘q bo‘lsa (iOS 15.0–15.3): oddiy ochiq blok, tugmalar qo‘lda yopadi.
+function dialogOch(d) {
+  if (typeof d.showModal === 'function') { d.showModal(); return; }
+  d.setAttribute('open', '');
+  d.classList.add('dlg-zaxira');
+  if (d.dataset.zaxira) return;
+  d.dataset.zaxira = '1';
+  d.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || !d.contains(b)) return;
+    e.preventDefault(); // form method="dialog" eski brauzerda sahifani yuborib yubormasin
+    d.returnValue = b.value || '';
+    d.removeAttribute('open');
+    d.classList.remove('dlg-zaxira');
+    d.dispatchEvent(new Event('close'));
+  });
+}
+
 function sora(matn) {
   const d = $('dlg-tasdiq');
   $('tasdiq-matn').textContent = matn;
   return new Promise((res) => {
     d.addEventListener('close', () => res(d.returnValue === 'ha'), { once: true });
     d.returnValue = '';
-    d.showModal();
+    dialogOch(d);
   });
 }
 
@@ -134,7 +152,7 @@ function natijaniKorsat(n) {
   const qator = (k, v) => `<div><span>${esc(t(k))}</span><span>${esc(v)}</span></div>`;
   $('n-jadval').innerHTML = qator('natija.vaqt', vaqtMatn(n.vaqt)) + qator('natija.xatolar', `${n.xatolar} (−${n.xatolar * JARIMA.xato})`) +
     qator('natija.maslahat', `${n.maslahat} (−${n.maslahat * JARIMA.maslahat})`) + (n.javob ? qator('natija.javob', `−${JARIMA.javob}`) : '');
-  $('dlg-natija').showModal();
+  dialogOch($('dlg-natija'));
 }
 
 async function rejimniOrnat(r) {
@@ -154,7 +172,7 @@ async function rejimniOrnat(r) {
     v3d?.korinsin(true);
   } else v3d?.korinsin(false);
   if (r === 'vr' && v3d) {
-    if (!vr) { try { const m = await import('./engine/vr.js'); vr = new m.VRRejim(v3d); window.__vr = vr; } catch (e) { console.error(e); } }
+    if (!vr) { try { const m = uchModul || await import('./engine/uch.min.js'); vr = new m.VRRejim(v3d); window.__vr = vr; } catch (e) { console.error(e); window.__xatoYoz?.(`VR xato: ${e && e.message}`); } }
     vr?.korsat(true);
   } else vr?.korsat(false);
 }
@@ -163,14 +181,24 @@ function uchOlchamYukla() {
   if (v3dYuklanmoqda) return v3dYuklanmoqda;
   const root = $('stage-3d');
   root.innerHTML = `<div class="stage-xabar" data-i18n="3d.yuklanmoqda">${esc(t('3d.yuklanmoqda'))}</div>`;
-  v3dYuklanmoqda = import('./engine/view3d.js').then((m) => {
-    if (!m.webglBormi()) throw new Error('webgl');
+  // 3D va VR — bitta yig‘ilgan fayl (three.js bilan; importmap kerak emas). Manba: engine/uch-kirish.js
+  let bosqich = 'modul';
+  v3dYuklanmoqda = import('./engine/uch.min.js').then((m) => {
+    uchModul = m;
+    if (m.MOSLIK?.length) window.__xatoYoz?.(`moslik polyfill: ${m.MOSLIK.join(', ')}`);
+    bosqich = 'webgl';
+    if (!m.webglBormi()) throw new Error('WebGL konteksti yaratilmadi (webgl/webgl2)');
+    bosqich = 'ishga';
     v3d = new m.View3D(root, lab);
     window.__v3d = v3d; // sinovlar uchun
     v3d.korinsin(rejim === '3d' || rejim === 'vr');
+    window.__xatoYoz?.(`3D tayyor (sifat: ${v3d.sifat?.nom}, ${v3d.sifat?.sabab})`);
   }).catch((e) => {
     console.error(e);
-    root.innerHTML = `<div class="stage-xabar" data-i18n="3d.xato">${esc(t('3d.xato'))}</div>`;
+    // Xato turi: modul yuklanmadi / sintaksis — WebGL yo‘q — 3D qurishda xato
+    const kalit = bosqich === 'webgl' ? '3d.webgl_yoq' : bosqich === 'ishga' ? '3d.ishga_tushmadi' : '3d.modul_xato';
+    root.innerHTML = `<div class="stage-xabar" data-i18n="${kalit}">${esc(t(kalit))}</div>`;
+    window.__xatoYoz?.(`3D xato [${bosqich}]: ${e && e.message}\n${String((e && e.stack) || '').split('\n').slice(0, 4).join('\n')}`);
   });
   return v3dYuklanmoqda;
 }

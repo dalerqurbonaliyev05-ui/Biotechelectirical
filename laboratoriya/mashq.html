@@ -11,7 +11,33 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/laboratoriya/lab.css">
-<script type="importmap">{"imports": {"three": "/laboratoriya/vendor/three/three.module.min.js", "three/addons/": "/laboratoriya/vendor/three/addons/"}}</script>
+<script>
+/* ?debug=1 yoki 2 — xatolar jurnali ekranda (iPhone'da konsol yo‘q). Oddiy ES5 skript: modul yuklanmasa ham ishlaydi.
+   3D/VR kodi engine/uch.min.js da yig‘ilgan (three.js ichida) — importmap kerak emas (iOS 15 Safari uni qo‘llamaydi). */
+(function () {
+  if (!/[?&]debug=[12]/.test(location.search)) return;
+  var navbat = [], panel = null;
+  function chiz(s) { var p = document.createElement('div'); p.textContent = s; panel.appendChild(p); panel.scrollTop = panel.scrollHeight; }
+  function yoz(m) { var s = '[' + new Date().toISOString().slice(11, 19) + '] ' + m; if (panel) chiz(s); else navbat.push(s); }
+  function stek(x) { return x && x.stack ? '\n' + String(x.stack).split('\n').slice(0, 3).join('\n') : ''; }
+  window.__xatoYoz = yoz;
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t !== window && (t.src || t.href)) { yoz('resurs yuklanmadi: ' + (t.src || t.href)); return; }
+    yoz('error: ' + (e.message || e.type) + (e.filename ? ' @ ' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ':' + e.colno : '') + stek(e.error));
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; yoz('unhandledrejection: ' + (r && r.message ? r.message : String(r)) + stek(r)); });
+  document.addEventListener('DOMContentLoaded', function () {
+    panel = document.createElement('div'); panel.id = 'xato-jurnal'; document.body.appendChild(panel);
+    var gl = false, gl2 = false; try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl = gl2 || !!c.getContext('webgl'); } catch (x) {}
+    chiz('UA: ' + navigator.userAgent);
+    chiz('importmap: ' + (HTMLScriptElement.supports ? HTMLScriptElement.supports('importmap') : 'yo‘q (eski brauzer)') + ' | WebGL: ' + gl + ' | WebGL2: ' + gl2 +
+      ' | roundRect: ' + !!(window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype.roundRect) + ' | Array.at: ' + !!Array.prototype.at +
+      ' | dialog: ' + (typeof HTMLDialogElement === 'function') + ' | ekran: ' + screen.width + '×' + screen.height + '@' + window.devicePixelRatio);
+    for (var i = 0; i < navbat.length; i++) chiz(navbat[i]);
+  });
+})();
+</script>
 </head>
 <body class="app oq">
 <a class="skip-link" href="#ws">↓</a>

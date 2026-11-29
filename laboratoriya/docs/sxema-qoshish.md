@@ -234,3 +234,17 @@ Qo‘lda sozlangan xona kerak bo‘lsa — `sahna3d` va elementlarga `pozitsiya3
 - Ball: 100 dan boshlanadi; har bir maslahat −10, to‘g‘ri javobni ko‘rish −50, har bir xato tekshiruv −5.
 - Natija `localStorage` da `energyvibe-lab-natijalar` kalitida saqlanadi → katalogda «Bajarildi ✓».
 - Talabaning chala ishi `energyvibe-lab-qoralama-<id>` da saqlanadi (sahifa yangilansa yo‘qolmaydi).
+
+## 3D/VR kodini o‘zgartirish (yig‘ish)
+
+Brauzer 3D va VR kodini manbadan emas, yig‘ilgan fayldan yuklaydi: `engine/uch.min.js` (three.js ichida, importmap'siz —
+iOS 15 Safari/Chrome importmap'ni qo‘llamaydi). `engine/view3d.js`, `view3d-avto.js`, `vr.js`, `vr-matematika.js`, `sifat.js`,
+`birlash.js`, `moslik.js` yoki `vendor/three/` o‘zgarsa — qayta yig‘ing va natijani commit qiling:
+
+```
+cd laboratoriya/tools && npm ci && npm run yig
+```
+
+`tests/laboratoriya/yigish.test.mjs` yig‘ilgan fayl manbaga nisbatan eskirgan bo‘lsa xato beradi. Sxema JSON va element
+fayllari (`elements/*`) o‘zgarishi uchun qayta yig‘ish shart emas — ular yig‘ilmaydi, sahifa bilan umumiy modul bo‘lib qoladi.
+

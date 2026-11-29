@@ -11,8 +11,13 @@ Statik sayt (HTML/CSS/JS, bundler yo‘q), Vercel'da joylashgan. Bosh sahifa: `i
 - Kod: `laboratoriya/` papkasi. Dvigatel `laboratoriya/engine/`, sxemalar `laboratoriya/schemes/*.json`,
   qo‘llanma `laboratoriya/docs/sxema-qoshish.md`.
 - Har bir sxema = bitta JSON fayl + `schemes/royxat.json` dagi id. Sxema uchun alohida sahifa kodi yozilmaydi.
-- three.js loyiha ichida: `laboratoriya/vendor/three/` (0.160.0), importmap orqali ulanadi.
-- Sinovlar: `node --test tests/laboratoriya/*.test.mjs`.
+- three.js loyiha ichida: `laboratoriya/vendor/three/` (0.160.0). **importmap ishlatilmaydi** (iOS 15 Safari/Chrome uni qo‘llamaydi):
+  3D/VR kodi (`engine/uch-kirish.js` → `view3d.js`, `vr.js` va ularning importlari) three bilan birga esbuild orqali
+  `engine/uch.min.js` ga yig‘iladi (target safari14.1). Sayt build'siz deploy qilinadi — yig‘ilgan fayl commit qilinadi.
+  **3D/VR kodini o‘zgartirsangiz:** `cd laboratoriya/tools && npm ci && npm run yig` va natijani commit qiling
+  (`tests/laboratoriya/yigish.test.mjs` yig‘ilgan fayl eskirmaganini tekshiradi). `i18n.js`, `ranglar.js`, `elements/*` yig‘ilmaydi.
+- Sinovlar: `node --test tests/laboratoriya/*.test.mjs`. Brauzer sinovi (iOS 15 simulyatsiyasi, Playwright):
+  `NODE_PATH=$(npm root -g) node tests/laboratoriya/ios15.e2e.cjs`.
 
 ### QAT’IY QOIDA: yangi sxema faqat egasining aniq buyrug‘i bilan
 
