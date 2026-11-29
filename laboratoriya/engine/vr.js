@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { t, tx } from './i18n.js';
 import { Dwell, DWELL, dwellQirq, burchakFarqi, yoyBurchaklari } from './nazar.js';
 import { EkranUygoq } from './uygoq.js';
+import { stereoViewportlar, soyaBirMarta } from './render-sozlama.js';
 import { iosmi, joriyKorinish, yoriqnomaTuri, korinadiganMaydon, menyuTorlimi, menyuHolati, MENYU_HISTEREZIS } from './vr-ekran.js';
 import { qurilmaKvaternioni, yonalishBurchagi, markazlashBurchagi, sensorMalumotimi, IPD, ipdQirq } from './vr-matematika.js';
 
@@ -47,7 +48,9 @@ export class VRRejim {
     this.lab = v3d.lab;
     this.faol = false;
     this.stereo = new THREE.StereoCamera();
-    this.fov = parseFloat(new URLSearchParams(location.search).get('vrfov')) || 80;
+    // Vertikal FOV: 75° — iPhone 7 da har ko‘z 750 fizik px → 10 px/° (80° da 9.4). Shinecon linzasi kattalashtiradi, 70° dan
+    // kichigida masshtab «yaqinlashgan» his etiladi. ?vrfov= bilan (va ?debug=1 dagi tugmalar) 65/70/75/80 sinab ko‘rish mumkin.
+    this.fov = parseFloat(new URLSearchParams(location.search).get('vrfov')) || 75;
     let saqlangan = null;
     try { saqlangan = localStorage.getItem(IPD_KEY); } catch (e) { /* xotira yopiq — boshlang‘ich qiymat */ }
     this.ipdMm = saqlangan == null ? IPD.boshlangich : ipdQirq(saqlangan); // eski 55–75 qiymatlar ham oraliqqa qirqiladi
@@ -96,6 +99,24 @@ export class VRRejim {
     this.qora = this.qatlam.querySelector('.vr-qora');
     this.xabarlar = this.qatlam.querySelectorAll('.vr-xabar');
     this.qatlam.querySelector('.vr-chiq').addEventListener('click', (e) => { e.stopPropagation(); this.chiq(); });
+    if (this.v.sifat.debug) {
+      // ?debug=1: FOV tez almashtirgichi (A/B; standart 75)
+      const fb = document.createElement('div');
+      fb.className = 'vr-fov-tugmalar';
+      fb.innerHTML = [65, 70, 75, 80].map((f) => `<button type="button" data-fov="${f}">${f}°</button>`).join('');
+      fb.addEventListener('pointerdown', (e) => e.stopPropagation());
+      fb.addEventListener('pointerup', (e) => e.stopPropagation());
+      fb.addEventListener('click', (e) => {
+        const f = +e.target.dataset?.fov;
+        if (!f) return;
+        e.stopPropagation();
+        this.fov = f;
+        if (this.faol) { this.v.camera.fov = f; this.v.camera.updateProjectionMatrix(); }
+        fb.querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.fov === f));
+      });
+      this.qatlam.appendChild(fb);
+      fb.querySelector(`[data-fov="${this.fov}"]`)?.classList.add('on');
+    }
     this.matnlar();
     this.ochir = this.lab.on((tur, d) => { if (tur === 'xabar' && this.faol) this.xabar(d.matn); });
     this.qatlamHodisalari();
@@ -434,6 +455,13 @@ export class VRRejim {
 
   belgilarniTozala() { this.kozlar.forEach((k) => { k.textContent = ''; }); }
 
+  /** Nazar uchun raycast ~20 Hz (har kadr emas): bosh harakati sekin, dwell 1.2 s — 50 ms kechikish sezilmaydi. */
+  sahnaMaqsadiKesh() {
+    const t = performance.now();
+    if (!this._smK || t - this._smK.t > 50) this._smK = { t, u: this.sahnaMaqsadi() };
+    return this._smK.u;
+  }
+
   /** Markaziy nur ostidagi narsa; klemma kichik bo‘lgani uchun nishon atrofida yopishish ham bor. */
   sahnaMaqsadi() {
     const u = this.v.tanlaNdc(0, 0);
@@ -496,7 +524,7 @@ export class VRRejim {
       else if (this.joyKutish) j = null;
       if (j) maqsad = { kalit: `joy:${j.id}`, tur: 'joy', j };
       else {
-        u = this.sahnaMaqsadi();
+        u = this.sahnaMaqsadiKesh();
         const k = this.bosKaliti(u);
         if (k) maqsad = { kalit: k, tur: 'sahna', u };
       }
@@ -540,7 +568,7 @@ export class VRRejim {
   /** Belgilangan ko‘rinishga o‘tish: qisqa qorayish (~200 ms), uzluksiz harakatsiz — bosh aylanmasligi uchun. */
   joygaOt(id) {
     if (this.otish) return;
-    const n = this.v.fokusNuqta(id);
+    const n = this.v.fokusNuqta(id, { vr: true, fov: this.fov, aspect: this.v.camera.aspect });
     this.otish = true;
     this.qora.classList.add('on');
     setTimeout(() => {
@@ -654,14 +682,16 @@ export class VRRejim {
     cam.updateMatrixWorld();
     this.stereo.eyeSep = this.ipdMm / 1000;
     this.stereo.update(cam);
-    const s = r.getSize(this._v2);
-    const w = Math.floor(s.x / 2), h = s.y;
-    r.setScissorTest(true);
-    r.setScissor(0, 0, w, h); r.setViewport(0, 0, w, h);
-    r.render(sah, this.stereo.cameraL);
+    const s = r.getSize(this._v2); // CSS px; setViewport/setScissor ularni joriy pixelRatio ga o‘zi ko‘paytiradi
     // Ikki yarim ekran ekran o‘rtasiga nisbatan simmetrik: kenglik toq bo‘lsa, o‘rtadagi 1 px ustun bo‘sh qoladi (markaz chizig‘i ostida)
-    r.setScissor(s.x - w, 0, w, h); r.setViewport(s.x - w, 0, w, h);
+    const vp = stereoViewportlar(s.x, s.y);
+    const tikla = soyaBirMarta(r.shadowMap); // soya xaritasi faqat chap ko‘zda (bir marta) chiziladi, o‘ng ko‘z qayta ishlatadi
+    r.setScissorTest(true);
+    r.setScissor(...vp.chap); r.setViewport(...vp.chap);
+    r.render(sah, this.stereo.cameraL);
+    r.setScissor(...vp.ong); r.setViewport(...vp.ong);
     r.render(sah, this.stereo.cameraR);
+    tikla();
     r.setScissorTest(false);
     r.setViewport(0, 0, s.x, s.y);
     this.belgilarJoyla(); // DOM belgilar (render chaqiruvlari o‘zgarmaydi)

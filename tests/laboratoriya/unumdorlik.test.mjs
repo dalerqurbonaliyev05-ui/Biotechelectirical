@@ -25,9 +25,14 @@ test('sifat: yuqori daraja avvalgi (o‘zgarmagan) sozlamalar bilan mos', () => 
   assert.equal(y.birlash, false);
 });
 
-test('sifat: past darajada dinamik soya ham, lampa kub soyasi ham yo‘q', () => {
+test('sifat: past darajada soya faqat statik (bir marta chiziladi), bitta soyali nur, PCF; lampa kub soyasi yo‘q', () => {
+  // feat/vr-tiniqlik: avval past da soya umuman yo‘q edi — VR «yassi» ko‘rinardi. Endi statik xarita: har kadr chizilmaydi.
   const p = sifatAniqla('?quality=past');
-  assert.equal(p.soya, false);
+  assert.equal(p.soya, true);
+  assert.equal(p.soyaStatik, true);
+  assert.equal(p.soyaXarita, 1024);
+  assert.equal(p.soyaTur, 'pcf');
+  assert.equal(p.soyaNurlar, 1);
   assert.equal(p.lampaSoya, false);
   assert.equal(p.glow, true);
   assert.equal(p.birlash, true);

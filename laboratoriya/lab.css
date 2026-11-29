@@ -510,3 +510,7 @@ body.embed #dlg-natija a[href="/laboratoriya/simulyator/"] { display: none; }
   body.app { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
   body.app.vr-faol { padding: 0; }
 }
+/* ?debug=1: VR FOV almashtirgichi */
+.vr-fov-tugmalar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 4px; z-index: 4; }
+.vr-fov-tugmalar button { font: 600 11px var(--mono); padding: 4px 7px; border: 1px solid #fff6; background: #000b; color: #fff; border-radius: 6px; }
+.vr-fov-tugmalar button.on { background: #c2410c; }

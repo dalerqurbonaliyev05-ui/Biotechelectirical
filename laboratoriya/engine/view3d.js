@@ -7,6 +7,7 @@ import { RANGLAR } from './ranglar.js';
 import { t } from './i18n.js';
 import { sifatAniqla } from './sifat.js';
 import { statikBirlashtir } from './birlash.js';
+import { MoslashuvchanPR, soyaQadam, yozuvTeksturasi, kanvasMasshtab, stansiyaMasofasi, stereoViewportlar } from './render-sozlama.js';
 
 import { avtoJoylash, avtoModel, joyTuri, yol2d } from './view3d-avto.js';
 
@@ -18,6 +19,9 @@ export function webglBormi() {
 }
 
 const FOKUS_NOMI = { avtomat_1p: '3d.shit', taqsimlash_qutisi: '3d.quti', kalit_1: '3d.kalit', lampa_patron: '3d.lampa' };
+// Yorug‘lik va ton (feat/vr-tiniqlik): avval exposure 1.2 + hemisphere 0.8 + oq albedo — kontrast yo‘qolib, «yuvilgan» oq.
+// /shit-montaji/ dan boshlab (exposure 0.95, asosiy nur + kuchsiz hemisphere) A/B skrinshot bilan tanlangan.
+export const YORUGLIK = { exposure: 0.9, hemi: 0.5, hemiYorug: 0.7, quyosh: 2.4, oldNur: 1.25, env: 0.55 };
 const RANG_MARKER = { bosh: 0xa3acb6, band: 0x2fa35a, tanlangan: 0xffb020, belgi: 0xe5484d, hover: 0x6d4aff };
 
 export class View3D {
@@ -58,12 +62,17 @@ export class View3D {
     this.soyaKerak = true; // statik soya xaritasini qayta chizish kerakmi (sifat: orta)
     this.sifat = sifatAniqla(); // unumdorlik darajasi (engine/sifat.js)
 
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: this.sifat.aa });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.sifat.pr));
+    // MSAA barcha darajalarda (antialias faqat renderer yaratilganda beriladi). Postprocessing yo‘q.
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: this.sifat.aa, powerPreference: 'high-performance' });
+    const dpr = window.devicePixelRatio || 1;
+    this.renderer.setPixelRatio(Math.min(dpr, this.sifat.pr));
+    // Moslashuvchan pixelRatio: kadr vaqti uzun bo‘lsa pasayadi, yetarli tez bo‘lsa oshadi (?quality= / ?pr= — o‘chiq)
+    this.moslash = this.sifat.adaptiv ? new MoslashuvchanPR({ boshlangich: Math.min(dpr, this.sifat.pr), min: Math.min(dpr, this.sifat.prMin), max: Math.min(dpr, this.sifat.prMax) }) : null;
+    this.maxAniso = this.renderer.capabilities.getMaxAnisotropy();
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.2;
+    this.renderer.toneMappingExposure = this.sifat.exp ?? YORUGLIK.exposure; // ?exp= — A/B
     this.renderer.shadowMap.enabled = this.sifat.soya;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = this.sifat.soyaTur === 'pcf' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     // Eski telefonda GPU xotirasi yetmasa brauzer WebGL kontekstini yo‘qotadi — oq/qora ekran o‘rniga xabar
     this.canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
@@ -77,7 +86,8 @@ export class View3D {
     });
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xdfe3e8);
-    this.camera = new THREE.PerspectiveCamera(48, 1, 0.02, 30);
+    // near/far xonaga moslab torroq: chuqurlik aniqligi (z-fighting, uzoq chiziqlarda titrash) yaxshilanadi
+    this.camera = new THREE.PerspectiveCamera(48, 1, 0.05, Math.max(8, Math.hypot(this.xona.kenglik, this.xona.balandlik, this.xona.chuqurlik) * 1.6));
     const kam = s3.kamera || { pozitsiya: [0.2, 1.55, 3.1], nishon: [-0.3, 1.7, 0.2] };
     this.camera.position.set(...kam.pozitsiya);
     this.controls = new OrbitControls(this.camera, this.canvas);
@@ -93,10 +103,12 @@ export class View3D {
     this.xonaQur();
     this.bezaklarQur();
     this.elementlarQur();
+    this.kontaktSoyalarQur();
     if (this.sifat.glow) this.glowQur();
     // Muhit yoritilishi: metall va plastik yuzalarda real aks
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(this.renderer), 0.04).texture;
+    this.scene.traverse((o) => { if (o.isMesh && o.material?.isMeshStandardMaterial && o.material.envMapIntensity > YORUGLIK.env) o.material.envMapIntensity = YORUGLIK.env; });
     pmrem.dispose();
     this.soyalarniSozla();
     this.scene.updateMatrixWorld(true);
@@ -108,6 +120,9 @@ export class View3D {
       this.modellar.get(el.id).obj.traverse((o) => { if (o.isMesh && !o.userData.tur && !o.material.isMeshBasicMaterial) bx.expandByObject(o); });
       this.qutiChegara.set(el.id, bx);
     }
+    // VR stansiya o‘lchamlari — birlashtirishdan OLDIN (keyin shit korpusi mesh'lari umumiy mesh'ga ko‘chadi)
+    this.stansiyaOlchamlar = new Map();
+    for (const id of [...this.modellar.keys(), '__shit']) this.stansiyaOlchamlar.set(id, this.stansiyaOlchamHisob(id));
     if (this.sifat.birlash) this.statikniBirlashtir();
     // Statik soya: harakatlanuvchi model (motor) bo‘lmasa, soya xaritasi faqat sahna o‘zgarganda qayta chiziladi
     if (this.sifat.soya && this.sifat.soyaStatik && ![...this.modellar.values()].some((m) => m.kadr)) this.renderer.shadowMap.autoUpdate = false;
@@ -137,7 +152,7 @@ export class View3D {
   // ---------- materiallar va yordamchilar ----------
   mat(hex, o = {}) {
     const key = `${hex}|${o.roughness ?? ''}|${o.metalness ?? ''}`;
-    if (!this.kesh.has(key)) this.kesh.set(key, new THREE.MeshStandardMaterial({ color: hex, roughness: o.roughness ?? 0.6, metalness: o.metalness ?? 0, envMapIntensity: 0.7 }));
+    if (!this.kesh.has(key)) this.kesh.set(key, new THREE.MeshStandardMaterial({ color: hex, roughness: o.roughness ?? 0.6, metalness: o.metalness ?? 0, envMapIntensity: YORUGLIK.env }));
     return this.kesh.get(key);
   }
 
@@ -163,7 +178,7 @@ export class View3D {
 
   yorliq(matn, o = {}) {
     const c = document.createElement('canvas');
-    const px = 64;
+    const px = 128; // 2× aniqlik (avval 64): VR stansiyasidan yozuv o‘qilsin
     const x = c.getContext('2d');
     x.font = `700 ${px * 0.62}px Manrope, system-ui, sans-serif`;
     const w = Math.ceil(x.measureText(matn).width + px * 0.5);
@@ -177,8 +192,7 @@ export class View3D {
     x.fillStyle = o.rang || '#1b1440';
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText(matn, w / 2, px * 0.54);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
+    const tex = yozuvTeksturasi(new THREE.CanvasTexture(c), THREE, this.maxAniso);
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
     const h = o.olcham || 0.03;
     s.scale.set((h * w) / px, h, 1);
@@ -227,14 +241,14 @@ export class View3D {
   }
 
   /** Kanvasga chizilgan tekstura (yozuv, belgi, shkala). */
-  tekstura(wPx, hPx, chiz) {
+  tekstura(wPx, hPx, chiz, masshtab = 1) {
+    // masshtab > 1: kanvas k× katta, chizish koordinatalari o‘zgarmaydi (ctx.scale) — yozuvlar tiniqroq
     const c = document.createElement('canvas');
-    c.width = wPx; c.height = hPx;
-    chiz(c.getContext('2d'), wPx, hPx);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    return tex;
+    c.width = Math.round(wPx * masshtab); c.height = Math.round(hPx * masshtab);
+    const x = c.getContext('2d');
+    if (masshtab !== 1) x.scale(c.width / wPx, c.height / hPx);
+    chiz(x, wPx, hPx);
+    return yozuvTeksturasi(new THREE.CanvasTexture(c), THREE, this.maxAniso);
   }
 
   ctx(el) {
@@ -247,7 +261,7 @@ export class View3D {
       vint: (r) => this.vint(r),
       shakl: (w, h, r) => this.shakl(w, h, r),
       ekstr: (sh, d, q, seg) => this.ekstr(sh, d, q, seg),
-      tekstura: (w, h, f) => this.tekstura(w, h, f),
+      tekstura: (w, h, f) => this.tekstura(w, h, f, kanvasMasshtab(w, h, 2, 1024)), // qurilma yozuvlari 2× (≤ 1024 px)
       yorliq: (m, o) => this.yorliq(m, o),
     };
   }
@@ -336,11 +350,11 @@ export class View3D {
     const { kenglik: W, balandlik: H, chuqurlik: D } = this.xona;
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     // Materiallar
-    const shuvoq = this.shuvoqTekstura('#f1ece3');
+    const shuvoq = this.shuvoqTekstura('#ddd6ca'); // albedo ~0.85 (avval deyarli to‘liq oq #f1ece3)
     shuvoq.wrapS = shuvoq.wrapT = THREE.RepeatWrapping;
     shuvoq.repeat.set(1 / 1.4, 1 / 1.4); // UV metrlarda
     const devorMat = new THREE.MeshStandardMaterial({ map: shuvoq, roughness: 0.93, envMapIntensity: 0.35 });
-    const shiftTex = this.shuvoqTekstura('#f6f4ef');
+    const shiftTex = this.shuvoqTekstura('#f2f0eb');
     shiftTex.wrapS = shiftTex.wrapT = THREE.RepeatWrapping;
     shiftTex.repeat.set(1 / 1.6, 1 / 1.6);
     const shiftMat = new THREE.MeshStandardMaterial({ map: shiftTex, roughness: 0.95, envMapIntensity: 0.3 });
@@ -348,7 +362,7 @@ export class View3D {
     lam.wrapS = lam.wrapT = THREE.RepeatWrapping;
     lam.repeat.set(0.5, 0.5);
     const polMat = new THREE.MeshStandardMaterial({ map: lam, roughness: 0.48, envMapIntensity: 0.6 });
-    const oqBoyoq = new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.38, envMapIntensity: 0.6 });
+    const oqBoyoq = new THREE.MeshStandardMaterial({ color: 0xe9e6e0, roughness: 0.38, envMapIntensity: 0.6 });
 
     // Yuzalar: UV = metr (ShapeGeometry), shuning uchun teksturalar masshtabi bir xil
     const yuza = (w, h, mat, teshiklar = []) => {
@@ -387,7 +401,7 @@ export class View3D {
     otkos(qal, oyna.bal, 0.02, -W / 2 - qal / 2, oyna.y + oyna.bal / 2, oyna.z + oyna.en / 2 + 0.01);
     // Plastik rom: tashqi rom, o‘rtadagi impost, ikki tabaqa, shisha
     const rom = new THREE.Group();
-    const romMat = new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.32, envMapIntensity: 0.8 });
+    const romMat = new THREE.MeshStandardMaterial({ color: 0xeaeae8, roughness: 0.32, envMapIntensity: 0.8 });
     const brus = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), romMat); m.position.set(x, y, z); rom.add(m); };
     const t = 0.065;
     brus(0.07, t, oyna.en, 0, -oyna.bal / 2 + t / 2, 0);
@@ -432,7 +446,7 @@ export class View3D {
     this.scene.add(osmon);
     // Radiator (alyuminiy seksiyalar) deraza ostida
     const rad = new THREE.Group();
-    const radMat = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.3, metalness: 0.1, envMapIntensity: 0.8 });
+    const radMat = new THREE.MeshStandardMaterial({ color: 0xe6e6e3, roughness: 0.3, metalness: 0.1, envMapIntensity: 0.8 });
     for (let i = 0; i < 10; i++) {
       const sek = new THREE.Mesh(this.ekstr(this.shakl(0.075, 0.56, 0.02), 0.07, 0.006), radMat);
       sek.rotation.y = Math.PI / 2;
@@ -512,12 +526,12 @@ export class View3D {
     this.scene.add(eshik);
 
     // Yoritish: oyna orqali kunduzgi quyosh (soyali), muhit yoritilishi, yumshoq to‘ldiruvchi
-    this.hemi = new THREE.HemisphereLight(0xeef4ff, 0xe0d2bc, 0.8);
+    this.hemi = new THREE.HemisphereLight(0xeef4ff, 0xe2d6c2, YORUGLIK.hemi) // pastki rang — poldan qaytgan yorug‘lik (shiftni yoritadi);
     this.ambient = new THREE.AmbientLight(0xffffff, 0.0);
-    this.quyosh = new THREE.DirectionalLight(0xfff0d8, 3.2);
+    this.quyosh = new THREE.DirectionalLight(0xfff0d8, YORUGLIK.quyosh);
     this.quyosh.position.set(-W / 2 - 2.6, 3.1, oyna.z + 0.6);
     this.quyosh.target.position.set(0.2, 0.2, 1.6);
-    this.quyosh.castShadow = this.sifat.soya;
+    this.quyosh.castShadow = this.sifat.soya && this.sifat.soyaNurlar >= 2; // past: faqat bitta soyali nur (oldNur)
     const xarita = this.sifat.soyaXarita || (window.innerWidth < 700 ? 1024 : 2048); // yuqori: avvalgidek; orta: 1024
     this.quyosh.shadow.mapSize.set(xarita, xarita);
     const sc = this.quyosh.shadow.camera;
@@ -525,7 +539,7 @@ export class View3D {
     this.quyosh.shadow.bias = -0.0004;
     this.quyosh.shadow.normalBias = 0.02;
     this.quyosh.shadow.radius = 5;
-    this.oldNur = new THREE.DirectionalLight(0xfffaf2, 0.75); // xona ichidagi yoyilgan yorug‘lik (devorga yumshoq soya)
+    this.oldNur = new THREE.DirectionalLight(0xfffaf2, YORUGLIK.oldNur); // xona ichidagi yoyilgan yorug‘lik (devorga yumshoq soya)
     this.oldNur.position.set(1.4, 2.9, 3.6);
     this.oldNur.target.position.set(-0.3, 1.4, 0);
     this.oldNur.castShadow = this.sifat.soya;
@@ -545,8 +559,8 @@ export class View3D {
       if (b.tur !== 'shit_korpus') continue;
       const [w, h, d] = b.olcham;
       const g = new THREE.Group();
-      const boyoq = this.mat(0xf1f1ee, { roughness: 0.42, metalness: 0.15 });
-      const ichki = this.mat(0xe4e5e2, { roughness: 0.6, metalness: 0.1 });
+      const boyoq = this.mat(0xe4e4e0, { roughness: 0.42, metalness: 0.15 });
+      const ichki = this.mat(0xcfd0cc, { roughness: 0.6, metalness: 0.1 }); // ichki orqa devor qurilmalardan to‘qroq — kontrast
       const T = 0.008;
       const orqa = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, h - 0.004, 0.004), ichki);
       orqa.position.z = 0.002;
@@ -620,7 +634,57 @@ export class View3D {
       eshik.add(bm);
       g.position.set(...b.pozitsiya);
       this.scene.add(g);
+      g.userData.olcham = [w, h, d]; // VR stansiyasi: ochiq eshiksiz korpus o‘lchami
+      (this.bezakGuruhlar || (this.bezakGuruhlar = [])).push(g);
     }
+  }
+
+  /**
+   * Arzon kontakt soya (dinamik AO o‘rniga): devorga osilgan qurilma va shit ortida, shiftdagi lampa atrofida yumshoq qorong‘i dog‘.
+   * Hammasi BITTA mesh (bitta draw call, ikki ko‘zda — 2), shaffof, chuqurlikka yozmaydi, polygonOffset bilan devorga yopishmaydi.
+   */
+  kontaktSoyalarQur() {
+    const { balandlik: H } = this.xona;
+    const tex = this.tekstura(128, 128, (x, w, h) => {
+      const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.45, 'rgba(0,0,0,0.32)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    });
+    const P = [], U = [];
+    const quad = (a, b, c, d) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); U.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); };
+    const qutilar = [...this.modellar.values()].map((m) => m.obj).concat(this.bezakGuruhlar || []);
+    const bx = new THREE.Box3(), tmp = new THREE.Box3();
+    this.scene.updateMatrixWorld(true);
+    for (const obj of qutilar) {
+      bx.makeEmpty();
+      obj.traverse((o) => { if (o.isMesh && o.layers.mask === 1 && o.visible && !o.material.isMeshBasicMaterial) bx.union(tmp.setFromObject(o)); });
+      if (bx.isEmpty()) continue;
+      const c = bx.getCenter(new THREE.Vector3()), sz = bx.getSize(new THREE.Vector3());
+      if (bx.min.z < 0.06) {
+        // Orqa devorga osilgan: ortida, biroz pastga siljigan (yorug‘lik yuqoridan) dog‘
+        const w = sz.x * 1.25 + 0.05, h = sz.y * 1.25 + 0.05, z = 0.0015, cy = c.y - 0.012;
+        quad([c.x - w / 2, cy - h / 2, z], [c.x + w / 2, cy - h / 2, z], [c.x + w / 2, cy + h / 2, z], [c.x - w / 2, cy + h / 2, z]);
+      } else if (bx.max.y > H - 0.06) {
+        // Shiftga osilgan (lampa): shiftda dog‘
+        const r2 = Math.max(sz.x, sz.z) * 1.1 + 0.06, y = H - 0.0015;
+        quad([c.x - r2 / 2, y, c.z + r2 / 2], [c.x + r2 / 2, y, c.z + r2 / 2], [c.x + r2 / 2, y, c.z - r2 / 2], [c.x - r2 / 2, y, c.z - r2 / 2]);
+      } else if (bx.min.y < 0.06) {
+        const w = sz.x * 1.3 + 0.08, d = sz.z * 1.3 + 0.08, y = 0.0015;
+        quad([c.x - w / 2, y, c.z + d / 2], [c.x + w / 2, y, c.z + d / 2], [c.x + w / 2, y, c.z - d / 2], [c.x - w / 2, y, c.z - d / 2]);
+      }
+    }
+    if (!P.length) return;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(geo, mat);
+    m.userData.soyasiz = true;
+    m.renderOrder = 1;
+    m.frustumCulled = false;
+    m.name = 'kontakt-soyalar';
+    this.kontaktSoya = m;
+    this.scene.add(m);
   }
 
   elementlarQur() {
@@ -867,7 +931,7 @@ export class View3D {
       if (m.glow) m.glow.visible = yonadi;
     }
     this.soyaKerak = true;
-    this.hemi.intensity = yorug ? 1.0 : 0.8;
+    this.hemi.intensity = yorug ? YORUGLIK.hemiYorug : YORUGLIK.hemi;
     this.hemi.color.set(yorug ? 0xfff1dc : 0xeaf2ff);
     for (const m of this.modellar.values()) if (m.yorugl) m.yorugl.castShadow = this.sifat.lampaSoya && m.yorugl.intensity > 0;
     for (const [full, k] of this.kl) {
@@ -921,17 +985,21 @@ export class View3D {
   statikniBirlashtir() {
     this.scene.updateMatrixWorld(true);
     const istisno = new Set();
+    const rangIstisno = new Set(); // holatga qarab RANGI o‘zgaradigan mesh'lar — vertex color'ga pishirilmaydi
     // Holati o‘zgarganda ko‘chadigan/ko‘rinishi almashadigan mesh'lar (klavisha, dasta...) va aylanuvchi modellar birlashtirilmaydi
     for (const el of this.lab.els) {
       const m = this.modellar.get(el.id);
       const meshlar = [];
       m.obj.traverse((o) => { if (o.isMesh) meshlar.push(o); });
       if (m.kadr) { meshlar.forEach((o) => istisno.add(o)); continue; } // aylanuvchi/animatsiyali model
-      if (!m.yangila || m.amalTop) continue; // rasm-asosli (naqsh) modelda yuz tekstura bilan almashadi — yangila()ni bu yerda chaqirmaymiz
+      if (m.amalTop) { meshlar.forEach((o) => rangIstisno.add(o)); continue; } // rasm-asosli (naqsh) modelda yuz tekstura bilan almashadi — yangila()ni bu yerda chaqirmaymiz
+      if (!m.yangila) continue;
       const h0 = el.def.boshlangich(el.param) || {};
       // Faqat mantiqiy (true/false) holatni sinab ko‘ramiz; boshqa turdagi holat (satr, son) bo‘lsa — ishonch uchun butun model chetlanadi
       if (Object.values(h0).some((vv) => typeof vv !== 'boolean')) { meshlar.forEach((o) => istisno.add(o)); continue; }
       const surat = () => { m.obj.updateWorldMatrix(true, true); return meshlar.map((o) => `${o.matrixWorld.elements.join(',')}|${o.visible}|${o.material.id}|${o.geometry.id}`); };
+      const rangSurat = () => meshlar.map((o) => `${o.material.color?.getHex()}|${o.material.emissive?.getHex()}|${o.material.emissiveIntensity}|${o.material.opacity}`);
+      let bazaR = null;
       const holatlar = [h0];
       for (const [kk, vv] of Object.entries(h0)) holatlar.push({ ...h0, [kk]: !vv });
       holatlar.push(Object.fromEntries(Object.keys(h0).map((kk) => [kk, true])));
@@ -940,15 +1008,20 @@ export class View3D {
       try {
         for (const yon of [false, true]) for (const nat of natijalar) for (const h of holatlar) {
           m.yangila(h, { yonadi: yon, natija: nat });
-          const sr = surat();
-          if (!bazaS) bazaS = sr;
+          const sr = surat(), rr = rangSurat();
+          if (!bazaS) { bazaS = sr; bazaR = rr; }
           sr.forEach((x, i) => { if (x !== bazaS[i]) istisno.add(meshlar[i]); });
+          rr.forEach((x, i) => { if (x !== bazaR[i]) rangIstisno.add(meshlar[i]); });
         }
       } catch (e) { meshlar.forEach((o) => istisno.add(o)); }
     }
     const barchasi = [];
     this.scene.traverse((o) => { if (o.isMesh) barchasi.push(o); });
-    this.birlashStat = statikBirlashtir(THREE, barchasi, this.scene, istisno);
+    // Rangi o‘zgaradigan material boshqa mesh'larda ham ishlatilsa (umumiy kesh) — ular ham pishirilmaydi
+    const ozgaruvchiMat = new Set([...rangIstisno].map((o) => o.material));
+    for (const o of barchasi) if (ozgaruvchiMat.has(o.material)) rangIstisno.add(o);
+    // rangli: teksturasiz materiallar rangi vertex color'ga pishirilib birlashadi (draw call: VR da ikki ko‘z — ikki barobar)
+    this.birlashStat = statikBirlashtir(THREE, barchasi, this.scene, istisno, { rangli: true, rangIstisno });
   }
 
   /** Yongan lampa uchun yorug‘lik dog‘i (soyasiz sifat darajalarida kub soyasi o‘rniga). */
@@ -1019,7 +1092,7 @@ export class View3D {
     };
     const kolleksiya = (f) => { const r = []; sah.traverse((o) => { if (f(o)) r.push(o); }); return r; };
     const ko = (royxat, on) => royxat.forEach((o) => { if (on) { o._oldVis = o.visible; o.visible = false; } else o.visible = o._oldVis ?? true; });
-    for (const v of [0.5, 0.75, 1, 1.5, 2]) tugma(`pr ${v}`, () => rn.setPixelRatio(Math.min(dpr, v)), 'pr');
+    for (const v of [0.5, 0.75, 1, 1.5, 2]) tugma(`pr ${v}`, () => { this.moslash = null; rn.setPixelRatio(Math.min(dpr, v)); this.olcham(); }, 'pr');
     tugma('render OFF', (on) => { this.dbgRenderOff = on; });
     const shaffof = kolleksiya((o) => o.isSprite || (o.isMesh && o.material && o.material.transparent && o.layers.mask === 1));
     tugma('shaffof OFF', (on) => ko(shaffof, on));
@@ -1041,7 +1114,15 @@ export class View3D {
     const i = this.renderer.info.render;
     this.fps = Math.round((this.dbgN * 1000) / (now - this.dbgT));
     const js = (this.dbgJs / this.dbgN).toFixed(1); this.dbgJs = 0;
-    this.dbg.textContent = `FPS ${this.fps}  calls ${i.calls}  tri ${(i.triangles / 1000).toFixed(1)}k\n${this.sifat.nom} pr ${this.renderer.getPixelRatio()}${this.sifat.birlash ? ' merge' : ''} ${this.canvas.width}×${this.canvas.height}\njs ${js}ms/kadr, kadr ${(1000 / Math.max(1, this.fps)).toFixed(0)}ms\ndpr ${window.devicePixelRatio} ${window.innerWidth}×${window.innerHeight}\n${this.sifat.sabab}`;
+    const rn = this.renderer, mem = rn.info.memory, sm = rn.shadowMap, gl = rn.getContext();
+    const ortKadr = this.kadrMsN ? (this.kadrMsYig / this.kadrMsN).toFixed(1) : '–', engKadr = (this.kadrMsEng || 0).toFixed(0);
+    this.kadrMsYig = 0; this.kadrMsN = 0; this.kadrMsEng = 0;
+    const soyaXar = this.oldNur?.shadow?.mapSize.x || 0;
+    this.dbg.textContent = `FPS ${this.fps}  kadr ${ortKadr} ms (eng ${engKadr})  js ${js} ms\n`
+      + `calls ${i.calls}  tri ${(i.triangles / 1000).toFixed(1)}k  geo ${mem.geometries}  tex ${mem.textures}\n`
+      + `${this.sifat.nom} pr ${rn.getPixelRatio()}${this.moslash ? ` (moslash ${this.moslash.min}–${this.moslash.max})` : ' (qo‘lda)'}  buf ${gl.drawingBufferWidth}×${gl.drawingBufferHeight}\n`
+      + `MSAA ${gl.getContextAttributes().antialias ? gl.getParameter(gl.SAMPLES) + 'x' : 'yo‘q'}  ${rn.capabilities.isWebGL2 ? 'WebGL2' : 'WebGL1'}  soya ${sm.enabled ? `${soyaXar} ${sm.autoUpdate ? 'har kadr' : 'statik'}` : 'yo‘q'}${this.sifat.birlash ? '  merge' : ''}\n`
+      + `fov ${this.camera.fov} near ${this.camera.near} exp ${rn.toneMappingExposure}  dpr ${window.devicePixelRatio} ${window.innerWidth}×${window.innerHeight}\n${this.sifat.sabab}`;
     this.dbgT = now; this.dbgN = 0;
   }
 
@@ -1161,7 +1242,7 @@ export class View3D {
   }
 
   /** Oldindan belgilangan ko‘rinish: kamera joyi va qarash nuqtasi ('' — umumiy, '__shit' — avto shit, element id). */
-  fokusNuqta(elId) {
+  fokusNuqta(elId, o = {}) {
     let pos, nishon;
     if (!elId) { pos = this.umumiy.pos.clone(); nishon = this.umumiy.nishon.clone(); }
     else if (elId === '__shit') {
@@ -1182,7 +1263,43 @@ export class View3D {
       else if (this.avto?.joy.get(elId)?.tur === 'shift') { nishon.y -= 0.1; pos = nishon.clone().add(new THREE.Vector3(0.25, -0.6, 0.75)); }
       else { nishon.z += 0.04; pos = nishon.clone().add(new THREE.Vector3(0.1, 0.03, 0.48)); }
     }
+    // VR stansiyasi: yo‘nalish o‘sha, masofa — maqsad ko‘rish maydonining ~50% ini egallaydigan qilib (VR FOV mono 48° dan keng)
+    if (o.vr && elId) {
+      const h = this.stansiyaOlcham(elId);
+      if (h) {
+        const d = stansiyaMasofasi(h, o.fov || 75, o.aspect || 1, 0.5, 0.4, 1.2);
+        const yon = pos.clone().sub(nishon).normalize();
+        pos = nishon.clone().add(yon.multiplyScalar(d));
+        this.chegaralaV(pos);
+      }
+    }
     return { pos, nishon };
+  }
+
+  stansiyaOlcham(elId) { return this.stansiyaOlchamlar?.get(elId) ?? this.stansiyaOlchamHisob(elId); }
+
+  /** VR stansiyasi uchun maqsad o‘lchami (m): shitdagi qurilma — butun shit korpusi, boshqasi — o‘z modeli. */
+  stansiyaOlchamHisob(elId) {
+    const bx = new THREE.Box3(), tmp = new THREE.Box3();
+    const qosh = (obj) => obj.traverse((o) => { if (o.isMesh && o.layers.mask === 1 && o.visible && !o.material.isMeshBasicMaterial) bx.union(tmp.setFromObject(o)); });
+    const m = elId === '__shit' ? null : this.modellar.get(elId);
+    if (m) qosh(m.obj);
+    if (!bx.isEmpty()) {
+      const c = bx.getCenter(new THREE.Vector3());
+      const shit = (this.bezakGuruhlar || []).find((g) => new THREE.Box3().setFromObject(g).expandByScalar(0.01).containsPoint(c));
+      if (shit) return { h: shit.userData.olcham[1], w: shit.userData.olcham[0] };
+    } else if (elId === '__shit' && this.avto?.shit) return { h: this.avto.shit.olcham[1], w: this.avto.shit.olcham[0] };
+    if (bx.isEmpty()) return null;
+    const sz = bx.getSize(new THREE.Vector3());
+    return { h: sz.y, w: Math.max(sz.x, sz.z) };
+  }
+
+  chegaralaV(p) {
+    const { kenglik: W, balandlik: H, chuqurlik: D } = this.xona;
+    p.x = Math.min(W / 2 - 0.05, Math.max(-W / 2 + 0.05, p.x));
+    p.y = Math.min(H - 0.04, Math.max(0.12, p.y));
+    p.z = Math.min(D - 0.05, Math.max(0.09, p.z));
+    return p;
   }
 
   fokus(elId) {
@@ -1228,7 +1345,7 @@ export class View3D {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = (this.vr?.faol ? w / 2 : w) / h; // VR: har bir ko‘z — ekranning yarmi
+    this.camera.aspect = this.vr?.faol ? stereoViewportlar(w, h).aspect : w / h; // VR: har bir ko‘z — ekranning yarmi (vr.chiz bilan bir xil hisob)
     this.camera.updateProjectionMatrix();
   }
 
@@ -1237,6 +1354,18 @@ export class View3D {
     const dt = Math.min(0.05, this.soat.getDelta());
     const now = performance.now();
     const t0 = now;
+    // Kadr oralig‘i (requestAnimationFrame) — moslashuvchan pixelRatio va debug uchun
+    const kadrMs = this._oxirgiKadr ? now - this._oxirgiKadr : 0;
+    this._oxirgiKadr = now;
+    if (kadrMs > 0) { this.kadrMsYig = (this.kadrMsYig || 0) + kadrMs; this.kadrMsN = (this.kadrMsN || 0) + 1; this.kadrMsEng = Math.max(this.kadrMsEng || 0, kadrMs); }
+    if (this.moslash) {
+      const yangi = this.moslash.qadam(kadrMs, now);
+      if (yangi != null) {
+        this.renderer.setPixelRatio(yangi);
+        this.olcham(); // drawing buffer va (VR) stereo viewport'lar qayta hisoblanadi
+        window.__xatoYoz?.(`pixelRatio → ${yangi} (o‘rtacha kadr ${this.moslash.ortacha.toFixed(1)} ms)`);
+      }
+    }
     if (this.tween) {
       const tw = this.tween;
       const u = Math.min(1, (now - tw.t0) / tw.d);
@@ -1281,7 +1410,7 @@ export class View3D {
         this.uchqunlar.splice(i, 1);
       }
     }
-    if (this.soyaKerak && this.renderer.shadowMap.enabled && !this.renderer.shadowMap.autoUpdate) { this.renderer.shadowMap.needsUpdate = true; this.soyaKerak = false; }
+    this.soyaKerak = soyaQadam(this.renderer.shadowMap, this.soyaKerak); // statik soya: faqat sahna o‘zgarganda, bir marta
     if (this.dbg) this.renderer.info.reset();
     if (this.dbgRenderOff) { /* debug: faqat JS */ } else if (this.vr?.faol) this.vr.chiz(); else this.renderer.render(this.scene, this.camera);
     if (this.dbg) { this.dbgJs += performance.now() - t0; this.debugYangila(); }

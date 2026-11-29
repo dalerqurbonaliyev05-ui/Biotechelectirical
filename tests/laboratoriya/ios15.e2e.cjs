@@ -66,7 +66,8 @@ async function sina(nom, b, port) {
   ok(h.canvas && h.v3d, `3D canvas paydo bo‘ldi (View3D: ${h.v3d})`);
   ok(!h.xabar, `xato xabari yo‘q (${JSON.stringify(h.xabar)})`);
   ok(h.roundRect === 'function', 'roundRect polyfill o‘rnatildi');
-  ok(h.sifat && h.sifat.nom === 'past' && h.sifat.pr === 1 && h.sifat.aa === false, `iPhone 7: past daraja, pixelRatio 1, antialias yo‘q (${JSON.stringify(h.sifat)})`);
+  // feat/vr-tiniqlik: iPhone 7 — past daraja, MSAA, pixelRatio 1.5 dan moslashuvchan (1–2); avval pr 1 + antialias yo‘q edi (xira)
+  ok(h.sifat && h.sifat.nom === 'past' && h.sifat.pr >= 1 && h.sifat.pr <= 2 && h.sifat.aa === true, `iPhone 7: past daraja, MSAA, pixelRatio 1–2 moslashuvchan (${JSON.stringify(h.sifat)})`);
   ok(/moslik polyfill:.*roundRect/.test(h.jurnal) && /3D tayyor/.test(h.jurnal), 'debug jurnali: polyfill va «3D tayyor» yozuvi');
   // <dialog> zaxirasi: «Qaytadan boshlash» → tasdiq → «Ha»
   await pg.evaluate(() => { window.__lab.javobniKorsat(); });
