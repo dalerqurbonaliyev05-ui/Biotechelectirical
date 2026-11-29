@@ -11,20 +11,26 @@
 //   dwell       — nishonni klemma/tugmaga ~1.2 s qaratib turish = tanlash (atrofida aylana to‘ladi).
 //   o‘tish      — ko‘z sathidan pastroqda suzib turgan belgilar (UMUMIY, SHIT, QUTI, KALIT, LAMPA): qarab turish = o‘sha joyga o‘tish.
 //   menyu       — pastga qarab turish (≤ −35°, 1.5 s): Topshiriq, Tekshirish, Qayta markazlash, Qaytadan boshlash, Chiqish.
+//                 Panel ochilganda nazar turgan nuqtada — har bir ko‘z yarmining markazida. Yopilish: nazar ≥ −25° va panel ustida emas
+//                 (histerezis — miltillamaydi); qayta ochilishi uchun nazar avval −25° dan yuqoriga chiqishi kerak.
+// iPhone: requestFullscreen yo‘q — VR oldidan bir martalik yo‘riqnoma («Bosh ekranga qo‘shish», laboratoriya/manifest.webmanifest).
+// Stereo o‘lchami ko‘rinadigan maydondan (visualViewport / window.inner*) — brauzer paneli ko‘rinib turganda ham ko‘z markazlari to‘g‘ri.
 // Belgilar va menyu DOM orqali, har bir ko‘zga proyeksiya qilib chiziladi — sahnaga mesh qo‘shilmaydi (draw call o‘zgarmaydi).
 // Tugma kodlari: docs/vr-pult-spec.md, 4-bo‘lim (KeyboardEvent.code).
 import * as THREE from 'three';
 import { t, tx } from './i18n.js';
 import { Dwell, DWELL, dwellQirq, burchakFarqi, yoyBurchaklari } from './nazar.js';
+import { iosmi, joriyKorinish, yoriqnomaTuri, korinadiganMaydon, menyuTorlimi, menyuHolati, MENYU_HISTEREZIS } from './vr-ekran.js';
 import { qurilmaKvaternioni, yonalishBurchagi, markazlashBurchagi, sensorMalumotimi, IPD, ipdQirq } from './vr-matematika.js';
 
 const IPD_KEY = 'energyvibe-vr-ipd';
 const DWELL_KEY = 'energyvibe-vr-dwell';
+const YORIQ_KEY = 'energyvibe-vr-yoriqnoma'; // iOS: «Bosh ekranga qo‘shish» yo‘riqnomasi ko‘rildi (Davom etish)
 const D2R = Math.PI / 180;
 const SNAP = 1.5 * D2R;                      // klemmaga yopishish: nishon atrofidagi qo‘shimcha qabul burchagi
 const JOY_PITCH = -22 * D2R, JOY_ORALIQ = 20 * D2R, JOY_YAW_YARIM = 6.5 * D2R, JOY_PITCH_YARIM = 4.5 * D2R;
-const MENYU_OCH = -35 * D2R, MENYU_OCH_S = 1.5;
-const MENYU_OSTI = 6 * D2R, MENYU_QADAM = 6.5 * D2R, MENYU_YAW_YARIM = 12 * D2R, MENYU_PITCH_YARIM = 3 * D2R;
+const MENYU_MASOFA = 2.0; // menyu paneli (jahonda) — 2 m: ko‘zlar orasidagi siljish kichik (panel ko‘z markaziga yaqin)
+const MENYU_CHET = 10;     // px: nazar panel chetidan shuncha tashqarida bo‘lsa ham «panel ustida» (yopilmaydi)
 const BELGI_MASOFA = 1.0;
 const PAUZA_MS = 1200; // menyu amali / o‘tishdan keyin dwell boshlanmaydigan vaqt (xabarni o‘qish, nazarni ko‘chirish uchun)
 const Y = new THREE.Vector3(0, 1, 0);
@@ -48,7 +54,8 @@ export class VRRejim {
     try { dw = localStorage.getItem(DWELL_KEY); } catch (e) { /* e’tiborsiz */ }
     this.dwellVaqt = dw == null ? DWELL.boshlangich : dwellQirq(dw);
     this.dwell = new Dwell(this.dwellVaqt);
-    this.menyuDwell = new Dwell(MENYU_OCH_S);
+    this.menyuDwell = new Dwell(MENYU_HISTEREZIS.ochishS);
+    this.menyuQurol = true;
     this.amallar = {}; // sahifadan: { topshiriq(), tekshir(), qayta() } — mashq.js beradi
     this.joylar = [];
     this.menyu = null;
@@ -112,7 +119,22 @@ export class VRRejim {
         <label class="vr-ipd vr-dwell">${esc(t('vr.dwell'))}: <b>${this.dwellVaqt.toFixed(1)}</b> s
           <input type="range" min="${DWELL.min}" max="${DWELL.max}" step="${DWELL.qadam}" value="${this.dwellVaqt}">
         </label>
+      </div>
+      <div class="vr-yoriq" hidden role="dialog" aria-modal="true">
+        <div class="vr-karta">
+          <span class="eyebrow acc">// VR</span>
+          <h3 class="vr-yoriq-s"></h3>
+          <p class="vr-yoriq-m"></p>
+          <p class="vr-ipd-izoh vr-yoriq-i"></p>
+          <button type="button" class="btn yashil vr-davom"></button>
+        </div>
       </div>`;
+    this.yoriq = this.kirish.querySelector('.vr-yoriq');
+    this.yoriq.querySelector('.vr-davom').addEventListener('click', () => {
+      try { localStorage.setItem(YORIQ_KEY, '1'); } catch (e) { /* xotira yopiq — keyingi safar yana ko‘rsatiladi */ }
+      this.yoriq.hidden = true;
+      this.kir(); // shu bosishning o‘zida — iPhone sensor ruxsati foydalanuvchi harakati ichida so‘ralsin
+    });
     const dinp = this.kirish.querySelector('.vr-dwell input');
     dinp.addEventListener('input', () => {
       this.dwellVaqt = dwellQirq(dinp.value);
@@ -126,7 +148,22 @@ export class VRRejim {
       this.kirish.querySelector('.vr-ipd b').textContent = this.ipdMm.toFixed(1);
       try { localStorage.setItem(IPD_KEY, String(this.ipdMm)); } catch (e) { /* e’tiborsiz */ }
     });
-    this.kirish.querySelector('.vr-kir').addEventListener('click', () => this.kir());
+    this.kirish.querySelector('.vr-kir').addEventListener('click', () => this.kirishSorov());
+  }
+
+  /** «VR ga kirish»: iPhone brauzerida (bosh ekran ikonkasidan emas) avval bir martalik yo‘riqnoma, keyin VR. */
+  kirishSorov() {
+    let korilgan = false;
+    try { korilgan = localStorage.getItem(YORIQ_KEY) === '1'; } catch (e) { /* e’tiborsiz */ }
+    const nav = navigator;
+    const tur = yoriqnomaTuri({ ua: nav.userAgent, touch: nav.maxTouchPoints || 0, korinish: joriyKorinish(window), korilgan });
+    if (!tur) { this.kir(); return; }
+    this.yoriq.querySelector('.vr-yoriq-s').textContent = t('vr.yoriq_sarlavha');
+    this.yoriq.querySelector('.vr-yoriq-m').textContent = t(`vr.yoriq_${tur}`);
+    this.yoriq.querySelector('.vr-yoriq-i').textContent = t('vr.yoriq_izoh');
+    this.yoriq.querySelector('.vr-davom').textContent = t('vr.yoriq_davom');
+    this.yoriq.dataset.tur = tur;
+    this.yoriq.hidden = false;
   }
 
   /** VR rejimi tanlanganda kirish oynasini ko‘rsatish (hali stereo emas). */
@@ -152,12 +189,16 @@ export class VRRejim {
     // 2) Sahna to‘liq ekranga, landshaftga qulflash, ekran o‘chmasin (har biri ishlamasa ham davom etamiz)
     document.body.classList.add('vr-faol');
     this.fsHaqiqiy = false;
-    try {
-      const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen;
-      if (req && !(document.fullscreenElement || document.webkitFullscreenElement)) { await req.call(el); this.fsHaqiqiy = true; }
-    } catch (e) { /* iPhone: to‘liq ekransiz ishlaymiz */ }
-    try { await screen.orientation?.lock?.('landscape'); } catch (e) { /* qo‘llab-quvvatlanmasa — e’tiborsiz */ }
+    this.ios = iosmi(navigator.userAgent, navigator.maxTouchPoints || 0);
+    if (!this.ios) {
+      // Android/kompyuter: haqiqiy to‘liq ekran va landshaft qulfi (bor bo‘lsa). iPhone'da bu API'lar yo‘q — chaqirilmaydi.
+      try {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (typeof req === 'function' && !(document.fullscreenElement || document.webkitFullscreenElement)) { await req.call(el); this.fsHaqiqiy = true; }
+      } catch (e) { /* to‘liq ekransiz ishlaymiz */ }
+      try { if (typeof screen.orientation?.lock === 'function') await screen.orientation.lock('landscape'); } catch (e) { /* qo‘llab-quvvatlanmasa — e’tiborsiz */ }
+    }
     try { this.wake = await navigator.wakeLock?.request('screen'); } catch (e) { this.wake = null; }
 
     const cam = this.v.camera;
@@ -177,6 +218,7 @@ export class VRRejim {
     this._oldT = 0;
     this.dwell.tozala();
     this.menyuDwell.tozala();
+    this.menyuQurol = true;
     this.joylarQur();
     this.faol = true;
     this.kirish.hidden = true;
@@ -195,8 +237,33 @@ export class VRRejim {
     this._fs = () => { if (this.faol && this.fsHaqiqiy && !(document.fullscreenElement || document.webkitFullscreenElement)) this.chiq(); };
     document.addEventListener('fullscreenchange', this._fs);
     document.addEventListener('webkitfullscreenchange', this._fs);
-    this.v.olcham();
+    // Ko‘rinadigan maydon o‘zgarsa (panel chiqdi/yashirindi, burildi) — stereo qayta hisoblanadi
+    this._ekran = () => this.ekranMoslash();
+    this._ekranKech = () => { this.ekranMoslash(); clearTimeout(this._et); this._et = setTimeout(() => this.ekranMoslash(), 350); }; // iOS o‘lchamni kech beradi
+    window.addEventListener('resize', this._ekran);
+    window.addEventListener('orientationchange', this._ekranKech);
+    window.visualViewport?.addEventListener('resize', this._ekran);
+    window.visualViewport?.addEventListener('scroll', this._ekran);
+    this.ekranMoslash();
     this.xabar(t('vr.boshlandi'));
+  }
+
+  wsEl() { return this.v.root.closest('.ws') || this.v.root.parentElement; }
+
+  /** VR sahnasi = ko‘rinadigan maydon (visualViewport / window.inner*), nominal ekran o‘lchami emas. */
+  ekranMoslash() {
+    if (!this.faol) return;
+    const m = korinadiganMaydon(window);
+    if (!m.w || !m.h) return;
+    const ws = this.wsEl();
+    if (ws) {
+      ws.style.left = `${m.x}px`; ws.style.top = `${m.y}px`;
+      ws.style.width = `${m.w}px`; ws.style.height = `${m.h}px`;
+      ws.style.right = 'auto'; ws.style.bottom = 'auto';
+    }
+    this.maydon = m;
+    this.qatlam.classList.toggle('vr-past', menyuTorlimi(m.h)); // ≤ 260 px — menyu ikki ustunli
+    this.v.olcham();
   }
 
   chiq() {
@@ -208,8 +275,16 @@ export class VRRejim {
     document.removeEventListener('fullscreenchange', this._fs);
     document.removeEventListener('webkitfullscreenchange', this._fs);
     clearTimeout(this._st);
+    clearTimeout(this._et);
+    window.removeEventListener('resize', this._ekran);
+    window.removeEventListener('orientationchange', this._ekranKech);
+    window.visualViewport?.removeEventListener('resize', this._ekran);
+    window.visualViewport?.removeEventListener('scroll', this._ekran);
+    const ws = this.wsEl();
+    if (ws) ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach((k) => ws.style.removeProperty(k));
+    this.qatlam.classList.remove('vr-past');
     this.bosilgan.clear();
-    try { screen.orientation?.unlock?.(); } catch (e) { /* e’tiborsiz */ }
+    try { if (typeof screen.orientation?.unlock === 'function') screen.orientation.unlock(); } catch (e) { /* e’tiborsiz */ }
     try { this.wake?.release?.(); } catch (e) { /* e’tiborsiz */ }
     if (this.fsHaqiqiy && (document.fullscreenElement || document.webkitFullscreenElement)) {
       try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch (e) { /* e’tiborsiz */ }
@@ -395,12 +470,16 @@ export class VRRejim {
     let maqsad = null, u = null;
     if (this.menyu) {
       const m = this.menyu;
-      const dy = Math.abs(burchakFarqi(gYaw, m.yaw));
-      const it = dy < MENYU_YAW_YARIM ? m.items.find((x) => Math.abs(gPitch - x.pitch) < MENYU_PITCH_YARIM) : null;
-      if (it) maqsad = { kalit: `menyu:${it.k}`, tur: 'menyu', it };
-      const ichida = dy < 2 * MENYU_YAW_YARIM && gPitch < m.items[0].pitch + 0.15 && gPitch > m.items[m.items.length - 1].pitch - 0.2;
-      m.tashqarida = ichida ? 0 : m.tashqarida + rdt;
-      if (m.tashqarida > 2.5) this.menyuYop(); // menyudan uzoq vaqt boshqa tomonga qaradi — yopiladi
+      const n = this.menyuNishon();
+      // Ochilgandan keyingi birinchi kadr: nishon ostidagi tugma qulflanadi (ochilish kadrida dwell hali eski maqsadni ko‘rgan —
+      // qulfni o‘sha yerda qo‘yilsa, u darhol yechilib, markazdagi tugma 1.2 s dan keyin o‘z-o‘zidan bajarilardi)
+      if (m.yangi) { m.yangi = false; if (n.it) this.dwell.qulfla(`menyu:${n.it.k}`); }
+      if (n.it) maqsad = { kalit: `menyu:${n.it.k}`, tur: 'menyu', it: n.it };
+      m.tashqarida = n.ustida ? 0 : m.tashqarida + rdt;
+      const h = menyuHolati({ ochiq: true }, gPitch / D2R, n.ustida);
+      const yosh = performance.now() - m.ochildi < 300; // ochilgan zahoti joylashuv hali yangilanmagan bo‘lishi mumkin
+      // Yopiladi: yuqoriga qaradi (≥ −25°) va panel ustida emas; yoki panel ko‘rinmay qolgancha uzoq (2.5 s) boshqa tomonga qaradi
+      if (!yosh && (h.yopildi || m.tashqarida > 2.5)) { this.menyuYop(); maqsad = null; }
     } else {
       let j = this.joylar.find((x) => x.id !== this.joriyJoy && Math.abs(burchakFarqi(gYaw, x.yaw)) < JOY_YAW_YARIM && Math.abs(gPitch - x.pitch) < JOY_PITCH_YARIM);
       // O‘tishdan keyin yoy yangi yo‘nalishga qayta joylashadi va nazar uning o‘rtasiga tushishi mumkin —
@@ -427,7 +506,9 @@ export class VRRejim {
     const ishlaydi = this.faol && !this.otish && !this._barmoq && performance.now() >= (this.pauza || 0);
     let menyuP = 0;
     if (!this.menyu) {
-      const r = this.menyuDwell.qadam(ishlaydi && gPitch <= MENYU_OCH ? 'menyu' : null, rdt);
+      const h = menyuHolati({ ochiq: false, qurollangan: this.menyuQurol }, gPitch / D2R);
+      this.menyuQurol = h.qurollangan;
+      const r = this.menyuDwell.qadam(ishlaydi && h.sanash ? 'menyu' : null, rdt);
       menyuP = r.progress;
       if (r.bajar) this.menyuOch();
     }
@@ -475,20 +556,48 @@ export class VRRejim {
 
   menyuOch(elementlar = ['topshiriq', 'tekshir', 'markaz', 'qayta', 'chiqish']) {
     this.menyuYop();
-    // Menyu nazar turgan joydan biroz yuqorida ochiladi: eng pastki element nazardan 6° yuqorida,
-    // qolganlari undan yuqoriga — ochilgan zahoti hech biri tasodifan tanlanmaydi, ko‘zni ozgina ko‘tarib tanlanadi
-    const pastki = Math.min((this.gPitch ?? 0) + MENYU_OSTI, 60 * D2R - (elementlar.length - 1) * MENYU_QADAM);
-    const items = elementlar.map((k, i) => ({ k, pitch: pastki + (elementlar.length - 1 - i) * MENYU_QADAM }));
-    items.forEach((it) => { it.dom = this.belgiDom(t(`vr.m.${it.k}`), 'menyu'); });
-    this.menyu = { yaw: this.gYaw ?? this.boshYaw, items, tashqarida: 0 };
+    // Panel nazar turgan nuqtada ochiladi — har bir ko‘z yarmining markazida. Ochilgan zahoti nishon ostidagi tugma
+    // qulflanadi (tasodifan tanlanmasin; nazarYangila, m.yangi): tanlash uchun nazarni boshqa tugmaga olib, qaytib kelish kerak.
+    const panellar = this.kozlar.map((k) => {
+      const d = document.createElement('div');
+      d.className = 'vr-menyu';
+      k.appendChild(d);
+      return d;
+    });
+    const items = elementlar.map((k) => ({
+      k,
+      dom: panellar.map((p) => {
+        const b = document.createElement('span');
+        b.className = 'vr-mt';
+        b.dataset.k = k;
+        b.textContent = t(`vr.m.${k}`);
+        p.appendChild(b);
+        return b;
+      }),
+    }));
+    this.menyu = { yaw: this.gYaw ?? this.boshYaw, pitch: this.gPitch ?? 0, panellar, items, tashqarida: 0, ochildi: performance.now(), yangi: true };
     this.joylar.forEach((j) => j.dom.forEach((d) => { d.style.display = 'none'; }));
     this.dwell.tozala();
+    this.belgilarJoyla();
+  }
+
+  /** Nishon (chap ko‘z yarmi markazi) qaysi menyu tugmasi ustida — ekrandagi haqiqiy joylashuv bo‘yicha (grid/ustun farqi yo‘q). */
+  menyuNishon() {
+    const m = this.menyu;
+    if (!m || !this.faol) return { it: null, ustida: false };
+    const koz = this.kozlar[0].getBoundingClientRect();
+    const cx = koz.left + koz.width / 2, cy = koz.top + koz.height / 2;
+    const ichi = (r, chet = 0) => r.width > 0 && cx >= r.left - chet && cx <= r.right + chet && cy >= r.top - chet && cy <= r.bottom + chet;
+    const ustida = ichi(m.panellar[0].getBoundingClientRect(), MENYU_CHET);
+    const it = ustida ? m.items.find((x) => ichi(x.dom[0].getBoundingClientRect())) || null : null;
+    return { it, ustida };
   }
 
   menyuYop() {
     if (!this.menyu) return;
-    this.menyu.items.forEach((it) => it.dom.forEach((d) => d.remove()));
+    this.menyu.panellar.forEach((p) => p.remove());
     this.menyu = null;
+    this.menyuQurol = false; // qayta ochilishi uchun nazar avval −25° dan yuqoriga chiqsin (histerezis)
     this.dwell.tozala();
     this.keyinginiQulfla = true;
     this.pauza = performance.now() + PAUZA_MS;
@@ -514,8 +623,8 @@ export class VRRejim {
     const kameralar = [this.stereo.cameraL, this.stereo.cameraR];
     kameralar.forEach((c) => c.matrixWorldInverse.copy(c.matrixWorld).invert());
     const m = this.maqsad;
-    const joyla = (dom, yaw, pitch, holat) => {
-      const p = this._p.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(BELGI_MASOFA).add(cam.position);
+    const joyla = (dom, yaw, pitch, holat, masofa = BELGI_MASOFA) => {
+      const p = this._p.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(masofa).add(cam.position);
       dom.forEach((d, i) => {
         const q = this._p2.copy(p).project(kameralar[i]);
         const kor = q.z > -1 && q.z < 1 && Math.abs(q.x) < 1.3 && Math.abs(q.y) < 1.3;
@@ -525,8 +634,11 @@ export class VRRejim {
         d.classList.toggle('xira', holat === 'xira');
       });
     };
-    if (this.menyu) this.menyu.items.forEach((it) => joyla(it.dom, this.menyu.yaw, it.pitch, m?.it === it ? 'faol' : ''));
-    else this.joylar.forEach((j) => joyla(j.dom, j.yaw, j.pitch, j.id === this.joriyJoy ? 'xira' : m?.j === j ? 'faol' : ''));
+    if (this.menyu) {
+      const mn = this.menyu;
+      joyla(mn.panellar, mn.yaw, mn.pitch, '', MENYU_MASOFA);
+      mn.items.forEach((it) => it.dom.forEach((d) => d.classList.toggle('faol', m?.it === it)));
+    } else this.joylar.forEach((j) => joyla(j.dom, j.yaw, j.pitch, j.id === this.joriyJoy ? 'xira' : m?.j === j ? 'faol' : ''));
   }
 
   chiz() {

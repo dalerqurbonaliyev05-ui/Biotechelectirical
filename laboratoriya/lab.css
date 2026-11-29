@@ -383,7 +383,6 @@ body.fs .ws { margin-top: 6px; }
   font: 700 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; transition: background .12s, opacity .2s, border-color .12s; }
 .vr-belgi.faol { background: #c2410c; border-color: #ffb020; }
 .vr-belgi.xira { opacity: .35; }
-.vr-belgi.menyu { font-size: 12px; padding: 7px 14px; min-width: 150px; text-align: center; background: #18181be6; border-radius: 6px; }
 /* Dwell aylanasi: nishon atrofida to‘lib boradi (--p: 0…1) */
 .vr-halqa { position: absolute; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: none; --p: 0; opacity: 0;
   background: conic-gradient(#ffb020 calc(var(--p) * 360deg), #ffffff40 0);
@@ -399,7 +398,7 @@ body.fs .ws { margin-top: 6px; }
 .vr-nishon.faol { background: #ffb020; transform: scale(1.5); }
 .vr-xabar { position: absolute; top: 13%; width: 36%; text-align: center; font: 600 12px/1.35 var(--mono); color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
 .vr-xabar.chap { left: 7%; } .vr-xabar.ong { left: 57%; }
-.vr-chiq { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 34px; height: 34px; border-radius: 50%; border: 1px solid #fff8; background: #000a; color: #fff; font: 700 18px/1 var(--mono); cursor: pointer; z-index: 2; }
+.vr-chiq { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: 34px; height: 34px; border-radius: 50%; border: 1px solid #fff8; background: #000a; color: #fff; font: 700 18px/1 var(--mono); cursor: pointer; z-index: 2; }
 body.vr-faol .app-head, body.vr-faol .toolbar, body.vr-faol .bottombar, body.vr-faol .toast, body.vr-faol .side,
 body.vr-faol .help-pop, body.vr-faol .v3d-fokus, body.vr-faol .v3d-tip, body.vr-faol .stage-help { display: none !important; }
 body.vr-faol .ws { position: fixed; inset: 0; margin: 0; border: 0; z-index: 100; }
@@ -485,3 +484,28 @@ body.embed .app-head { display: none; }
 body.app.embed { grid-template-rows: auto 1fr auto; }
 body.embed .skip-link { display: none; }
 body.embed #dlg-natija a[href="/laboratoriya/simulyator/"] { display: none; }
+
+/* VR menyusi: bitta panel har bir ko‘z yarmida (ochilganda — ko‘z markazida). Tugmalar qisqarmaydi, orasida aniq bo‘shliq. */
+.vr-menyu { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: stretch;
+  gap: clamp(6px, 2vmin, 10px); padding: clamp(6px, 1.8vmin, 10px); background: #09090bd9; border: 1px solid #ffffff40; border-radius: 8px; pointer-events: none; }
+.vr-mt { flex: 0 0 auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-height: clamp(24px, 8vmin, 34px); width: clamp(118px, 40vmin, 170px); padding: 3px clamp(6px, 2vmin, 12px);
+  font: 600 clamp(10px, 3.2vmin, 13px)/1.15 var(--mono); color: #fff; text-align: center; background: #27272a; border: 1px solid #ffffff33; border-radius: 6px; }
+.vr-mt.faol { background: #c2410c; border-color: #ffb020; }
+/* Juda past ko‘rinadigan maydon (≤ 260 px, iPhone'da panel bilan) — ikki ustunli to‘r */
+.vr-qatlam.vr-past .vr-menyu { display: grid; grid-template-columns: repeat(2, max-content); }
+.vr-qatlam.vr-past .vr-mt { width: clamp(104px, 34vmin, 150px); }
+/* iOS yo‘riqnomasi («Bosh ekranga qo‘shish») — VR kirish oynasi ustida */
+.vr-yoriq[hidden] { display: none; }
+.vr-yoriq { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: auto; background: #0b0b0df2;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.vr-yoriq .vr-karta { max-width: 520px; }
+.vr-yoriq .vr-davom { width: 100%; height: 44px; }
+.vr-qatlam.vr-past .vr-xabar { top: 3%; font-size: 11px; }
+
+/* Bosh ekrandan ochilganda (iOS standalone, viewport-fit=cover, status bar shaffof): sarlavha status bar ostida qolmasin.
+   VR sahnasi (.ws fixed) bunga bog‘liq emas — u ko‘rinadigan maydonni to‘liq egallaydi. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  body.app { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  body.app.vr-faol { padding: 0; }
+}
