@@ -119,11 +119,11 @@ test('eski iPhone: qo‘lda berilgan ?quality / ?pr / ?aa baribir ustun', () => 
   assert.equal(sifatAniqla('?quality=yuqori', m).aa, true);
   assert.equal(sifatAniqla('?pr=1.5', m).pr, 1.5);
   assert.equal(sifatAniqla('?aa=1', m).aa, true);
-  // VR rejimida ham eski iPhone — past daraja, moslashuvchan pr
+  // VR rejimida eski iPhone ham 'orta' (fix/vr-tiniq-menyu: VR da 'past' standart emas; pixelRatio/RT ni engine/vr.js boshqaradi)
   const v = sifatAniqla('?rejim=vr', m);
-  assert.equal(v.nom, 'past');
-  assert.equal(v.pr, 1.5);
+  assert.equal(v.nom, 'orta');
   assert.equal(v.adaptiv, true);
+  assert.equal(sifatAniqla('?rejim=vr&quality=past', m).nom, 'past');
   // qo‘lda daraja yoki pr — moslashuv o‘chadi
   assert.equal(sifatAniqla('?quality=past', m).adaptiv, false);
   assert.equal(sifatAniqla('?pr=2', m).adaptiv, false);

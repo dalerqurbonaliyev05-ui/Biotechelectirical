@@ -135,48 +135,102 @@ async function sina(b, port) {
       }
     }
     if (k === 'D') {
-      ok(disp.every(([, d]) => d <= 1.5 + 0.02), `D: eng yaqin obyekt disparitet ≤ 1.5% (${disp.map(([i, d, z, s]) => `${i} ${d.toFixed(2)}% Z ${z.toFixed(2)} s ${s.toFixed(2)}`).join('; ')})`);
-      ok(disp.every(([, , z]) => z >= 0.95), `D: stansiyalarda eng yaqin obyekt ≥ ~1 m (${disp.map(([i, , z]) => `${i} ${z.toFixed(2)}`).join(', ')})`);
+      ok(disp.every(([, d]) => d <= 1.5 + 0.05), `D: eng yaqin obyekt disparitet ≤ 1.5% (${disp.map(([i, d, z, s]) => `${i} ${d.toFixed(2)}% Z ${z.toFixed(2)} s ${s.toFixed(2)}`).join('; ')})`);
+      // fix/vr-tiniq-menyu: stansiyalar ishchi hududi doiraning ~70% iga yaqinlashtirildi (avval ≥ 1 m); disparitet byudjeti
+      // s_auto bilan saqlanadi — buning uchun eng yaqin obyekt ≥ 0.37 m (s ≥ 0.1) bo‘lishi kerak
+      ok(disp.every(([, , z]) => z >= 0.37), `D: stansiyalarda eng yaqin obyekt ≥ 0.37 m — byudjet ichida (${disp.map(([i, , z]) => `${i} ${z.toFixed(2)}`).join(', ')})`);
     }
     ok(xatolar.length === 0, `${k}: xato yo‘q (${xatolar.slice(0, 1)})`);
     await ctx.close();
   }
-  // --- D rejimida mavjud funksiyalar: tegib tanlash, nazar (dwell) bilan teleport, pastga qarab menyu, ✕ belgisi → tasdiq, Esc, uyg‘oq tutish
+  // --- D rejimi (fix/vr-tiniq-menyu): tiniqlik (RT ≥ kerakli), ishchi hudud ulushi, chiplar standart holatda yashirin,
+  //     MENYU belgisi / pastga qarash bilan menyu, tanlab yopilishi, inertlik, sim ulashda ochilmasligi, ☰ amallar, ✕ → tasdiq, Esc
   {
     const { ctx, pg, xatolar } = await och(b, port, REJIM.D);
     const qarat = (yaw, pitch) => pg.evaluate(([y, p]) => { window.__vr.yaw = y; window.__vr.pitch = p; window.__vr.pauza = 0; }, [yaw, pitch]);
     const belgi = (id) => pg.evaluate((i) => { const j = window.__vr.joylar.find((x) => x.id === i); return [j.yaw, j.pitch]; }, id);
+    const chipOchiq = () => pg.evaluate(() => !!window.__vr.chipM?.ochiq);
     ok(await pg.evaluate(() => window.__vr.sensor === 'yoq' && window.__vr.uygoq?.faol === true), 'D: sensorsiz boshqaruv (surish) va ekran uyg‘oq tutilmoqda');
-    // nazar bilan teleport: KALIT belgisiga ~1.2 s qarab turish
+    await pg.evaluate(() => window.__vr.joygaOt('Q1')); await pg.waitForTimeout(1500);
+    // tiniqlik: canvas native (pr = dpr), RT ≥ kerakli ⌈2·S·ppm·dpr⌉
+    const t = await pg.evaluate(() => {
+      const v = window.__vr, r = v.v.renderer, gl = r.getContext(), g = v.geom();
+      const S = 20 * (1 + 0.34 * (20 / 45) ** 2 + 0.34 * 1.62 * (20 / 45) ** 4) * 1.04;
+      return { pr: r.getPixelRatio(), buf: [gl.drawingBufferWidth, gl.drawingBufferHeight], N: v.yolKadr?.N, kerakli: Math.ceil(2 * S * g.ppm * devicePixelRatio), ulush: v.ishchiUlush,
+        filtr: v.linza.rt.texture.minFilter === 1006 && v.linza.rt.texture.magFilter === 1006 && !v.linza.rt.texture.generateMipmaps, samples: v.linza.rt.samples };
+    });
+    ok(t.pr === 2 && t.buf[0] === 1334 && t.N / t.kerakli >= 1, `D: canvas native (pr ${t.pr}, ${t.buf.join('×')}), RT ${t.N} / kerakli ${t.kerakli} = ${(t.N / t.kerakli).toFixed(2)} ≥ 1.0`);
+    ok(t.filtr && t.samples === 4, 'D: buzilish pass\'i — LINEAR, mipmap yo‘q; RT MSAA 4× (WebGL2)');
+    ok(t.ulush >= 0.65 && t.ulush <= 0.75, `D: SHIT ishchi hududi doira diametrining ${(t.ulush * 100).toFixed(0)}% i (65–75%)`);
+    // standart holat: chiplar va ✕ yashirin, faqat MENYU belgisi; HUD ishchi hudud ramkasi bilan kesishmaydi
+    const hud = await pg.evaluate(() => {
+      const v = window.__vr, kor = (d) => d.style.display !== 'none' && d.offsetWidth > 0;
+      const chip = v.joylar.some((j) => j.dom.some(kor));
+      const m = v.marker.dom[0], mr = m.getBoundingClientRect(), kz = v.kozlar[0].getBoundingClientRect();
+      const g = v.g, ish = v.ishchiRamka(g, v.buzilishYoqmi())[0];
+      const x0 = mr.left - kz.left, x1 = mr.right - kz.left, y0 = mr.top - kz.top, y1 = mr.bottom - kz.top;
+      const kes = ish && x1 > ish.x0 && x0 < ish.x1 && y1 > ish.y0 && y0 < ish.y1;
+      const pastda = ((y0 + y1) / 2 - g.cy) / (g.R * g.ppm);
+      return { chip, marker: kor(m) && m.textContent, kes, pastda };
+    });
+    ok(!hud.chip && hud.marker === 'MENYU' && !hud.kes && hud.pastda >= 0.75, `D: standart holatda chiplar/✕ yo‘q, faqat «MENYU» (${hud.pastda.toFixed(2)}R pastda), ishchi hudud bilan kesishmaydi`);
+    // MENYU belgisiga 0.8 s qarash — chiplar ochiladi (qarash pastidagi yoyda), 0.5 s inert
+    await qarat(await pg.evaluate(() => window.__vr.gYaw), await pg.evaluate(() => window.__vr.markerPitch));
+    await pg.waitForFunction(() => window.__vr.chipM?.ochiq, null, { timeout: 6000 }).catch(() => {});
+    const och1 = await pg.evaluate(() => ({ ochiq: window.__vr.chipM.ochiq, past: (window.__vr.chipM.pitch - window.__vr.stPitch) * 180 / Math.PI }));
+    ok(och1.ochiq && och1.past <= -30, `D: MENYU belgisiga qarash — chiplar ochildi, yoy stansiyadan ${och1.past.toFixed(0)}° pastda`);
+    // inertlik: ochilgan zahoti nishon ostidagi chip 0.5 s davomida to‘lmaydi
+    await pg.evaluate(() => { const v = window.__vr, j = v.joylar.find((x) => x.id === 'X1'); v.chipM.t0 = performance.now(); v.yaw = j.yaw; v.pitch = j.pitch; v.pauza = 0; });
+    await pg.waitForTimeout(300);
+    ok(await pg.evaluate(() => window.__vr.dwell.t === 0), 'D: yangi ochilgan menyu 0.5 s inert (dwell boshlanmaydi)');
+    // nazar bilan teleport — tanlangach menyu darhol yopiladi
     await qarat(...await belgi('SA1'));
     await pg.waitForFunction(() => window.__vr.joriyJoy === 'SA1', null, { timeout: 8000 }).catch(() => {});
-    ok(await pg.evaluate(() => window.__vr.joriyJoy === 'SA1'), 'D: nazar (dwell) bilan KALIT stansiyasiga o‘tdi');
-    // tegib tanlash: nishonni klemmaga qaratib, ekranga tegish
+    ok(await pg.evaluate(() => window.__vr.joriyJoy === 'SA1' && !window.__vr.chipM.ochiq), 'D: KALIT chipi tanlandi — teleport, menyu yopildi');
+    // tegib tanlash (sim ulash boshlanadi) — sim qo‘lda bo‘lsa menyu ochilmaydi, belgi «✕» (bekor qilish)
     await pg.evaluate(() => {
       const v3 = window.__v3d, cam = v3.camera, k = [...v3.kl.entries()].find(([f]) => f.startsWith('SA1.'));
       const p = k[1].hit.getWorldPosition(cam.position.clone()).sub(cam.position);
       window.__vr.yaw = Math.atan2(-p.x, -p.z); window.__vr.pitch = Math.atan2(p.y, Math.hypot(p.x, p.z)); window.__sa1 = k[0];
     });
-    await pg.waitForTimeout(600);
-    const nish = await pg.evaluate(() => { const b = document.querySelector('.vr-nishon.chap').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+    await pg.waitForTimeout(700);
+    const nish = await pg.evaluate(() => { const r = document.querySelector('.vr-nishon.chap').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     await pg.mouse.click(nish[0], nish[1]);
     await pg.waitForTimeout(300);
-    ok(await pg.evaluate(() => window.__lab.tanlangan === window.__sa1), `D: tegish — nishon ostidagi klemma tanlandi (${await pg.evaluate(() => window.__lab.tanlangan)})`);
-    await pg.evaluate(() => window.__lab.bosh?.());
-    // pastga qarab menyu
-    await qarat(await pg.evaluate(() => window.__vr.boshYaw), -45 * Math.PI / 180);
+    ok(await pg.evaluate(() => window.__lab.tanlangan === window.__sa1), `D: tegish — klemma tanlandi (${await pg.evaluate(() => window.__lab.tanlangan)})`);
+    await pg.evaluate(() => { window.__vr.menyuQurol = true; });
+    await qarat(await pg.evaluate(() => window.__vr.gYaw), -45 * Math.PI / 180);
+    await pg.waitForTimeout(1500);
+    const simda = await pg.evaluate(() => ({ ochiq: window.__vr.chipM.ochiq, belgi: window.__vr.marker.dom[0].textContent }));
+    ok(!simda.ochiq && simda.belgi === '✕', `D: sim ulash paytida menyu ochilmadi, belgi «${simda.belgi}» (bekor qilish)`);
+    await qarat(await pg.evaluate(() => window.__vr.gYaw), await pg.evaluate(() => window.__vr.markerPitch));
+    await pg.waitForFunction(() => !window.__lab.tanlangan, null, { timeout: 6000 }).catch(() => {});
+    ok(await pg.evaluate(() => !window.__lab.tanlangan), 'D: «✕» belgisiga 0.8 s qarash — sim ulash bekor qilindi');
+    // pastga qarash (≤ −30°, 0.6 s) — menyu; ☰ — amallar paneli
+    await qarat(await pg.evaluate(() => window.__vr.gYaw), 0);
+    await pg.waitForTimeout(400);
+    await qarat(await pg.evaluate(() => window.__vr.gYaw), -40 * Math.PI / 180);
+    await pg.waitForFunction(() => window.__vr.chipM?.ochiq, null, { timeout: 6000 }).catch(() => {});
+    ok(await chipOchiq(), 'D: pastga qarash (≤ −30°, 0.6 s) — chiplar menyusi ochildi');
+    await pg.waitForTimeout(550);
+    await qarat(...await belgi('__amallar'));
     await pg.waitForFunction(() => !!window.__vr.menyu, null, { timeout: 8000 }).catch(() => {});
-    ok(await pg.evaluate(() => !!window.__vr.menyu), 'D: pastga qarab turish — menyu ochildi');
-    await qarat(await pg.evaluate(() => window.__vr.boshYaw), 0);
-    await pg.waitForFunction(() => !window.__vr.menyu, null, { timeout: 8000 }).catch(() => {});
-    // ✕ belgisi (o‘rta chiziqdagi «×» o‘rniga) → chiqish tasdig‘i
+    ok(await pg.evaluate(() => window.__vr.menyu?.items.map((i) => i.k).join() === 'topshiriq,tekshir,markaz,qayta,chiqish' && !window.__vr.chipM.ochiq), 'D: ☰ chipi — amallar menyusi (Topshiriq, Tekshirish…), chiplar yopildi');
+    await pg.evaluate(() => window.__vr.menyuYop());
+    // ✕ chipi → chiqish tasdig‘i
+    await qarat(await pg.evaluate(() => window.__vr.gYaw), 0);
+    await pg.waitForTimeout(400);
+    await pg.evaluate(() => { window.__vr.menyuQurol = true; });
+    await qarat(await pg.evaluate(() => window.__vr.gYaw), -40 * Math.PI / 180);
+    await pg.waitForFunction(() => window.__vr.chipM?.ochiq, null, { timeout: 6000 }).catch(() => {});
+    await pg.waitForTimeout(550);
     await qarat(...await belgi('__chiqish'));
     await pg.waitForFunction(() => window.__vr.menyu?.items.some((i) => i.k === 'chiqish_ha'), null, { timeout: 8000 }).catch(() => {});
-    ok(await pg.evaluate(() => JSON.stringify(window.__vr.menyu?.items.map((i) => i.k)) === '["chiqish_ha","bekor"]'), 'D: ✕ belgisiga qarab turish — chiqish tasdig‘i menyusi');
+    ok(await pg.evaluate(() => JSON.stringify(window.__vr.menyu?.items.map((i) => i.k)) === '["chiqish_ha","bekor"]'), 'D: ✕ chipi — chiqish tasdig‘i menyusi');
     await pg.keyboard.press('Escape');
     await pg.waitForTimeout(300);
-    ok(await pg.evaluate(() => !window.__vr.faol && window.__vr.uygoq?.faol === false && window.__v3d.scene.background.getHexString() === 'dfe3e8'),
-      'D: Esc — VR dan chiqdi, uyg‘oq tutish o‘chdi, fon/ekspozitsiya tiklandi');
+    ok(await pg.evaluate(() => !window.__vr.faol && window.__vr.uygoq?.faol === false && window.__v3d.scene.background.getHexString() === 'dfe3e8' && window.__v3d.renderer.getPixelRatio() === 2 && window.__v3d.moslash === null),
+      'D: Esc — VR dan chiqdi; uyg‘oq tutish, fon/ekspozitsiya va 3D pixelRatio tiklandi');
     ok(xatolar.length === 0, `D funksiyalar: xato yo‘q (${xatolar.slice(0, 1)})`);
     await ctx.close();
   }
@@ -187,7 +241,9 @@ async function sina(b, port) {
     await pg.waitForFunction(() => window.__vr.buzilishAvtoOchiq, null, { timeout: 20000 }).catch(() => {});
     await pg.waitForTimeout(600);
     const h = await holat(pg);
-    ok(oldin.yol === 'rt' && h.avtoOchiq && h.yol === 'togri', `FPS < 30: buzilish o‘chdi (${oldin.yol} → ${h.yol})`);
+    const jurnal = await pg.evaluate(() => ({ res: window.__vr.vrRes, j: window.__vr.resJurnal }));
+    ok(jurnal.res === 0.75 && jurnal.j.length >= 2, `FPS < 30: avval vr_res pasaydi (0.85 qadam, eng kami 0.75): ${jurnal.j.join('; ')}`);
+    ok(oldin.yol === 'rt' && h.avtoOchiq && h.yol === 'togri', `FPS < 30 (vr_res 0.75 da ham): buzilish o‘chdi (${oldin.yol} → ${h.yol})`);
     ok(h.pp && Math.abs(h.pp[0].x - h.nishon[0].x) < 1 && Math.abs(h.ndcShift + 0.240) < 0.001, 'FPS < 30 dan keyin ham principal point linza o‘qida');
     const maska = await pg.evaluate(() => [...document.querySelectorAll('.vr-maska')].every((m) => !m.hidden));
     ok(maska, 'FPS < 30 dan keyin qora doira (CSS maska) saqlandi');

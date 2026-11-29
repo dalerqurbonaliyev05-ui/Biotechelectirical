@@ -96,7 +96,7 @@ test('ko‘z frustumi: principal point NDC = ndcShift (linza o‘qi); mm / tan =
 });
 
 test('URL parametrlari: standart (D), A/B/C/D havolalari, qo‘lda saqlangan stereo kuchi', () => {
-  assert.deepEqual({ ...vrParametrlar('') }, { ...VR_STANDART, fpsNazorat: true });
+  assert.deepEqual({ ...vrParametrlar('') }, { ...VR_STANDART, res: null, fpsNazorat: true });
   const A = vrParametrlar('?vr_center=half&vr_stereo=1&vr_k1=0&vr_mask=0&vr_dark=0');
   assert.deepEqual([A.center, A.stereo, A.k1, A.mask, A.dark], ['half', 1, 0, false, false]);
   const B = vrParametrlar('?vr_center=half&vr_stereo=0&vr_k1=0&vr_mask=0&vr_dark=0');

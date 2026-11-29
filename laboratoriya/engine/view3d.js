@@ -123,6 +123,9 @@ export class View3D {
     // VR stansiya o‘lchamlari — birlashtirishdan OLDIN (keyin shit korpusi mesh'lari umumiy mesh'ga ko‘chadi)
     this.stansiyaOlchamlar = new Map();
     for (const id of [...this.modellar.keys(), '__shit']) this.stansiyaOlchamlar.set(id, this.stansiyaOlchamHisob(id));
+    // VR ishchi hududi (klemmalar bo‘yicha): shitdagi qurilma — shu shitdagi barcha qurilmalar klemmalari, boshqasi — o‘z klemmalari
+    this.ishchiQutilar = new Map();
+    for (const id of [...this.modellar.keys(), '__shit']) { const b = this.ishchiQutiHisob(id); if (b) this.ishchiQutilar.set(id, b); }
     if (this.sifat.birlash) this.statikniBirlashtir();
     // Statik soya: harakatlanuvchi model (motor) bo‘lmasa, soya xaritasi faqat sahna o‘zgarganda qayta chiziladi
     if (this.sifat.soya && this.sifat.soyaStatik && ![...this.modellar.values()].some((m) => m.kadr)) this.renderer.shadowMap.autoUpdate = false;
@@ -261,7 +264,8 @@ export class View3D {
       vint: (r) => this.vint(r),
       shakl: (w, h, r) => this.shakl(w, h, r),
       ekstr: (sh, d, q, seg) => this.ekstr(sh, d, q, seg),
-      tekstura: (w, h, f) => this.tekstura(w, h, f, kanvasMasshtab(w, h, 2, 1024)), // qurilma yozuvlari 2× (≤ 1024 px)
+      // qurilma yozuvlari: kamida 2×, uzun tomoni kamida 1024 px (≤ 2048)
+      tekstura: (w, h, f) => this.tekstura(w, h, f, kanvasMasshtab(w, h, Math.max(2, 1024 / Math.max(w, h)), 2048)),
       yorliq: (m, o) => this.yorliq(m, o),
     };
   }
@@ -1264,6 +1268,33 @@ export class View3D {
       else if (this.avto?.joy.get(elId)?.tur === 'shift') { nishon.y -= 0.1; pos = nishon.clone().add(new THREE.Vector3(0.25, -0.6, 0.75)); }
       else { nishon.z += 0.04; pos = nishon.clone().add(new THREE.Vector3(0.1, 0.03, 0.48)); }
     }
+    // VR linza rejimi: ishchi hudud (klemmalar) markaziga qaraladi, masofa — uning eng katta o‘lchami linza doirasining
+    // o.tanMaqsad ulushini egallaydigan qilib (yo‘nalish — o‘sha); qulaylik chegarasi o.min
+    const iq = o.vr && o.tanMaqsad && elId ? this.ishchiQutilar?.get(elId) : null;
+    if (iq) {
+      const c = iq.getCenter(new THREE.Vector3());
+      const yon = pos.clone().sub(nishon).normalize();
+      // Perspektiva bilan: qutining 8 burchagi kamera o‘qiga nisbatan eng katta yoyilishi (tan, eni yoki bo‘yi) = 2·tanMaqsad
+      const oldinga = yon.clone().negate(), ong = new THREE.Vector3().crossVectors(oldinga, new THREE.Vector3(0, 1, 0));
+      if (ong.lengthSq() < 1e-6) ong.set(1, 0, 0); // tik qarash (shift/pol) — ixtiyoriy yon o‘q
+      ong.normalize();
+      const yuqori = new THREE.Vector3().crossVectors(ong, oldinga).normalize();
+      const v = new THREE.Vector3();
+      const yoyilish = (d) => {
+        const kam = c.clone().addScaledVector(yon, d);
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (let k = 0; k < 8; k++) {
+          v.set(k & 1 ? iq.max.x : iq.min.x, k & 2 ? iq.max.y : iq.min.y, k & 4 ? iq.max.z : iq.min.z).sub(kam);
+          const z = Math.max(1e-3, v.dot(oldinga)), tx = v.dot(ong) / z, ty = v.dot(yuqori) / z;
+          x0 = Math.min(x0, tx); x1 = Math.max(x1, tx); y0 = Math.min(y0, ty); y1 = Math.max(y1, ty);
+        }
+        return Math.max(x1 - x0, y1 - y0) / 2;
+      };
+      let a = o.min ?? 0.4, b = o.max ?? 1.8;
+      if (yoyilish(a) <= o.tanMaqsad) b = a; // eng yaqinda ham kichik — qulaylik chegarasida qoladi
+      for (let i = 0; i < 30 && b - a > 1e-3; i++) { const m = (a + b) / 2; if (yoyilish(m) > o.tanMaqsad) a = m; else b = m; }
+      return { pos: this.chegaralaV(c.clone().addScaledVector(yon, b)), nishon: c };
+    }
     // VR stansiyasi: yo‘nalish o‘sha, masofa — maqsad ko‘rish maydonining ~50% ini egallaydigan qilib (VR FOV mono 48° dan keng)
     if (o.vr && elId) {
       const h = this.stansiyaOlcham(elId);
@@ -1276,6 +1307,21 @@ export class View3D {
       }
     }
     return { pos, nishon };
+  }
+
+  /** Ishchi hudud (jahon Box3): klemmalar markazlari + 3.5 sm chet. Shit korpusidagi qurilma — butun shit ishchi hududi. */
+  ishchiQutiHisob(elId) {
+    const qutichi = new THREE.Box3(), p = new THREE.Vector3();
+    let idlar = [elId];
+    const shitlar = (this.bezakGuruhlar || []).map((g) => new THREE.Box3().setFromObject(g).expandByScalar(0.02));
+    const shitIchida = (id) => { const m = this.modellar.get(id); if (!m) return -1; m.obj.getWorldPosition(p); return shitlar.findIndex((b) => b.containsPoint(p)); };
+    if (elId === '__shit') idlar = this.avto ? [...this.avto.joy.entries()].filter(([, j]) => j.tur === 'shit').map(([id]) => id) : [];
+    else {
+      const si = shitIchida(elId);
+      if (si >= 0) idlar = [...this.modellar.keys()].filter((id) => shitIchida(id) === si);
+    }
+    for (const [full, k] of this.kl) if (idlar.includes(full.split('.')[0])) qutichi.expandByPoint(k.hit.getWorldPosition(p));
+    return qutichi.isEmpty() ? null : qutichi.expandByScalar(0.035);
   }
 
   stansiyaOlcham(elId) { return this.stansiyaOlchamlar?.get(elId) ?? this.stansiyaOlchamHisob(elId); }
