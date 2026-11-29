@@ -501,6 +501,7 @@ body.embed #dlg-natija a[href="/laboratoriya/simulyator/"] { display: none; }
   padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 .vr-yoriq .vr-karta { max-width: 520px; }
 .vr-yoriq .vr-davom { width: 100%; height: 44px; }
+.vr-yoriq .vr-yoriq-u { font-size: 12.5px; color: #3f3f46; border-left: 3px solid #f5a524; padding-left: 8px; }
 .vr-qatlam.vr-past .vr-xabar { top: 3%; font-size: 11px; }
 
 /* Bosh ekrandan ochilganda (iOS standalone, viewport-fit=cover, status bar shaffof): sarlavha status bar ostida qolmasin.

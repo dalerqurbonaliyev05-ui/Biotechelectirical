@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import { t, tx } from './i18n.js';
 import { Dwell, DWELL, dwellQirq, burchakFarqi, yoyBurchaklari } from './nazar.js';
+import { EkranUygoq } from './uygoq.js';
 import { iosmi, joriyKorinish, yoriqnomaTuri, korinadiganMaydon, menyuTorlimi, menyuHolati, MENYU_HISTEREZIS } from './vr-ekran.js';
 import { qurilmaKvaternioni, yonalishBurchagi, markazlashBurchagi, sensorMalumotimi, IPD, ipdQirq } from './vr-matematika.js';
 
@@ -125,6 +126,7 @@ export class VRRejim {
           <span class="eyebrow acc">// VR</span>
           <h3 class="vr-yoriq-s"></h3>
           <p class="vr-yoriq-m"></p>
+          <p class="vr-yoriq-u"></p>
           <p class="vr-ipd-izoh vr-yoriq-i"></p>
           <button type="button" class="btn yashil vr-davom"></button>
         </div>
@@ -160,6 +162,7 @@ export class VRRejim {
     if (!tur) { this.kir(); return; }
     this.yoriq.querySelector('.vr-yoriq-s').textContent = t('vr.yoriq_sarlavha');
     this.yoriq.querySelector('.vr-yoriq-m').textContent = t(`vr.yoriq_${tur}`);
+    this.yoriq.querySelector('.vr-yoriq-u').textContent = t('vr.yoriq_uygoq');
     this.yoriq.querySelector('.vr-yoriq-i').textContent = t('vr.yoriq_izoh');
     this.yoriq.querySelector('.vr-davom').textContent = t('vr.yoriq_davom');
     this.yoriq.dataset.tur = tur;
@@ -180,7 +183,13 @@ export class VRRejim {
 
   // ---------- kirish / chiqish ----------
   async kir() {
-    // 1) iPhone: harakat sensoriga ruxsat — faqat tugma bosilganda va birinchi bo‘lib so‘raladi
+    // 0) Ekran o‘chib qolmasin (ko‘zoynak ichida ekranga tegib bo‘lmaydi): wakeLock yoki ko‘rinmas video.
+    //    Birinchi await'dan OLDIN — iOS video play() ga faqat foydalanuvchi bosishi ichida ruxsat beradi. Xato bo‘lsa ham VR ochiladi.
+    try {
+      if (!this.uygoq) this.uygoq = new EkranUygoq({ jurnal: (m) => window.__xatoYoz?.(m) });
+      this.uygoq.yoq();
+    } catch (e) { /* e’tiborsiz */ }
+    // 1) iPhone: harakat sensoriga ruxsat — faqat tugma bosilganda so‘raladi
     let ruxsat = true;
     const DOE = window.DeviceOrientationEvent;
     if (DOE && typeof DOE.requestPermission === 'function') {
@@ -199,7 +208,6 @@ export class VRRejim {
       } catch (e) { /* to‘liq ekransiz ishlaymiz */ }
       try { if (typeof screen.orientation?.lock === 'function') await screen.orientation.lock('landscape'); } catch (e) { /* qo‘llab-quvvatlanmasa — e’tiborsiz */ }
     }
-    try { this.wake = await navigator.wakeLock?.request('screen'); } catch (e) { this.wake = null; }
 
     const cam = this.v.camera;
     this.eskiFov = cam.fov;
@@ -285,7 +293,7 @@ export class VRRejim {
     this.qatlam.classList.remove('vr-past');
     this.bosilgan.clear();
     try { if (typeof screen.orientation?.unlock === 'function') screen.orientation.unlock(); } catch (e) { /* e’tiborsiz */ }
-    try { this.wake?.release?.(); } catch (e) { /* e’tiborsiz */ }
+    try { this.uygoq?.ochir(); } catch (e) { /* e’tiborsiz */ }
     if (this.fsHaqiqiy && (document.fullscreenElement || document.webkitFullscreenElement)) {
       try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch (e) { /* e’tiborsiz */ }
     }

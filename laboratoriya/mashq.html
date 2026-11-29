@@ -40,7 +40,8 @@
     chiz('UA: ' + navigator.userAgent);
     chiz('importmap: ' + (HTMLScriptElement.supports ? HTMLScriptElement.supports('importmap') : 'yo‘q (eski brauzer)') + ' | WebGL: ' + gl + ' | WebGL2: ' + gl2 +
       ' | roundRect: ' + !!(window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype.roundRect) + ' | Array.at: ' + !!Array.prototype.at +
-      ' | dialog: ' + (typeof HTMLDialogElement === 'function') + ' | ekran: ' + screen.width + '×' + screen.height + '@' + window.devicePixelRatio);
+      ' | dialog: ' + (typeof HTMLDialogElement === 'function') +
+      ' | wakeLock: ' + (navigator.wakeLock && typeof navigator.wakeLock.request === 'function' ? 'native' : 'video') + ' (VR da haqiqiy holat alohida yoziladi)' + ' | ekran: ' + screen.width + '×' + screen.height + '@' + window.devicePixelRatio);
     for (var i = 0; i < navbat.length; i++) chiz(navbat[i]);
   });
 })();
