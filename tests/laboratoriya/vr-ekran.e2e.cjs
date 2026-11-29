@@ -5,7 +5,8 @@
 //
 // Tekshiriladi: (1) menyu tugmalari bir-biri bilan kesishmaydi, (2) menyu markazi o‘z ko‘z yarmi markaziga ±8 px,
 // (3) yo‘riqnoma: oddiy brauzerda chiqadi, display-mode: standalone emulyatsiyasida chiqmaydi, Chrome iOS — «Safari'da oching»,
-// (4) stereo o‘lchami ko‘rinadigan maydondan, o‘lcham o‘zgarsa qayta hisoblanadi, (5) menyu histerezisi.
+// (4) stereo o‘lchami ko‘rinadigan maydondan, o‘lcham o‘zgarsa qayta hisoblanadi, (5) menyu histerezisi,
+// (6) ekranni uyg‘oq tutish: wakeLock bor (mock) / yo‘q (ko‘rinmas video) — kirish, visibilitychange, chiqish.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -192,6 +193,58 @@ async function sina(nom, b, port) {
   return natija;
 }
 
+// (6) Ekranni uyg‘oq tutish: navigator.wakeLock bor (mock) va yo‘q (iOS 15 — ko‘rinmas video) holatlari
+async function uygoqSina(nom, b, port) {
+  const natija = [];
+  const ok = (shart, matn) => natija.push([!!shart, matn]);
+  for (const holat of ['native', 'video']) {
+    const ctx = await b.newContext({ viewport: { width: 667, height: 375 }, deviceScaleFactor: 2, isMobile: nom === 'chromium', hasTouch: true, userAgent: SAFARI });
+    await ctx.addInitScript((h) => {
+      window.__wl = { sorov: 0, release: 0 };
+      try { localStorage.setItem('energyvibe-vr-yoriqnoma', '1'); } catch (e) { /* e’tiborsiz */ }
+      if (h === 'native') {
+        Object.defineProperty(Navigator.prototype, 'wakeLock', { configurable: true, get: () => ({
+          request: (tur) => { window.__wl.sorov++; window.__wl.tur = tur; return Promise.resolve({ release() { window.__wl.release++; return Promise.resolve(); }, addEventListener() {} }); },
+        }) });
+      } else {
+        try { delete Navigator.prototype.wakeLock; } catch (e) { /* e’tiborsiz */ }
+        Object.defineProperty(Navigator.prototype, 'wakeLock', { configurable: true, get: () => undefined });
+      }
+    }, holat);
+    const pg = await ctx.newPage();
+    const xatolar = [];
+    pg.on('pageerror', (e) => xatolar.push(String(e)));
+    await pg.route('**/fonts.g*', (r) => r.abort());
+    await pg.goto(`http://localhost:${port}/laboratoriya/yoritish-01?rejim=vr&debug=1`);
+    await pg.waitForFunction(() => window.__vr && !window.__vr.kirish.hidden, null, { timeout: 30000 });
+    await pg.click('.vr-kir');
+    await pg.waitForFunction(() => window.__vr.faol && window.__vr.uygoq && /wakeLock: (native|video|yo‘q)/.test(document.getElementById('xato-jurnal')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
+    const kir = await pg.evaluate(() => {
+      const v = document.querySelector('body > video');
+      return { faol: window.__vr.faol, holat: window.__vr.uygoq?.holat, wl: { ...window.__wl }, video: v && { paused: v.paused, muted: v.muted, pi: v.hasAttribute('playsinline'), loop: v.loop, w: v.getBoundingClientRect().width, op: getComputedStyle(v).opacity },
+        jurnal: (document.getElementById('xato-jurnal')?.textContent || '').match(/wakeLock: [^\n|]*/g) };
+    });
+    if (holat === 'native') {
+      ok(kir.faol && kir.holat === 'native' && kir.wl.sorov === 1 && kir.wl.tur === 'screen' && !kir.video, `[uyg‘oq/native] kirish: wakeLock.request('screen') 1 marta, video yo‘q (${JSON.stringify(kir.wl)})`);
+    } else {
+      ok(kir.faol && kir.holat === 'video' && kir.video && !kir.video.paused && kir.video.muted && kir.video.pi && kir.video.loop && kir.video.w <= 1, `[uyg‘oq/video] kirish: ko‘rinmas video o‘ynayapti (${JSON.stringify(kir.video)})`);
+    }
+    ok(kir.jurnal && kir.jurnal.some((x) => x.startsWith(`wakeLock: ${holat}`)), `[uyg‘oq/${holat}] ?debug=1 paneli: ${JSON.stringify(kir.jurnal)}`);
+    // sahifa yashirilib qaytdi (native: qulf bo‘shagan deb faraz qilinadi)
+    await pg.evaluate(() => { if (window.__vr.uygoq.holat === 'native') window.__vr.uygoq.qulf = null; else window.__vr.uygoq.video.pause(); document.dispatchEvent(new Event('visibilitychange')); });
+    await pg.waitForTimeout(300);
+    const qayta = await pg.evaluate(() => ({ sorov: window.__wl.sorov, paused: document.querySelector('body > video')?.paused }));
+    ok(holat === 'native' ? qayta.sorov === 2 : qayta.paused === false, `[uyg‘oq/${holat}] visibilitychange — qayta yoqildi (${JSON.stringify(qayta)})`);
+    await pg.evaluate(() => window.__vr.chiq());
+    await pg.waitForTimeout(200);
+    const chiq = await pg.evaluate(() => ({ release: window.__wl.release, paused: document.querySelector('body > video')?.paused, faol: window.__vr.uygoq.faol }));
+    ok(!chiq.faol && (holat === 'native' ? chiq.release === 1 : chiq.paused === true), `[uyg‘oq/${holat}] chiqish: ${holat === 'native' ? 'release()' : 'pause()'} (${JSON.stringify(chiq)})`);
+    ok(xatolar.length === 0, `[uyg‘oq/${holat}] sahifa xatolari yo‘q (${xatolar.slice(0, 2).join(' | ')})`);
+    await ctx.close();
+  }
+  return natija;
+}
+
 (async () => {
   if (RASM) fs.mkdirSync(RASM, { recursive: true });
   const s = await server();
@@ -206,7 +259,7 @@ async function sina(nom, b, port) {
       continue;
     }
     console.log(`\n## ${nom} (${b.version()})`);
-    for (const [shart, matn] of await sina(nom, b, port)) { console.log(`${shart ? 'OK  ' : 'XATO'} ${matn}`); if (!shart) hammasi = false; }
+    for (const [shart, matn] of [...await sina(nom, b, port), ...await uygoqSina(nom, b, port)]) { console.log(`${shart ? 'OK  ' : 'XATO'} ${matn}`); if (!shart) hammasi = false; }
     await b.close();
   }
   s.close();
