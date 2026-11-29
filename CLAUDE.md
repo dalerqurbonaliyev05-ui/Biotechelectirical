@@ -17,7 +17,9 @@ Statik sayt (HTML/CSS/JS, bundler yo‘q), Vercel'da joylashgan. Bosh sahifa: `i
   **3D/VR kodini o‘zgartirsangiz:** `cd laboratoriya/tools && npm ci && npm run yig` va natijani commit qiling
   (`tests/laboratoriya/yigish.test.mjs` yig‘ilgan fayl eskirmaganini tekshiradi). `i18n.js`, `ranglar.js`, `elements/*` yig‘ilmaydi.
 - Sinovlar: `node --test tests/laboratoriya/*.test.mjs`. Brauzer sinovi (iOS 15 simulyatsiyasi, Playwright):
-  `NODE_PATH=$(npm root -g) node tests/laboratoriya/ios15.e2e.cjs`.
+  `NODE_PATH=$(npm root -g) node tests/laboratoriya/ios15.e2e.cjs`; VR ekrani (iPhone 7 667×375 / 667×260, menyu, yo‘riqnoma):
+  `NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-ekran.e2e.cjs`.
+- PWA faqat `/laboratoriya/` uchun: `laboratoriya/manifest.webmanifest`, ikonkalar `laboratoriya/ikonka/` (sayt logotipidan). Service worker yo‘q.
 
 ### QAT’IY QOIDA: yangi sxema faqat egasining aniq buyrug‘i bilan
 
