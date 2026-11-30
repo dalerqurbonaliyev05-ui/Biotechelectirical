@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   LINZA, VR_STANDART, DIAGONALLAR, diagonalTop, ekranMm, ppmCss, linzaOqlari, ndcShift, disparitetMm, disparitetFoiz, sAuto,
-  gBuzilish, buzilishTeskari, rtYarim, rtOlcham, kozFrustum, frustumMarkazNdc, vrParametrlar,
+  gBuzilish, buzilishTeskari, rtYarim, rtOlcham, kozFrustum, frustumMarkazNdc, vrParametrlar, yostiqChegaralar, yostiqRt, yostiqIchida, YOSTIQ,
 } from '../../laboratoriya/engine/vr-geometriya.js';
 
 const yaqin = (a, b, eps, m) => assert.ok(Math.abs(a - b) <= eps, `${m || ''} ${a} ≈ ${b} (±${eps})`);
@@ -128,4 +128,65 @@ test('vr.js: nishon va nazar — linza o‘qida; raycast kamera «oldinga» yo�
   assert.match(v, /f\.ort > 1000 \/ 30/);
   assert.match(v, /this\.buzilishAvtoOchiq = true/);
   assert.doesNotMatch(v, /class="vr-chiq"/);              // o‘rta chiziqdagi «×» yo‘q
+});
+
+// ---------- yostiq (pillow) shakli ----------
+const YQ = (o = {}) => yostiqChegaralar({ yarimEn: IP7.Wmm / 2, balandlik: IP7.Hmm, axisMm: IP7.Wmm / 2 - 64.5 / 2, f: 45, k1: 0.34, ...o });
+
+test('yostiq: iPhone 7 (IPD 64.5) — Vv, Vo, Vi va manba chegaralari S = V·g(V/f)', () => {
+  const c = YQ();
+  yaqin(c.Vv, 0.95 * IP7.Hmm / 2, 1e-9, 'Vv = fill·Hmm/2');
+  yaqin(c.Vo, 19.78, 0.01, 'Vo — o‘qdan tashqi chetgacha');
+  yaqin(c.Vi, IP7.Wmm / 2 - c.Vo - 0.4, 1e-9, 'Vi — o‘qdan o‘rta chiziqgacha − 0.4 mm');
+  for (const [V, S] of [[c.Vv, c.Sy], [c.Vo, c.So], [c.Vi, c.Si]]) yaqin(S, V * gBuzilish(V / 45, 0.34), 1e-9);
+  yaqin(c.Sy, 33.62, 0.01); yaqin(c.So, 21.49, 0.01); yaqin(c.Si, 41.68, 0.01);
+  assert.equal(YOSTIQ.fill, 0.95);
+});
+
+test('yostiq: markaz nuqtasida g = 1; k1 = 0 da S = V; simmetrik holatda So = Si', () => {
+  assert.equal(gBuzilish(0, 0.34), 1);
+  const c0 = YQ({ k1: 0 });
+  assert.deepEqual([c0.Sy, c0.So, c0.Si], [c0.Vv, c0.Vo, c0.Vi]);
+  const sim = yostiqChegaralar({ yarimEn: 50, balandlik: 60, axisMm: 25, f: 45, k1: 0.34, ichkiChet: 0 }); // o‘q yarim markazida
+  yaqin(sim.So, sim.Si, 1e-12);
+  yaqin(sim.Vo, sim.Vi, 1e-12);
+  // tashqi tomon (Vo < Vi) — linza o‘qi yarim markazidan tashqariga surilgan (ndcShift < 0 bilan mos)
+  const c = YQ();
+  assert.ok(c.Vo < c.Vi && c.So < c.Si);
+  yaqin(c.Vo / (IP7.Wmm / 4) - 1, ndcShift(IP7.Wmm, 64.5).chap, 0.02, 'o‘q joyi ndcShift bilan mos');
+});
+
+test('yostiq: RT o‘lchami (So+Si) × 2Sy · ppm · dpr (iPhone 7: ≈ 810 × 863), fill va vr_res bilan kichrayadi', () => {
+  const rt = yostiqRt(YQ(), 6.41, 2);
+  assert.deepEqual(rt, { w: Math.ceil((YQ().So + YQ().Si) * 12.82), h: Math.ceil(2 * YQ().Sy * 12.82) });
+  assert.ok(Math.abs(rt.w - 810) <= 2 && Math.abs(rt.h - 863) <= 2, JSON.stringify(rt));
+  const kichik = yostiqRt(YQ({ fill: 0.9 }), 6.41, 2, 0.75);
+  assert.ok(kichik.w < rt.w && kichik.h < rt.h);
+  assert.equal(yostiqRt(YQ(), 20, 3).w, 2048); // chegara
+});
+
+test('yostiq: pass mantig‘i — o‘q va chetlar o‘rtasi ko‘rinadi, burchaklar qora, ichkariga egilgan', () => {
+  const c = YQ();
+  assert.ok(yostiqIchida(0, 0, c, 45, 0.34));                     // markaz
+  assert.ok(yostiqIchida(0, c.Vv * 0.999, c, 45, 0.34));          // tepa chetning o‘rtasi
+  assert.ok(yostiqIchida(-c.Vo * 0.999, 0, c, 45, 0.34));         // tashqi chet o‘rtasi (chap ko‘z)
+  assert.ok(yostiqIchida(c.Vi * 0.999, 0, c, 45, 0.34));          // o‘rta chiziq tomoni
+  assert.ok(!yostiqIchida(-c.Vo * 0.98, c.Vv * 0.98, c, 45, 0.34)); // burchak — qora
+  assert.ok(!yostiqIchida(c.Vi * 0.98, -c.Vv * 0.98, c, 45, 0.34));
+  assert.ok(!yostiqIchida(0, c.Vv * 1.01, c, 45, 0.34));          // fill dan tashqari
+  // o‘ng ko‘z — ko‘zgu: tashqi tomon +x
+  assert.ok(yostiqIchida(c.Vo * 0.999, 0, c, 45, 0.34, undefined, false));
+  assert.ok(!yostiqIchida(c.Vi * 1.01, 0, c, 45, 0.34, undefined, false));
+  // chetlar ichkariga egilgan: tepa chet balandligi markazda Vv, chetga yaqinlashganda kamayadi
+  const tepa = (dx) => { let a = 0, b = c.Vv * 1.2; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (yostiqIchida(dx, m, c, 45, 0.34)) a = m; else b = m; } return a; };
+  assert.ok(tepa(0) > tepa(c.Vi * 0.5) && tepa(c.Vi * 0.5) > tepa(c.Vi * 0.85));
+});
+
+test('URL: ?vr_shape=pillow|circle (standart pillow), ?vr_fill=0.70..1.00 (standart 0.95)', () => {
+  assert.equal(vrParametrlar('').shape, 'pillow');
+  assert.equal(vrParametrlar('?vr_shape=circle').shape, 'circle');
+  assert.equal(vrParametrlar('?vr_shape=xyz').shape, 'pillow');
+  assert.equal(vrParametrlar('').fill, 0.95);
+  assert.equal(vrParametrlar('?vr_fill=0.8').fill, 0.8);
+  assert.equal(vrParametrlar('?vr_fill=0.5').fill, 0.95);
 });

@@ -35,7 +35,8 @@
     <li><b>A</b> — hozirgi sayt: rasm markazi yarim ekran markazida, stereo 100%.</li>
     <li><b>B</b> — A + stereo 0% (ikkala ko‘zga bir xil rasm).</li>
     <li><b>C</b> — B + rasm markazi linza o‘qida (IPD va ekran o‘lchami bo‘yicha).</li>
-    <li><b>D</b> — tavsiya: linza o‘qi + avtomatik stereo (≈1.5%) + linza buzilishi tuzatilgan + qora fon.</li>
+    <li><b>D</b> — tavsiya: linza o‘qi + avtomatik stereo (≈1.5%) + linza buzilishi tuzatilgan + qora fon; «yostiq» shakli — butun yarim
+      ekran, chetlari ichkariga egilgan, burchaklari qora (<code>?vr_shape=circle</code> — eski doira, <code>?vr_fill=</code> — vertikal to‘ldirish).</li>
   </ul>
   <div class="qator" id="rejimlar"></div>
   <div class="qator">
@@ -50,7 +51,7 @@
   <p id="hisob"></p>
 </div>
 <script type="module">
-import { LINZA, DIAGONALLAR, DIAG_STANDART, diagonalTop, ekranMm, ndcShift, sAuto, disparitetMm, disparitetFoiz, gBuzilish, buzilishTeskari, vrParametrlar } from '/laboratoriya/engine/vr-geometriya.js';
+import { LINZA, DIAGONALLAR, DIAG_STANDART, diagonalTop, ekranMm, ndcShift, sAuto, disparitetMm, disparitetFoiz, gBuzilish, buzilishTeskari, vrParametrlar, yostiqChegaralar } from '/laboratoriya/engine/vr-geometriya.js';
 
 const REJIM = {
   A: 'vr_center=half&vr_stereo=1&vr_k1=0&vr_mask=0&vr_dark=0',
@@ -110,7 +111,17 @@ function chiz() {
     // undistorted mm → ekran px (linza o‘qidan), buzilish teskari tuzatiladi
     const ek = (ux, uy) => { const u = Math.hypot(ux, uy); const d = u ? buzilishTeskari(u, p.f, p.k1, k2) : 0; const k = u ? d / u : 1; return [ox + ux * k * ppm, cy - uy * k * ppm]; };
     ctx.fillStyle = p.dark ? '#0b0b10' : '#f4f2ee';
-    if (p.mask) { ctx.beginPath(); ctx.arc(ox, cy, p.r * ppm, 0, 7); ctx.fill(); ctx.clip(); } else ctx.fillRect(x0, 0, hw, H); // maska: hammasi linza doirasi ichida
+    if (p.k1 > 0 && p.shape === 'pillow') {
+      // Yostiq (asosiy ilova bilan bir xil): manba to‘rtburchagi [−So, Si] × [−Sy, Sy] chegarasi teskari buzilish bilan ekranga
+      const c = yostiqChegaralar({ yarimEn: hw / ppm, balandlik: Math.min(e.Hmm, H / ppm), axisMm: (ox - x0) / ppm, f: p.f, k1: p.k1, fill: p.fill });
+      const [xa, xb] = i ? [-c.Si, c.So] : [-c.So, c.Si];
+      const nuqtalar = [];
+      const yur = (ax, ay, bx, by) => { for (let t = 0; t < 1; t += 0.02) nuqtalar.push([ax + (bx - ax) * t, ay + (by - ay) * t]); };
+      yur(xa, c.Sy, xb, c.Sy); yur(xb, c.Sy, xb, -c.Sy); yur(xb, -c.Sy, xa, -c.Sy); yur(xa, -c.Sy, xa, c.Sy);
+      ctx.beginPath();
+      nuqtalar.forEach(([sx, sy], k) => { const u = Math.hypot(sx, sy), d = buzilishTeskari(u, p.f, p.k1, k2), q = u ? d / u : 1; const X = ox + sx * q * ppm, Y = cy - sy * q * ppm; k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      ctx.closePath(); ctx.fill(); ctx.clip();
+    } else if (p.mask) { ctx.beginPath(); ctx.arc(ox, cy, p.r * ppm, 0, 7); ctx.fill(); ctx.clip(); } else ctx.fillRect(x0, 0, hw, H); // doira (?vr_shape=circle)
     // to‘r (har 5 mm) — buzilish bilan
     ctx.strokeStyle = p.dark ? '#3b82f655' : '#2563eb55'; ctx.lineWidth = 1;
     for (let a = -30; a <= 30; a += 5) for (const dir of [0, 1]) {

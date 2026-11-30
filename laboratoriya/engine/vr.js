@@ -31,7 +31,7 @@ import { Dwell, DWELL, dwellQirq, burchakFarqi, yoyBurchaklari } from './nazar.j
 import { EkranUygoq } from './uygoq.js';
 import { stereoViewportlar, soyaBirMarta } from './render-sozlama.js';
 import { iosmi, joriyKorinish, yoriqnomaTuri, korinadiganMaydon, menyuTorlimi, menyuHolati, MENYU_HISTEREZIS } from './vr-ekran.js';
-import { vrParametrlar, ekranMm, ndcShift, sAuto, disparitetFoiz, diagonalTop, rtYarim, DIAGONALLAR, DIAG_STANDART, LINZA } from './vr-geometriya.js';
+import { vrParametrlar, ekranMm, ndcShift, sAuto, disparitetFoiz, diagonalTop, rtYarim, yostiqChegaralar, yostiqRt, yostiqIchida, gBuzilish, DIAGONALLAR, DIAG_STANDART, LINZA } from './vr-geometriya.js';
 const LINZA_ZAXIRA = LINZA.rtZaxira;
 import { LinzaRender } from './vr-linza.js';
 import { qurilmaKvaternioni, yonalishBurchagi, markazlashBurchagi, sensorMalumotimi, IPD, ipdQirq } from './vr-matematika.js';
@@ -323,6 +323,7 @@ export class VRRejim {
       this.v.moslash = null;
       this.vrResMax = this.prm.res ?? (r.capabilities.isWebGL2 ? 1 : 1.25); // WebGL1: RT MSAA yo‘q — FPS yetsa 1.25× supersampling
       this.vrRes = this.prm.res ?? 1;
+      this.fill = this.prm.fill;
       this.resJurnal = [];
       this._yaxshiOyna = 0;
       this.prQoy();
@@ -404,10 +405,14 @@ export class VRRejim {
     const ns = ndcShift(e.Wmm, this.ipdMm);
     const ndc = this.eski ? [0, 0] : [ns.chap, ns.ong];
     const hw = sv.chap[2];
+    const ox = ndc.map((n) => (hw / 2) * (1 + n));
+    const shape = this.prm.shape, fill = this.fill ?? this.prm.fill;
+    // Yostiq chegaralari (mm, linza o‘qiga nisbatan): yarim ekran eni va balandligi — haqiqiy ko‘rinadigan viewport bo‘yicha
+    const yostiq = yostiqChegaralar({ yarimEn: hw / ppm, balandlik: Math.min(e.Hmm, H / ppm), axisMm: ox[0] / ppm, f: this.prm.f, k1: this.prm.k1, fill });
     return {
-      W, H, hw, vh: H, vp: [sv.chap, sv.ong], Wmm: e.Wmm, ppm, ndc, ox: ndc.map((n) => (hw / 2) * (1 + n)), cy: H / 2,
+      W, H, hw, vh: H, vp: [sv.chap, sv.ong], Wmm: e.Wmm, Hmm: e.Hmm, ppm, ndc, ox, cy: H / 2,
       f: this.prm.f, R: this.prm.r, k1: this.prm.k1, mask: this.prm.mask, ca: this.prm.ca,
-      dpr: this.dprV(), vrRes: this.vrRes ?? 1, ndcShift: ns.chap,
+      dpr: this.dprV(), vrRes: this.vrRes ?? 1, ndcShift: ns.chap, shape, fill, yostiq,
     };
   }
 
@@ -425,9 +430,20 @@ export class VRRejim {
     return (this.buzilishYoqmi() ? rtYarim(g.R, g.f, g.k1, undefined, 1) : g.R) / g.f;
   }
 
+  /** Ekranda linza o‘qidan d mm — qaysi tan (RT yo‘lida buzilish bilan: d·g(d/f)/f). */
+  ekranMmTan(d, g = this.g || this.geom()) {
+    return (this.buzilishYoqmi() ? d * gBuzilish(d / g.f, g.k1) : d) / g.f;
+  }
+
+  /** MENYU belgisi o‘qdan qancha pastda (tan): yostiq — pastki chetidan 8% ichkarida (0.92·Vv), doira — 0.85R. */
+  markerTan(g = this.g || this.geom()) {
+    if (g.shape === 'pillow') return this.ekranMmTan(0.92 * g.yostiq.Vv - 1.2, g); // belgi yarim balandligi ~1.2 mm
+    return Math.tan(MARKER_PAST * Math.atan(this.doiraTan(g)));
+  }
+
   /** Linza rejimida fizik vertikal FOV (gradus): to‘g‘ridan-to‘g‘ri yo‘l — viewport balandligi / f, RT yo‘li — 2·atan(S/f). */
   fizikFov(g = this.geom()) {
-    if (this.buzilishYoqmi()) return (2 * Math.atan(rtYarim(g.R, g.f, g.k1) / g.f)) / D2R;
+    if (this.buzilishYoqmi()) return (2 * Math.atan((g.shape === 'pillow' ? g.yostiq.Sy : rtYarim(g.R, g.f, g.k1)) / g.f)) / D2R;
     return (2 * Math.atan(g.vh / 2 / (g.ppm * g.f))) / D2R;
   }
 
@@ -454,7 +470,7 @@ export class VRRejim {
 
   /** CSS maska faqat to‘g‘ridan-to‘g‘ri linza yo‘lida (RT yo‘lida qora doira shader'da). */
   maskaYangila() {
-    const kor = !this.eski && this.prm.mask && !this.buzilishYoqmi();
+    const kor = !this.eski && this.prm.mask && this.prm.shape === 'circle' && !this.buzilishYoqmi(); // yostiqda doira maskasi yo‘q
     this.maskalar.forEach((m) => { m.hidden = !kor; });
   }
 
@@ -654,8 +670,16 @@ export class VRRejim {
       if (this.vrRes > 0.75 + 1e-6) {
         // 1-qadam: piksel zichligini pasaytirish (0.85 qadam, eng kami 0.75)
         this.resQoy(Math.max(0.75, this.vrRes * 0.85), `FPS ${(1000 / f.ort).toFixed(0)} < 30`);
+      } else if (this.buzilishYoqmi() && this.prm.shape === 'pillow' && (this.fill ?? this.prm.fill) > 0.9 + 1e-6) {
+        // 2-qadam (yostiq): ko‘rinish balandligi (vr_fill) 0.9 gacha — RT kichrayadi
+        const eski = this.fill ?? this.prm.fill;
+        this.fill = 0.9;
+        this.resJurnal.push(`${((now - this._kirT) / 1000).toFixed(0)}s: fill ${eski.toFixed(2)}→0.90 (FPS ${(1000 / f.ort).toFixed(0)} < 30)`);
+        if (this.resJurnal.length > 3) this.resJurnal.shift();
+        window.__xatoYoz?.(`VR fill ${eski.toFixed(2)} → 0.90 (FPS < 30)`);
+        this.joylashuvYangila();
       } else if (this.buzilishYoqmi()) {
-        // 2-qadam (zichlik eng kamida): buzilish pass'ini o‘chirish — to‘g‘ridan-to‘g‘ri yo‘l, markaz siljishi saqlanadi
+        // 3-qadam (zichlik va fill eng kamida): buzilish pass'ini o‘chirish — to‘g‘ridan-to‘g‘ri yo‘l, markaz siljishi saqlanadi
         this.buzilishAvtoOchiq = true;
         window.__xatoYoz?.(`VR: FPS ${(1000 / f.ort).toFixed(0)} < 30 — linza buzilishi o‘chirildi (to‘g‘ridan-to‘g‘ri yo‘l)`);
         this.joylashuvYangila();
@@ -829,7 +853,7 @@ export class VRRejim {
     const now = performance.now();
     const cm = this.chipM || (this.chipM = { ochiq: false });
     const simQolda = !!this.lab.tanlangan; // sim ulash jarayoni (birinchi klemma tanlangan)
-    this.markerPitch = (this.stPitch ?? 0) - MARKER_PAST * Math.atan(this.doiraTan());
+    this.markerPitch = (this.stPitch ?? 0) - Math.atan(this.markerTan());
     if (simQolda && cm.ochiq) this.chipYop();
     let maqsad = null, u = null;
     if (this.menyu) {
@@ -1048,8 +1072,22 @@ export class VRRejim {
     const [bw, bh] = d._olcham;
     if (!bw && !bh) return true; // hali o‘lchanmagan (display:none) — keyingi kadrda tekshiriladi
     if (x - bw / 2 < 1 || x + bw / 2 > w - 1 || y - bh / 2 < 1 || y + bh / 2 > h - 1) return false;
-    if (doira) for (const [dx, dy] of [[-bw / 2, -bh / 2], [bw / 2, -bh / 2], [-bw / 2, bh / 2], [bw / 2, bh / 2]]) if (Math.hypot(x + dx - doira.x, y + dy - doira.y) > doira.r) return false;
+    if (doira) {
+      for (const [dx, dy] of [[-bw / 2, -bh / 2], [bw / 2, -bh / 2], [-bw / 2, bh / 2], [bw / 2, bh / 2]]) {
+        if (typeof doira === 'function' ? !doira(x + dx, y + dy) : Math.hypot(x + dx - doira.x, y + dy - doira.y) > doira.r) return false;
+      }
+    }
     return true;
+  }
+
+  /** Element burchaklari qayerda ko‘rinishi shart: yostiq — qora burchaklardan tashqarida (o‘rta chiziq/tashqi chetda qirqilmaydi), doira — R ichida. */
+  korinishChegara(g, i, buz) {
+    if (g.shape === 'pillow') {
+      if (!buz) return null; // buzilishsiz — butun yarim ekran ko‘rinadi
+      const k2 = LINZA.k2k1 * g.k1;
+      return (px, py) => yostiqIchida((px - g.ox[i]) / g.ppm, (g.cy - py) / g.ppm, g.yostiq, g.f, g.k1, k2, i === 0, 0.02);
+    }
+    return g.mask ? { x: g.ox[i], y: g.cy, r: g.R * g.ppm } : null;
   }
 
   /** Linza rejimi: belgilar YO‘NALISH bo‘yicha (cheksizlikda, nol disparitet), har ko‘z kamerasi + buzilish orqali; doiradan tashqarisi yashirin. */
@@ -1078,7 +1116,7 @@ export class VRRejim {
       const dir = this._p.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
       dom.forEach((d, i) => {
         const e = L.ekranda(dir, i, g, buz);
-        const kor = !!e && this.sigadimi(d, e.x, e.y, g.hw, g.vh, g.mask ? { x: g.ox[i], y: g.cy, r: g.R * g.ppm } : null) && (!hud || tekshir(d, e.x, e.y, i));
+        const kor = !!e && this.sigadimi(d, e.x, e.y, g.hw, g.vh, this.korinishChegara(g, i, buz)) && (!hud || tekshir(d, e.x, e.y, i));
         d.style.display = kor ? '' : 'none';
         if (kor) d.style.transform = `translate(${e.x.toFixed(1)}px, ${e.y.toFixed(1)}px) translate(-50%, -50%)`;
         d.classList.toggle('faol', holat === 'faol');
@@ -1192,7 +1230,7 @@ export class VRRejim {
     });
     const ppNdc = pp[0] ? ((pp[0].x / g.hw) * 2 - 1).toFixed(3) : '–';
     this.dbgEl.textContent = [
-      `rejim ${this.eski ? 'half (eski)' : 'lens'}  yo‘l ${this.yolKadr?.yol || 'stereo'}${this.yolKadr?.N ? ` RT ${this.yolKadr.N}²` : ''}${this.buzilishAvtoOchiq ? ' (FPS<30: buzilish o‘chirildi)' : ''}`,
+      `rejim ${this.eski ? 'half (eski)' : 'lens'}  yo‘l ${this.yolKadr?.yol || 'stereo'}${this.yolKadr?.N ? ` RT ${this.yolKadr.RW}×${this.yolKadr.RH}` : ''}${this.buzilishAvtoOchiq ? ' (FPS<30: buzilish o‘chirildi)' : ''}`,
       `diag ${this.diag}″  Wmm ${g.Wmm.toFixed(1)}  ppm ${g.ppm.toFixed(2)}  IPD ${this.ipdMm}`,
       `ndcShift ${g.ndcShift.toFixed(3)}  pp ${ppNdc}  fov ${this.v.camera.fov.toFixed(1)}°`,
       `s ${this.prm.stereo === 'auto' ? 'auto ' : ''}${s.toFixed(3)}  b ${b.toFixed(1)} mm  Zmin ${this.zMin.toFixed(2)} m`,
@@ -1208,20 +1246,26 @@ export class VRRejim {
     if (this.eski) return [];
     const r = this.v.renderer, gl = r.getContext(), rt = this.linza?.rt;
     const S = rtYarim(g.R, g.f, g.k1, undefined, LINZA_ZAXIRA);
-    const kerakli = Math.ceil(2 * S * g.ppm * g.dpr);
+    const yq = g.shape === 'pillow' ? yostiqRt(g.yostiq, g.ppm, g.dpr, 1) : null;
+    const kerakli = yq ? yq.w : Math.ceil(2 * S * g.ppm * g.dpr);
     const N = this.yolKadr?.N || 0;
+    const c = g.yostiq;
+    const bosqich = this.buzilishAvtoOchiq ? 'buzilish o‘chiq' : (this.fill ?? this.prm.fill) < this.prm.fill - 1e-6 ? 'fill pasaytirilgan' : (this.vrRes ?? 1) < (this.prm.res ?? 1) - 1e-6 ? 'vr_res pasaytirilgan' : 'to‘liq';
     if (!this._texOlcham) {
       const t = [];
       this.v.scene.traverse((o) => { const mp = o.material?.map; if (mp?.image?.width && o.isMesh) t.push(mp.image.width * mp.image.height > 300000 ? `${mp.image.width}×${mp.image.height}` : null); });
       this._texOlcham = [...new Set(t.filter(Boolean))].slice(0, 4).join(' ');
     }
     return [
+      `shakl ${g.shape}  fill ${(this.fill ?? g.fill).toFixed(2)}  bosqich: ${bosqich}  FPS ${this._fps?.ort ? (1000 / this._fps.ort).toFixed(0) : '–'}`,
+      g.shape === 'pillow' ? `Vv ${c.Vv.toFixed(1)} Vo ${c.Vo.toFixed(1)} Vi ${c.Vi.toFixed(1)}  Sy ${c.Sy.toFixed(1)} So ${c.So.toFixed(1)} Si ${c.Si.toFixed(1)} mm` : '',
+      g.shape === 'pillow' ? `o‘q: Vo ${c.Vo.toFixed(2)} mm = ndcShift'dan ${(g.ox[0] / g.ppm).toFixed(2)} mm` : '',
       `pr ${r.getPixelRatio()}  dpr ${window.devicePixelRatio}  buf ${gl.drawingBufferWidth}×${gl.drawingBufferHeight}  ${this.v.sifat.nom}`,
-      N ? `RT ${N} / kerakli ${kerakli} = ${(N / kerakli).toFixed(2)}  ${rt?.samples ? `MSAA ${rt.samples}×` : 'MSAA yo‘q'}  ${this.linza?.hdr ? 'HDR' : 'RGBA8'}  LINEAR, mipmap yo‘q`
+      N ? `RT ${this.yolKadr.RW}×${this.yolKadr.RH} / kerakli ${kerakli}${yq ? `×${yq.h}` : ''} = ${(N / kerakli).toFixed(2)}  ${rt?.samples ? `MSAA ${rt.samples}×` : 'MSAA yo‘q'}  ${this.linza?.hdr ? 'HDR' : 'RGBA8'}  LINEAR, mipmap yo‘q`
         : `to‘g‘ridan-to‘g‘ri yo‘l: pr ${r.getPixelRatio()} / dpr ${g.dpr} = ${(r.getPixelRatio() / g.dpr).toFixed(2)}`,
       `vr_res ${(this.vrRes ?? 1).toFixed(2)} (max ${(this.vrResMax ?? 1).toFixed(2)})  aniso ${Math.min(8, r.capabilities.getMaxAnisotropy())}  tekstura ${this._texOlcham}`,
       ...(this.resJurnal || []).map((x) => `  ${x}`),
-      this.ishchiUlush != null ? `ishchi hudud: ${(this.ishchiUlush * 100).toFixed(0)}% doira diametri` : '',
+      this.ishchiUlush != null ? `ishchi hudud: ${(this.ishchiUlush * 100).toFixed(0)}% markaziy ko‘rinish (2R = ${2 * g.R} mm)` : '',
     ];
   }
 

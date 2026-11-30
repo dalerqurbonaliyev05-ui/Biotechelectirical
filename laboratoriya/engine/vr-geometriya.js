@@ -17,7 +17,8 @@ export const LINZA = Object.freeze({
   sMin: 0.1, sMax: 0.5,
 });
 
-export const VR_STANDART = Object.freeze({ center: 'lens', stereo: 'auto', k1: LINZA.k1, mask: true, dark: true, f: LINZA.f, r: LINZA.R, ca: 0 });
+export const VR_STANDART = Object.freeze({ center: 'lens', stereo: 'auto', k1: LINZA.k1, mask: true, dark: true, f: LINZA.f, r: LINZA.R, ca: 0, shape: 'pillow', fill: 0.95 });
+export const YOSTIQ = Object.freeze({ fill: 0.95, ichkiChet: 0.4 }); // vertikal to‘ldirish; o‘rta chiziqdan 0.4 mm zaxira
 
 /** Ma’lum telefonlar: CSS ekran o‘lchami (kichik × katta) @ dpr → diagonal (dyuym). Qolganlari — qo‘lda. */
 export const DIAGONALLAR = [
@@ -106,6 +107,35 @@ export function rtOlcham(S, ppm, pr, masshtab = 1) {
 }
 
 /**
+ * «Yostiq» shakli (Oculus uslubidagi stereo video kabi): har ko‘z butun yarim ekranni to‘ldiradi, chetlari ichkariga egilgan,
+ * burchaklari qora. mm da, linza o‘qiga nisbatan:
+ *   Vv — vertikal yarim balandlik (fill · Hmm/2), Vo — o‘qdan tashqi chetgacha, Vi — o‘qdan o‘rta chiziqgacha − 0.4 mm;
+ *   manba (buzilmagan) chegaralari: S = V · g(V/f) — Sy, So, Si. Frustum nosimmetrik: chap ko‘z [−So, +Si], o‘ng [−Si, +So].
+ * axisMm — shu ko‘z linza o‘qi o‘z yarmining TASHQI chetidan (mm). yarimEn — yarim ekran eni (mm), balandlik — ekran balandligi (mm).
+ */
+export function yostiqChegaralar({ yarimEn, balandlik, axisMm, f, k1, k2 = LINZA.k2k1 * k1, fill = YOSTIQ.fill, ichkiChet = YOSTIQ.ichkiChet }) {
+  const Vv = (fill * balandlik) / 2;
+  const Vo = axisMm;
+  const Vi = Math.max(0, yarimEn - axisMm - ichkiChet);
+  const S = (V) => V * gBuzilish(V / f, k1, k2);
+  return { Vv, Vo, Vi, Sy: S(Vv), So: S(Vo), Si: S(Vi) };
+}
+
+/** Yostiq RT o‘lchami (px): eni (So + Si), bo‘yi 2·Sy — mm × ppm × dpr × res, ≤ chegara (markazda texel = ekran pikseli). */
+export function yostiqRt(c, ppm, dpr, res = 1, chegara = 2048) {
+  const k = ppm * dpr * res;
+  return { w: Math.max(64, Math.min(chegara, Math.ceil((c.So + c.Si) * k))), h: Math.max(64, Math.min(chegara, Math.ceil(2 * c.Sy * k))) };
+}
+
+/** Ekran nuqtasi (o‘qdan dx, dy mm) yostiq ichidami: manba d·g(|d|/f) chegaralar ichida (chap ko‘z: x ∈ [−So, Si]). zaxira — ichkariga ulush. */
+export function yostiqIchida(dx, dy, c, f, k1, k2 = LINZA.k2k1 * k1, tashqiManfiy = true, zaxira = 0) {
+  const g = gBuzilish(Math.hypot(dx, dy) / f, k1, k2);
+  const mx = dx * g, my = dy * g, q = 1 - zaxira;
+  const [x0, x1] = tashqiManfiy ? [-c.So, c.Si] : [-c.Si, c.So];
+  return mx >= x0 * q && mx <= x1 * q && Math.abs(my) <= c.Sy * q;
+}
+
+/**
  * Kerakli RT o‘lchami (px): markazda (g ≈ 1) RT texeli = ekran fizik pikseli → ⌈2 · S · ppm_css · dpr · res⌉.
  * res — ?vr_res (0.5…1.5) yoki FPS bo‘yicha moslashuv (0.75 gacha). Yuqori chegara — GPU tekstura chegarasi (≤ 2048).
  */
@@ -145,7 +175,9 @@ export function vrParametrlar(qs = '', saqlangan = {}) {
     f: son('vr_f', 20, 80) ?? VR_STANDART.f,
     r: son('vr_r', 8, 40) ?? VR_STANDART.r,
     ca: son('vr_ca', 0, 1) ?? VR_STANDART.ca,
-    res: son('vr_res', 0.5, 1.5), // null — standart (1.0; WebGL1 da FPS yetsa 1.25 gacha)
+    res: son('vr_res', 0.5, 1.5),
+    shape: p.get('vr_shape') === 'circle' ? 'circle' : VR_STANDART.shape, // pillow (standart) | circle (eski doira)
+    fill: son('vr_fill', 0.7, 1) ?? VR_STANDART.fill, // null — standart (1.0; WebGL1 da FPS yetsa 1.25 gacha)
     fpsNazorat: bool('vr_fps') ?? true, // ?vr_fps=0 — FPS < 30 da buzilishni avtomatik o‘chirmaslik (sinov / A-B uchun)
   };
 }
