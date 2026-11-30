@@ -28,6 +28,8 @@ Statik sayt (HTML/CSS/JS, bundler yo‘q), Vercel'da joylashgan. Bosh sahifa: `i
   ko‘z kameralari, buzilish RT pass'i). Standart: `?vr_center=lens&vr_stereo=auto&vr_k1=0.34&vr_mask=1&vr_dark=1`.
   Eski xulq: `?vr_center=half&vr_stereo=1&vr_k1=0&vr_mask=0&vr_dark=0`. Boshqa: `vr_f`, `vr_r`, `vr_ca`, `vr_fps=0`.
   Sozlamalar localStorage: `vr.diag`, `vr.ipd`, `vr.stereo`.
+  Shakl: `?vr_shape=pillow` (standart — har ko‘z butun yarim ekran, nosimmetrik frustum [−So, Si]×[−Sy, Sy], burchaklari qora;
+  `?vr_fill=0.70..1.00`, standart 0.95) yoki `circle` (eski R doirasi). FPS < 30: vr_res → fill 0.9 → buzilish o‘chadi.
   Tiniqlik: VR da canvas qurilma dpr'ida, RT = ⌈2·S·ppm·dpr·vr_res⌉ (`?vr_res=0.5..1.5`; FPS < 30 ≥ 2 s — 0.85 qadam, eng kami 0.75,
   so‘ng buzilish o‘chadi). VR standart darajasi `orta`. Menyu (linza rejimi): chiplar standart yashirin, pastda «MENYU» belgisi
   (0.8 s qarash yoki pastga ≤ −30° 0.6 s); sim ulashda ochilmaydi; HUD stansiya ishchi hududi bilan kesishmaydi (?debug=1 — ramkalar). Brauzer sinovi: `NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-stereo.e2e.cjs`.

@@ -118,7 +118,7 @@ async function sina(b, port) {
     const disp = [];
     for (const id of STANSIYALAR) {
       await pg.evaluate((i) => window.__vr.joygaOt(i), id);
-      await pg.waitForTimeout(2200); // s_auto yumshoq yaqinlashadi (τ 0.3 s)
+      await pg.waitForTimeout(k === 'D' ? 3500 : 2200); // s_auto yumshoq yaqinlashadi (τ 0.3 s); D — katta RT, dasturiy GPU da sekin
       const h = await holat(pg);
       disp.push([id, h.disp, h.zMin, h.s]);
       if (id === 'Q1') {
@@ -234,6 +234,33 @@ async function sina(b, port) {
     ok(xatolar.length === 0, `D funksiyalar: xato yo‘q (${xatolar.slice(0, 1)})`);
     await ctx.close();
   }
+  // --- Yostiq (standart) va doira (?vr_shape=circle): piksellar bo‘yicha — yarim ekranni to‘ldirish, burchaklar qora
+  for (const shakl of ['pillow', 'circle']) {
+    const { ctx, pg, xatolar } = await och(b, port, `${REJIM.D}&vr_stereo=0${shakl === 'circle' ? '&vr_shape=circle' : ''}`);
+    await pg.evaluate(() => window.__vr.joygaOt('Q1')); await pg.waitForTimeout(1500);
+    const px = await pg.evaluate(() => {
+      const v = window.__vr, r = v.v.renderer, gl = r.getContext(), g = v.geom(), pr = r.getPixelRatio();
+      v.chiz(); // shu zahoti o‘qiladi (preserveDrawingBuffer siz ham bufer hali tozalanmagan)
+      const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, buf = new Uint8Array(4);
+      const qora = (xCss, yCss) => { gl.readPixels(Math.round(xCss * pr), Math.round(H - yCss * pr), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf); return buf[0] + buf[1] + buf[2] < 12; };
+      const ox = g.vp[0][0] + g.ox[0];
+      let rang = 0; const n = 200;
+      for (let k = 0; k < n; k++) if (!qora(ox, ((k + 0.5) / n) * g.vh)) rang++;
+      const dbg = v.dbgEl?.textContent || '';
+      return { vert: rang / n, burchak: [qora(3, 3), qora(g.hw - 3, 3), qora(3, g.vh - 3), qora(g.hw - 3, g.vh - 3)], markaz: !qora(ox, g.cy),
+        doiraTashqi: qora(ox, g.cy - g.R * g.ppm * 1.15), shakl: g.shape, rt: [v.yolKadr.RW, v.yolKadr.RH], dbg: /Vv [\d.]+ Vo [\d.]+ Vi [\d.]+\s+Sy [\d.]+ So [\d.]+ Si [\d.]+/.test(dbg) && /FPS/.test(dbg) && /RT \d+×\d+/.test(dbg) };
+    });
+    if (shakl === 'pillow') {
+      ok(px.shakl === 'pillow' && px.vert >= 0.9 && px.burchak.every(Boolean) && px.markaz, `yostiq: vertikal ${(px.vert * 100).toFixed(0)}% to‘ldiradi (≥ 90%), 4 burchak qora, RT ${px.rt.join('×')}`);
+      ok(!px.doiraTashqi, 'yostiq: R = 20 mm doiradan tashqari ham ko‘rinadi (doira maskasi yo‘q)');
+      ok(px.dbg, '?debug=1: Vv, Vo, Vi, Sy, So, Si, RT o‘lchami va FPS ko‘rinadi');
+    } else {
+      ok(px.shakl === 'circle' && px.doiraTashqi && px.markaz && px.vert < 0.75 && px.rt[0] === px.rt[1], `?vr_shape=circle: eski doira (R dan tashqari qora, vertikal ${(px.vert * 100).toFixed(0)}%, kvadrat RT ${px.rt.join('×')})`);
+    }
+    if (RASM) await pg.screenshot({ path: path.join(RASM, `shakl-${shakl}.png`) });
+    ok(xatolar.length === 0, `${shakl}: xato yo‘q (${xatolar.slice(0, 1)})`);
+    await ctx.close();
+  }
   // --- FPS < 30: buzilish avtomatik o‘chadi, markaz siljishi saqlanadi (SwiftShader sekin — tabiiy sinov)
   {
     const { ctx, pg } = await och(b, port, 'vr_center=lens&vr_stereo=auto&vr_k1=0.34&vr_mask=1&vr_dark=1');
@@ -245,8 +272,10 @@ async function sina(b, port) {
     ok(jurnal.res === 0.75 && jurnal.j.length >= 2, `FPS < 30: avval vr_res pasaydi (0.85 qadam, eng kami 0.75): ${jurnal.j.join('; ')}`);
     ok(oldin.yol === 'rt' && h.avtoOchiq && h.yol === 'togri', `FPS < 30 (vr_res 0.75 da ham): buzilish o‘chdi (${oldin.yol} → ${h.yol})`);
     ok(h.pp && Math.abs(h.pp[0].x - h.nishon[0].x) < 1 && Math.abs(h.ndcShift + 0.240) < 0.001, 'FPS < 30 dan keyin ham principal point linza o‘qida');
-    const maska = await pg.evaluate(() => [...document.querySelectorAll('.vr-maska')].every((m) => !m.hidden));
-    ok(maska, 'FPS < 30 dan keyin qora doira (CSS maska) saqlandi');
+    // yostiq (standart): doira maskasi yo‘q; FPS bosqichlari — vr_res → fill 0.9 → buzilish o‘chadi
+    const maska = await pg.evaluate(() => [...document.querySelectorAll('.vr-maska')].every((m) => m.hidden));
+    ok(maska && jurnal.j.some((x) => /fill 0\.95→0\.90/.test(x)) || (await pg.evaluate(() => window.__vr.fill)) === 0.9,
+      `FPS < 30: yostiqda doira maskasi yo‘q, bosqichlar vr_res → fill 0.9 → buzilish (fill ${await pg.evaluate(() => window.__vr.fill)})`);
     await ctx.close();
   }
   return nat;
