@@ -36,7 +36,8 @@
     <li><b>B</b> — A + stereo 0% (ikkala ko‘zga bir xil rasm).</li>
     <li><b>C</b> — B + rasm markazi linza o‘qida (IPD va ekran o‘lchami bo‘yicha).</li>
     <li><b>D</b> — tavsiya: linza o‘qi + avtomatik stereo (≈1.5%) + linza buzilishi tuzatilgan + qora fon; «yostiq» shakli — butun yarim
-      ekran, chetlari ichkariga egilgan, burchaklari qora (<code>?vr_shape=circle</code> — eski doira, <code>?vr_fill=</code> — vertikal to‘ldirish).</li>
+      ekran, chetlari ichkariga egilgan, burchaklari qora (<code>?vr_fill=</code> — vertikal to‘ldirish).</li>
+    <li><b>E</b> — D, lekin eski doira shakli (<code>?vr_shape=circle</code>, R = 20 mm): yostiq bilan solishtirish uchun.</li>
   </ul>
   <div class="qator" id="rejimlar"></div>
   <div class="qator">
@@ -44,7 +45,7 @@
     <label>IPD <input id="ipd" type="range" min="58.5" max="70.5" step="0.5"> <b id="ipdQ"></b> mm</label>
   </div>
   <div class="qator"><button id="bosh">Boshlash</button></div>
-  <p>Asosiy ilovada (laboratoriya VR) xuddi shu to‘rt rejim:</p>
+  <p>Asosiy ilovada (laboratoriya VR) xuddi shu besh rejim — sxema: <select id="sxema"><option value="yoritish-01">yoritish-01</option></select></p>
   <ul id="havolalar"></ul>
   <p>Geometriya: <code>/laboratoriya/engine/vr-geometriya.js</code> — asosiy ilova bilan BIR XIL modul (f, R, k2/k1, markaz formulasi).
     Qiymatlar taxminiy: <code>?vr_f=</code>, <code>?vr_r=</code>, <code>?vr_k1=</code> bilan o‘zgartiring.</p>
@@ -58,6 +59,7 @@ const REJIM = {
   B: 'vr_center=half&vr_stereo=0&vr_k1=0&vr_mask=0&vr_dark=0',
   C: 'vr_center=lens&vr_stereo=0&vr_k1=0&vr_mask=0&vr_dark=0',
   D: 'vr_center=lens&vr_stereo=auto&vr_k1=0.34&vr_mask=1&vr_dark=1',
+  E: 'vr_center=lens&vr_stereo=auto&vr_k1=0.34&vr_mask=1&vr_dark=1&vr_shape=circle',
 };
 const $ = (id) => document.getElementById(id);
 const oqi = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -70,11 +72,28 @@ const qo = new URLSearchParams(location.search); // ?vr_f= ?vr_r= ?vr_k1= (asosi
 for (const k of Object.keys(REJIM)) {
   const b = document.createElement('button'); b.textContent = k; b.onclick = () => { rejim = k; chizTugma(); hisob(); };
   b.dataset.k = k; $('rejimlar').appendChild(b);
-  const li = document.createElement('li');
-  const url = `/laboratoriya/yoritish-01?rejim=vr&${REJIM[k]}`;
-  li.innerHTML = `<b>${k}</b>: <a href="${url}">${url.replace(/&/g, '&amp;')}</a>`;
-  $('havolalar').appendChild(li);
 }
+// Havolalar — tanlangan sxema (VR yoqilgan barcha katalog sxemalari) uchun
+function havolalar() {
+  const id = $('sxema').value;
+  $('havolalar').innerHTML = Object.keys(REJIM).map((k) => {
+    const url = `/laboratoriya/${encodeURIComponent(id)}?rejim=vr&${REJIM[k]}`;
+    return `<li><b>${k}</b>: <a href="${url}">${url.replace(/&/g, '&amp;')}</a></li>`;
+  }).join('');
+}
+$('sxema').onchange = havolalar;
+havolalar();
+fetch('/laboratoriya/schemes/royxat.json').then((r) => r.json()).then(async ({ sxemalar }) => {
+  const vr = [];
+  for (const id of sxemalar) {
+    try { const s = await (await fetch(`/laboratoriya/schemes/${id}.json`)).json(); if ((s.rejimlar || []).includes('vr')) vr.push(id); } catch (e) { /* o‘tkazib yuboriladi */ }
+  }
+  if (!vr.length) return;
+  const joriy = $('sxema').value;
+  $('sxema').innerHTML = vr.map((id) => `<option value="${id}">${id}</option>`).join('');
+  $('sxema').value = vr.includes(joriy) ? joriy : vr[0];
+  havolalar();
+}).catch(() => { /* faqat yoritish-01 */ });
 const chizTugma = () => document.querySelectorAll('#rejimlar button').forEach((b) => b.classList.toggle('on', b.dataset.k === rejim));
 for (const x of DIAGONALLAR) { const o = document.createElement('option'); o.value = x.d; o.textContent = `${x.nom} — ${x.d}″`; $('diag').appendChild(o); }
 $('diag').value = String(diag);

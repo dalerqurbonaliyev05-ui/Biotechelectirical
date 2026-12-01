@@ -544,3 +544,9 @@ body.vr-faol .v3d-dbg > div { white-space: pre-wrap !important; font-size: 9px !
 .vr-ishchi { position: absolute; border: 1px dashed #22c55e; pointer-events: none; z-index: 2; }
 .vr-ishchi[hidden] { display: none; }
 .vr-belgi.kesish { outline: 2px solid #ef4444; }
+/* VR jahon paneli: topshiriq qadamlari, vaqt, ball, xato (stansiyadan chapda, yarim shaffof, nol disparitet) */
+.vr-qatlam.vr-linza .vr-belgi.panel { font-size: 8.5px; line-height: 1.35; text-align: left; padding: 4px 7px; border-radius: 8px; background: #0b0b10b3;
+  color: #e5e7eb; white-space: nowrap; letter-spacing: 0; text-transform: none; }
+.vr-belgi.panel ol { list-style: none; margin: 0 0 2px; padding: 0; }
+.vr-belgi.panel li.ok { color: #86efac; }
+.vr-belgi.panel p { margin: 0; color: #fde68a; }

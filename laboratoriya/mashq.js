@@ -184,7 +184,11 @@ async function rejimniOrnat(r) {
           tekshir: () => { const r = lab.tekshir(); return r.togri ? t('vr.natija', { b: lab.ballHisob() }) : t(r.xatolar[0].kalit, parametr(r.xatolar[0].p)); },
           qayta: () => { oxirgiTekshiruv = null; natijalarniChiz(); lab.qayta(); v2d.sigdir(); },
         };
-        vr.chiqqanda = () => { if (kutilayotganNatija) { const n = kutilayotganNatija; kutilayotganNatija = null; natijaniKorsat(n); } };
+        // VR dan chiqish — 3D ga qaytadi (simlar va holat o‘sha Lab da — saqlanadi); VR ichida tugatilgan bo‘lsa — natija oynasi
+        vr.chiqqanda = () => {
+          rejimniOrnat('3d');
+          if (kutilayotganNatija) { const n = kutilayotganNatija; kutilayotganNatija = null; natijaniKorsat(n); }
+        };
       } catch (e) { console.error(e); window.__xatoYoz?.(`VR xato: ${e && e.message}`); }
     }
     vr?.korsat(true);
