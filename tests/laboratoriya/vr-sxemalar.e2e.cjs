@@ -2,7 +2,8 @@
 //   NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-sxemalar.e2e.cjs [--soxta] [--quality=past] [--json=fayl] [id ...]
 // Har sxema uchun (iPhone 7 landshaft 667×375 @2, iOS 15 UA, deviceorientation yo‘q — surish bilan qarash):
 //   sahifa VR rejimida ochiladi → VR ga kiriladi → barcha teleport stansiyalari aylanib chiqiladi (draw call, uchburchak,
-//   ishchi hudud ulushi, disparitet) → nazar (dwell) bilan BITTA to‘g‘ri sim ulanadi → konsolda xato yo‘q.
+//   ishchi hudud ulushi, disparitet) → nazar (dwell) bilan BITTA to‘g‘ri sim ulanadi → to‘liq to‘g‘ri javob tekshiruvdan
+//   o‘tadi (2D/3D bilan bir xil Lab) → manba fazasi–nol simi qisqa tutashuv va uchqun beradi → konsolda xato yo‘q.
 // --soxta: sxema JSON'iga "vr" rejimini sinov ichida qo‘shadi (audit — VR hali yoqilmagan sxemalar uchun).
 // (Playwright kerak; `node --test` to‘plamiga kirmaydi.) SwiftShader — dasturiy GPU: FPS ma’nosiz, haqiqiy FPS faqat telefonda.
 const http = require('http');
@@ -117,6 +118,25 @@ async function sxemaSina(b, port, id) {
       }
     }
     if (!n.sim.aOk) n.sim.ok = false;
+    // To‘g‘ri ulash → natija 2D/3D bilan bir xil (o‘sha Lab/checker; VR menyusidagi «Tekshirish» matni bilan)
+    n.togri = await pg.evaluate(() => {
+      const lab = window.__lab;
+      lab.qayta(); lab.javobniKorsat();
+      if (!lab.quvvatBormi()) lab.quvvatAlmashtir();
+      const r = lab.tekshir();
+      return { togri: r.togri, vr: window.__vr.amallar.tekshir?.() || '', qisqa: !!lab.sim.qisqa };
+    });
+    // Noto‘g‘ri ulash → xato oqibati ko‘rinadi: manba fazasi va nol to‘g‘ridan-to‘g‘ri — qisqa tutashuv, uchqun, VR xabari
+    n.qisqa = await pg.evaluate(() => {
+      const lab = window.__lab, v3 = window.__v3d;
+      lab.qayta();
+      const e = lab.els.find((x) => x.def.manba);
+      const m = typeof e.def.manba === 'function' ? e.def.manba(e.param) : e.def.manba;
+      const f = Object.keys(m).find((k) => m[k] === 'L' || m[k] === 'A'), nol = Object.keys(m).find((k) => m[k] === 'N');
+      const u0 = v3.uchqunlar.length;
+      lab.simQosh(`${e.id}.${f}`, `${e.id}.${nol}`, 'qizil');
+      return { qisqa: !!lab.sim.qisqa, uchqun: v3.uchqunlar.length > u0, xabar: document.querySelector('.vr-xabar').textContent };
+    });
   } catch (e) {
     n.istisno = String(e).split('\n')[0];
   } finally {
@@ -134,9 +154,9 @@ async function sxemaSina(b, port, id) {
     const n = await sxemaSina(b, s.address().port, id);
     natijalar.push(n);
     const maxCalls = Math.max(0, ...(n.stansiyalar || []).map((x) => x.calls));
-    const ok = n.vrBor && !n.istisno && n.sim?.ok && n.xatolar.length === 0 && maxCalls <= 2 * CHEGARA_KOZ;
+    const ok = n.vrBor && !n.istisno && n.sim?.ok && n.togri?.togri && !n.togri.qisqa && n.qisqa?.qisqa && n.qisqa.uchqun && n.xatolar.length === 0 && maxCalls <= 2 * CHEGARA_KOZ;
     if (!ok) hammasi = false;
-    console.log(`${ok ? 'OK  ' : 'XATO'} ${id.padEnd(14)} vr ${n.vrBor ? 'bor' : 'YO‘Q'} | ${n.tier || '-'} | el ${n.info?.el ?? '-'} kl ${n.info?.kl ?? '-'} | stansiya ${(n.stansiyalar || []).length} | calls max ${maxCalls} (2 ko‘z) | sim ${n.sim ? `${n.sim.a}→${n.sim.b} ${n.sim.ok ? 'ulandi' : 'ULANMADI'} [${n.sim.aSt}/${n.sim.bSt}, ${n.sim.aQ?.burchak}°/${n.sim.bQ?.burchak}°]` : '-'}${n.istisno ? ` | ${n.istisno}` : ''}${n.xatolar.length ? ` | xato: ${n.xatolar.slice(0, 2).join(' | ')}` : ''}`);
+    console.log(`${ok ? 'OK  ' : 'XATO'} ${id.padEnd(14)} vr ${n.vrBor ? 'bor' : 'YO‘Q'} | ${n.tier || '-'} | el ${n.info?.el ?? '-'} kl ${n.info?.kl ?? '-'} | stansiya ${(n.stansiyalar || []).length} | calls max ${maxCalls} (2 ko‘z) | sim ${n.sim ? `${n.sim.a}→${n.sim.b} ${n.sim.ok ? 'ulandi' : 'ULANMADI'} [${n.sim.aSt}/${n.sim.bSt}, ${n.sim.aQ?.burchak}°/${n.sim.bQ?.burchak}°]` : '-'} | to‘g‘ri ${n.togri?.togri ? 'ha' : 'YO‘Q'} | qisqa ${n.qisqa?.qisqa && n.qisqa.uchqun ? 'uchqun' : 'YO‘Q'}${n.istisno ? ` | ${n.istisno}` : ''}${n.xatolar.length ? ` | xato: ${n.xatolar.slice(0, 2).join(' | ')}` : ''}`);
   }
   await b.close();
   s.close();
