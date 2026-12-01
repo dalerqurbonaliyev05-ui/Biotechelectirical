@@ -29,7 +29,8 @@ const THREE = path.join(LAB, 'vendor', 'three');
 // Sahifa (mashq.js) bilan umumiy modullar yig‘ilmaydi: aks holda ularning ikkinchi nusxasi paydo bo‘ladi
 // (masalan i18n.js dagi joriy til holati 3D da boshqa bo‘lib qoladi). Chiqish fayli engine/ da turgani uchun
 // ularning nisbiy yo‘li ('./i18n.js', './elements/index.js') o‘zgarmay ishlaydi.
-const UMUMIY = (rel) => rel === 'i18n.js' || rel === 'ranglar.js' || rel.startsWith('elements/');
+// simulator.js — sahifa (state.js) allaqachon yuklaydi; VR C maslahati (vr-maslahat.js) undagi tarmoq() dan foydalanadi.
+const UMUMIY = (rel) => rel === 'i18n.js' || rel === 'ranglar.js' || rel === 'simulator.js' || rel.startsWith('elements/');
 
 const plagin = {
   name: 'energyvibe',

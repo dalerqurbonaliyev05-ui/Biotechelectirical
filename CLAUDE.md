@@ -42,7 +42,14 @@ O‘z tashabbusi bilan, "namuna uchun" yoki boshqa vazifa bilan birga sxema qo�
 Hozir katalogdagi sxemalar (egasi «qo‘sh» deb buyurgan): `yoritish-01..04`, `uy-shiti-01..02`, `motor-01..13`,
 `avtomatika-01`, `olchash-01` — jami 21 ta. Hammasi 2D va 3D: `yoritish-01` — qo‘lda sozlangan 3D xona (`sahna3d`),
 qolganlari — avtomatik 3D (`engine/view3d-avto.js`). Ro‘yxat: `laboratoriya/schemes/royxat.json`.
-`yoritish-01` da VR rejimi ham bor (`rejimlar` da `"vr"`; `engine/vr.js`, `?rejim=vr`) — telefon + VR ko‘zoynak, reja: `docs/vr-reja.md`.
+Barcha 21 sxemada VR rejimi bor (`rejimlar` da `"vr"`; `engine/vr.js`, `?rejim=vr`) — telefon + VR ko‘zoynak, reja: `docs/vr-reja.md`,
+audit/hisobot: `docs/vr-barcha-sxemalar-audit.md`, `docs/vr-barcha-sxemalar-hisobot.md`.
+VR qatlami sxemadan mustaqil: stansiyalar, nomlar, boshlang‘ich nuqta, o‘zaro ta’sir turlari (`OZARO`), yopishish radiusi —
+`engine/vr-konfig.js` (sxemadan avtomatik; ixtiyoriy `"vr"` bloki faqat qo‘lda tuzatish), C maslahati va panel qadamlari —
+`engine/vr-maslahat.js`. `vr.js` ga sxema nomi/koordinatasi yozilmaydi. Katta avto shit (> 0.45 m) VR da «Shit 1, 2…» zonalariga
+bo‘linadi (`view3d.js shitZonalarHisob`). Sinovlar: `node --test` (`vr-runtime.test.mjs`) va
+`NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-sxemalar.e2e.cjs [--quality=past] [id …]` (har sxema: VR, stansiyalar, draw call,
+nazar bilan sim, to‘g‘ri javob, qisqa tutashuv), `katalog-vr.e2e.cjs` (katalogdagi VR tugmasi).
 
 ### Boshqa qoidalar
 

@@ -4,7 +4,7 @@
   "yonalish": "motorlar",
   "daraja": 3,
   "vaqt_min": 20,
-  "rejimlar": ["2d", "3d"],
+  "rejimlar": ["2d", "3d", "vr"],
   "nomi": {
     "uz": "Motor 12: darvoza motori — bir fazali reversiv",
     "ru": "Двигатель 12: привод ворот — однофазный реверс",

@@ -111,7 +111,7 @@ async function sina(nom, b, port) {
       const t = koz.tugmalar;
       let kes = [];
       for (let a = 0; a < t.length; a++) for (let c = a + 1; c < t.length; c++) if (kesishadi(t[a], t[c])) kes.push(`${t[a].k}/${t[c].k}`);
-      ok(t.length === 5 && kes.length === 0 && t.every((x) => x.width > 0 && x.height > 0 && x.shrink === '0'), `[${tag}] ${tomon} ko‘z: 5 tugma, kesishma yo‘q, flex-shrink 0 (${kes.join(' ') || 'ok'})`);
+      ok(t.length === 6 && kes.length === 0 && t.every((x) => x.width > 0 && x.height > 0 && x.shrink === '0'), `[${tag}] ${tomon} ko‘z: 6 tugma (Maslahat bilan), kesishma yo‘q, flex-shrink 0 (${kes.join(' ') || 'ok'})`);
       const ichida = t.every((x) => x.left >= koz.koz.left - 0.5 && x.right <= koz.koz.right + 0.5 && x.top >= koz.koz.top - 0.5 && x.bottom <= koz.koz.bottom + 0.5);
       ok(ichida, `[${tag}] ${tomon} ko‘z: hamma tugma o‘z ko‘z yarmi ichida`);
       const pcx = (koz.panel.left + koz.panel.right) / 2, pcy = (koz.panel.top + koz.panel.bottom) / 2;
@@ -159,8 +159,10 @@ async function sina(nom, b, port) {
     const m2 = await pg.evaluate(() => ({ h: document.getElementById('ws').getBoundingClientRect().height, c: document.querySelector('#stage-3d canvas.v3d-c').clientHeight, past: document.querySelector('.vr-qatlam').classList.contains('vr-past') }));
     ok(m2.h === boshqa && m2.c === boshqa && m2.past === (boshqa <= 260), `[${tag}] o‘lcham ${boshqa} ga o‘zgardi — stereo qayta hisoblandi (ws ${m2.h}, canvas ${m2.c}, vr-past ${m2.past})`);
 
-    // Chiqish va qayta kirish: yo‘riqnoma endi chiqmaydi
+    // Chiqish (3D ga qaytadi) va qayta kirish (VR rejim tugmasi → «VR ga kirish»): yo‘riqnoma endi chiqmaydi
     await pg.evaluate(() => window.__vr.chiq());
+    ok(await pg.evaluate(() => document.querySelector('#rejim [data-rejim="3d"]').getAttribute('aria-pressed') === 'true'), `[${tag}] VR dan chiqish — 3D rejimga qaytdi`);
+    await pg.click('#rejim [data-rejim="vr"]');
     await pg.click('.vr-kir');
     await pg.waitForFunction(() => window.__vr.faol || !document.querySelector('.vr-yoriq').hidden, null, { timeout: 5000 }).catch(() => {});
     const ikkinchi = await pg.evaluate(() => ({ yoriq: !document.querySelector('.vr-yoriq').hidden, faol: window.__vr.faol }));

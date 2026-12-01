@@ -18,6 +18,7 @@ export function webglBormi() {
   } catch (e) { return false; }
 }
 
+const SHIT_ZONA = 0.45; // m — VR: shit ishchi hududi shundan katta bo‘lsa zonalarga bo‘linadi (engine/vr-konfig.js — «Shit 1, 2…»)
 const FOKUS_NOMI = { avtomat_1p: '3d.shit', taqsimlash_qutisi: '3d.quti', kalit_1: '3d.kalit', lampa_patron: '3d.lampa' };
 // Yorug‘lik va ton (feat/vr-tiniqlik): avval exposure 1.2 + hemisphere 0.8 + oq albedo — kontrast yo‘qolib, «yuvilgan» oq.
 // /shit-montaji/ dan boshlab (exposure 0.95, asosiy nur + kuchsiz hemisphere) A/B skrinshot bilan tanlangan.
@@ -36,6 +37,8 @@ export class View3D {
     const fokus = this.avto ? [] : lab.els.filter((e) => FOKUS_NOMI[e.tur]);
     const avtoFokus = this.avto ? [`<button type="button" class="chip" data-fokus="__shit"><span data-i18n="3d.shit">${t('3d.shit')}</span></button>`,
       ...lab.els.filter((e) => joyTuri(e.tur) !== 'shit').map((e) => `<button type="button" class="chip" data-fokus="${e.id}">${e.id}</button>`)].join('') : '';
+    // Ramkalab bo‘ladigan ko‘rinishlar (3D chiplari bilan bir xil) — VR teleport stansiyalari shundan (engine/vr-konfig.js)
+    this.stansiyaIdlar = ['', ...(this.avto ? ['__shit', ...lab.els.filter((e) => joyTuri(e.tur) !== 'shit').map((e) => e.id)] : fokus.map((e) => e.id))];
     root.innerHTML = `
       <div class="v3d">
         <canvas class="v3d-c" tabindex="0"></canvas>
@@ -126,6 +129,10 @@ export class View3D {
     // VR ishchi hududi (klemmalar bo‘yicha): shitdagi qurilma — shu shitdagi barcha qurilmalar klemmalari, boshqasi — o‘z klemmalari
     this.ishchiQutilar = new Map();
     for (const id of [...this.modellar.keys(), '__shit']) { const b = this.ishchiQutiHisob(id); if (b) this.ishchiQutilar.set(id, b); }
+    // VR: katta shit zonalarga bo‘linadi («__shit:1»…) — har zona yaqinroqdan ramkalanadi (klemmalar orasi ≥ ~1.5°)
+    this.shitZonalar = this.shitZonalarHisob();
+    for (const z of this.shitZonalar) this.ishchiQutilar.set(z.id, z.quti);
+    if (this.shitZonalar.length) this.stansiyaIdlar.splice(this.stansiyaIdlar.indexOf('__shit') + 1, 0, ...this.shitZonalar.map((z) => z.id));
     if (this.sifat.birlash) this.statikniBirlashtir();
     // Statik soya: harakatlanuvchi model (motor) bo‘lmasa, soya xaritasi faqat sahna o‘zgarganda qayta chiziladi
     if (this.sifat.soya && this.sifat.soyaStatik && ![...this.modellar.values()].some((m) => m.kadr)) this.renderer.shadowMap.autoUpdate = false;
@@ -1153,7 +1160,7 @@ export class View3D {
   }
 
   /** VR: nishon (kamera markazi) ostidagi narsaga «bosish» — sichqoncha bilan bosishning o‘zi. */
-  markazniBos(u = this.tanlaNdc(0, 0)) {
+  markazniBos(u = this.tanlaNdc(0, 0), o = {}) {
     if (!u) { this.lab.bosh(); return null; }
     if (u.tur === 'kl') this.lab.klemmaBosish(u.full);
     else if (u.tur === 'sim') this.lab.simBosish(u.id);
@@ -1163,7 +1170,7 @@ export class View3D {
         const amal = u.model?.amalTop && u.uv ? u.model.amalTop(u.uv) : null;
         if (amal) {
           const rejim = el.def.tugmaRejimi?.(amal, el.param) || el.def.tugmalar?.[amal] || 'almash';
-          if (rejim === 'lahzali') { this.lab.elementBosish(u.el, amal, 'bos'); setTimeout(() => this.lab.elementBosish(u.el, amal, 'qoyib_yubor'), 400); }
+          if (rejim === 'lahzali') { this.lab.elementBosish(u.el, amal, 'bos'); setTimeout(() => this.lab.elementBosish(u.el, amal, 'qoyib_yubor'), o.impulsMs ?? 400); }
           else this.lab.elementBosish(u.el, amal, 'almash');
           return u;
         }
@@ -1250,7 +1257,7 @@ export class View3D {
   fokusNuqta(elId, o = {}) {
     let pos, nishon;
     if (!elId) { pos = this.umumiy.pos.clone(); nishon = this.umumiy.nishon.clone(); }
-    else if (elId === '__shit') {
+    else if (elId === '__shit' || elId.startsWith('__shit:')) {
       const sh = this.avto.shit;
       nishon = new THREE.Vector3(sh.pozitsiya[0], sh.pozitsiya[1], 0.05);
       const fov = (this.camera.fov * Math.PI) / 180;
@@ -1322,6 +1329,37 @@ export class View3D {
     }
     for (const [full, k] of this.kl) if (idlar.includes(full.split('.')[0])) qutichi.expandByPoint(k.hit.getWorldPosition(p));
     return qutichi.isEmpty() ? null : qutichi.expandByScalar(0.035);
+  }
+
+  /**
+   * Avto shit ishchi hududi SHIT_ZONA (m) dan katta bo‘lsa — to‘r (nx × ny) bo‘yicha zonalar: qurilma markazi qaysi katakka
+   * tushsa, o‘sha zonaga. Qaytaradi [{ id: '__shit:N', elementlar, quti }] (bo‘sh zonalarsiz; chapdan o‘ngga, tepadan pastga).
+   */
+  shitZonalarHisob() {
+    const iq = this.avto && this.ishchiQutilar.get('__shit');
+    if (!iq) return [];
+    const w = iq.max.x - iq.min.x, h = iq.max.y - iq.min.y;
+    const nx = Math.ceil(w / SHIT_ZONA - 1e-6), ny = Math.ceil(h / SHIT_ZONA - 1e-6);
+    if (nx * ny <= 1) return [];
+    const p = new THREE.Vector3(), katak = new Map();
+    for (const [id, j] of this.avto.joy) {
+      if (j.tur !== 'shit') continue;
+      const b = new THREE.Box3();
+      for (const [full, k] of this.kl) if (full.split('.')[0] === id) b.expandByPoint(k.hit.getWorldPosition(p));
+      if (b.isEmpty()) continue;
+      const c = b.getCenter(p);
+      const ix = Math.min(nx - 1, Math.max(0, Math.floor(((c.x - iq.min.x) / w) * nx)));
+      const iy = Math.min(ny - 1, Math.max(0, Math.floor(((iq.max.y - c.y) / h) * ny)));
+      const kk = iy * nx + ix;
+      if (!katak.has(kk)) katak.set(kk, { elementlar: [], quti: new THREE.Box3() });
+      const z = katak.get(kk);
+      z.elementlar.push(id);
+      z.quti.union(b);
+    }
+    return [...katak.keys()].sort((a, b) => a - b).map((kk, i) => {
+      const z = katak.get(kk);
+      return { id: `__shit:${i + 1}`, elementlar: z.elementlar, quti: z.quti.expandByScalar(0.035) };
+    });
   }
 
   stansiyaOlcham(elId) { return this.stansiyaOlchamlar?.get(elId) ?? this.stansiyaOlchamHisob(elId); }

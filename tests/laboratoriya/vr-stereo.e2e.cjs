@@ -215,7 +215,7 @@ async function sina(b, port) {
     await pg.waitForTimeout(550);
     await qarat(...await belgi('__amallar'));
     await pg.waitForFunction(() => !!window.__vr.menyu, null, { timeout: 8000 }).catch(() => {});
-    ok(await pg.evaluate(() => window.__vr.menyu?.items.map((i) => i.k).join() === 'topshiriq,tekshir,markaz,qayta,chiqish' && !window.__vr.chipM.ochiq), 'D: ☰ chipi — amallar menyusi (Topshiriq, Tekshirish…), chiplar yopildi');
+    ok(await pg.evaluate(() => window.__vr.menyu?.items.map((i) => i.k).join() === 'topshiriq,maslahat,tekshir,markaz,qayta,chiqish' && !window.__vr.chipM.ochiq), 'D: ☰ chipi — amallar menyusi (Topshiriq, Tekshirish…), chiplar yopildi');
     await pg.evaluate(() => window.__vr.menyuYop());
     // ✕ chipi → chiqish tasdig‘i
     await qarat(await pg.evaluate(() => window.__vr.gYaw), 0);
@@ -231,7 +231,44 @@ async function sina(b, port) {
     await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => !window.__vr.faol && window.__vr.uygoq?.faol === false && window.__v3d.scene.background.getHexString() === 'dfe3e8' && window.__v3d.renderer.getPixelRatio() === 2 && window.__v3d.moslash === null),
       'D: Esc — VR dan chiqdi; uyg‘oq tutish, fon/ekspozitsiya va 3D pixelRatio tiklandi');
+    ok(await pg.evaluate(() => document.querySelector('#rejim [data-rejim="3d"]').getAttribute('aria-pressed') === 'true' && !document.getElementById('stage-3d').hidden && window.__vr.kirish.hidden),
+      'D: VR dan chiqish — 3D rejimga qaytdi (simlar/holat o‘sha Lab da)');
     ok(xatolar.length === 0, `D funksiyalar: xato yo‘q (${xatolar.slice(0, 1)})`);
+    await ctx.close();
+  }
+  // --- Umumiy runtime: jahon paneli (qadamlar, vaqt, ball, xato), C maslahati 3 pog‘ona, stansiyalar sxemadan
+  {
+    const { ctx, pg, xatolar } = await och(b, port, REJIM.D);
+    await pg.evaluate(() => window.__vr.joygaOt('Q1')); await pg.waitForTimeout(1500);
+    ok(await pg.evaluate(() => window.__vr.joylar.map((j) => j.nom).join() === 'Umumiy,Shit,Quti,Kalit,Lampa,☰,✕'), `stansiyalar sxemadan (vr-konfig): ${await pg.evaluate(() => window.__vr.joylar.map((j) => j.nom).join(', '))}`);
+    // panel: ishchi hududning chap chetidan tashqarida; unga qaralganda IKKALA ko‘zda ko‘rinadi; stansiyaga qaralganda ishchi
+    // hudud bilan kesishmaydi (ko‘rinsa — ikkala ko‘zda, ramkadan tashqarida)
+    await pg.waitForTimeout(700);
+    const p0 = await pg.evaluate(() => { const v = window.__vr; return { off: (v.panelYaw - v.boshYaw) * 180 / Math.PI, chap: v.ishchiChap * 180 / Math.PI }; });
+    await pg.evaluate(() => { const v = window.__vr; v.yaw = v.panelYaw + 8 * Math.PI / 180; v.pitch = v.stPitch; }); // panel o‘rtasiga
+    await pg.waitForTimeout(900);
+    const pn = await pg.evaluate(() => { const ds = window.__vr.panel.dom; return { kor: ds.map((d) => d.style.display !== 'none' && d.offsetWidth > 0 && d.style.visibility !== 'hidden'), matn: ds[0].textContent }; });
+    ok(p0.off >= p0.chap + 2 - 0.01 && pn.kor.every(Boolean) && /0\/\d+/.test(pn.matn) && /Ball 100/.test(pn.matn),
+      `jahon paneli ishchi hududdan tashqarida (${p0.off.toFixed(0)}° > ${p0.chap.toFixed(0)}°), ikkala ko‘zda: «${pn.matn.replace(/\s+/g, ' ').slice(0, 80)}»`);
+    // C: 1 — yo‘nalish, 2 — klemmalar belgilanadi, 3 — javob tasdig‘i; ball kamayadi
+    const c = [];
+    for (let i = 0; i < 3; i++) {
+      await pg.keyboard.press('KeyT'); await pg.waitForTimeout(150);
+      c.push(await pg.evaluate(() => ({ x: document.querySelector('.vr-xabar').textContent, bel: window.__lab.belgilangan.klemmalar.size, ball: window.__lab.ballHisob(), menyu: window.__vr.menyu?.items.map((it) => it.k).join() || '' })));
+    }
+    ok(/1/.test(c[0].x) && c[0].ball === 90, `C 1-bosish: yo‘nalish, ball 90 («${c[0].x.slice(0, 60)}»)`);
+    ok(c[1].bel === 2 && c[1].ball === 80, `C 2-bosish: 2 klemma belgilandi, ball 80 («${c[1].x.slice(0, 60)}»)`);
+    ok(c[2].menyu === 'javob_ha,bekor', 'C 3-bosish: to‘g‘ri javob — tasdiq menyusi');
+    await pg.evaluate(() => window.__vr.menyuBajar('javob_ha'));
+    ok(await pg.evaluate(() => window.__lab.ball.javob === true && window.__lab.simlar.length > 0), 'C 3: javob ko‘rsatildi (−50)');
+    await pg.keyboard.press('KeyT'); await pg.waitForTimeout(150);
+    ok(/ulangan/.test(await pg.evaluate(() => document.querySelector('.vr-xabar').textContent)), 'C: hammasi ulangan — «quvvat bering va tekshiring»');
+    // VR ichida 2D tanlansa — 2D da qoladi (chiqqanda 3D ga qaytarib yubormaydi)
+    await pg.evaluate(() => document.querySelector('#rejim [data-rejim="2d"]').click());
+    await pg.waitForTimeout(800);
+    ok(await pg.evaluate(() => !window.__vr.faol && document.querySelector('#rejim [data-rejim="2d"]').getAttribute('aria-pressed') === 'true' && !document.getElementById('stage-2d').hidden),
+      'VR ichida 2D tanlandi — VR yopildi, sahifa 2D da (3D ga qaytib ketmadi)');
+    ok(xatolar.length === 0, `runtime: xato yo‘q (${xatolar.slice(0, 1)})`);
     await ctx.close();
   }
   // --- Yostiq (standart) va doira (?vr_shape=circle): piksellar bo‘yicha — yarim ekranni to‘ldirish, burchaklar qora

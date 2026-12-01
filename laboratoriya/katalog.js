@@ -91,24 +91,31 @@ function kartalarniChiz() {
     (!filtr.daraja || s.daraja === filtr.daraja) &&
     (!filtr.rejim || (s.rejimlar || []).includes(filtr.rejim)));
   if (!list.length) { root.innerHTML = `<p class="bosh-holat">${esc(t('katalog.bosh'))}</p>`; return; }
+  // VR tugmasi: telefonda — «VR da ochish» (giroskop ruxsati sahifadagi VR tugmasida so‘raladi), kompyuterda — split-screen sinovi
+  const telefon = window.matchMedia?.('(pointer: coarse)').matches && (navigator.maxTouchPoints || 0) > 0;
   root.innerHTML = list.map((s) => {
     const n = natijalar[s.id];
-    return `<a class="karta" href="/laboratoriya/${encodeURIComponent(s.id)}">
+    const href = `/laboratoriya/${encodeURIComponent(s.id)}`;
+    const vr = (s.rejimlar || []).includes('vr');
+    return `<article class="karta${vr ? ' vr-tayyor' : ''}">
       ${n?.bajarildi ? `<span class="bajarildi">${esc(t('karta.bajarildi'))}</span>` : ''}
       <div class="karta-rasm">${RASM[s.yonalish] || ''}</div>
       <div class="karta-tana">
         <span class="eyebrow acc">// ${esc(t(`yon.${s.yonalish}`))}</span>
-        <h3>${esc(tx(s.nomi))}</h3>
+        <h3><a class="karta-havola" href="${href}">${esc(tx(s.nomi))}</a></h3>
         <p>${esc(tx(s.qisqacha))}</p>
         ${n?.bajarildi ? `<span class="karta-eng">${esc(t('karta.eng', { b: n.eng ?? n.ball }))}</span>` : ''}
         <div class="karta-meta">
           ${darajaBelgi(s.daraja)}
           <span class="tag">${esc(t('karta.vaqt', { n: s.vaqt_min }))}</span>
-          ${(s.rejimlar || []).map((r) => `<span class="tag">${r.toUpperCase()}</span>`).join('')}
+          ${(s.rejimlar || []).map((r) => `<span class="tag${r === 'vr' ? ' vr' : ''}">${r.toUpperCase()}</span>`).join('')}
         </div>
-        <span class="karta-go">${esc(t(n?.bajarildi ? 'karta.davom' : 'karta.ochish'))}</span>
+        <div class="karta-pastki">
+          <span class="karta-go">${esc(t(n?.bajarildi ? 'karta.davom' : 'karta.ochish'))}</span>
+          ${vr ? `<a class="karta-vr" href="${href}?rejim=vr">${esc(t(telefon ? 'karta.vr_kir' : 'karta.vr_sina'))}</a>` : ''}
+        </div>
       </div>
-    </a>`;
+    </article>`;
   }).join('');
 }
 
