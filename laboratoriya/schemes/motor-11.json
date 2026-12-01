@@ -1,7 +1,7 @@
 {
   "versiya": 1,
   "rang_rejimi": "3f",
-  "rejimlar": ["2d", "3d"],
+  "rejimlar": ["2d", "3d", "vr"],
   "id": "motor-11",
   "yonalish": "motorlar",
   "daraja": 5,
