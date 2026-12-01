@@ -67,6 +67,12 @@ async function sxemaSina(b, port, id) {
       const bosiladi = lab.els.filter((e) => e.def.bosiladi || e.def.tugmalar || e.def.amal || e.def.bosish).map((e) => `${e.id}:${e.tur}`);
       return { el: lab.els.length, kl, turlar, bosiladi, joylar: v.joylar.map((j) => `${j.id || 'UMUMIY'}=${j.nom}`) };
     });
+    // Diagnostika: klemma bosilishi qayerdan (qaysi stansiyada, qaysi yo‘l bilan) — tasodifiy tanlovni aniqlash uchun
+    await pg.evaluate(() => {
+      const lab = window.__lab, asl = lab.klemmaBosish.bind(lab);
+      window.__bosishlar = [];
+      lab.klemmaBosish = (f) => { const v = window.__vr; window.__bosishlar.push({ f, joy: v.joriyJoy, otish: v.otish, pauza: Math.round((v.pauza || 0) - performance.now()), iz: new Error().stack.split('\n').slice(2, 6).map((x) => x.trim().split(' ')[1]).join('<') }); return asl(f); };
+    });
     // Stansiyalar
     n.stansiyalar = [];
     const joylar = await pg.evaluate(() => window.__vr.joylar.filter((j) => j.id !== '__amallar' && j.id !== '__chiqish').map((j) => j.id));
@@ -84,6 +90,8 @@ async function sxemaSina(b, port, id) {
         return o;
       }, j));
     }
+    // Stansiyalarni aylanish davomida (nazar har birining markazida 1.6 s) hech narsa tasodifan tanlanmagan/ulanmagan bo‘lishi kerak
+    n.tasodif = await pg.evaluate(() => ({ tanlangan: window.__lab.tanlangan, simlar: window.__lab.simlar.map((s) => `${s.a}-${s.b}`), bosishlar: window.__bosishlar.slice() }));
     // Bitta to‘g‘ri sim — nazar (dwell) bilan: A klemmasi stansiyasidan A ga, B stansiyasidan B ga
     n.sim = await pg.evaluate(() => {
       const lab = window.__lab, s = lab.sxema.togri_ulanishlar[0].nuqtalar;
@@ -108,13 +116,20 @@ async function sxemaSina(b, port, id) {
       await pg.evaluate((i) => window.__vr.joygaOt(i), st);
       await pg.waitForTimeout(1600);
       n.sim[`${k}St`] = st || 'UMUMIY';
+      // Teleportdan keyin nazar ostidagi birinchi maqsad ataylab qulflanadi (tasodifiy bosilmasin) — foydalanuvchi kabi
+      // nazarni bir lahza chetga (tepaga) olib, keyin klemmaga qaratamiz
+      await pg.evaluate(() => { const v = window.__vr; v.pitch = v.stPitch + 0.6; v.pauza = 0; });
+      await pg.waitForTimeout(400);
+      n.sim[`${k}Oldin`] = await pg.evaluate(() => window.__lab.tanlangan);
       n.sim[`${k}Q`] = await qarat(full);
       if (k === 'a') {
         await pg.waitForFunction((f) => window.__lab.tanlangan === f, full, { timeout: 12000 }).catch(() => {});
         n.sim.aOk = await pg.evaluate((f) => window.__lab.tanlangan === f, full);
+        if (!n.sim.aOk) n.sim.aDiag = await pg.evaluate(() => { const v = window.__vr; return { maqsad: v.maqsad?.kalit || null, dwell: [v.dwell.kalit, v.dwell.qulf, +v.dwell.t.toFixed(2)], tanlangan: window.__lab.tanlangan, chip: !!v.chipM?.ochiq, menyu: !!v.menyu, pitch: +(v.gPitch * 57.3).toFixed(1), marker: +(v.markerPitch * 57.3).toFixed(1), xabar: document.querySelector('.vr-xabar').textContent }; });
       } else {
         await pg.waitForFunction(() => window.__lab.simlar.length > 0, null, { timeout: 12000 }).catch(() => {});
         n.sim.ok = await pg.evaluate(([a, b]) => window.__lab.simlar.some((s) => (s.a === a && s.b === b) || (s.a === b && s.b === a)), [n.sim.a, n.sim.b]);
+        if (!n.sim.ok) n.sim.bDiag = await pg.evaluate(() => { const v = window.__vr; return { maqsad: v.maqsad?.kalit || null, dwell: [v.dwell.kalit, v.dwell.qulf, +v.dwell.t.toFixed(2)], tanlangan: window.__lab.tanlangan, simlar: window.__lab.simlar.length, chip: !!v.chipM?.ochiq, pitch: +(v.gPitch * 57.3).toFixed(1), marker: +(v.markerPitch * 57.3).toFixed(1), xabar: document.querySelector('.vr-xabar').textContent }; });
       }
     }
     if (!n.sim.aOk) n.sim.ok = false;
@@ -154,9 +169,10 @@ async function sxemaSina(b, port, id) {
     const n = await sxemaSina(b, s.address().port, id);
     natijalar.push(n);
     const maxCalls = Math.max(0, ...(n.stansiyalar || []).map((x) => x.calls));
-    const ok = n.vrBor && !n.istisno && n.sim?.ok && n.togri?.togri && !n.togri.qisqa && n.qisqa?.qisqa && n.qisqa.uchqun && n.xatolar.length === 0 && maxCalls <= 2 * CHEGARA_KOZ;
+    const tasodif = n.tasodif && (n.tasodif.tanlangan || n.tasodif.bosishlar.length);
+    const ok = n.vrBor && !n.istisno && !tasodif && n.sim?.ok && n.togri?.togri && !n.togri.qisqa && n.qisqa?.qisqa && n.qisqa.uchqun && n.xatolar.length === 0 && maxCalls <= 2 * CHEGARA_KOZ;
     if (!ok) hammasi = false;
-    console.log(`${ok ? 'OK  ' : 'XATO'} ${id.padEnd(14)} vr ${n.vrBor ? 'bor' : 'YO‘Q'} | ${n.tier || '-'} | el ${n.info?.el ?? '-'} kl ${n.info?.kl ?? '-'} | stansiya ${(n.stansiyalar || []).length} | calls max ${maxCalls} (2 ko‘z) | sim ${n.sim ? `${n.sim.a}→${n.sim.b} ${n.sim.ok ? 'ulandi' : 'ULANMADI'} [${n.sim.aSt}/${n.sim.bSt}, ${n.sim.aQ?.burchak}°/${n.sim.bQ?.burchak}°]` : '-'} | to‘g‘ri ${n.togri?.togri ? 'ha' : 'YO‘Q'} | qisqa ${n.qisqa?.qisqa && n.qisqa.uchqun ? 'uchqun' : 'YO‘Q'}${n.istisno ? ` | ${n.istisno}` : ''}${n.xatolar.length ? ` | xato: ${n.xatolar.slice(0, 2).join(' | ')}` : ''}`);
+    console.log(`${ok ? 'OK  ' : 'XATO'} ${id.padEnd(14)} vr ${n.vrBor ? 'bor' : 'YO‘Q'} | ${n.tier || '-'} | el ${n.info?.el ?? '-'} kl ${n.info?.kl ?? '-'} | stansiya ${(n.stansiyalar || []).length} | calls max ${maxCalls} (2 ko‘z) | sim ${n.sim ? `${n.sim.a}→${n.sim.b} ${n.sim.ok ? 'ulandi' : 'ULANMADI'} [${n.sim.aSt}/${n.sim.bSt}, ${n.sim.aQ?.burchak}°/${n.sim.bQ?.burchak}°]` : '-'} | to‘g‘ri ${n.togri?.togri ? 'ha' : 'YO‘Q'} | qisqa ${n.qisqa?.qisqa && n.qisqa.uchqun ? 'uchqun' : 'YO‘Q'}${tasodif ? ` | TASODIFIY TANLOV ${JSON.stringify(n.tasodif.bosishlar)}` : ''}${n.istisno ? ` | ${n.istisno}` : ''}${n.xatolar.length ? ` | xato: ${n.xatolar.slice(0, 2).join(' | ')}` : ''}`);
   }
   await b.close();
   s.close();

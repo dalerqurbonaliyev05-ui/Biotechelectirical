@@ -841,8 +841,12 @@ export class VRRejim {
     // Menyu amali / menyu yopilishi / o‘tishdan keyin nazar ostida turgan narsa tasodifan bosilmasin:
     // birinchi duch kelgan sahna maqsadi qulflanadi — tanlash uchun nazarni olib, qayta qaratish kerak
     if (this.keyinginiQulfla) {
-      if (!maqsad) this.keyinginiQulfla = false;
-      else if (maqsad.tur === 'sahna') { this.dwell.qulfla(maqsad.kalit); this.keyinginiQulfla = false; }
+      // Pauza davomida qulf doim nazar ostidagi JORIY sahna maqsadiga ko‘chadi (teleportdan keyingi oraliq kadrlarda kamera
+      // yo‘nalishi hali eski — nur boshqa klemmaga tegadi; faqat birinchisini qulflash markazdagi klemmani qulfsiz qoldirib,
+      // u o‘z-o‘zidan tanlanib qolardi). Pauza tugagach nazar ostidagi maqsad qulfli qoladi va flag yechiladi.
+      const pauzada = performance.now() < (this.pauza || 0);
+      if (maqsad?.tur === 'sahna') this.dwell.qulfla(maqsad.kalit);
+      if (!pauzada && (!maqsad || maqsad.tur === 'sahna')) this.keyinginiQulfla = false;
     }
     this.maqsad = maqsad;
     const hover = maqsad?.tur === 'sahna' && maqsad.u.tur === 'kl' ? maqsad.u.full : null;
@@ -900,8 +904,12 @@ export class VRRejim {
       if (k) maqsad = { kalit: k, tur: 'sahna', u };
     }
     if (this.keyinginiQulfla) {
-      if (!maqsad) this.keyinginiQulfla = false;
-      else if (maqsad.tur === 'sahna') { this.dwell.qulfla(maqsad.kalit); this.keyinginiQulfla = false; }
+      // Pauza davomida qulf doim nazar ostidagi JORIY sahna maqsadiga ko‘chadi (teleportdan keyingi oraliq kadrlarda kamera
+      // yo‘nalishi hali eski — nur boshqa klemmaga tegadi; faqat birinchisini qulflash markazdagi klemmani qulfsiz qoldirib,
+      // u o‘z-o‘zidan tanlanib qolardi). Pauza tugagach nazar ostidagi maqsad qulfli qoladi va flag yechiladi.
+      const pauzada = performance.now() < (this.pauza || 0);
+      if (maqsad?.tur === 'sahna') this.dwell.qulfla(maqsad.kalit);
+      if (!pauzada && (!maqsad || maqsad.tur === 'sahna')) this.keyinginiQulfla = false;
     }
     this.maqsad = maqsad;
     const hover = maqsad?.tur === 'sahna' && maqsad.u.tur === 'kl' ? maqsad.u.full : null;
