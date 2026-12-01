@@ -263,6 +263,11 @@ async function sina(b, port) {
     ok(await pg.evaluate(() => window.__lab.ball.javob === true && window.__lab.simlar.length > 0), 'C 3: javob ko‘rsatildi (−50)');
     await pg.keyboard.press('KeyT'); await pg.waitForTimeout(150);
     ok(/ulangan/.test(await pg.evaluate(() => document.querySelector('.vr-xabar').textContent)), 'C: hammasi ulangan — «quvvat bering va tekshiring»');
+    // VR ichida 2D tanlansa — 2D da qoladi (chiqqanda 3D ga qaytarib yubormaydi)
+    await pg.evaluate(() => document.querySelector('#rejim [data-rejim="2d"]').click());
+    await pg.waitForTimeout(800);
+    ok(await pg.evaluate(() => !window.__vr.faol && document.querySelector('#rejim [data-rejim="2d"]').getAttribute('aria-pressed') === 'true' && !document.getElementById('stage-2d').hidden),
+      'VR ichida 2D tanlandi — VR yopildi, sahifa 2D da (3D ga qaytib ketmadi)');
     ok(xatolar.length === 0, `runtime: xato yo‘q (${xatolar.slice(0, 1)})`);
     await ctx.close();
   }

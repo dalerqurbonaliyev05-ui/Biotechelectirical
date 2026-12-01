@@ -185,8 +185,9 @@ async function rejimniOrnat(r) {
           qayta: () => { oxirgiTekshiruv = null; natijalarniChiz(); lab.qayta(); v2d.sigdir(); },
         };
         // VR dan chiqish — 3D ga qaytadi (simlar va holat o‘sha Lab da — saqlanadi); VR ichida tugatilgan bo‘lsa — natija oynasi
+        // (Boshqa rejim tanlanib VR yopilgan bo‘lsa — rejim allaqachon o‘sha, uni 3D ga qaytarib yubormaymiz)
         vr.chiqqanda = () => {
-          rejimniOrnat('3d');
+          if (rejim === 'vr') rejimniOrnat('3d');
           if (kutilayotganNatija) { const n = kutilayotganNatija; kutilayotganNatija = null; natijaniKorsat(n); }
         };
       } catch (e) { console.error(e); window.__xatoYoz?.(`VR xato: ${e && e.message}`); }
