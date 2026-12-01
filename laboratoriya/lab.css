@@ -550,3 +550,13 @@ body.vr-faol .v3d-dbg > div { white-space: pre-wrap !important; font-size: 9px !
 .vr-belgi.panel ol { list-style: none; margin: 0 0 2px; padding: 0; }
 .vr-belgi.panel li.ok { color: #86efac; }
 .vr-belgi.panel p { margin: 0; color: #fde68a; }
+/* Katalog kartasi: butun karta — asosiy havola (h3 ichidagi havola ::after bilan yoyiladi), VR tugmasi — alohida havola */
+.karta-havola { color: inherit; text-decoration: none; }
+.karta-havola::after { content: ''; position: absolute; inset: 0; z-index: 0; }
+.karta-havola:focus-visible { outline: none; }
+.karta:focus-within { border-color: var(--accent); }
+.karta-pastki { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.karta-vr { position: relative; z-index: 1; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+  color: #fff; background: var(--accent); padding: 7px 10px; min-height: 32px; display: inline-flex; align-items: center; }
+.karta-vr:hover, .karta-vr:focus-visible { filter: brightness(1.1); outline: 2px solid var(--accent); outline-offset: 2px; }
+.tag.vr { color: var(--accent); border-color: #ff7a3d88; font-weight: 700; }
