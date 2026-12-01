@@ -241,11 +241,15 @@ async function sina(b, port) {
     const { ctx, pg, xatolar } = await och(b, port, REJIM.D);
     await pg.evaluate(() => window.__vr.joygaOt('Q1')); await pg.waitForTimeout(1500);
     ok(await pg.evaluate(() => window.__vr.joylar.map((j) => j.nom).join() === 'Umumiy,Shit,Quti,Kalit,Lampa,☰,✕'), `stansiyalar sxemadan (vr-konfig): ${await pg.evaluate(() => window.__vr.joylar.map((j) => j.nom).join(', '))}`);
-    // panel: stansiyadan chapda — 18° chapga qaralganda ko‘rinadi, ishchi hudud bilan kesishmaydi
-    await pg.evaluate(() => { const v = window.__vr; v.yaw = v.boshYaw + 18 * Math.PI / 180; v.pitch = v.stPitch; });
+    // panel: ishchi hududning chap chetidan tashqarida; unga qaralganda IKKALA ko‘zda ko‘rinadi; stansiyaga qaralganda ishchi
+    // hudud bilan kesishmaydi (ko‘rinsa — ikkala ko‘zda, ramkadan tashqarida)
+    await pg.waitForTimeout(700);
+    const p0 = await pg.evaluate(() => { const v = window.__vr; return { off: (v.panelYaw - v.boshYaw) * 180 / Math.PI, chap: v.ishchiChap * 180 / Math.PI }; });
+    await pg.evaluate(() => { const v = window.__vr; v.yaw = v.panelYaw + 8 * Math.PI / 180; v.pitch = v.stPitch; }); // panel o‘rtasiga
     await pg.waitForTimeout(900);
-    const pn = await pg.evaluate(() => { const d = window.__vr.panel.dom[0]; return { kor: d.style.display !== 'none' && d.offsetWidth > 0, matn: d.textContent }; });
-    ok(pn.kor && /0\/\d+/.test(pn.matn) && /Ball 100/.test(pn.matn), `jahon paneli ko‘rinadi: «${pn.matn.replace(/\s+/g, ' ').slice(0, 90)}»`);
+    const pn = await pg.evaluate(() => { const ds = window.__vr.panel.dom; return { kor: ds.map((d) => d.style.display !== 'none' && d.offsetWidth > 0 && d.style.visibility !== 'hidden'), matn: ds[0].textContent }; });
+    ok(p0.off >= p0.chap + 2 - 0.01 && pn.kor.every(Boolean) && /0\/\d+/.test(pn.matn) && /Ball 100/.test(pn.matn),
+      `jahon paneli ishchi hududdan tashqarida (${p0.off.toFixed(0)}° > ${p0.chap.toFixed(0)}°), ikkala ko‘zda: «${pn.matn.replace(/\s+/g, ' ').slice(0, 80)}»`);
     // C: 1 — yo‘nalish, 2 — klemmalar belgilanadi, 3 — javob tasdig‘i; ball kamayadi
     const c = [];
     for (let i = 0; i < 3; i++) {

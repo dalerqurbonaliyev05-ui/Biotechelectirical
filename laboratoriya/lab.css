@@ -545,9 +545,10 @@ body.vr-faol .v3d-dbg > div { white-space: pre-wrap !important; font-size: 9px !
 .vr-ishchi[hidden] { display: none; }
 .vr-belgi.kesish { outline: 2px solid #ef4444; }
 /* VR jahon paneli: topshiriq qadamlari, vaqt, ball, xato (stansiyadan chapda, yarim shaffof, nol disparitet) */
-.vr-qatlam.vr-linza .vr-belgi.panel { font-size: 8.5px; line-height: 1.35; text-align: left; padding: 4px 7px; border-radius: 8px; background: #0b0b10b3;
-  color: #e5e7eb; white-space: nowrap; letter-spacing: 0; text-transform: none; }
+.vr-qatlam.vr-linza .vr-belgi.panel { font-size: 8px; line-height: 1.35; text-align: left; padding: 4px 6px; border-radius: 8px; background: #0b0b10b3;
+  color: #e5e7eb; white-space: normal; width: 96px; letter-spacing: 0; text-transform: none; }
 .vr-belgi.panel ol { list-style: none; margin: 0 0 2px; padding: 0; }
+.vr-belgi.panel li { display: inline-block; margin-right: 5px; white-space: nowrap; }
 .vr-belgi.panel li.ok { color: #86efac; }
 .vr-belgi.panel p { margin: 0; color: #fde68a; }
 /* Katalog kartasi: butun karta — asosiy havola (h3 ichidagi havola ::after bilan yoyiladi), VR tugmasi — alohida havola */
