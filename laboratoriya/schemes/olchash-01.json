@@ -4,7 +4,7 @@
   "yonalish": "olchash",
   "daraja": 3,
   "vaqt_min": 18,
-  "rejimlar": ["2d", "3d"],
+  "rejimlar": ["2d", "3d", "vr"],
   "rang_rejimi": "3f",
   "nomi": {
     "uz": "O‘lchash 1: motor zanjirida voltmetr va ampermetr",
