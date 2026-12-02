@@ -327,6 +327,8 @@ async function boshla() {
   if (!webglBormi()) { $('uy-xabar').textContent = t('3d.webgl_yoq'); return; }
   progress = new ProgressStore();
   if (progress.tiklandi) console.warn('uy: progress buzilgan edi — tiklandi');
+  // v2: xona id lari sxema id dan lab-N ga o‘zgardi — eski progress yo‘qolmasin
+  progress.idKochir(Object.fromEntries(uy.rooms.filter((r) => r.scheme && r.scheme !== r.id && !uy.rooms.some((x) => x.id === r.scheme)).map((r) => [r.scheme, r.id])));
   loader = new RoomLoader({ quruvchi: xonaQur, parda });
   window.__uy = { uy, loader, progress, sxemalar };
   tugmalar();

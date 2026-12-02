@@ -1,8 +1,10 @@
 // Xona layout'i: o‘lchamlar, shit, eshik, yon devor modullari, stansiyalar (grafi bilan), palitra. Sof modul (Node'da sinaladi).
 // Koordinata: layout X (0…olcham.x, sharqqa), Z (0 — shimol/shit devori … olcham.z — janub); sahnada x = X − olcham.x/2, z = Z.
 import labStandard from './layouts/lab-standard.json' with { type: 'json' };
+import labSharq from './layouts/lab-sharq.json' with { type: 'json' };
+import labIxcham from './layouts/lab-ixcham.json' with { type: 'json' };
 
-export const LAYOUTLAR = { 'lab-standard': labStandard };
+export const LAYOUTLAR = { 'lab-standard': labStandard, 'lab-sharq': labSharq, 'lab-ixcham': labIxcham };
 /** Yon devor modullari reestri — yangi modul turi RoomBuilder da va shu ro‘yxatda. */
 export const DEVOR_MODULLARI = { garb: ['asboblar', 'simlar', 'bosh'], sharq: ['asboblar', 'simlar', 'bosh'], markaz: ['stol', 'bosh'] };
 const PALITRA_KALIT = ['grafit', 'panel', 'devor', 'oq', 'metall', 'aksent', 'hud', 'togri', 'xato', 'devorOch'];
@@ -16,7 +18,7 @@ export function layoutOl(ref) {
   if (typeof ref === 'string') return LAYOUTLAR[ref] || null;
   const b = LAYOUTLAR[ref.asos || 'lab-standard'] || labStandard;
   return { ...b, ...ref, olcham: { ...b.olcham, ...ref.olcham }, shit: { ...b.shit, ...ref.shit }, eshik: { ...b.eshik, ...ref.eshik },
-    devorlar: { ...b.devorlar, ...ref.devorlar }, palitra: { ...b.palitra, ...ref.palitra }, stansiyalar: ref.stansiyalar || b.stansiyalar, qoshni: ref.qoshni || b.qoshni };
+    devorlar: { ...b.devorlar, ...ref.devorlar }, stol: { ...b.stol, ...ref.stol }, markazStol: ref.markazStol || b.markazStol, palitra: { ...b.palitra, ...ref.palitra }, stansiyalar: ref.stansiyalar || b.stansiyalar, qoshni: ref.qoshni || b.qoshni };
 }
 
 /** Layout xatolari (bo‘sh — to‘g‘ri). */
@@ -49,6 +51,8 @@ export function layoutXatolari(L) {
   if (st.length && !bogliqmi(L)) x.push('stansiya grafi bog‘liq emas (har stansiyaga yetib borish kerak)');
   if (!idlar.has(L.boshlangich)) x.push(`boshlangich: noma’lum stansiya «${L.boshlangich}»`);
   oraliq(L.koz ?? 1.6, 1.2, 1.9, 'koz');
+  if (L.stol) oraliq(L.stol.z, 1.3, (o.z || 0) - 1.3, 'stol.z');
+  if (L.markazStol && L.devorlar?.markaz !== 'bosh') { oraliq(L.markazStol.x, 0.8, (o.x || 0) - 0.8, 'markazStol.x'); oraliq(L.markazStol.z, 0.6, (o.z || 0) - 0.6, 'markazStol.z'); }
   for (const k of PALITRA_KALIT) if (!HEX.test(L.palitra?.[k] || '')) x.push(`palitra.${k}: #RRGGBB`);
   return x;
 }

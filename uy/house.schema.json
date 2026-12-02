@@ -32,6 +32,7 @@
         "title": { "$ref": "#/$defs/matn" },
         "type": { "description": "Xona turi — uy/src/xona-turlari.js reestridagi kalit (hozir: hall, scheme). Ro'yxat shu reestrda (bitta joy) — validate-house tekshiradi.", "type": "string" },
         "scheme": { "description": "type = scheme: uy/schemes/<id>.json", "$ref": "#/$defs/id" },
+        "layout": { "description": "v2: xona dizayni — preset id (uy/src/rooms/layouts/<id>.json: lab-standard, lab-sharq, lab-ixcham) yoki inline obyekt (yetishmagan maydonlar presetdan, \"asos\" — qaysi preset). Semantik tekshiruv: uy/src/rooms/layout.js layoutXatolari", "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "object" }] },
         "unlock": { "description": "Ochilish sharti: shu xonalar tugatilgan bo'lishi kerak", "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
         "doors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/door" } },
         "vr": { "description": "Ixtiyoriy: laboratoriya \"vr\" bloki (stansiyalar, nomlar, boshlangich, snap_mm) — sxemaniki ustidan yoziladi", "type": "object" }

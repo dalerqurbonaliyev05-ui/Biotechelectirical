@@ -1,22 +1,104 @@
 {
   "id": "lab-standard",
-  "nom": { "uz": "Energetika laboratoriyasi", "ru": "Энергетическая лаборатория", "en": "Power engineering lab" },
-  "olcham": { "x": 6.0, "z": 5.0, "h": 2.8 },
-  "shit": { "x": 3.0, "en": 2.4, "bal": 2.0, "pol": 0.2, "din": 3, "vrMasshtab": 1.6 },
-  "eshik": { "devor": "janub", "x": 3.0, "en": 0.9, "bal": 2.1, "qadam": 1.5 },
-  "devorlar": { "garb": "asboblar", "sharq": "simlar", "markaz": "stol" },
+  "nom": {
+    "uz": "Energetika laboratoriyasi",
+    "ru": "Энергетическая лаборатория",
+    "en": "Power engineering lab"
+  },
+  "olcham": {
+    "x": 6.0,
+    "z": 5.0,
+    "h": 2.8
+  },
+  "shit": {
+    "x": 3.0,
+    "en": 2.4,
+    "bal": 2.0,
+    "pol": 0.2,
+    "din": 3,
+    "vrMasshtab": 1.6
+  },
+  "eshik": {
+    "devor": "janub",
+    "x": 3.0,
+    "en": 0.9,
+    "bal": 2.1,
+    "qadam": 1.5
+  },
+  "devorlar": {
+    "garb": "asboblar",
+    "sharq": "simlar",
+    "markaz": "stol"
+  },
   "stansiyalar": [
-    { "id": "S1", "nom": "Kirish", "x": 3.0, "z": 4.3 },
-    { "id": "S2", "nom": "Markaz", "x": 3.0, "z": 3.3 },
-    { "id": "S3", "nom": "Shit oldi", "x": 3.0, "z": 1.2 },
-    { "id": "S4", "nom": "Ish stoli", "x": 1.1, "z": 1.9 },
-    { "id": "S5", "nom": "Simlar", "x": 4.9, "z": 1.9 }
+    {
+      "id": "S1",
+      "nom": "Kirish",
+      "x": 3.0,
+      "z": 4.3
+    },
+    {
+      "id": "S2",
+      "nom": "Markaz",
+      "x": 3.0,
+      "z": 3.3
+    },
+    {
+      "id": "S3",
+      "nom": "Shit oldi",
+      "x": 3.0,
+      "z": 1.2
+    },
+    {
+      "id": "S4",
+      "nom": "Ish stoli",
+      "x": 1.1,
+      "z": 1.9
+    },
+    {
+      "id": "S5",
+      "nom": "Simlar",
+      "x": 4.9,
+      "z": 1.9
+    }
   ],
-  "qoshni": [["S1", "S2"], ["S2", "S3"], ["S2", "S4"], ["S2", "S5"]],
+  "qoshni": [
+    [
+      "S1",
+      "S2"
+    ],
+    [
+      "S2",
+      "S3"
+    ],
+    [
+      "S2",
+      "S4"
+    ],
+    [
+      "S2",
+      "S5"
+    ]
+  ],
   "boshlangich": "S1",
   "koz": 1.6,
   "palitra": {
-    "grafit": "#14181D", "panel": "#2A323B", "devor": "#262D35", "oq": "#F3F5F7", "metall": "#C9D0D7",
-    "aksent": "#FFB020", "hud": "#35C6F4", "togri": "#3DDC97", "xato": "#FF5A5F", "devorOch": "#C9CED4"
+    "grafit": "#14181D",
+    "panel": "#2A323B",
+    "devor": "#262D35",
+    "oq": "#F3F5F7",
+    "metall": "#C9D0D7",
+    "aksent": "#FFB020",
+    "hud": "#35C6F4",
+    "togri": "#3DDC97",
+    "xato": "#FF5A5F",
+    "devorOch": "#C9CED4"
+  },
+  "markazStol": {
+    "x": 1.9,
+    "z": 3.45
+  },
+  "stol": {
+    "z": 1.9
   }
 }

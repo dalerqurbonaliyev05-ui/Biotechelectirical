@@ -30,9 +30,9 @@ const { server, TELEFON, GL } = require('./_server.cjs');
     return o;
   });
   // Isitish: bir aylana (modul keshlari, shader'lar), keyin bazaviy o‘lchov
-  await ot('yoritish-01'); await ot('hall');
+  await ot('lab-1'); await ot('hall');
   const a = await olchov();
-  for (let i = 0; i < 10; i++) { await ot('yoritish-01'); await ot('hall'); }
+  for (let i = 0; i < 10; i++) { await ot('lab-1'); await ot('hall'); }
   const z = await olchov();
   await b.close(); s.close();
   const MB = (x) => (x / 1048576).toFixed(1);

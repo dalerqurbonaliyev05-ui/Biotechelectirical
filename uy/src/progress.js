@@ -77,4 +77,17 @@ export class ProgressStore {
   }
 
   oxirgiXona(id) { const h = this.get(); h.oxirgi = id; return this.set(h); }
+
+  /** Xona id lari o‘zgarganda (v2: sxema id → lab-N) progressni ko‘chirish: { eski: yangi }. Yangi id da yozuv bo‘lsa — tegilmaydi. */
+  idKochir(xarita) {
+    const h = this.get();
+    let o = false;
+    for (const [eski, yangi] of Object.entries(xarita)) {
+      if (eski === yangi) continue;
+      if (h.xonalar[eski] && !h.xonalar[yangi]) { h.xonalar[yangi] = h.xonalar[eski]; o = true; }
+      if (h.xonalar[eski]) { delete h.xonalar[eski]; o = true; }
+      if (h.oxirgi === eski) { h.oxirgi = yangi; o = true; }
+    }
+    return o ? this.set(h) : h;
+  }
 }

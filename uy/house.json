@@ -1,5 +1,5 @@
 {
-  "_izoh": "Uy rejasi. Yangi xona = rooms ga bitta yozuv (kod emas). Tuzilma: house.schema.json; tekshirish: node scripts/validate-house.mjs. Tartib: guruhlar (yoritish → uy shiti → o'lchash → motorlar → avtomatika), guruh ichida qiyinlik bo'yicha; har xona oldingisi tugaganda ochiladi.",
+  "_izoh": "Uy rejasi. Yangi xona = rooms ga bitta yozuv (kod emas). Tuzilma: house.schema.json; tekshirish: node scripts/validate-house.mjs. Tartib: qiyinlik (sxema darajasi, keyin simlar soni); lab-1 — eng oddiy (avtomat + kalit + lampa). layout — xona dizayni (uy/src/rooms/layouts). Har xona oldingisi tugaganda ochiladi.",
   "version": 1,
   "start": "hall",
   "rooms": [
@@ -13,7 +13,7 @@
       "type": "hall",
       "doors": [
         {
-          "to": "yoritish-01",
+          "to": "lab-1",
           "label": {
             "uz": "1-xona",
             "ru": "Комната 1",
@@ -21,7 +21,7 @@
           }
         },
         {
-          "to": "yoritish-02",
+          "to": "lab-2",
           "label": {
             "uz": "2-xona",
             "ru": "Комната 2",
@@ -29,7 +29,7 @@
           }
         },
         {
-          "to": "yoritish-03",
+          "to": "lab-3",
           "label": {
             "uz": "3-xona",
             "ru": "Комната 3",
@@ -37,7 +37,7 @@
           }
         },
         {
-          "to": "yoritish-04",
+          "to": "lab-4",
           "label": {
             "uz": "4-xona",
             "ru": "Комната 4",
@@ -45,7 +45,7 @@
           }
         },
         {
-          "to": "uy-shiti-01",
+          "to": "lab-5",
           "label": {
             "uz": "5-xona",
             "ru": "Комната 5",
@@ -53,7 +53,7 @@
           }
         },
         {
-          "to": "uy-shiti-02",
+          "to": "lab-6",
           "label": {
             "uz": "6-xona",
             "ru": "Комната 6",
@@ -61,7 +61,7 @@
           }
         },
         {
-          "to": "olchash-01",
+          "to": "lab-7",
           "label": {
             "uz": "7-xona",
             "ru": "Комната 7",
@@ -69,7 +69,7 @@
           }
         },
         {
-          "to": "motor-01",
+          "to": "lab-8",
           "label": {
             "uz": "8-xona",
             "ru": "Комната 8",
@@ -77,7 +77,7 @@
           }
         },
         {
-          "to": "motor-02",
+          "to": "lab-9",
           "label": {
             "uz": "9-xona",
             "ru": "Комната 9",
@@ -85,7 +85,7 @@
           }
         },
         {
-          "to": "motor-03",
+          "to": "lab-10",
           "label": {
             "uz": "10-xona",
             "ru": "Комната 10",
@@ -93,7 +93,7 @@
           }
         },
         {
-          "to": "motor-05",
+          "to": "lab-11",
           "label": {
             "uz": "11-xona",
             "ru": "Комната 11",
@@ -101,7 +101,7 @@
           }
         },
         {
-          "to": "motor-12",
+          "to": "lab-12",
           "label": {
             "uz": "12-xona",
             "ru": "Комната 12",
@@ -109,7 +109,7 @@
           }
         },
         {
-          "to": "motor-04",
+          "to": "lab-13",
           "label": {
             "uz": "13-xona",
             "ru": "Комната 13",
@@ -117,7 +117,7 @@
           }
         },
         {
-          "to": "motor-06",
+          "to": "lab-14",
           "label": {
             "uz": "14-xona",
             "ru": "Комната 14",
@@ -125,7 +125,7 @@
           }
         },
         {
-          "to": "motor-08",
+          "to": "lab-15",
           "label": {
             "uz": "15-xona",
             "ru": "Комната 15",
@@ -133,7 +133,7 @@
           }
         },
         {
-          "to": "motor-10",
+          "to": "lab-16",
           "label": {
             "uz": "16-xona",
             "ru": "Комната 16",
@@ -141,7 +141,7 @@
           }
         },
         {
-          "to": "motor-13",
+          "to": "lab-17",
           "label": {
             "uz": "17-xona",
             "ru": "Комната 17",
@@ -149,7 +149,7 @@
           }
         },
         {
-          "to": "motor-07",
+          "to": "lab-18",
           "label": {
             "uz": "18-xona",
             "ru": "Комната 18",
@@ -157,7 +157,7 @@
           }
         },
         {
-          "to": "motor-09",
+          "to": "lab-19",
           "label": {
             "uz": "19-xona",
             "ru": "Комната 19",
@@ -165,7 +165,7 @@
           }
         },
         {
-          "to": "motor-11",
+          "to": "lab-20",
           "label": {
             "uz": "20-xona",
             "ru": "Комната 20",
@@ -173,7 +173,7 @@
           }
         },
         {
-          "to": "avtomatika-01",
+          "to": "lab-21",
           "label": {
             "uz": "21-xona",
             "ru": "Комната 21",
@@ -183,26 +183,7 @@
       ]
     },
     {
-      "id": "yoritish-01",
-      "title": {
-        "uz": "Yoritish 1",
-        "ru": "Освещение 1",
-        "en": "Lighting 1"
-      },
-      "type": "scheme",
-      "scheme": "yoritish-01",
-      "unlock": [],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "yoritish-02"
-        }
-      ]
-    },
-    {
-      "id": "yoritish-02",
+      "id": "lab-1",
       "title": {
         "uz": "Yoritish 2",
         "ru": "Освещение 2",
@@ -210,20 +191,41 @@
       },
       "type": "scheme",
       "scheme": "yoritish-02",
+      "layout": "lab-standard",
+      "unlock": [],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-2"
+        }
+      ]
+    },
+    {
+      "id": "lab-2",
+      "title": {
+        "uz": "Yoritish 1",
+        "ru": "Освещение 1",
+        "en": "Lighting 1"
+      },
+      "type": "scheme",
+      "scheme": "yoritish-01",
+      "layout": "lab-standard",
       "unlock": [
-        "yoritish-01"
+        "lab-1"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "yoritish-03"
+          "to": "lab-3"
         }
       ]
     },
     {
-      "id": "yoritish-03",
+      "id": "lab-3",
       "title": {
         "uz": "Yoritish 3",
         "ru": "Освещение 3",
@@ -231,104 +233,21 @@
       },
       "type": "scheme",
       "scheme": "yoritish-03",
+      "layout": "lab-standard",
       "unlock": [
-        "yoritish-02"
+        "lab-2"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "yoritish-04"
+          "to": "lab-4"
         }
       ]
     },
     {
-      "id": "yoritish-04",
-      "title": {
-        "uz": "Yoritish 4",
-        "ru": "Освещение 4",
-        "en": "Lighting 4"
-      },
-      "type": "scheme",
-      "scheme": "yoritish-04",
-      "unlock": [
-        "yoritish-03"
-      ],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "uy-shiti-01"
-        }
-      ]
-    },
-    {
-      "id": "uy-shiti-01",
-      "title": {
-        "uz": "Uy shiti 1",
-        "ru": "Домашний щит 1",
-        "en": "Home panel 1"
-      },
-      "type": "scheme",
-      "scheme": "uy-shiti-01",
-      "unlock": [
-        "yoritish-04"
-      ],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "uy-shiti-02"
-        }
-      ]
-    },
-    {
-      "id": "uy-shiti-02",
-      "title": {
-        "uz": "Uy shiti 2",
-        "ru": "Домашний щит 2",
-        "en": "Home panel 2"
-      },
-      "type": "scheme",
-      "scheme": "uy-shiti-02",
-      "unlock": [
-        "uy-shiti-01"
-      ],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "olchash-01"
-        }
-      ]
-    },
-    {
-      "id": "olchash-01",
-      "title": {
-        "uz": "O‘lchash 1",
-        "ru": "Измерения 1",
-        "en": "Measurement 1"
-      },
-      "type": "scheme",
-      "scheme": "olchash-01",
-      "unlock": [
-        "uy-shiti-02"
-      ],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "motor-01"
-        }
-      ]
-    },
-    {
-      "id": "motor-01",
+      "id": "lab-4",
       "title": {
         "uz": "Motor 1",
         "ru": "Двигатель 1",
@@ -336,83 +255,21 @@
       },
       "type": "scheme",
       "scheme": "motor-01",
+      "layout": "lab-sharq",
       "unlock": [
-        "olchash-01"
+        "lab-3"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "motor-02"
+          "to": "lab-5"
         }
       ]
     },
     {
-      "id": "motor-02",
-      "title": {
-        "uz": "Motor 2",
-        "ru": "Двигатель 2",
-        "en": "Motor 2"
-      },
-      "type": "scheme",
-      "scheme": "motor-02",
-      "unlock": [
-        "motor-01"
-      ],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "motor-03"
-        }
-      ]
-    },
-    {
-      "id": "motor-03",
-      "title": {
-        "uz": "Motor 3",
-        "ru": "Двигатель 3",
-        "en": "Motor 3"
-      },
-      "type": "scheme",
-      "scheme": "motor-03",
-      "unlock": [
-        "motor-02"
-      ],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "motor-05"
-        }
-      ]
-    },
-    {
-      "id": "motor-05",
-      "title": {
-        "uz": "Motor 5",
-        "ru": "Двигатель 5",
-        "en": "Motor 5"
-      },
-      "type": "scheme",
-      "scheme": "motor-05",
-      "unlock": [
-        "motor-03"
-      ],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "motor-12"
-        }
-      ]
-    },
-    {
-      "id": "motor-12",
+      "id": "lab-5",
       "title": {
         "uz": "Motor 12",
         "ru": "Двигатель 12",
@@ -420,188 +277,153 @@
       },
       "type": "scheme",
       "scheme": "motor-12",
+      "layout": "lab-sharq",
       "unlock": [
-        "motor-05"
+        "lab-4"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "motor-04"
+          "to": "lab-6"
         }
       ]
     },
     {
-      "id": "motor-04",
+      "id": "lab-6",
       "title": {
-        "uz": "Motor 4",
-        "ru": "Двигатель 4",
-        "en": "Motor 4"
+        "uz": "Uy shiti 2",
+        "ru": "Домашний щит 2",
+        "en": "Home panel 2"
       },
       "type": "scheme",
-      "scheme": "motor-04",
+      "scheme": "uy-shiti-02",
+      "layout": "lab-standard",
       "unlock": [
-        "motor-12"
+        "lab-5"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "motor-06"
+          "to": "lab-7"
         }
       ]
     },
     {
-      "id": "motor-06",
+      "id": "lab-7",
       "title": {
-        "uz": "Motor 6",
-        "ru": "Двигатель 6",
-        "en": "Motor 6"
+        "uz": "Uy shiti 1",
+        "ru": "Домашний щит 1",
+        "en": "Home panel 1"
       },
       "type": "scheme",
-      "scheme": "motor-06",
+      "scheme": "uy-shiti-01",
+      "layout": "lab-standard",
       "unlock": [
-        "motor-04"
+        "lab-6"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "motor-08"
+          "to": "lab-8"
         }
       ]
     },
     {
-      "id": "motor-08",
+      "id": "lab-8",
       "title": {
-        "uz": "Motor 8",
-        "ru": "Двигатель 8",
-        "en": "Motor 8"
+        "uz": "O‘lchash 1",
+        "ru": "Измерения 1",
+        "en": "Measurement 1"
       },
       "type": "scheme",
-      "scheme": "motor-08",
+      "scheme": "olchash-01",
+      "layout": "lab-ixcham",
       "unlock": [
-        "motor-06"
+        "lab-7"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "motor-10"
+          "to": "lab-9"
         }
       ]
     },
     {
-      "id": "motor-10",
+      "id": "lab-9",
       "title": {
-        "uz": "Motor 10",
-        "ru": "Двигатель 10",
-        "en": "Motor 10"
+        "uz": "Motor 3",
+        "ru": "Двигатель 3",
+        "en": "Motor 3"
       },
       "type": "scheme",
-      "scheme": "motor-10",
+      "scheme": "motor-03",
+      "layout": "lab-sharq",
       "unlock": [
-        "motor-08"
+        "lab-8"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "motor-13"
+          "to": "lab-10"
         }
       ]
     },
     {
-      "id": "motor-13",
+      "id": "lab-10",
       "title": {
-        "uz": "Motor 13",
-        "ru": "Двигатель 13",
-        "en": "Motor 13"
+        "uz": "Motor 5",
+        "ru": "Двигатель 5",
+        "en": "Motor 5"
       },
       "type": "scheme",
-      "scheme": "motor-13",
+      "scheme": "motor-05",
+      "layout": "lab-sharq",
       "unlock": [
-        "motor-10"
+        "lab-9"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "motor-07"
+          "to": "lab-11"
         }
       ]
     },
     {
-      "id": "motor-07",
+      "id": "lab-11",
       "title": {
-        "uz": "Motor 7",
-        "ru": "Двигатель 7",
-        "en": "Motor 7"
+        "uz": "Motor 2",
+        "ru": "Двигатель 2",
+        "en": "Motor 2"
       },
       "type": "scheme",
-      "scheme": "motor-07",
+      "scheme": "motor-02",
+      "layout": "lab-sharq",
       "unlock": [
-        "motor-13"
+        "lab-10"
       ],
       "doors": [
         {
           "to": "hall"
         },
         {
-          "to": "motor-09"
+          "to": "lab-12"
         }
       ]
     },
     {
-      "id": "motor-09",
-      "title": {
-        "uz": "Motor 9",
-        "ru": "Двигатель 9",
-        "en": "Motor 9"
-      },
-      "type": "scheme",
-      "scheme": "motor-09",
-      "unlock": [
-        "motor-07"
-      ],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "motor-11"
-        }
-      ]
-    },
-    {
-      "id": "motor-11",
-      "title": {
-        "uz": "Motor 11",
-        "ru": "Двигатель 11",
-        "en": "Motor 11"
-      },
-      "type": "scheme",
-      "scheme": "motor-11",
-      "unlock": [
-        "motor-09"
-      ],
-      "doors": [
-        {
-          "to": "hall"
-        },
-        {
-          "to": "avtomatika-01"
-        }
-      ]
-    },
-    {
-      "id": "avtomatika-01",
+      "id": "lab-12",
       "title": {
         "uz": "Avtomatika 1",
         "ru": "Автоматика 1",
@@ -609,8 +431,207 @@
       },
       "type": "scheme",
       "scheme": "avtomatika-01",
+      "layout": "lab-ixcham",
       "unlock": [
-        "motor-11"
+        "lab-11"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-13"
+        }
+      ]
+    },
+    {
+      "id": "lab-13",
+      "title": {
+        "uz": "Yoritish 4",
+        "ru": "Освещение 4",
+        "en": "Lighting 4"
+      },
+      "type": "scheme",
+      "scheme": "yoritish-04",
+      "layout": "lab-standard",
+      "unlock": [
+        "lab-12"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-14"
+        }
+      ]
+    },
+    {
+      "id": "lab-14",
+      "title": {
+        "uz": "Motor 13",
+        "ru": "Двигатель 13",
+        "en": "Motor 13"
+      },
+      "type": "scheme",
+      "scheme": "motor-13",
+      "layout": "lab-sharq",
+      "unlock": [
+        "lab-13"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-15"
+        }
+      ]
+    },
+    {
+      "id": "lab-15",
+      "title": {
+        "uz": "Motor 6",
+        "ru": "Двигатель 6",
+        "en": "Motor 6"
+      },
+      "type": "scheme",
+      "scheme": "motor-06",
+      "layout": "lab-sharq",
+      "unlock": [
+        "lab-14"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-16"
+        }
+      ]
+    },
+    {
+      "id": "lab-16",
+      "title": {
+        "uz": "Motor 4",
+        "ru": "Двигатель 4",
+        "en": "Motor 4"
+      },
+      "type": "scheme",
+      "scheme": "motor-04",
+      "layout": "lab-sharq",
+      "unlock": [
+        "lab-15"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-17"
+        }
+      ]
+    },
+    {
+      "id": "lab-17",
+      "title": {
+        "uz": "Motor 10",
+        "ru": "Двигатель 10",
+        "en": "Motor 10"
+      },
+      "type": "scheme",
+      "scheme": "motor-10",
+      "layout": "lab-sharq",
+      "unlock": [
+        "lab-16"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-18"
+        }
+      ]
+    },
+    {
+      "id": "lab-18",
+      "title": {
+        "uz": "Motor 8",
+        "ru": "Двигатель 8",
+        "en": "Motor 8"
+      },
+      "type": "scheme",
+      "scheme": "motor-08",
+      "layout": "lab-sharq",
+      "unlock": [
+        "lab-17"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-19"
+        }
+      ]
+    },
+    {
+      "id": "lab-19",
+      "title": {
+        "uz": "Motor 7",
+        "ru": "Двигатель 7",
+        "en": "Motor 7"
+      },
+      "type": "scheme",
+      "scheme": "motor-07",
+      "layout": "lab-sharq",
+      "unlock": [
+        "lab-18"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-20"
+        }
+      ]
+    },
+    {
+      "id": "lab-20",
+      "title": {
+        "uz": "Motor 9",
+        "ru": "Двигатель 9",
+        "en": "Motor 9"
+      },
+      "type": "scheme",
+      "scheme": "motor-09",
+      "layout": "lab-sharq",
+      "unlock": [
+        "lab-19"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "lab-21"
+        }
+      ]
+    },
+    {
+      "id": "lab-21",
+      "title": {
+        "uz": "Motor 11",
+        "ru": "Двигатель 11",
+        "en": "Motor 11"
+      },
+      "type": "scheme",
+      "scheme": "motor-11",
+      "layout": "lab-sharq",
+      "unlock": [
+        "lab-20"
       ],
       "doors": [
         {

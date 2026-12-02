@@ -137,8 +137,12 @@ export function atlasChiz(L, hajm) {
     const [a, b, w, h] = H.yozuv;
     x.fillStyle = P.grafit; x.fillRect(a, b, w, h);
     x.fillStyle = P.aksent; x.fillRect(a, b + h - 8, w, 8);
-    x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 58px system-ui, sans-serif';
-    x.fillText(String(L.nom?.uz || 'Laboratoriya').toUpperCase(), a + w / 2, b + 74);
+    const nom = String(L.nom?.uz || 'Laboratoriya').toUpperCase();
+    let f = 58;
+    x.font = `bold ${f}px system-ui, sans-serif`;
+    while (f > 30 && x.measureText(nom).width > w - 60) { f -= 2; x.font = `bold ${f}px system-ui, sans-serif`; } // sig‘sin
+    x.fillStyle = '#fff'; x.textAlign = 'center';
+    x.fillText(nom, a + w / 2, b + 52 + f * 0.38);
   }
   // shit orqa paneli: perforatsiya
   {
@@ -315,50 +319,63 @@ export function xonaQur(v, L) {
   const yozW = Math.min(2.8, W - 1.6), yozH = yozW * (112 / 1024); // atlas hududi 1024×112
   g.quad([shX - yozW / 2, Math.min(HH - 0.08 - yozH, shY1 + 0.2), 0.008], [yozW, 0, 0], [0, yozH, 0], '#ffffff', H.yozuv);
 
-  // --- G‘ARB: asbob devori, polka, ish stoli 2.2×0.6 (h 0.9) ---
-  const stolZ = 1.9, stolL = 2.2;
-  const devorX = -W / 2;
-  g.quad([devorX + 0.006, 1.05, stolZ + stolL / 2 - 0.2], [0, 0, -(stolL - 0.4)], [0, 0.82, 0], '#e8d7b0', H.asbob);
-  g.quti([devorX + 0.15, 2.0, stolZ], [0.3, 0.03, stolL - 0.2], P.panel); // polka
-  for (const dz of [-0.85, 0.85]) g.quti([devorX + 0.06, 1.95, stolZ + dz], [0.12, 0.1, 0.03], P.metall);
-  // polkadagi qutilar
-  [[-0.7, '#35C6F4', 0.22], [-0.38, P.aksent, 0.18], [0.0, '#C9D0D7', 0.25], [0.45, P.togri, 0.2]].forEach(([dz, r, hh]) => g.quti([devorX + 0.15, 2.015 + hh / 2, stolZ + dz], [0.22, hh, 0.22], r));
-  g.quti([devorX + 0.3, 0.9 - 0.02, stolZ], [0.6, 0.04, stolL], '#c9cfd5', { ustHudud: H.stol, ustRang: '#bfc6cd' }); // stol usti
-  for (const [dx, dz] of [[0.05, -1.05], [0.55, -1.05], [0.05, 1.05], [0.55, 1.05]]) g.quti([devorX + dx, 0.43, stolZ + dz], [0.05, 0.86, 0.05], P.grafit);
-  // stol ustidagi buyumlar: o‘lchov asbobi, sinov paneli, chiroq
-  g.quti([devorX + 0.32, 0.95, stolZ - 0.55], [0.22, 0.06, 0.3], P.aksent, { ustRang: '#232a31' });
-  g.quti([devorX + 0.28, 1.04, stolZ + 0.2], [0.34, 0.24, 0.5], P.grafit, { oldRang: '#2f3842' });
-  g.quti([devorX + 0.4, 0.93, stolZ + 0.75], [0.25, 0.02, 0.18], '#ffffff');
-
-  // --- SHARQ: xavfsizlik belgisi, sim g‘altaklari (qizil, ko‘k, sariq-yashil, oq), plakat, deraza, kalit ---
-  const dX = W / 2;
-  g.quad([dX - 0.006, 1.55, 0.35], [0, 0, 0.42], [0, 0.38, 0], '#ffffff', H.belgi);
-  // g‘altaklar tokchasi
-  const gZ0 = 1.15, gQadam = 0.42;
-  g.quti([dX - 0.2, 0.62, gZ0 + 1.5 * gQadam], [0.42, 0.04, 4 * gQadam + 0.2], P.panel);
-  for (const z of [gZ0 - 0.26, gZ0 + 3 * gQadam + 0.26]) g.quti([dX - 0.2, 1.0, z], [0.42, 0.8, 0.03], P.panel); // yon taxtalar
-  g.silindr([dX - 0.2, 1.0, gZ0 + 1.5 * gQadam], 0.018, 4 * gQadam + 0.3, 'z', P.metall, 10);
-  ['#d63c3c', '#2f66d4', '#c7c22a', '#f2f2f2'].forEach((r, i) => {
-    const z = gZ0 + i * gQadam;
-    for (const dz of [-0.16, 0.16]) g.silindr([dX - 0.2, 1.0, z + dz], 0.19, 0.025, 'z', '#3b434c', 18); // gardishlar
-    g.silindr([dX - 0.2, 1.0, z], 0.135, 0.3, 'z', r, 18, r);
-    if (i === 2) g.quti([dX - 0.2, 1.0 + 0.137, z], [0.05, 0.004, 0.3], '#2a9b4a'); // sariq-yashil chiziq
-  });
-  g.quad([dX - 0.006, 1.2, 3.05], [0, 0, 0.6], [0, 0.84, 0], '#ffffff', H.plakat);
-  // deraza: ramka (qobiq) + manzara (nur)
-  const drZ0 = 3.8, drZ1 = 4.6, drY0 = 1.0, drY1 = 2.2;
-  gn.quad([dX - 0.04, drY0, drZ0], [0, 0, drZ1 - drZ0], [0, drY1 - drY0, 0], '#ffffff', H.deraza);
-  for (const [z, y, dz, dy] of [[drZ0 - 0.03, (drY0 + drY1) / 2, 0.06, drY1 - drY0 + 0.12], [drZ1 + 0.03, (drY0 + drY1) / 2, 0.06, drY1 - drY0 + 0.12],
-    [(drZ0 + drZ1) / 2, drY0 - 0.03, drZ1 - drZ0, 0.06], [(drZ0 + drZ1) / 2, drY1 + 0.03, drZ1 - drZ0, 0.06], [(drZ0 + drZ1) / 2, (drY0 + drY1) / 2, drZ1 - drZ0, 0.03]]) {
-    g.quti([dX - 0.04, y, z], [0.08, dy, dz], P.metall);
-  }
-  g.quti([dX - 0.1, drY0 - 0.06, (drZ0 + drZ1) / 2], [0.2, 0.03, drZ1 - drZ0 + 0.15], P.oq); // deraza tokchasi
-  g.quti([dX - 0.012, 1.05, 4.82], [0.024, 0.12, 0.08], P.oq, { oldRang: P.oq }); // xona kaliti
-  g.quti([dX - 0.026, 1.05, 4.82], [0.006, 0.05, 0.03], '#d0d5da');
+  // --- YON DEVORLAR: modul (asboblar | simlar | bosh) har ikki tomonga qo‘yiladi (layout.devorlar.garb / sharq) ---
+  // d — devordan ichkariga masofa; devordagi to‘rtburchak ichkaridan qaraganda chapdan o‘ngga (matn to‘g‘ri o‘qiladi)
+  const yon = (tomon) => {
+    const garb = tomon === 'garb';
+    const X = (d) => (garb ? -W / 2 + d : W / 2 - d);
+    const devorQuad = (z0, z1, y0, h, rang, hudud, d = 0.006, ng = g) => (garb
+      ? ng.quad([X(d), y0, z1], [0, 0, -(z1 - z0)], [0, h, 0], rang, hudud)
+      : ng.quad([X(d), y0, z0], [0, 0, z1 - z0], [0, h, 0], rang, hudud));
+    return { X, devorQuad };
+  };
+  const asboblar = (tomon) => {
+    // asbob devori, polka, ish stoli 2.2×0.6 (h 0.9)
+    const { X, devorQuad } = yon(tomon);
+    const stolZ = L.stol?.z ?? 1.9, stolL = 2.2;
+    devorQuad(stolZ - stolL / 2 + 0.2, stolZ + stolL / 2 - 0.2, 1.05, 0.82, '#e8d7b0', H.asbob);
+    g.quti([X(0.15), 2.0, stolZ], [0.3, 0.03, stolL - 0.2], P.panel); // polka
+    for (const dz of [-0.85, 0.85]) g.quti([X(0.06), 1.95, stolZ + dz], [0.12, 0.1, 0.03], P.metall);
+    [[-0.7, '#35C6F4', 0.22], [-0.38, P.aksent, 0.18], [0.0, '#C9D0D7', 0.25], [0.45, P.togri, 0.2]].forEach(([dz, r, hh]) => g.quti([X(0.15), 2.015 + hh / 2, stolZ + dz], [0.22, hh, 0.22], r));
+    g.quti([X(0.3), 0.9 - 0.02, stolZ], [0.6, 0.04, stolL], '#c9cfd5', { ustHudud: H.stol, ustRang: '#bfc6cd' }); // stol usti
+    for (const [dx, dz] of [[0.05, -1.05], [0.55, -1.05], [0.05, 1.05], [0.55, 1.05]]) g.quti([X(dx), 0.43, stolZ + dz], [0.05, 0.86, 0.05], P.grafit);
+    // stol ustidagi buyumlar: o‘lchov asbobi, sinov paneli, qog‘oz
+    g.quti([X(0.32), 0.95, stolZ - 0.55], [0.22, 0.06, 0.3], P.aksent, { ustRang: '#232a31' });
+    g.quti([X(0.28), 1.04, stolZ + 0.2], [0.34, 0.24, 0.5], P.grafit, { oldRang: '#2f3842' });
+    g.quti([X(0.4), 0.93, stolZ + 0.75], [0.25, 0.02, 0.18], '#ffffff');
+  };
+  const simlar = (tomon) => {
+    // xavfsizlik belgisi, sim g‘altaklari (qizil, ko‘k, sariq-yashil, oq), plakat, deraza, kalit
+    const { X, devorQuad } = yon(tomon);
+    devorQuad(0.35, 0.77, 1.55, 0.38, '#ffffff', H.belgi);
+    const gZ0 = 1.15, gQadam = 0.42;
+    g.quti([X(0.2), 0.62, gZ0 + 1.5 * gQadam], [0.42, 0.04, 4 * gQadam + 0.2], P.panel);
+    for (const z of [gZ0 - 0.26, gZ0 + 3 * gQadam + 0.26]) g.quti([X(0.2), 1.0, z], [0.42, 0.8, 0.03], P.panel); // yon taxtalar
+    g.silindr([X(0.2), 1.0, gZ0 + 1.5 * gQadam], 0.018, 4 * gQadam + 0.3, 'z', P.metall, 10);
+    ['#d63c3c', '#2f66d4', '#c7c22a', '#f2f2f2'].forEach((r, i) => {
+      const z = gZ0 + i * gQadam;
+      for (const dz of [-0.16, 0.16]) g.silindr([X(0.2), 1.0, z + dz], 0.19, 0.025, 'z', '#3b434c', 18); // gardishlar
+      g.silindr([X(0.2), 1.0, z], 0.135, 0.3, 'z', r, 18, r);
+      if (i === 2) g.quti([X(0.2), 1.0 + 0.137, z], [0.05, 0.004, 0.3], '#2a9b4a'); // sariq-yashil chiziq
+    });
+    devorQuad(D - 1.95, D - 1.35, 1.2, 0.84, '#ffffff', H.plakat);
+    // deraza: ramka (qobiq) + manzara (nur)
+    const drZ0 = D - 1.2, drZ1 = D - 0.4, drY0 = 1.0, drY1 = Math.min(2.2, HH - 0.45);
+    devorQuad(drZ0, drZ1, drY0, drY1 - drY0, '#ffffff', H.deraza, 0.04, gn);
+    for (const [z, y, dz, dy] of [[drZ0 - 0.03, (drY0 + drY1) / 2, 0.06, drY1 - drY0 + 0.12], [drZ1 + 0.03, (drY0 + drY1) / 2, 0.06, drY1 - drY0 + 0.12],
+      [(drZ0 + drZ1) / 2, drY0 - 0.03, drZ1 - drZ0, 0.06], [(drZ0 + drZ1) / 2, drY1 + 0.03, drZ1 - drZ0, 0.06], [(drZ0 + drZ1) / 2, (drY0 + drY1) / 2, drZ1 - drZ0, 0.03]]) {
+      g.quti([X(0.04), y, z], [0.08, dy, dz], P.metall);
+    }
+    g.quti([X(0.1), drY0 - 0.06, (drZ0 + drZ1) / 2], [0.2, 0.03, drZ1 - drZ0 + 0.15], P.oq); // deraza tokchasi
+    g.quti([X(0.012), 1.05, D - 0.18], [0.024, 0.12, 0.08], P.oq); // xona kaliti
+    g.quti([X(0.026), 1.05, D - 0.18], [0.006, 0.05, 0.03], '#d0d5da');
+  };
+  const MODUL = { asboblar, simlar, bosh: () => {} };
+  for (const tomon of ['garb', 'sharq']) MODUL[L.devorlar?.[tomon] || 'bosh'](tomon);
 
   // --- MARKAZ: stol (yo‘llardan chetda) ---
   if (L.devorlar?.markaz !== 'bosh') {
-    const [mx, mz] = [sx(1.9), 3.45];
+    const [mx, mz] = [sx(L.markazStol?.x ?? 1.9), L.markazStol?.z ?? 3.45];
     g.quti([mx, 0.78, mz], [1.0, 0.04, 0.6], '#c9cfd5', { ustHudud: H.stol, ustRang: '#bfc6cd' });
     for (const [dx, dz] of [[-0.45, -0.25], [0.45, -0.25], [-0.45, 0.25], [0.45, 0.25]]) g.quti([mx + dx, 0.38, mz + dz], [0.04, 0.76, 0.04], P.grafit);
     g.quti([mx - 0.15, 0.84, mz], [0.3, 0.08, 0.2], P.hud, { ustRang: '#1d2b33' }); // o‘quv bloki
@@ -374,7 +391,7 @@ export function xonaQur(v, L) {
   }
 
   // --- NUR: shift chiroqlari (2 qator), shit ustidagi LED tasma ---
-  for (const lz of [1.3, 3.3]) for (const lx of [-1.5, 1.5]) gn.quad([lx - 0.6, HH - 0.004, lz - 0.15], [1.2, 0, 0], [0, 0, 0.3], '#f6f9ff');
+  for (const lz of [D * 0.26, D * 0.66]) for (const lx of [-W / 4, W / 4]) gn.quad([lx - 0.6, HH - 0.004, lz - 0.15], [1.2, 0, 0], [0, 0, 0.3], '#f6f9ff');
   gn.quad([shX - shW / 2 - 0.05, shY1 + ram + 0.015, 0.012], [shW + 0.1, 0, 0], [0, 0.025, 0], '#e9f6ff'); // LED (oq)
   if (korpus) gn.quad([shX - shW / 2, shY1 - 0.004, KZ - 0.02], [shW, 0, 0], [0, 0, -0.03], '#eef7ff'); // ichki shit yoritgichi
 

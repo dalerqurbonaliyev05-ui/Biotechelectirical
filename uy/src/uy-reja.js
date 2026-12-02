@@ -1,10 +1,11 @@
 // house.json — uy rejasi: validatsiya va ochilish mantig‘i (sof; Node'da sinaladi, brauzerda ham ishlatiladi).
 // Tuzilma: uy/house.schema.json. Yangi xona = house.json ga bitta yozuv (kod emas); yangi xona TURI — xona-turlari.js.
 import { XONA_TURLARI, turBormi } from './xona-turlari.js';
+import { layoutOl, layoutXatolari, LAYOUTLAR } from './rooms/layout.js';
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const matnmi = (v) => typeof v === 'string' || (v && typeof v === 'object' && !Array.isArray(v) && typeof v.uz === 'string');
-const ROOM_MAYDON = ['id', 'title', 'type', 'scheme', 'unlock', 'doors', 'vr'];
+const ROOM_MAYDON = ['id', 'title', 'type', 'scheme', 'layout', 'unlock', 'doors', 'vr'];
 
 /**
  * house.json xatolari (bo‘sh — to‘g‘ri).
@@ -35,6 +36,13 @@ export function uyXatolari(uy, ctx = {}) {
     if (!turBormi(r.type)) { x.push(`${r.id}: noma’lum tur «${r.type}» (mavjud: ${Object.keys(XONA_TURLARI).join(', ')})`); continue; }
     x.push(...XONA_TURLARI[r.type].tekshir(r, ctx));
     if (r.title !== undefined && !matnmi(r.title)) x.push(`${r.id}: title — satr yoki {uz, ru, en}`);
+    // v2: layout — preset id (rooms/layouts/*.json) yoki inline obyekt (yetishmagan maydonlar presetdan)
+    if (r.layout !== undefined) {
+      if (r.type === 'hall') x.push(`${r.id}: zalda layout bo‘lmaydi`);
+      else if (typeof r.layout === 'string' && !LAYOUTLAR[r.layout]) x.push(`${r.id}: noma’lum layout «${r.layout}» (mavjud: ${Object.keys(LAYOUTLAR).join(', ')})`);
+      else if (typeof r.layout !== 'string' && (!r.layout || typeof r.layout !== 'object' || Array.isArray(r.layout))) x.push(`${r.id}: layout — preset id yoki obyekt`);
+      else x.push(...layoutXatolari(layoutOl(r.layout)).map((e) => `${r.id}: layout: ${e}`));
+    }
     if (r.vr !== undefined) {
       if (!r.vr || typeof r.vr !== 'object' || Array.isArray(r.vr)) x.push(`${r.id}: vr — obyekt`);
       else if (ctx.vrTekshir) x.push(...ctx.vrTekshir(r.vr).map((e) => `${r.id}: ${e}`));

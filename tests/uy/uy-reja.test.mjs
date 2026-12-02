@@ -58,16 +58,16 @@ test('validatsiya: siklik ochilish sharti, yetim xona, eshiksiz xona, yopiq star
 
 test('ochilish mantig‘i: oldingisi tugaganda ochiladi; eshik holati va kerakli xonalar', () => {
   const p0 = { xonalar: {} };
-  assert.equal(ochiqmi(UY, 'yoritish-01', p0), true);
-  assert.equal(ochiqmi(UY, 'yoritish-02', p0), false);
-  assert.deepEqual(eshikHolati(UY, 'yoritish-02', p0), { holat: 'yopiq', kerak: ['yoritish-01'] });
-  const p1 = { xonalar: { 'yoritish-01': { tugadi: true, ball: 90 } } };
-  assert.equal(eshikHolati(UY, 'yoritish-01', p1).holat, 'tugadi');
-  assert.equal(eshikHolati(UY, 'yoritish-02', p1).holat, 'ochiq');
+  assert.equal(ochiqmi(UY, 'lab-1', p0), true);
+  assert.equal(ochiqmi(UY, 'lab-2', p0), false);
+  assert.deepEqual(eshikHolati(UY, 'lab-2', p0), { holat: 'yopiq', kerak: ['lab-1'] });
+  const p1 = { xonalar: { 'lab-1': { tugadi: true, ball: 90 } } };
+  assert.equal(eshikHolati(UY, 'lab-1', p1).holat, 'tugadi');
+  assert.equal(eshikHolati(UY, 'lab-2', p1).holat, 'ochiq');
   assert.deepEqual(umumiyProgress(UY, p1), { tugagan: 1, jami: 21, ball: 90 });
-  assert.equal(keyingiXona(UY, 'yoritish-01'), 'yoritish-02');
-  assert.equal(keyingiXona(UY, 'avtomatika-01'), null);
-  assert.equal(keyingiXona(UY, 'hall'), 'yoritish-01');
+  assert.equal(keyingiXona(UY, 'lab-1'), 'lab-2');
+  assert.equal(keyingiXona(UY, 'lab-21'), null);
+  assert.equal(keyingiXona(UY, 'hall'), 'lab-1');
 });
 
 test('reestr: yangi xona turi bitta joyda qo‘shiladi — validatsiya uni taniydi', () => {
@@ -89,4 +89,26 @@ test('xona turlari: zal soxta sxemasi (bo‘sh, eshikli xona uchun), sxema xonas
   const r = XONA_TURLARI.scheme.sxema({ scheme: 'yoritish-02', vr: { boshlangich: '__shit' } }, { sxemalar: new Map([['yoritish-02', s]]) });
   assert.deepEqual(r.vr, { snap_mm: 10, boshlangich: '__shit' });
   assert.equal(s.vr.boshlangich, undefined, 'asl sxema o‘zgarmaydi');
+});
+
+test('v2: xonalar qiyinlik tartibida, lab-1 — eng oddiy (avtomat + kalit + lampa), har xonada layout', () => {
+  const x = UY.rooms.filter((r) => r.type === 'scheme');
+  assert.equal(x.length, 21);
+  assert.deepEqual(x.map((r) => r.id), Array.from({ length: 21 }, (_, i) => `lab-${i + 1}`));
+  assert.equal(xonaOl(UY, 'lab-1').scheme, 'yoritish-02');
+  const daraja = x.map((r) => JSON.parse(readFileSync(yol(`schemes/${r.scheme}.json`))).daraja);
+  assert.deepEqual(daraja, [...daraja].sort((a, b) => a - b), 'daraja o‘smaydi');
+  assert.equal(new Set(x.map((r) => r.scheme)).size, 21, 'har sxema bitta xona');
+  assert.ok(new Set(x.map((r) => r.layout)).size >= 3, 'kamida 3 xil layout');
+});
+
+test('v2: layout validatsiyasi — noma’lum preset, xonadan tashqari stansiya, zalda layout', () => {
+  const u = nusxa();
+  u.rooms[1].layout = 'yoq-layout';
+  assert.ok(uyXatolari(u, ctx).some((e) => /noma’lum layout/.test(e)));
+  u.rooms[1].layout = { asos: 'lab-standard', stansiyalar: [{ id: 'S1', nom: 'a', x: 9, z: 1 }, { id: 'S2', nom: 'b', x: 1, z: 1 }], qoshni: [['S1', 'S2']], boshlangich: 'S1' };
+  assert.ok(uyXatolari(u, ctx).some((e) => /xona ichida emas/.test(e)));
+  const z = nusxa();
+  z.rooms[0].layout = 'lab-standard';
+  assert.ok(uyXatolari(z, ctx).some((e) => /zalda layout/.test(e)));
 });

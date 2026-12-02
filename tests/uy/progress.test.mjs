@@ -51,3 +51,17 @@ test('ProgressStore: localStorage yopiq (throw) — xotirada ishlaydi; reset toz
   assert.equal(PROGRESS_KALIT in s.d, false);
 });
 
+
+test('v2: idKochir — sxema id dan lab-N ga, oxirgi xona ham; yangi id dagi yozuv ustidan yozilmaydi', () => {
+  const m = new Map();
+  const st = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+  st.setItem('uy:progress:v1', JSON.stringify({ v: 1, oxirgi: 'yoritish-02', xonalar: { 'yoritish-02': { tugadi: true, ball: 80 }, 'motor-01': { tugadi: true, ball: 70 }, 'lab-4': { tugadi: true, ball: 95 } } }));
+  const p = new ProgressStore(new LocalStorageAdapter(st));
+  const h = p.idKochir({ 'yoritish-02': 'lab-1', 'motor-01': 'lab-4' });
+  assert.equal(h.oxirgi, 'lab-1');
+  assert.equal(h.xonalar['lab-1'].ball, 80);
+  assert.equal(h.xonalar['lab-4'].ball, 95);
+  assert.equal(h.xonalar['yoritish-02'], undefined);
+  assert.equal(h.xonalar['motor-01'], undefined);
+  assert.equal(JSON.parse(m.get('uy:progress:v1')).oxirgi, 'lab-1');
+});
