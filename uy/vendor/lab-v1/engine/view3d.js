@@ -1588,7 +1588,8 @@ export class View3D {
     royxat.slice(0, joylar.length).forEach((d, i) => {
       const j = joylar[i];
       const c = document.createElement('canvas');
-      c.width = 256; c.height = 568;
+      const k = this.sifat.nom === 'past' ? 0.75 : 1; // tekstura hajmi nazorati: «past» darajada kichikroq (iPhone 7 GPU xotirasi)
+      c.width = Math.round(256 * k); c.height = Math.round(568 * k);
       const tx = new THREE.CanvasTexture(c);
       tx.colorSpace = THREE.SRGBColorSpace;
       tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
@@ -1608,7 +1609,8 @@ export class View3D {
 
   /** Eshik teksturasi: rom, eshik bargi, nom, holat (ochiq / tugadi ✓ / yopiq 🔒 + nima kerak). */
   eshikChiz(e, d) {
-    const x = e.c.getContext('2d'), w = e.c.width, h = e.c.height;
+    const x = e.c.getContext('2d'), k = e.c.width / 256, w = 256, h = 568;
+    x.setTransform(k, 0, 0, k, 0, 0); // chizish 256×568 koordinatalarida, kanvas hajmi sifatga qarab
     const holat = d.holat || 'ochiq';
     const rang = { ochiq: '#2f6f4f', tugadi: '#1f4f8f', yopiq: '#5a5a62' }[holat] || '#2f6f4f';
     x.fillStyle = '#d9d2c5'; x.fillRect(0, 0, w, h);                 // rom
@@ -1634,7 +1636,8 @@ export class View3D {
   /** Zal: umumiy progress paneli (orqa devor tepasida) — bitta teksturali tekislik. */
   panelQur() {
     const c = document.createElement('canvas');
-    c.width = 1024; c.height = 192;
+    const k = this.sifat.nom === 'past' ? 0.5 : 1;
+    c.width = 1024 * k; c.height = 192 * k;
     const tx = new THREE.CanvasTexture(c);
     tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.75), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }));
@@ -1647,9 +1650,10 @@ export class View3D {
   panelYangila(satrlar) {
     if (!this.panelUy) return;
     const { c, tx } = this.panelUy, x = c.getContext('2d');
-    x.fillStyle = '#10151d'; x.fillRect(0, 0, c.width, c.height);
+    x.setTransform(c.width / 1024, 0, 0, c.width / 1024, 0, 0);
+    x.fillStyle = '#10151d'; x.fillRect(0, 0, 1024, 192);
     x.fillStyle = '#fff'; x.textAlign = 'center';
-    (satrlar || []).slice(0, 2).forEach((q, i) => { x.font = i ? '46px system-ui, sans-serif' : 'bold 64px system-ui, sans-serif'; x.fillText(String(q), c.width / 2, 78 + i * 72); });
+    (satrlar || []).slice(0, 2).forEach((q, i) => { x.font = i ? '46px system-ui, sans-serif' : 'bold 64px system-ui, sans-serif'; x.fillText(String(q), 512, 78 + i * 72); });
     tx.needsUpdate = true;
   }
 }
