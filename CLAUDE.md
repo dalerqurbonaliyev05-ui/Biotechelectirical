@@ -51,6 +51,28 @@ bo‘linadi (`view3d.js shitZonalarHisob`). Sinovlar: `node --test` (`vr-runtime
 `NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-sxemalar.e2e.cjs [--quality=past] [id …]` (har sxema: VR, stansiyalar, draw call,
 nazar bilan sim, to‘g‘ri javob, qisqa tutashuv), `katalog-vr.e2e.cjs` (katalogdagi VR tugmasi).
 
+### Laboratoriya muzlatilgan — `lab-v1`
+
+`lab-v1` (commit `1133134`) dan keyin laboratoriya fayllari (`laboratoriya/`, `vr-test.html`, `tests/laboratoriya/`, lab
+hujjatlari) va eski trenajorlar o‘zgartirilmaydi: `docs/LAB_FROZEN.md`, tekshiruv `node scripts/check-lab-frozen.mjs`.
+
+## «Uy» bo‘limi (`/uy/`)
+
+- Ko‘p xonali VR uy: zal (hub) va xonalar; hozir 21 sxema xonasi (har biri laboratoriya sxemasi). Hujjatlar:
+  `docs/uy-arxitektura.md`, `docs/uy-hisobot.md`.
+- Hamma narsa `uy/` papkasida (root'da `package.json`/`public/` yo‘q — Vercel statik ildizni beradi):
+  `uy/index.html`, `uy/uy.css`, manba `uy/src/`, yig‘ilgan `uy/uy.min.js` (+ `uy.min.json`), reja `uy/house.json`
+  (+ `house.schema.json`), sxemalar `uy/schemes/` (lab-v1 nusxasi, `node scripts/sync-lab-schemes.mjs` — qo‘lda tahrirlanmaydi).
+- **Laboratoriyadan import qilinmaydi.** Kod `uy/vendor/lab-v1/` nusxasidan; nusxadagi o‘zgarishlar `UY-PATCH` izohli va
+  `uy/vendor/lab-v1/nusxa.json` da ro‘yxatda (qolganlari lab-v1 bilan bayt-bayt bir xil — `tests/uy/nusxa.test.mjs`).
+- Yangi xona = `uy/house.json` ga bitta yozuv; yangi xona turi = `uy/src/xona-turlari.js` reestriga bitta yozuv.
+  Tekshiruv: `node scripts/validate-house.mjs`.
+- Kodni o‘zgartirsangiz: `cd uy/tools && npm ci && npm run yig` va natijani commit qiling. Sinovlar: `cd uy/tools && npm test`
+  (lab-frozen + house + sxemalar + `node --test` lab va uy), CI `.github/workflows/uy-test.yml`. Brauzer:
+  `NODE_PATH=$(npm root -g) node tests/uy/<uy-oqim|uy-xonalar|xona-xotira|uy-sayqal|uy-ikki-koz>.e2e.cjs`
+  (`uy-ikki-koz` — ikki ko‘z piksellari va HUD bir xilligi; `UY_VP=667x260` — brauzer paneli ko‘rinadigan holat).
+- Progress: `localStorage` `uy:progress:v1` (`uy/src/progress.js`, adapter almashtiriladi); lab Lab'i `uy:*` kalitlarida.
+
 ### Boshqa qoidalar
 
 - "Vositalar" bo‘limidagi eski trenajorlarga (`shit-montaji/`, `avtomat-yigish/`, `uy-elektr-shiti/` va h.k.)
