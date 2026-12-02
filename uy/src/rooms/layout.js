@@ -93,3 +93,15 @@ export function eshikJoylari(L) {
   const { x: W, z: D } = L.olcham, e = L.eshik, eq = e.qadam || 1.5, eX = sahnaX(L, e.x);
   return [0, -eq, eq].map((dx) => eX + dx).filter((x) => x - e.en / 2 >= -W / 2 + 0.15 && x + e.en / 2 <= W / 2 - 0.15).map((x) => ({ x, z: D - 0.012, ry: Math.PI }));
 }
+
+/** Qarash yo‘nalishiga eng mos qo‘shni (yaw farqi < 40°), yo‘q bo‘lsa null. Sof. */
+export function yonalishdagiQoshni(L, joriy, x, z, yaw) {
+  let eng = null, engA = 40 * Math.PI / 180;
+  for (const id of qoshnilar(L, joriy)) {
+    const p = stansiyaNuqta(L, id);
+    const a = Math.atan2(-(p.x - x), -(p.z - z));
+    const d = Math.abs(Math.atan2(Math.sin(a - yaw), Math.cos(a - yaw)));
+    if (d < engA) { engA = d; eng = id; }
+  }
+  return eng;
+}

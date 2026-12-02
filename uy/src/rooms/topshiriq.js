@@ -4,16 +4,9 @@
 import * as THREE from 'three';
 import { hudChiz } from './RoomBuilder.js';
 import { gsapTayyor, tweenlarniOchir } from '../animatsiya.js';
+import { kutilganSimlar, qadamHolati } from './qadamlar.js';
 
-/** Kutilgan simlar soni (har ulanishda nuqtalar − 1). Sof. */
-export const kutilganSimlar = (sxema) => (sxema.togri_ulanishlar || []).reduce((a, u) => a + Math.max(1, (u.nuqtalar?.length || 2) - 1), 0);
-
-/** Joriy qadam (0 — o‘qish, 1 — simlar, 2 — tekshirish) va HUD qatorlari. Sof. */
-export function qadamHolati(simlar, jami, tugadi) {
-  if (tugadi) return 3;
-  if (simlar <= 0) return 0;
-  return simlar >= jami ? 2 : 1;
-}
+export { kutilganSimlar, qadamHolati };
 
 function tugmaKanvas(matn, rang, holat = '') {
   const c = document.createElement('canvas');

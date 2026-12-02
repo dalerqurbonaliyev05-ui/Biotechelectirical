@@ -4,25 +4,15 @@
 // o‘qiladi, nazar chiqsa GSAP bilan 0.2 s da bo‘shaydi. Kadr — View3D.kadr() ichida (bitta render sikli), onUpdate'siz,
 // har kadr xotira ajratilmaydi. Tajriba (standart o‘chiq): «Joyida yurish» (DeviceMotion qadamlari), «bosh egish bilan yurish».
 import * as THREE from 'three';
-import { qoshnilar, stansiyaNuqta, engYaqinStansiya, sahnaX } from './layout.js';
+import { qoshnilar, stansiyaNuqta, engYaqinStansiya, sahnaX, yonalishdagiQoshni } from './layout.js';
+
+export { yonalishdagiQoshni };
 import { gsapTayyor, tweenlarniOchir } from '../animatsiya.js';
 
 const HALQA_R = 0.25; // Ø 0.5 m
 const YOZUV_Y = 1.12; // nom yozuvi balandligi — unga qarash pastga −30° dan kam (MENYU ishorasi bilan to‘qnashmaydi)
 const HALQA_PREFIKS = 'halqa:';
 const QADAM = { chegara: 2.2, oraliq: 380, juft: 1300 }; // m/s², ms
-
-/** Qarash yo‘nalishiga eng mos qo‘shni (yaw farqi < 40°), yo‘q bo‘lsa null. Sof. */
-export function yonalishdagiQoshni(L, joriy, x, z, yaw) {
-  let eng = null, engA = 40 * Math.PI / 180;
-  for (const id of qoshnilar(L, joriy)) {
-    const p = stansiyaNuqta(L, id);
-    const a = Math.atan2(-(p.x - x), -(p.z - z));
-    const d = Math.abs(Math.atan2(Math.sin(a - yaw), Math.cos(a - yaw)));
-    if (d < engA) { engA = d; eng = id; }
-  }
-  return eng;
-}
 
 function yozuvKanvas(matn, rang) {
   const c = document.createElement('canvas');
