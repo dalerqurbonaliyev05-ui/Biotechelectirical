@@ -250,6 +250,11 @@
       "source": "/uy",
       "destination": "/uy/",
       "permanent": true
+    },
+    {
+      "source": "/uy/yurish-testi",
+      "destination": "/uy/yurish-testi/",
+      "permanent": true
     }
   ],
   "rewrites": [

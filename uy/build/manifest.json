@@ -9,14 +9,24 @@
       "kb": 0.3,
       "gsap": false
     },
+    "chunk-R2DLRIWL.js": {
+      "sha256": "d7a1765a87caa2f043efef0bff868eb210fde356428546abab639a14e4ba1c62",
+      "kb": 1020.2,
+      "gsap": false
+    },
     "chunk-YMMGXG22.js": {
       "sha256": "885d199eef90dfe902f6d07efc9a28ad2139b02e650e6ecdcea5fa5c938dc373",
       "kb": 69.5,
       "gsap": true
     },
     "main.js": {
-      "sha256": "3639f0f58e69d4120408ee06fea94afed823d5dacf8779cee5ab28577d78c925",
-      "kb": 1042,
+      "sha256": "fff670ac66ab77b64951d03ab06483d6d4bc440774995f7f0b309894a7c17036",
+      "kb": 22.3,
+      "gsap": false
+    },
+    "yurish-testi.js": {
+      "sha256": "ccc786f527da522fba0adbf8efba38b6c0dfb026ef6eea7939514d31e20e6066",
+      "kb": 2.3,
       "gsap": false
     }
   },
@@ -39,6 +49,7 @@
     "uy/src/uy-reja.js": "03bebe4cacdf43d131aaf6d80c74609d1d81e5cf6964bacbae89f98ac38053ab",
     "uy/src/xona-turlari.js": "b0976db93ccaac77324c84c22103f47fcdba2566ef013a4f0c17e5d91aece191",
     "uy/src/xona-yuklash.js": "a2934961f93e7af9c381732b1daaf473e690e1e54f7915f7af68aa8552bbcb81",
+    "uy/src/yurish-testi.js": "c02053926981c2fd8853285b2aa3b47d7a483edcd6301bf377a771fc42f748b5",
     "uy/src/zal.js": "a709db2899d63dbc93db952669bb7053e713f50f2997f71778864a7f6cb8d6a6",
     "uy/tools/node_modules/gsap/CSSPlugin.js": "6afa874c23bb783a5f7dfac7f3ae22b72758b2d78c083e10faa1cbee406b0c36",
     "uy/tools/node_modules/gsap/gsap-core.js": "731756fb6a7cae2fa6878ac15a3030a4c2721c1c1b3f1c909431066eb4deef55",
