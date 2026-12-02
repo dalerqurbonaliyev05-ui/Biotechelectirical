@@ -289,24 +289,28 @@ export class VRRejim {
   }
 
   // ---------- kirish / chiqish ----------
-  async kir() {
+  // UY-PATCH: o.otish — uy xonalari orasida o‘tish: oldingi xonaning VR holati ({ uygoq, fsHaqiqiy }) uzatiladi.
+  // To‘liq ekran, ekranni uyg‘oq tutish va sensor ruxsati qayta so‘ralmaydi (foydalanuvchi bosishisiz iOS/Android rad etadi).
+  async kir(o = {}) {
+    const otish = o.otish || null;
     // 0) Ekran o‘chib qolmasin (ko‘zoynak ichida ekranga tegib bo‘lmaydi): wakeLock yoki ko‘rinmas video.
     //    Birinchi await'dan OLDIN — iOS video play() ga faqat foydalanuvchi bosishi ichida ruxsat beradi. Xato bo‘lsa ham VR ochiladi.
-    try {
+    if (otish) this.uygoq = otish.uygoq || this.uygoq;
+    else try {
       if (!this.uygoq) this.uygoq = new EkranUygoq({ jurnal: (m) => window.__xatoYoz?.(m) });
       this.uygoq.yoq();
     } catch (e) { /* e’tiborsiz */ }
     // 1) iPhone: harakat sensoriga ruxsat — faqat tugma bosilganda so‘raladi
     let ruxsat = true;
     const DOE = window.DeviceOrientationEvent;
-    if (DOE && typeof DOE.requestPermission === 'function') {
+    if (!otish && DOE && typeof DOE.requestPermission === 'function') {
       try { ruxsat = (await DOE.requestPermission()) === 'granted'; } catch (e) { ruxsat = false; }
     }
     // 2) Sahna to‘liq ekranga, landshaftga qulflash, ekran o‘chmasin (har biri ishlamasa ham davom etamiz)
     document.body.classList.add('vr-faol');
-    this.fsHaqiqiy = false;
+    this.fsHaqiqiy = otish ? !!otish.fsHaqiqiy : false;
     this.ios = iosmi(navigator.userAgent, navigator.maxTouchPoints || 0);
-    if (!this.ios) {
+    if (!this.ios && !otish) {
       // Android/kompyuter: haqiqiy to‘liq ekran va landshaft qulfi (bor bo‘lsa). iPhone'da bu API'lar yo‘q — chaqirilmaydi.
       try {
         const el = document.documentElement;
@@ -501,8 +505,11 @@ export class VRRejim {
     return this.sJoriy;
   }
 
-  chiq() {
-    if (!this.faol) return;
+  // UY-PATCH: o.otish — boshqa xonaga o‘tish: to‘liq ekran, ekran uyg‘oqligi va landshaft qulfi YOPILMAYDI,
+  // chiqqanda chaqirilmaydi; qaytaradi { uygoq, fsHaqiqiy } — yangi xonaning kir({ otish }) iga beriladi.
+  chiq(o = {}) {
+    if (!this.faol) return null;
+    const otish = !!o.otish;
     this.faol = false;
     window.removeEventListener('deviceorientation', this._ori);
     document.removeEventListener('keydown', this._kd);
@@ -519,12 +526,14 @@ export class VRRejim {
     if (ws) ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach((k) => ws.style.removeProperty(k));
     this.qatlam.classList.remove('vr-past');
     this.bosilgan.clear();
-    try { if (typeof screen.orientation?.unlock === 'function') screen.orientation.unlock(); } catch (e) { /* e’tiborsiz */ }
-    try { this.uygoq?.ochir(); } catch (e) { /* e’tiborsiz */ }
-    if (this.fsHaqiqiy && (document.fullscreenElement || document.webkitFullscreenElement)) {
-      try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch (e) { /* e’tiborsiz */ }
+    if (!otish) {
+      try { if (typeof screen.orientation?.unlock === 'function') screen.orientation.unlock(); } catch (e) { /* e’tiborsiz */ }
+      try { this.uygoq?.ochir(); } catch (e) { /* e’tiborsiz */ }
+      if (this.fsHaqiqiy && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch (e) { /* e’tiborsiz */ }
+      }
+      document.body.classList.remove('vr-faol');
     }
-    document.body.classList.remove('vr-faol');
     if (this._eskiPr != null) {
       this.v.renderer.setPixelRatio(this._eskiPr);
       this.v.moslash = this._eskiMoslash;
@@ -547,9 +556,11 @@ export class VRRejim {
     this.qora.classList.remove('on');
     this.halqalar.forEach((h) => h.classList.remove('on'));
     this.qatlam.hidden = true;
-    this.kirish.hidden = false;
+    this.kirish.hidden = otish;
     this.v.olcham();
+    if (otish) { const h = { uygoq: this.uygoq, fsHaqiqiy: this.fsHaqiqiy }; this.uygoq = null; return h; }
     this.chiqqanda?.();
+    return null;
   }
 
   // ---------- kiritish ----------
@@ -788,6 +799,7 @@ export class VRRejim {
   /** Dwell bilan bosiladigan sahna maqsadi kaliti (klemma yoki tugma/dastak). Simlar — yo‘q: nazar o‘tib ketganda tasodifan tanlanmasin. */
   bosKaliti(u) {
     if (!u) return null;
+    if (u.tur === 'eshik') return `eshik:${u.to}`; // UY-PATCH: eshikka nazar (dwell) — o‘sha xonaga o‘tish
     if (u.tur === 'kl') return `kl:${u.full}`;
     if (u.tur !== 'bos') return null;
     const el = this.lab.elMap.get(u.el);
@@ -1082,6 +1094,7 @@ export class VRRejim {
     else if (k === 'qayta_ha') { if (this.amallar.qayta) this.amallar.qayta(); else this.lab.qayta(); }
     else if (k === 'chiqish_ha') this.chiq();
     else if (k === 'javob_ha') { this.lab.javobniKorsat(); this.mc.tozala(); this.xabar(t('h.javob'), 5000); }
+    else this.amallar.boshqa?.(k); // UY-PATCH: sahifaning o‘z menyu amallari (masalan «Keyingi xona», «Zalga»)
   }
 
   /**

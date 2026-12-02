@@ -47,5 +47,10 @@
     "vendor/three/addons/environments/RoomEnvironment.js",
     "vendor/three/three.module.min.js"
   ],
-  "ozgartirilgan": []
+  "ozgartirilgan": [
+    "engine/i18n.js",
+    "engine/state.js",
+    "engine/view3d.js",
+    "engine/vr.js"
+  ]
 }

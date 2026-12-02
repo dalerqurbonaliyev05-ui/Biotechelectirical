@@ -527,6 +527,9 @@ const kuzatuvchilar = new Set();
 
 export const til = () => joriy;
 
+// UY-PATCH: «Uy» bo‘limi o‘z matnlarini qo‘shadi (laboratoriya lug‘atiga tegmasdan, shu nusxada).
+export function lugatQosh(q) { for (const [k, d] of Object.entries(q)) L[k] = { ...(L[k] || {}), ...d }; }
+
 export function t(key, p) {
   let s = (L[joriy] && L[joriy][key]) ?? L.uz[key] ?? key;
   if (p) s = s.replace(/\{(\w+)\}/g, (m, k) => (p[k] != null ? p[k] : m));

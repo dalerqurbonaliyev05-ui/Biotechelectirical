@@ -4,8 +4,9 @@ import { tekshir, togriSimlar, amalQoll } from './checker.js';
 import { t, tx } from './i18n.js';
 import { RANGLAR } from './ranglar.js';
 
-const NATIJA_KEY = 'energyvibe-lab-natijalar';
-const QORALAMA_KEY = (id) => `energyvibe-lab-qoralama-${id}`;
+// UY-PATCH: uy o‘z kalitlarida saqlaydi — laboratoriya natijalari/qoralamasini o‘qib-yozib yubormasin.
+const NATIJA_KEY = 'uy:lab-natijalar';
+const QORALAMA_KEY = (id) => `uy:qoralama:${id}`;
 
 export const JARIMA = { maslahat: 10, javob: 50, xato: 5 };
 
