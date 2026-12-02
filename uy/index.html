@@ -90,6 +90,30 @@
     <div class="uy-tugmalar"><button class="btn" value="ha" data-i18n="uy.ha">Ha</button><button class="btn yashil" value="yoq" data-i18n="uy.yoq">Yo‘q</button></div>
   </form>
 </dialog>
+<!-- v3: kirish (VR dan oldin, 2D) — bitta bosish: ruxsatlar, to‘liq ekran, yo‘nalish, ekran uyg‘oqligi; keyin yuklash va sanoq -->
+<div class="uy-kirish" id="uy-kirish" hidden>
+  <div class="uy-kirish-k">
+    <h1 data-i18n="uy.k.sarlavha">VR uy — EnergyVibe markazi</h1>
+    <p data-i18n="uy.k.izoh"></p>
+    <button type="button" class="btn yashil uy-katta" id="b-vr-kir" data-i18n="uy.k.kir">VR uyga kirish</button>
+    <button type="button" class="btn" id="b-davom" hidden></button>
+    <button type="button" class="btn" id="b-3d" data-i18n="uy.k.3d">Kompyuterda (3D) ko‘rish</button>
+    <div class="uy-kirish-holat" id="kir-holat" hidden><div class="uy-bar"><i id="kir-bar"></i></div><p id="kir-matn"></p></div>
+    <p class="uy-kirish-ios" data-i18n="uy.k.ios"></p>
+  </div>
+</div>
+<div class="uy-sanoq" id="uy-sanoq" hidden>
+  <b id="sanoq-n">8</b>
+  <p data-i18n="uy.k.quti">Telefonni qutiga soling</p>
+  <p class="uy-sanoq-ogoh" id="sanoq-ogoh" hidden data-i18n="uy.k.ogoh"></p>
+</div>
+<div class="uy-natija" id="uy-natija" hidden>
+  <div class="uy-kirish-k">
+    <h1 data-i18n="uy.n.sarlavha">Seans natijalari</h1>
+    <div class="uy-nat-statlar" id="nat-statlar"></div>
+    <div class="uy-tugmalar"><button type="button" class="btn yashil" id="b-nat-qayta" data-i18n="uy.n.qayta">Qayta kirish</button><a class="btn" href="/" data-i18n="uy.n.bosh">Bosh sahifa</a></div>
+  </div>
+</div>
 <div class="uy-yoriq" id="uy-yoriq" hidden>
   <div class="uy-yoriq-k">
     <h2 data-i18n="uy.yoriq_s">Uyga xush kelibsiz</h2>

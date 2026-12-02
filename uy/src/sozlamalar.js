@@ -7,7 +7,8 @@ export const LAB_DWELL_KALIT = 'energyvibe-vr-dwell'; // lab-v1 VR dwell kaliti 
 export const GLIDE = { sekin: 1.2, oddiy: 0.8, tez: 0.5 };
 export const NISHON = ['kichik', 'orta', 'katta'];
 export const DWELL_UY = { min: 0.8, max: 2.0, qadam: 0.1, standart: 1.2 };
-export const STANDART = Object.freeze({ glide: 'oddiy', vinyetka: true, nishon: 'orta', dwell: DWELL_UY.standart, joyidaYurish: false, boshEgish: false });
+export const REJIMLAR = ['mashq', 'imtihon'];
+export const STANDART = Object.freeze({ glide: 'oddiy', vinyetka: true, nishon: 'orta', dwell: DWELL_UY.standart, joyidaYurish: false, boshEgish: false, uiScale: 1, tanaffus: true, rejim: 'mashq', ustaKorildi: false });
 
 /** Har qanday (buzuq) qiymat → to‘g‘ri sozlama obyekti. */
 export function sozlamaQirq(o) {
@@ -20,6 +21,11 @@ export function sozlamaQirq(o) {
     dwell: Number.isFinite(d) ? Math.min(DWELL_UY.max, Math.max(DWELL_UY.min, Math.round(d * 10) / 10)) : STANDART.dwell,
     joyidaYurish: x.joyidaYurish === true,
     boshEgish: x.boshEgish === true,
+    // v3: matn kattaligi (ui.scale 0.8–1.4), tanaffus eslatmasi, Mashq/Imtihon, birinchi marta ustasi ko‘rildimi
+    uiScale: Number.isFinite(Number(x.uiScale)) && x.uiScale !== null && x.uiScale !== '' ? Math.min(1.4, Math.max(0.8, Math.round(Number(x.uiScale) * 10) / 10)) : 1,
+    tanaffus: x.tanaffus !== false,
+    rejim: REJIMLAR.includes(x.rejim) ? x.rejim : 'mashq',
+    ustaKorildi: x.ustaKorildi === true,
   };
 }
 

@@ -129,3 +129,13 @@ test('Panellar: VR maqsadi (bitta Dwell) → hover; bosish — panel/vidjet id; 
   assert.equal(P.uyBosildi({ tur: 'uy', id: 'halqa:S1' }), false);
   P.yoqot();
 });
+
+test('modal spetsifikatsiyalari (1.5 m) o‘lcham qoidalariga mos; «Ha, chiqish» — 2 s dwell', async () => {
+  const m = await import('../../uy/src/sessiya/modallar.js');
+  const t = (k) => k;
+  const specs = [m.markazlashSpec(t), m.chiqishSpec(t), m.natijaSpec(t, { vaqtS: 125, sxemalar: 2, xatolar: 1, yulduz: 5 }), m.davomSpec(t), m.tanaffusSpec(t),
+    ...[0, 1, 2].map((q) => m.ustaSpec(t, q, { glide: 'oddiy', uiScale: 1 }))];
+  for (const s of specs) assert.deepEqual(panelTekshir(s, m.MODAL_R), [], JSON.stringify(s.vidjetlar.map((v) => v.id)));
+  assert.equal(m.chiqishSpec(t).vidjetlar.find((v) => v.id === 'ha').dwellS, 2);
+  assert.ok(m.chiqishSpec(t).w / m.MODAL_R < 0.9, 'kenglik linzaga sig‘adi (< ~52°)');
+});

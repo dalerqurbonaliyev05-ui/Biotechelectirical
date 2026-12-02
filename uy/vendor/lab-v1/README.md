@@ -20,3 +20,4 @@ Manba: teg `lab-v1`, commit `113313467adf3db91b2d3fc07000e50014eb1f75` (Merge #6
 
 `o` berilmasa (`new View3D(root, lab)`), `kir()` / `chiq()` argumentsiz — xulq lab-v1 bilan bir xil.
 | `engine/vr.js` (v2/v3) | `bosKaliti`: `tur: 'uy'` nishonlar (`uy:<id>`), panel vidjeti UV dan (`uy:panel:<panel>:<vidjet>`), `dwellYoq`; MENYU ishorasi `uy:` maqsadda bosilmaydi; vidjetning o‘z dwell vaqti (`userData.dwellS`) | «Uy» V2 yurish, V3 VR panellari |
+| `engine/view3d.js` (v3) | `o.renderer` — sessiya davomida bitta umumiy WebGLRenderer (yoqot() uni yo‘qotmaydi), canvas hodisalari `AbortController` bilan; PMREM muhit RT va `RoomEnvironment` geometriyalari to‘liq dispose | «Uy» V3 uzluksiz VR sessiya, xotira sizmasin |

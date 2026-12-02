@@ -156,7 +156,9 @@ test('sozlamalar: standart, qirqish, saqlash (uy:sozlama:v1), dwell lab kaliti b
   const m = new Map();
   const st = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
   const s = new Sozlamalar(st);
-  assert.deepEqual(s.get(), { glide: 'oddiy', vinyetka: true, nishon: 'orta', dwell: 1.2, joyidaYurish: false, boshEgish: false });
+  assert.deepEqual(s.get(), { glide: 'oddiy', vinyetka: true, nishon: 'orta', dwell: 1.2, joyidaYurish: false, boshEgish: false, uiScale: 1, tanaffus: true, rejim: 'mashq', ustaKorildi: false });
+  assert.equal(sozlamaQirq({ uiScale: 3 }).uiScale, 1.4);
+  assert.equal(sozlamaQirq({ rejim: 'x' }).rejim, 'mashq');
   assert.deepEqual(GLIDE, { sekin: 1.2, oddiy: 0.8, tez: 0.5 });
   s.set('glide', 'sekin'); s.set('dwell', 5); s.set('nishon', 'gigant');
   assert.equal(s.get().glide, 'sekin');

@@ -19,6 +19,11 @@ import { Yurish } from './rooms/yurish.js';
 import { Topshiriq } from './rooms/topshiriq.js';
 import { Sozlamalar } from './sozlamalar.js';
 import { SIFAT } from '../vendor/lab-v1/engine/sifat.js';
+import * as THREE from 'three';
+import { Panellar } from './ui/PanelRenderer.js';
+import { Modal } from './ui/Modal.js';
+import { SessionManager, seansNatija } from './sessiya/SessionManager.js';
+import { markazlashSpec, chiqishSpec, natijaSpec, davomSpec, tanaffusSpec } from './sessiya/modallar.js';
 
 lugatQosh(UY_MATNLAR);
 const $ = (id) => document.getElementById(id);
@@ -27,7 +32,10 @@ const YORIQ_KALIT = 'uy:yoriqnoma:v1';
 const vaqtMatn = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const json = async (url) => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); };
 
-let uy, sxemaIdlar, loader, progress, ovoz, sozlama;
+let uy, sxemaIdlar, loader, progress, ovoz, sozlama, sessiya;
+// v3: sessiya davomida BITTA WebGL renderer (xona almashganda kontekst qayta yaratilmaydi)
+let ortaqR = null;
+const renderer = () => ortaqR || (ortaqR = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
 const sxemalar = new Map(); // id → JSON (kechiktirib, kerak bo‘lganda yuklanadi)
 let vrKorinsin = new URLSearchParams(location.search).get('rejim') === 'vr';
 void MOSLIK;
@@ -188,15 +196,19 @@ async function xonaQur(id, { vrHolat }) {
     eshikDevorlar: xona.type === 'hall' ? ['orqa', 'ong', 'chap'] : ['ong'],
     eshikBosildi: eshikka,
     panel: xona.type === 'hall' ? panelSatrlari(uy, p, { t }) : null,
+    renderer: renderer(),
     ...(L ? layoutOpsiyalar(L, { hudMatn: () => ({ sarlavha: tx(lab.sxema.topshiriq) }) }) : {}),
     sifat: (s) => sifatQoy(L ? uySifat(s) : s),
-    kadrOldi: (dt, now) => { gsapQadam(now / 1000); j.yur?.kadr(dt, now); fpsKuzat(now); },
-    uyBosildi: (u) => { if (!j.yur?.bosildi(u.id)) j.top?.bosildi(u.id); },
-    yoqotishda: () => { j.yur?.yoqot(); j.top?.yoqot(); },
+    kadrOldi: (dt, now) => { gsapQadam(now / 1000); j.yur?.kadr(dt, now); j.modal?.kadr(); j.panellar?.kadr(); fpsKuzat(now); },
+    uyBosildi: (u) => { if (j.panellar?.uyBosildi(u)) return; if (!j.yur?.bosildi(u.id)) j.top?.bosildi(u.id); },
+    yoqotishda: () => { j.yur?.yoqot(); j.top?.yoqot(); j.panellar?.yoqot(); },
   });
   const vr = new VRRejim(v);
   j.v = v; j.vr = vr;
   vr.dwellVaqt = sozlama.get().dwell; vr.dwell.vaqt = vr.dwellVaqt; // «Uy» sozlamasi (0.8–2.0 s)
+  // v3: VR panellari (DOM yo‘q) va modal — har xonada
+  j.panellar = new Panellar(v.scene, v.bosiladigan, { vrOl: () => vr, bosildi: (pid, w) => panelBosildi(j, pid, w), hoverOvoz: () => ovoz.ijro('hover') });
+  j.modal = new Modal(v, j.panellar);
   if (L && v.sahnaUy) {
     j.yur = new Yurish(v, L, sozlama, () => vr);
     j.yur.joyidaYurishYoq(sozlama.get().joyidaYurish);
@@ -225,7 +237,7 @@ async function xonaQur(id, { vrHolat }) {
       else if (k === 'zalga') eshikka(uy.start);
     },
   };
-  vr.chiqqanda = () => { vrKorinsin = false; vr.korsat(false); };
+  vr.chiqqanda = () => { vrKorinsin = false; vr.korsat(false); if (sessiya?.faol) sessiya.chiq(); }; // v3: lab menyusidagi «Chiqish» ham seansni yakunlaydi
   if (tur.tugash === 'tekshiruv') {
     lab.on((tr, d) => {
       if (tr === 'ozgardi' && d.sabab === 'tekshiruv' && lab.ball.tugadi && !j.tugadi) { j.tugadi = true; setTimeout(() => xonaTugadi(j), 50); }
@@ -240,6 +252,79 @@ async function xonaQur(id, { vrHolat }) {
   else if (vrKorinsin) vr.korsat(true);
   setTimeout(panelYangila, 0);
   return j;
+}
+
+// ---------- v3: VR panellari va sessiya ----------
+/** Panel vidjeti tanlandi (dwell yoki bosish). */
+function panelBosildi(j, pid, w) {
+  ovoz.ijro('tanlash');
+  if (j.modal?.bosildi(pid, w)) return;
+  j.markaz?.bosildi?.(pid, w);
+  j.hud?.bosildi?.(pid, w);
+}
+
+/** VR ichida markazlash: halqaga 1.2 s qarash → shu yo‘nalish «oldinga». */
+function markazlaModal(keyin) {
+  const j = loader.joriy;
+  const bajar = () => { j.vr.markazla(); j.modal.yop(); keyin?.(); };
+  j.modal.ochi(markazlashSpec(t), { halqa: bajar, markazla: bajar });
+}
+
+function chiqishModal() {
+  const j = loader.joriy;
+  if (!j || j.modal.id === 'natija') return;
+  j.modal.ochi(chiqishSpec(t), {
+    yoq: () => j.modal.yop(),
+    ha: () => {
+      const n = seansNatija(sessiya.seans);
+      j.modal.ochi({ ...natijaSpec(t, n), id: 'natija' }, { yop: () => { j.modal.yop(); sessiya.chiq(); } });
+    },
+  });
+}
+
+/** 2D kirish ekrani (VR dan oldin): «VR uyga kirish», «Davom ettirish», «Kompyuterda (3D)». */
+function kirishEkrani() {
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('yoriqsiz') || qs.get('kirish') === '0') return false;
+  const el = $('uy-kirish');
+  el.hidden = false;
+  const d = sessiya.davomMumkin();
+  const bd = $('b-davom');
+  if (d) { bd.hidden = false; bd.textContent = t('uy.k.davom', { x: tx(xonaOl(uy, d.xona)?.title) || d.xona }); }
+  const holat = $('kir-holat');
+  const bosqich = (nom, x) => {
+    holat.hidden = false;
+    if (nom === 'ruxsat') $('kir-matn').textContent = t('uy.k.ruxsat');
+    if (nom === 'yuklash') { $('kir-matn').textContent = t('uy.k.yuklash', { p: Math.round(x * 100) }); $('kir-bar').style.width = `${Math.round(x * 100)}%`; }
+    if (nom === 'sanoq') {
+      el.hidden = true;
+      $('uy-sanoq').hidden = false;
+      $('sanoq-n').textContent = String(x);
+      $('sanoq-ogoh').hidden = !!(sessiya.ruxsat?.fullscreen && sessiya.ruxsat?.qulf); // qo‘llab-quvvatlanmasa — ko‘rsatma
+    }
+    if (nom === 'vr') $('uy-sanoq').hidden = true;
+  };
+  const boshla = (xonaId) => {
+    ovoz.ochish();
+    el.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    sessiya.kir(xonaId, bosqich).catch((e) => { console.error(e); el.hidden = false; $('uy-sanoq').hidden = true; toast(t('uy.xato_yuklash'), 'xato'); })
+      .finally(() => el.querySelectorAll('button').forEach((b) => { b.disabled = false; }));
+  };
+  $('b-vr-kir').addEventListener('click', () => boshla(uy.start));
+  bd.addEventListener('click', () => boshla(d.xona));
+  $('b-3d').addEventListener('click', () => { el.hidden = true; });
+  $('b-nat-qayta').addEventListener('click', () => { $('uy-natija').hidden = true; el.hidden = false; });
+  return true;
+}
+
+/** Chiqishdan keyin 2D «Natijalar». */
+function natija2d(n) {
+  const el = $('uy-natija');
+  el.hidden = false;
+  const v = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  $('nat-statlar').innerHTML = [[v(n.vaqtS), t('uy.m.vaqt')], [n.sxemalar, t('uy.m.sxemalar')], [n.xatolar, t('uy.m.xatolar')], [`★ ${n.yulduz}`, t('uy.m.yulduz')]]
+    .map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  panelYangila();
 }
 
 // ---------- tugmalar ----------
@@ -330,7 +415,17 @@ async function boshla() {
   // v2: xona id lari sxema id dan lab-N ga o‘zgardi — eski progress yo‘qolmasin
   progress.idKochir(Object.fromEntries(uy.rooms.filter((r) => r.scheme && r.scheme !== r.id && !uy.rooms.some((x) => x.id === r.scheme)).map((r) => [r.scheme, r.id])));
   loader = new RoomLoader({ quruvchi: xonaQur, parda });
-  window.__uy = { uy, loader, progress, sxemalar, sozlama, tweenlarSoni };
+  sessiya = new SessionManager({
+    progress, ovoz, sozlama,
+    joriy: () => loader.joriy,
+    yukla: async (id, f) => { f?.(0.2); if (loader.joriy?.id !== id) await loader.yukla(id, t('uy.yuklanmoqda')); f?.(0.8); await gsapYukla().catch(() => null); },
+    markazla: () => markazlaModal(),
+    davomSora: () => { const j = loader.joriy; j?.modal.ochi(davomSpec(t), { davom: () => j.modal.yop() }); },
+    chiqishSora: () => chiqishModal(),
+    tanaffus: () => { const j = loader.joriy; j?.modal.ochi(tanaffusSpec(t), { davom: () => j.modal.yop(), ochir: () => { sozlama.set('tanaffus', false); j.modal.yop(); } }); },
+    onChiqdi: (n) => natija2d(n),
+  });
+  window.__uy = { uy, loader, progress, sxemalar, sozlama, tweenlarSoni, sessiya, chiqishModal, markazlaModal };
   tugmalar();
   // Til almashganda: yuqori panel va 3D dagi yozuvlar (eshiklar, zal paneli) ham yangi tilda
   tilniKuzat(() => {
@@ -349,7 +444,7 @@ async function boshla() {
   const boshXona = [q, progress.get().oxirgi].find(kirsaBoladi) || uy.start;
   gsapYukla().catch((e) => console.warn('GSAP yuklanmadi — animatsiyasiz davom etiladi', e)); // alohida chunk, parallel
   await loader.yukla(boshXona, t('uy.yuklanmoqda'));
-  yoriqnoma();
+  if (!kirishEkrani()) yoriqnoma();
   // Keyingi xona sxemasini oldindan yuklab qo‘yish (bo‘sh vaqtda)
   const oldin = () => { const n = keyingiXona(uy, loader.joriy?.id); const x = n && xonaOl(uy, n); if (x?.scheme && !sxemalar.has(x.scheme)) json(`schemes/${x.scheme}.json`).then((s) => sxemalar.set(x.scheme, s)).catch(() => {}); };
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(oldin);
