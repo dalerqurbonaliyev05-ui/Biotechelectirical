@@ -15,14 +15,14 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "0878e785184a20622748f286505aafc25d575dee8940c3205d9e363bbc180105",
-      "kb": 1041.9,
+      "sha256": "3639f0f58e69d4120408ee06fea94afed823d5dacf8779cee5ab28577d78c925",
+      "kb": 1042,
       "gsap": false
     }
   },
   "manbalar": {
-    "uy/src/animatsiya.js": "5c326b2cd60720e5aa12025cac5c1e19554dae5d2050e534b7825ba567d2616e",
-    "uy/src/main.js": "91dbfac90e6f3281f888b2ab95c19ad8c4b4f7833944368d78f0dbe026bfa909",
+    "uy/src/animatsiya.js": "043b87759f148a25e8d9685277918c2440eeec3c21099d4e9c00b56c51bac1a6",
+    "uy/src/main.js": "ac206ea1e4fd4df69b01e9d1382deefc800908b93ccc3c86953babd19cfd0a70",
     "uy/src/matnlar.js": "42fea1d7d94073a30946d01fc09a8c891c4192321cdf8e0d8b31d1757b3c171b",
     "uy/src/ovoz.js": "ce314d08c519270e1b057e620cb8773e35121a9e88d7dab79a2e129920a49c6b",
     "uy/src/progress.js": "62ac011b899b0ed19a351f424b5e533b76c58df55e783ca09dba92d033aa44bf",

@@ -12,7 +12,7 @@ import { ProgressStore } from './progress.js';
 import { RoomLoader } from './xona-yuklash.js';
 import { eshiklar, panelSatrlari } from './zal.js';
 import { Ovoz } from './ovoz.js';
-import { gsapYukla, gsapQadam } from './animatsiya.js';
+import { gsapYukla, gsapQadam, tweenlarSoni } from './animatsiya.js';
 import { layoutOl } from './rooms/layout.js';
 import { layoutOpsiyalar, sxemaLayout, uySifat } from './rooms/sahna.js';
 import { Yurish } from './rooms/yurish.js';
@@ -330,7 +330,7 @@ async function boshla() {
   // v2: xona id lari sxema id dan lab-N ga o‘zgardi — eski progress yo‘qolmasin
   progress.idKochir(Object.fromEntries(uy.rooms.filter((r) => r.scheme && r.scheme !== r.id && !uy.rooms.some((x) => x.id === r.scheme)).map((r) => [r.scheme, r.id])));
   loader = new RoomLoader({ quruvchi: xonaQur, parda });
-  window.__uy = { uy, loader, progress, sxemalar };
+  window.__uy = { uy, loader, progress, sxemalar, sozlama, tweenlarSoni };
   tugmalar();
   // Til almashganda: yuqori panel va 3D dagi yozuvlar (eshiklar, zal paneli) ham yangi tilda
   tilniKuzat(() => {

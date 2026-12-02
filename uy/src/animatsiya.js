@@ -28,3 +28,6 @@ export function gsapQadam(t) {
 
 /** Xona almashganda: shu obyektlardagi barcha tween'lar to‘xtatiladi. */
 export function tweenlarniOchir(...obj) { if (gsap) for (const o of obj) if (o) gsap.killTweensOf(o); }
+
+/** Faol tween/timeline soni (sinov: xona almashgach 0 bo‘lishi kerak — dwell yoyi/glide/eshik nuri qolmasin). */
+export const tweenlarSoni = () => (gsap ? gsap.globalTimeline.getChildren(true, true, true).filter((x) => x.isActive() || x.repeat?.() === -1).length : 0);

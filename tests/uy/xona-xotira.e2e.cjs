@@ -1,4 +1,5 @@
-// Xonalar orasida o‘tish: 10 marta zal ↔ 1-xona dan keyin xotira (JS heap), DOM, WebGL resurslari va draw call o‘smaydi.
+// Xonalar orasida o‘tish: 10 marta zal ↔ 1-xona dan keyin xotira (JS heap), DOM, WebGL resurslari va draw call o‘smaydi;
+// v2: glide va eshik nuri o‘rtasida xona almashsa — GSAP tween'lari qolmaydi.
 //   NODE_PATH=$(npm root -g) node tests/uy/xona-xotira.e2e.cjs
 // (Playwright, Chromium + SwiftShader; --expose-gc bilan har o‘lchovdan oldin GC.)
 const pw = require('playwright');
@@ -32,7 +33,16 @@ const { server, TELEFON, GL } = require('./_server.cjs');
   // Isitish: bir aylana (modul keshlari, shader'lar), keyin bazaviy o‘lchov
   await ot('lab-1'); await ot('hall');
   const a = await olchov();
-  for (let i = 0; i < 10; i++) { await ot('lab-1'); await ot('hall'); }
+  let tweenOldin = 0;
+  for (let i = 0; i < 10; i++) {
+    await ot('lab-1');
+    // v2: glide (rig) va eshik nuri (cheksiz takror) boshlanadi — xona darhol almashtiriladi
+    await pg.evaluate(() => { const j = window.__uy.loader.joriy; j.yur.bor('S2'); j.top.eshikNurla(['hall']); });
+    await pg.waitForTimeout(100);
+    if (i === 0) tweenOldin = await pg.evaluate(() => window.__uy.tweenlarSoni());
+    await ot('hall');
+  }
+  const tweenKeyin = await pg.evaluate(() => window.__uy.tweenlarSoni());
   const z = await olchov();
   await b.close(); s.close();
   const MB = (x) => (x / 1048576).toFixed(1);
@@ -44,6 +54,7 @@ const { server, TELEFON, GL } = require('./_server.cjs');
   ok(z.calls === a.calls, `zal draw call bir xil: ${a.calls} → ${z.calls}`);
   ok(Math.abs(z.dom - a.dom) <= 5, `DOM elementlari: ${a.dom} → ${z.dom}`);
   ok(z.heap - a.heap < Math.max(6 * 1048576, a.heap * 0.15), `JS heap: ${MB(a.heap)} MB → ${MB(z.heap)} MB (o‘sish ${MB(z.heap - a.heap)} MB < max(6 MB, 15%))`);
+  ok(tweenOldin > 0 && tweenKeyin === 0, `GSAP: xonada ${tweenOldin} ta faol tween (glide, vinyetka, eshik nuri) → zalga o‘tgach ${tweenKeyin}`);
   ok(xatolar.length === 0, `konsolda xato yo‘q (${xatolar.slice(0, 2).join(' | ')})`);
   let hammasi = true;
   for (const [sh, m] of nat) { console.log(`${sh ? 'OK  ' : 'XATO'} ${m}`); if (!sh) hammasi = false; }
