@@ -1,6 +1,7 @@
 // «Uy» bo‘limi matnlari (uz/ru/en) — nusxadagi i18n ga lugatQosh() bilan qo‘shiladi.
 export const UY_MATNLAR = {
   uz: {
+    'uy.v.vazifa': 'VAZIFA', 'uy.v.imtihon': 'IMTIHON', 'uy.v.holat': 'Holat', 'uy.v.tayyor': 'Tizim tayyor', 'uy.v.xato': 'Xato topildi', 'uy.v.togri': 'Bajarildi ✓', 'uy.v.vaqt': 'Vaqt tugadi', 'uy.v.maslahat_yoq': 'Imtihon rejimida maslahat yo‘q',
     'uy.mk.b.bosh': 'Bosh sahifa', 'uy.mk.b.lab': 'Laboratoriyalar', 'uy.mk.b.xarita': 'VR uy (xarita)', 'uy.mk.b.nazariya': 'Nazariya', 'uy.mk.b.natija': 'Natijalar', 'uy.mk.b.sozlama': 'Sozlamalar',
     'uy.mk.hero': 'Energetika laboratoriya xonasi', 'uy.mk.hero_i': 'Haqiqiy sxemalarni VR da yig‘ing: kartani yoki gologrammadagi xonani tanlang — qarash bilan.',
     'uy.mk.boshlash': 'Boshlash', 'uy.mk.hammasi': 'Hammasi tugadi!', 'uy.mk.lablar': 'Mashq laboratoriyalari',
@@ -59,6 +60,7 @@ export const UY_MATNLAR = {
     'vr.m.keyingi': 'Keyingi xona →', 'vr.m.zalga': 'Zalga qaytish', 'vr.m.qol': 'Shu xonada qolish',
   },
   ru: {
+    'uy.v.vazifa': 'ЗАДАНИЕ', 'uy.v.imtihon': 'ЭКЗАМЕН', 'uy.v.holat': 'Статус', 'uy.v.tayyor': 'Система готова', 'uy.v.xato': 'Найдена ошибка', 'uy.v.togri': 'Выполнено ✓', 'uy.v.vaqt': 'Время вышло', 'uy.v.maslahat_yoq': 'В режиме экзамена подсказок нет',
     'uy.mk.b.bosh': 'Главная', 'uy.mk.b.lab': 'Лаборатории', 'uy.mk.b.xarita': 'VR дом (карта)', 'uy.mk.b.nazariya': 'Теория', 'uy.mk.b.natija': 'Результаты', 'uy.mk.b.sozlama': 'Настройки',
     'uy.mk.hero': 'Энергетическая лаборатория', 'uy.mk.hero_i': 'Собирайте реальные схемы в VR: выберите карточку или комнату на голограмме — взглядом.',
     'uy.mk.boshlash': 'Начать', 'uy.mk.hammasi': 'Всё пройдено!', 'uy.mk.lablar': 'Учебные лаборатории',
@@ -117,6 +119,7 @@ export const UY_MATNLAR = {
     'vr.m.keyingi': 'Следующая →', 'vr.m.zalga': 'В зал', 'vr.m.qol': 'Остаться',
   },
   en: {
+    'uy.v.vazifa': 'TASK', 'uy.v.imtihon': 'EXAM', 'uy.v.holat': 'Status', 'uy.v.tayyor': 'System ready', 'uy.v.xato': 'Mistake found', 'uy.v.togri': 'Done ✓', 'uy.v.vaqt': 'Time is up', 'uy.v.maslahat_yoq': 'No hints in exam mode',
     'uy.mk.b.bosh': 'Home', 'uy.mk.b.lab': 'Labs', 'uy.mk.b.xarita': 'VR house (map)', 'uy.mk.b.nazariya': 'Theory', 'uy.mk.b.natija': 'Results', 'uy.mk.b.sozlama': 'Settings',
     'uy.mk.hero': 'Power engineering lab', 'uy.mk.hero_i': 'Assemble real schemes in VR: choose a card or a room on the hologram — by gaze.',
     'uy.mk.boshlash': 'Start', 'uy.mk.hammasi': 'All done!', 'uy.mk.lablar': 'Practice labs',

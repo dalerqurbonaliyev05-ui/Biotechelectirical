@@ -111,3 +111,19 @@ test('house.json ui bloklari: sxema JSON dan (nom to‘qilmagan), «soon» — s
   assert.match(xat((u) => { u.rooms.at(-1).ui.status = 'open'; }), /«soon» xonasi/);
   assert.match(xat((u) => { u.rooms.at(-1).scheme = 'motor-01'; }), /«soon» turida "scheme"/);
 });
+
+test('xona «Vazifa» paneli: 3 bosqich (javob oshkor emas), Holat, imtihonda taymer va maslahatsiz; o‘lcham qoidalari', async () => {
+  const { vazifaSpec } = await import('../../uy/src/rooms/qadamlar.js');
+  const d = { t, w: 1.0, sarlavha: 'Lampani ulang', qadam: 1, qadamlar: ['o‘qish', 'simlar 2/5', 'tekshirish'], holat: 'tayyor', rejim: 'mashq', qolgan: null };
+  for (const w of [0.95, 1.05, 1.45]) {
+    assert.deepEqual(panelTekshir(vazifaSpec({ ...d, w }), 2.0), [], `mashq ${w}`);
+    assert.deepEqual(panelTekshir(vazifaSpec({ ...d, w, rejim: 'imtihon', qolgan: 125 }), 2.0), [], `imtihon ${w}`);
+  }
+  const m = vazifaSpec(d), i = vazifaSpec({ ...d, rejim: 'imtihon', qolgan: 45, holat: 'xato' });
+  assert.ok(m.vidjetlar.some((v) => v.id === 'maslahat'));
+  assert.ok(!i.vidjetlar.some((v) => v.id === 'maslahat'));
+  assert.equal(i.vidjetlar.find((v) => v.id === 'taymer').matn, '⏱ 0:45');
+  assert.equal(i.chegara, '#FF5A5F');
+  assert.match(m.vidjetlar.find((v) => v.id === 'holat').matn, /uy\.v\.tayyor/);
+  assert.deepEqual(m.vidjetlar.find((v) => v.id === 'royxat').bandlar.map((b) => [b.tayyor, !!b.faol]), [[true, false], [false, true], [false, false]]);
+});

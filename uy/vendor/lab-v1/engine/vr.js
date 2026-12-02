@@ -1105,6 +1105,8 @@ export class VRRejim {
    * 3 — to‘g‘ri javob (tasdiq bilan). 1–2 ham maslahat sifatida hisoblanadi (ball kamayadi). Keyingi sim ulangach — yana 1.
    */
   maslahatC() {
+    const yoq = this.amallar?.maslahatYoq?.(); // UY-PATCH v3: imtihon rejimida maslahat yo‘q
+    if (yoq) { this.xabar(yoq, 3000); return; }
     const lab = this.lab;
     const r = this.mc.bos(lab.sxema, lab.els, lab.simlar);
     if (!r.sim) { this.xabar(t('vr.mc.tayyor'), 6000); return; }

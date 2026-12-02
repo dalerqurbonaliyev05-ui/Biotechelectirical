@@ -1,110 +1,98 @@
-// Xona topshirig‘i (3D): HUD paneli (sarlavha, «qadam k/N», qadamlar), 3D «Tekshirish» va «Maslahat (C)» tugmalari
-// (nazar 1.2 s — MAVJUD Dwell, `uy:tugma:*`), xato — qizil + 0.4 s silkinish, to‘g‘ri — yashil, xona tugaganda eshik nurlanadi.
-// Qadamlar javobni oshkor qilmaydi: 1) sxemani o‘qish, 2) simlar soni k/N, 3) tekshirish.
+// Xona vazifasi (VR, DOM yo‘q): eskizdagi «Vazifa» uslubida PanelRenderer paneli — sarlavha, «k/3», checklist (javob oshkor
+// qilinmaydi: o‘qish → simlar k/N → tekshirish), «Holat», imtihon rejimida taymer, «Tekshirish» va «Maslahat (C)» tugmalari
+// (o‘sha Dwell). Xato — qizil + 0.4 s silkinish, to‘g‘ri — yashil, xona tugaganda eshik nurlanadi.
 import * as THREE from 'three';
-import { hudChiz } from './RoomBuilder.js';
 import { gsapTayyor, tweenlarniOchir } from '../animatsiya.js';
-import { kutilganSimlar, qadamHolati } from './qadamlar.js';
+import { kutilganSimlar, qadamHolati, vazifaSpec } from './qadamlar.js';
 
-export { kutilganSimlar, qadamHolati };
-
-function tugmaKanvas(matn, rang, holat = '') {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 128;
-  tugmaChiz(c, matn, rang, holat);
-  return c;
-}
-
-function tugmaChiz(c, matn, rang, holat) {
-  const x = c.getContext('2d');
-  const fon = holat === 'xato' ? '#5a1a1d' : holat === 'togri' ? '#14432f' : '#10151b';
-  x.clearRect(0, 0, 512, 128);
-  x.fillStyle = fon; x.fillRect(0, 0, 512, 128);
-  x.strokeStyle = rang; x.lineWidth = 10; x.strokeRect(5, 5, 502, 118);
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 50px system-ui, sans-serif';
-  x.fillText(matn, 256, 82);
-}
+export { kutilganSimlar, qadamHolati, vazifaSpec };
 
 export class Topshiriq {
   /**
-   * v — View3D, L — layout, xona3d — RoomBuilder natijasi, lab — Lab, o: { t, tx, tekshir() → {togri, matn}, maslahat() }.
+   * v — View3D, L — layout, xona3d — RoomBuilder natijasi, lab — Lab,
+   * o: { t, tx, panellar, rejim: 'mashq'|'imtihon', tekshir() → {togri}, maslahat() }.
    */
   constructor(v, L, xona3d, lab, o) {
     this.v = v; this.L = L; this.x3 = xona3d; this.lab = lab; this.o = o;
     this.jami = Math.max(1, kutilganSimlar(lab.sxema));
     this.tugadi = false;
-    const P = L.palitra, hud = xona3d.hud.mesh;
-    this.tugmalar = new Map();
-    const tw = Math.min(0.7, xona3d.hud.w * 0.48), th = tw / 4;
-    const qur = (id, matn, rang, dx) => {
-      const c = tugmaKanvas(matn, rang);
-      const tx = new THREE.CanvasTexture(c);
-      tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(tw, th), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }));
-      m.position.set(hud.position.x + dx, hud.position.y - xona3d.hud.h / 2 - th / 2 - 0.06, hud.position.z);
-      m.userData = { tur: 'uy', id: `tugma:${id}` };
-      m.name = `uy-tugma-${id}`;
-      v.scene.add(m);
-      v.bosiladigan.push(m);
-      const t = { id, m, c, tx, matn, rang, x0: m.position.x };
-      this.tugmalar.set(id, t);
-      return t;
-    };
-    qur('tekshir', o.t('uy.b.tekshir'), P.togri, (xona3d.hud.w - tw) / 2);
-    qur('maslahat', o.t('uy.b.maslahat'), P.hud, -(xona3d.hud.w - tw) / 2);
-    this.hudX0 = hud.position.x;
+    this.holat = 'tayyor';
+    this.rejim = o.rejim || 'mashq';
+    const hud = xona3d.hud.mesh;
+    hud.visible = false; hud.layers.set(2); // V2 kanvas HUD o‘rniga — panel
+    this.w = xona3d.hud.w;
+    if (this.rejim === 'imtihon') {
+      this.limit = Math.max(60, (lab.sxema.vaqt_min || 10) * 60);
+      this.t0 = performance.now();
+    }
+    this.panel = o.panellar.qosh(this.spec());
+    const h = this.panel.spec.h;
+    // «Shit oldi» (S3) stansiyasiga qarab 35° burilgan (devordan chiqadigan qirrasi devorga kirmaydi)
+    const s3 = L.stansiyalar.find((s) => s.id === 'S3') || L.stansiyalar[0];
+    const s3x = s3.x - L.olcham.x / 2;
+    const a = Math.sign(s3x - hud.position.x) * Math.min(35 * Math.PI / 180, Math.abs(Math.atan2(s3x - hud.position.x, s3.z)));
+    this.panel.mesh.rotation.y = a;
+    this.panel.mesh.position.set(hud.position.x, Math.min(hud.position.y + xona3d.hud.h / 2, (L.shit.pol ?? 0.2) + L.shit.bal) - h / 2, 0.03 + (this.w / 2) * Math.abs(Math.sin(a)));
+    this.panel.mesh.updateMatrixWorld(true);
+    this.x0 = this.panel.mesh.position.x;
+    if (this.limit) this._tm = setInterval(() => this.chiz(), 1000);
     this.ochir = lab.on((tur, d) => {
       if (tur !== 'ozgardi') return;
-      if (d.sabab === 'qayta') this.tugadi = false;
+      if (d.sabab === 'qayta') { this.tugadi = false; this.holat = 'tayyor'; }
       if (['sim', 'javob', 'qayta'].includes(d.sabab)) this.chiz();
-      if (d.sabab === 'tekshiruv' && lab.ball.tugadi && !this.tugadi) this.natija(true); // to‘g‘ri — har qanday yo‘ldan (3D tugma, VR menyusi, sahifa)
+      if (d.sabab === 'tekshiruv' && lab.ball.tugadi && !this.tugadi) this.natija(true); // to‘g‘ri — har qanday yo‘ldan
     });
     this.nurlar = [];
     this.chiz();
   }
+
+  qolgan() { return this.limit ? this.limit - (performance.now() - this.t0) / 1000 : null; }
 
   qadamlar() {
     const { t } = this.o;
     return [t('uy.q.oqi'), t('uy.q.sim', { a: Math.min(this.lab.simlar.length, this.jami), b: this.jami }), t('uy.q.tekshir')];
   }
 
-  chiz(holat = '') {
-    const k = qadamHolati(this.lab.simlar.length, this.jami, this.tugadi);
-    hudChiz(this.x3.hud, this.L, { sarlavha: this.o.tx(this.lab.sxema.topshiriq), qadam: k, jami: 3, qadamlar: this.qadamlar(), holat: holat || (this.tugadi ? 'togri' : '') });
+  spec() {
+    const q = this.qolgan();
+    let holat = this.tugadi ? 'togri' : this.holat;
+    if (q != null && q <= 0 && !this.tugadi) holat = 'vaqt';
+    return vazifaSpec({
+      t: this.o.t, w: this.w, sarlavha: this.o.tx(this.lab.sxema.topshiriq), qadam: qadamHolati(this.lab.simlar.length, this.jami, this.tugadi),
+      qadamlar: this.qadamlar(), holat, rejim: this.rejim, qolgan: q,
+    });
+  }
+
+  chiz() {
+    if (!this.panel) return;
+    this.panel.yangila(this.spec());
     this.x3.aksent.material.color.set(this.tugadi ? this.L.palitra.togri : this.L.palitra.aksent);
   }
 
-  /** Til almashganda: tugma va HUD yozuvlari. */
-  tilYangila() {
-    for (const [id, b] of this.tugmalar) { b.matn = this.o.t(id === 'tekshir' ? 'uy.b.tekshir' : 'uy.b.maslahat'); tugmaChiz(b.c, b.matn, b.rang, ''); b.tx.needsUpdate = true; }
-    this.chiz();
-  }
+  tilYangila() { this.chiz(); }
 
-  /** 3D tugma (nazar yoki bosish). */
-  bosildi(id) {
-    if (id === 'tugma:maslahat') { this.o.maslahat(); return true; }
-    if (id !== 'tugma:tekshir') return false;
-    const r = this.o.tekshir(); // to‘g‘ri bo‘lsa natija(true) — lab «tekshiruv» hodisasidan
-    if (!r.togri) this.natija(false);
+  /** Panel vidjeti (Panellar dan). */
+  bosildi(pid, w) {
+    if (pid !== 'vazifa') return false;
+    if (w === 'maslahat' && this.rejim !== 'imtihon') this.o.maslahat();
+    if (w === 'tekshir') {
+      const r = this.o.tekshir(); // to‘g‘ri bo‘lsa natija(true) — lab «tekshiruv» hodisasidan
+      if (!r.togri) this.natija(false);
+    }
     return true;
   }
 
   natija(togri) {
-    const b = this.tugmalar.get('tekshir');
-    tugmaChiz(b.c, b.matn, togri ? this.L.palitra.togri : this.L.palitra.xato, togri ? 'togri' : 'xato');
-    b.tx.needsUpdate = true;
-    if (togri) this.tugadi = true;
-    this.chiz(togri ? 'togri' : 'xato');
+    if (togri) { this.tugadi = true; this.holat = 'togri'; } else this.holat = 'xato';
+    this.chiz();
     const g = gsapTayyor();
-    const hud = this.x3.hud.mesh;
+    const m = this.panel.mesh;
     if (!togri && g) {
-      // 0.4 s silkinish (x bo‘ylab), so‘ng joyiga
-      tweenlarniOchir(hud.position, b.m.position);
-      g.fromTo(hud.position, { x: this.hudX0 - 0.025 }, { x: this.hudX0, duration: 0.4, ease: 'elastic.out(1.2, 0.25)' });
-      g.fromTo(b.m.position, { x: b.x0 + 0.025 }, { x: b.x0, duration: 0.4, ease: 'elastic.out(1.2, 0.25)' });
+      tweenlarniOchir(m.position);
+      g.fromTo(m.position, { x: this.x0 - 0.03 }, { x: this.x0, duration: 0.4, ease: 'elastic.out(1.2, 0.25)', onUpdate: () => m.updateMatrixWorld() });
     }
     clearTimeout(this._t);
-    if (!togri) this._t = setTimeout(() => { tugmaChiz(b.c, b.matn, b.rang, ''); b.tx.needsUpdate = true; this.chiz(); }, 1600);
+    if (!togri) this._t = setTimeout(() => { if (!this.tugadi) { this.holat = 'tayyor'; this.chiz(); } }, 1600);
   }
 
   /** Xona tugadi: shu eshik(lar) nurlanadi (pulsatsiya). */
@@ -118,16 +106,15 @@ export class Topshiriq {
       m.rotation.copy(e.mesh.rotation);
       m.name = `uy-eshik-nur-${e.to}`;
       this.v.scene.add(m);
-      const n = { to: e.to, m, o: { a: 0.35 } };
-      this.nurlar.push(n);
+      this.nurlar.push({ to: e.to, m });
       if (g) g.to(m.material, { opacity: 0.3, duration: 0.7, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     }
   }
 
   yoqot() {
     clearTimeout(this._t);
+    clearInterval(this._tm);
     this.ochir?.();
-    tweenlarniOchir(this.x3.hud.mesh.position, ...[...this.tugmalar.values()].map((b) => b.m.position), ...this.nurlar.map((n) => n.m.material));
-    for (const b of this.tugmalar.values()) b.c.width = b.c.height = 0;
+    tweenlarniOchir(this.panel?.mesh.position, ...this.nurlar.map((n) => n.m.material));
   }
 }
