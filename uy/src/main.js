@@ -23,7 +23,7 @@ import * as THREE from 'three';
 import { Panellar } from './ui/PanelRenderer.js';
 import { Modal } from './ui/Modal.js';
 import { SessionManager, seansNatija } from './sessiya/SessionManager.js';
-import { markazlashSpec, chiqishSpec, natijaSpec, davomSpec, tanaffusSpec } from './sessiya/modallar.js';
+import { markazlashSpec, chiqishSpec, natijaSpec, davomSpec, tanaffusSpec, ustaSpec } from './sessiya/modallar.js';
 import { Markaz, markazSahna } from './markaz/Markaz.js';
 import { yulduz } from './markaz/natijalar.js';
 
@@ -287,8 +287,20 @@ function panelBosildi(j, pid, w) {
 /** VR ichida markazlash: halqaga 1.2 s qarash → shu yo‘nalish «oldinga». */
 function markazlaModal(keyin) {
   const j = loader.joriy;
-  const bajar = () => { j.vr.markazla(); j.modal.yop(); keyin?.(); };
+  const bajar = () => { j.vr.markazla(); j.modal.yop(); if (keyin) keyin(); else if (!sozlama.get().ustaKorildi) ustaModal(0); };
   j.modal.ochi(markazlashSpec(t), { halqa: bajar, markazla: bajar });
+}
+
+/** Birinchi marta ustasi (VR ichida, 3 qadam): qarash = tanlash, markazlash, qulaylik (yurish tezligi, matn kattaligi). */
+function ustaModal(q) {
+  const j = loader.joriy;
+  const nav = (ro, v) => ro[(ro.indexOf(v) + 1) % ro.length];
+  const ochi = () => j.modal.ochi({ ...ustaSpec(t, q, sozlama.get()), id: 'usta' }, {
+    keyingi: () => { if (q < 2) ustaModal(q + 1); else { sozlama.set('ustaKorildi', true); j.modal.yop(); } },
+    glide: () => { sozlama.set('glide', nav(['sekin', 'oddiy', 'tez'], sozlama.get().glide)); ochi(); },
+    scale: () => { sozlama.set('uiScale', nav([0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4], sozlama.get().uiScale)); ochi(); },
+  });
+  ochi();
 }
 
 function chiqishModal() {
@@ -407,6 +419,7 @@ function sozlamaUI() {
     if (!j) return;
     if (k === 'dwell') { j.vr.dwellVaqt = q.dwell; j.vr.dwell.vaqt = q.dwell; }
     if (k === 'joyidaYurish') j.yur?.joyidaYurishYoq(q.joyidaYurish);
+    if (['uiScale', 'rejim', 'glide', 'dwell', 'vinyetka', 'tanaffus'].includes(k)) j.markaz?.yangila(); // v3: markaz panellari
   });
 }
 
@@ -446,7 +459,7 @@ async function boshla() {
     tanaffus: () => { const j = loader.joriy; j?.modal.ochi(tanaffusSpec(t), { davom: () => j.modal.yop(), ochir: () => { sozlama.set('tanaffus', false); j.modal.yop(); } }); },
     onChiqdi: (n) => natija2d(n),
   });
-  window.__uy = { uy, loader, progress, sxemalar, sozlama, tweenlarSoni, sessiya, chiqishModal, markazlaModal };
+  window.__uy = { uy, loader, progress, sxemalar, sozlama, tweenlarSoni, sessiya, chiqishModal, markazlaModal, ustaModal };
   tugmalar();
   // Til almashganda: yuqori panel va 3D dagi yozuvlar (eshiklar, zal paneli) ham yangi tilda
   tilniKuzat(() => {

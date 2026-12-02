@@ -96,7 +96,7 @@ export class SessionManager {
     clearInterval(this._t);
     this._t = setInterval(() => this.tik(), AUTOSAVE_MS);
     this.saqla();
-    this.o.markazla?.(); // markazlash halqasi (modal)
+    setTimeout(() => this.o.markazla?.(), 350); // markazlash halqasi (modal) — boshlang‘ich teleportdan keyin
   }
 
   /** Har 5 s: holatni saqlash, tanaffus eslatmasi. */

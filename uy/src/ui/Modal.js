@@ -7,8 +7,8 @@ export class Modal {
   /** v — View3D, panellar — Panellar (xona). */
   constructor(v, panellar) {
     this.v = v; this.panellar = panellar;
-    this.shar = new THREE.Mesh(new THREE.SphereGeometry(1.7, 24, 16), new THREE.MeshBasicMaterial({ color: 0x05070a, transparent: true, opacity: 0.86, side: THREE.BackSide, depthWrite: false, toneMapped: false }));
-    this.shar.renderOrder = 3;
+    this.shar = new THREE.Mesh(new THREE.SphereGeometry(1.7, 24, 16), new THREE.MeshBasicMaterial({ color: 0x05070a, transparent: true, opacity: 0.86, side: THREE.BackSide, depthWrite: false, depthTest: false, toneMapped: false }));
+    this.shar.renderOrder = 8; // barcha panellar va gologrammadan keyin, chuqurlik testisiz — butun sahna qoraytiriladi
     this.shar.userData = { tur: 'uy', id: 'modal-fon', dwellYoq: true };
     this.shar.name = 'uy-modal-fon';
     this.shar.visible = false;
@@ -31,7 +31,10 @@ export class Modal {
     const cam = this.v.camera;
     const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
     const yaw = Math.atan2(-f.x, -f.z);
-    this.panel.mesh.renderOrder = 6;
+    this.panel.mesh.renderOrder = 9; // qora shardan keyin, eng ustida
+    this.panel.mesh.material.depthTest = false;
+    this.panel.kontur.renderOrder = 10;
+    this.panel.kontur.material.depthTest = false;
     this.panel.joyla(cam.position, yaw, cam.position.y);
     this.panel.korinsin(true);
     this.shar.position.copy(cam.position);
@@ -39,6 +42,10 @@ export class Modal {
     this.shar.layers.set(0);
     this.ochiq = true;
     this.id = spec.id;
+    // Modal ataylab nigoh oldida ochiladi: avvalgi teleport qulfi (keyinginiQulfla) uning nishonini bloklamasin.
+    // Markazdagi vidjet faqat markazlash halqasi (boshqalarda markazda matn) — tasodifiy tanlov bo‘lmaydi.
+    const vr = this.v.vr;
+    if (vr) { vr.dwell?.tozala(); vr.keyinginiQulfla = false; }
   }
 
   /** Bosilgan vidjet (Panellar dan). Qaytaradi: true — modalniki. */
