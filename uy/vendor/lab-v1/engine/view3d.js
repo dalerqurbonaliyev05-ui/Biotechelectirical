@@ -30,7 +30,8 @@ export class View3D {
   //   eshikBosildi(to), panel: [satrlar] (zal progress paneli) }. Laboratoriyada o = {} — xulq o‘zgarmaydi.
   //   v2: avtoMoslash(avto, lab) → avto (avto qurilmalarni uy xonasi shitiga), xona {kenglik, balandlik, chuqurlik},
   //   kamera {pozitsiya, nishon}, sifat(s) → s, sahna(v) → { yoqot? } (lab xonaQur o‘rniga uy xonasi; v.hemi/v.oldNur ni o‘rnatadi),
-  //   eshikJoylar [{x, z, ry}] (eshiklar aniq joyda), kadrOldi(dt, now) (bitta render sikli — GSAP shu yerda), yoqotishda().
+  //   eshikJoylar [{x, z, ry}] (eshiklar aniq joyda), kadrOldi(dt, now) (bitta render sikli — GSAP shu yerda), yoqotishda(),
+  //   klemmaR (m) — klemma nishoni radiusi, uyBosildi(u) — userData.tur === 'uy' nishonlar (halqa, 3D tugma) bosilganda.
   constructor(root, lab, o = {}) {
     this.root = root;
     this.lab = lab;
@@ -729,7 +730,7 @@ export class View3D {
         const full = `${el.id}.${k.id}`;
         const info = m.klemmalar[k.id];
         if (!info) continue;
-        const r = info.r || k.r3d || 0.013;
+        const r = this.uyO.klemmaR ?? (info.r || k.r3d || 0.013); // UY-PATCH v2: klemma ushlash radiusi (9–13 mm)
         // «hit» faqat nur (raycast) uchun: 1-qatlamda, kamera ko‘rmaydi va chizilmaydi (Raycaster.layers.enable(1))
         const hit = new THREE.Mesh(kurinadigan, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
         hit.scale.setScalar(r);
@@ -1176,6 +1177,7 @@ export class View3D {
   markazniBos(u = this.tanlaNdc(0, 0), o = {}) {
     if (!u) { this.lab.bosh(); return null; }
     if (u.tur === 'eshik') { this.eshikBosildi?.(u.to); return u; } // UY-PATCH
+    if (u.tur === 'uy') { this.uyO.uyBosildi?.(u); return u; } // UY-PATCH v2: stansiya halqasi, 3D tugmalar
     if (u.tur === 'kl') this.lab.klemmaBosish(u.full);
     else if (u.tur === 'sim') this.lab.simBosish(u.id);
     else if (u.tur === 'bos') {
@@ -1237,6 +1239,7 @@ export class View3D {
       const u = tanla(e);
       if (!u) { this.lab.bosh(); return; }
       if (u.tur === 'eshik') { this.eshikBosildi?.(u.to); return; } // UY-PATCH
+      if (u.tur === 'uy') { this.uyO.uyBosildi?.(u); return; } // UY-PATCH v2
       if (u.tur === 'kl') this.lab.klemmaBosish(u.full);
       else if (u.tur === 'sim') this.lab.simBosish(u.id);
       else if (u.tur === 'bos') {

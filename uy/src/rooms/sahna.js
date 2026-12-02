@@ -3,6 +3,13 @@
 import * as THREE from 'three';
 import { xonaQur, hudChiz } from './RoomBuilder.js';
 import { sahnaX, eshikJoylari } from './layout.js';
+import { avtoMoslash } from './shit-joylash.js';
+
+/** Klemma ushlash radiusi: 9–13 mm (standart 11), ?klemma_r=9..13 (mm). */
+export function klemmaRadius(qs = typeof location !== 'undefined' ? location.search : '') {
+  const v = Number(new URLSearchParams(qs).get('klemma_r'));
+  return (v >= 9 && v <= 13 ? v : 11) / 1000;
+}
 
 /** Uy xonalari uchun sifat sozlamasi: soya faqat «yuqori» da (yumshoq), past/orta — soyasiz (draw call va GPU tejaladi). */
 export function uySifat(s) {
@@ -20,6 +27,8 @@ export function layoutOpsiyalar(L, { hudMatn } = {}) {
     kamera: { pozitsiya: [sahnaX(L, S.x), koz, S.z], nishon: [sahnaX(L, L.shit.x), (L.shit.pol ?? 0.2) + L.shit.bal * 0.55, 0.25] },
     sifat: uySifat,
     eshikJoylar: eshikJoylari(L),
+    avtoMoslash: (avto, lab) => avtoMoslash(L, avto, lab),
+    klemmaR: klemmaRadius(),
     sahna: (v) => {
       xona = xonaQur(v, L);
       v.scene.background = new THREE.Color(L.palitra.grafit);
@@ -37,4 +46,12 @@ export function layoutOpsiyalar(L, { hudMatn } = {}) {
     },
   };
   return o;
+}
+
+/** Sxemaga moslangan layout: qo‘lda sozlangan sahna3d (masalan yoritish-01) — o‘z joylari, shift balandligi sahna3d dan,
+ *  katta shit korpusi chizilmaydi (sxemaning o‘z shiti bor). Avto sxema — layout o‘zgarmaydi. */
+export function sxemaLayout(L, sxema) {
+  const s3 = sxema?.sahna3d;
+  if (!s3) return L;
+  return { ...L, olcham: { ...L.olcham, h: s3.xona?.balandlik ?? L.olcham.h }, shit: { ...L.shit, korpus: false } };
 }

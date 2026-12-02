@@ -296,19 +296,21 @@ export function xonaQur(v, L) {
 
   // --- SHIMOL: shit korpusi (yon devorlari, tepa/past, orqa perforatsiyali panel), DIN reykalar ---
   const KZ = 0.26; // korpus chuqurligi
-  g.quad([shX - shW / 2, shY0, 0.006], [shW, 0, 0], [0, s.bal, 0], '#b4bcc4', H.shitOrqa); // orqa panel
+  const korpus = s.korpus !== false; // qo‘lda sozlangan sahna3d sxemasida o‘z shiti bor — katta korpus chizilmaydi
   const ram = 0.05;
-  g.quti([shX - shW / 2 - ram / 2, (shY0 + shY1) / 2, KZ / 2], [ram, s.bal + ram * 2, KZ], P.panel, { ustRang: '#3a444f' });
-  g.quti([shX + shW / 2 + ram / 2, (shY0 + shY1) / 2, KZ / 2], [ram, s.bal + ram * 2, KZ], P.panel, { ustRang: '#3a444f' });
-  g.quti([shX, shY1 + ram / 2, KZ / 2], [shW, ram, KZ], P.panel);
-  g.quti([shX, shY0 - ram / 2, KZ / 2], [shW, ram, KZ], P.panel);
   const din = s.din ?? 3;
-  const dinY = [];
-  for (let i = 0; i < din; i++) dinY.push(shY1 - (s.bal / din) * (i + 0.5));
-  for (const y of dinY) g.quti([shX, y, 0.03], [shW - 0.08, 0.035, 0.012], P.metall, { ustRang: '#e6eaee' });
+  const dinY = v.avto?.uyDin?.length ? v.avto.uyDin : Array.from({ length: din }, (_, i) => shY1 - (s.bal / din) * (i + 0.5));
+  if (korpus) {
+    g.quad([shX - shW / 2, shY0, 0.006], [shW, 0, 0], [0, s.bal, 0], '#b4bcc4', H.shitOrqa); // orqa panel
+    g.quti([shX - shW / 2 - ram / 2, (shY0 + shY1) / 2, KZ / 2], [ram, s.bal + ram * 2, KZ], P.panel, { ustRang: '#3a444f' });
+    g.quti([shX + shW / 2 + ram / 2, (shY0 + shY1) / 2, KZ / 2], [ram, s.bal + ram * 2, KZ], P.panel, { ustRang: '#3a444f' });
+    g.quti([shX, shY1 + ram / 2, KZ / 2], [shW, ram, KZ], P.panel);
+    g.quti([shX, shY0 - ram / 2, KZ / 2], [shW, ram, KZ], P.panel);
+    for (const y of dinY) g.quti([shX, y, 0.012], [shW - 0.08, 0.035, 0.01], P.metall, { ustRang: '#e6eaee' });
+    g.quti([shX, (0.12 + shY0) / 2, 0.035], [0.12, shY0 - 0.12 + 0.02, 0.06], P.oq);
+  }
   // kabel kanali (shit ostidan devor bo‘ylab)
   g.quti([0, 0.12, 0.035], [W - 0.1, 0.07, 0.07], P.oq, { ustRang: '#ffffff' });
-  g.quti([shX, (0.12 + shY0) / 2, 0.035], [0.12, shY0 - 0.12 + 0.02, 0.06], P.oq);
   // laboratoriya nomi (shit ustida, LED tasma tepasida)
   const yozW = Math.min(2.8, W - 1.6), yozH = yozW * (112 / 1024); // atlas hududi 1024×112
   g.quad([shX - yozW / 2, Math.min(HH - 0.08 - yozH, shY1 + 0.2), 0.008], [yozW, 0, 0], [0, yozH, 0], '#ffffff', H.yozuv);
@@ -374,8 +376,7 @@ export function xonaQur(v, L) {
   // --- NUR: shift chiroqlari (2 qator), shit ustidagi LED tasma ---
   for (const lz of [1.3, 3.3]) for (const lx of [-1.5, 1.5]) gn.quad([lx - 0.6, HH - 0.004, lz - 0.15], [1.2, 0, 0], [0, 0, 0.3], '#f6f9ff');
   gn.quad([shX - shW / 2 - 0.05, shY1 + ram + 0.015, 0.012], [shW + 0.1, 0, 0], [0, 0.025, 0], '#e9f6ff'); // LED (oq)
-  // ichki shit yoritgichi (pastga qaragan tasma)
-  gn.quad([shX - shW / 2, shY1 - 0.004, KZ - 0.02], [shW, 0, 0], [0, 0, -0.03], '#eef7ff');
+  if (korpus) gn.quad([shX - shW / 2, shY1 - 0.004, KZ - 0.02], [shW, 0, 0], [0, 0, -0.03], '#eef7ff'); // ichki shit yoritgichi
 
   // --- materiallar ---
   const qMat = past
