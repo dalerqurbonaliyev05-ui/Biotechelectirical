@@ -12,7 +12,9 @@ import { ProgressStore } from './progress.js';
 import { RoomLoader } from './xona-yuklash.js';
 import { eshiklar, panelSatrlari } from './zal.js';
 import { Ovoz } from './ovoz.js';
-import { gsapYukla } from './animatsiya.js';
+import { gsapYukla, gsapQadam } from './animatsiya.js';
+import { layoutOl } from './rooms/layout.js';
+import { layoutOpsiyalar } from './rooms/sahna.js';
 
 lugatQosh(UY_MATNLAR);
 const $ = (id) => document.getElementById(id);
@@ -140,14 +142,18 @@ async function xonaQur(id, { vrHolat }) {
   const root = document.createElement('div');
   root.className = 'stage';
   $('ws').appendChild(root);
+  // v2: sxema xonasi — layout bo‘yicha RoomBuilder xonasi (rooms/); zal — avvalgidek
+  const L = xona.type === 'hall' ? null : layoutOl(xona.layout);
   const v = new View3D(root, lab, {
     eshiklar: esh,
     eshikDevorlar: xona.type === 'hall' ? ['orqa', 'ong', 'chap'] : ['ong'],
     eshikBosildi: eshikka,
     panel: xona.type === 'hall' ? panelSatrlari(uy, p, { t }) : null,
+    ...(L ? layoutOpsiyalar(L, { hudMatn: () => ({ sarlavha: tx(lab.sxema.topshiriq) }) }) : {}),
+    kadrOldi: (dt, now) => gsapQadam(now / 1000),
   });
   const vr = new VRRejim(v);
-  const j = { id, xona, lab, v, vr, tugadi: false };
+  const j = { id, xona, lab, v, vr, L, tugadi: false };
   vr.amallar = {
     topshiriq: () => tx(lab.sxema.topshiriq),
     tekshir: () => {

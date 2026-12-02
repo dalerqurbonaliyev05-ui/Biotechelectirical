@@ -28,6 +28,9 @@ const RANG_MARKER = { bosh: 0xa3acb6, band: 0x2fa35a, tanlangan: 0xffb020, belgi
 export class View3D {
   // UY-PATCH: o — uy opsiyalari: { eshiklar: [{ to, matn, holat, izoh }], eshikDevorlar: ['orqa'|'ong'|'chap'],
   //   eshikBosildi(to), panel: [satrlar] (zal progress paneli) }. Laboratoriyada o = {} — xulq o‘zgarmaydi.
+  //   v2: avtoMoslash(avto, lab) → avto (avto qurilmalarni uy xonasi shitiga), xona {kenglik, balandlik, chuqurlik},
+  //   kamera {pozitsiya, nishon}, sifat(s) → s, sahna(v) → { yoqot? } (lab xonaQur o‘rniga uy xonasi; v.hemi/v.oldNur ni o‘rnatadi),
+  //   eshikJoylar [{x, z, ry}] (eshiklar aniq joyda), kadrOldi(dt, now) (bitta render sikli — GSAP shu yerda), yoqotishda().
   constructor(root, lab, o = {}) {
     this.root = root;
     this.lab = lab;
@@ -35,9 +38,10 @@ export class View3D {
     this.eshikBosildi = o.eshikBosildi || null;
     // Sxemada qo‘lda yozilgan sahna bo‘lmasa — avtomatik joylash (shit, devor, shift, pol)
     this.avto = lab.sxema.sahna3d ? null : avtoJoylash(lab);
+    if (this.avto && o.avtoMoslash) this.avto = o.avtoMoslash(this.avto, lab); // UY-PATCH
     const s3 = lab.sxema.sahna3d || this.avto.s3;
     this.s3 = s3;
-    this.xona = { kenglik: 4.6, balandlik: 2.7, chuqurlik: 4.2, ...(s3.xona || {}) };
+    this.xona = { kenglik: 4.6, balandlik: 2.7, chuqurlik: 4.2, ...(s3.xona || {}), ...(o.xona || {}) }; // UY-PATCH: o.xona
     const fokus = this.avto ? [] : lab.els.filter((e) => FOKUS_NOMI[e.tur]);
     const avtoFokus = this.avto ? [`<button type="button" class="chip" data-fokus="__shit"><span data-i18n="3d.shit">${t('3d.shit')}</span></button>`,
       ...lab.els.filter((e) => joyTuri(e.tur) !== 'shit').map((e) => `<button type="button" class="chip" data-fokus="${e.id}">${e.id}</button>`)].join('') : '';
@@ -68,6 +72,7 @@ export class View3D {
     this.faol = true;
     this.soyaKerak = true; // statik soya xaritasini qayta chizish kerakmi (sifat: orta)
     this.sifat = sifatAniqla(); // unumdorlik darajasi (engine/sifat.js)
+    if (o.sifat) this.sifat = o.sifat(this.sifat) || this.sifat; // UY-PATCH
 
     // MSAA barcha darajalarda (antialias faqat renderer yaratilganda beriladi). Postprocessing yo‘q.
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: this.sifat.aa, powerPreference: 'high-performance' });
@@ -96,7 +101,7 @@ export class View3D {
     this.scene.background = new THREE.Color(0xdfe3e8);
     // near/far xonaga moslab torroq: chuqurlik aniqligi (z-fighting, uzoq chiziqlarda titrash) yaxshilanadi
     this.camera = new THREE.PerspectiveCamera(48, 1, 0.05, Math.max(8, Math.hypot(this.xona.kenglik, this.xona.balandlik, this.xona.chuqurlik) * 1.6));
-    const kam = s3.kamera || { pozitsiya: [0.2, 1.55, 3.1], nishon: [-0.3, 1.7, 0.2] };
+    const kam = o.kamera || s3.kamera || { pozitsiya: [0.2, 1.55, 3.1], nishon: [-0.3, 1.7, 0.2] }; // UY-PATCH: o.kamera
     this.camera.position.set(...kam.pozitsiya);
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.target.set(...kam.nishon);
@@ -108,7 +113,7 @@ export class View3D {
     this.controls.addEventListener('change', () => this.chegarala());
     this.umumiy = { pos: this.camera.position.clone(), nishon: this.controls.target.clone() };
 
-    this.xonaQur();
+    if (o.sahna) this.sahnaUy = o.sahna(this); else this.xonaQur(); // UY-PATCH: uy xonasi (RoomBuilder)
     this.bezaklarQur();
     this.elementlarQur();
     this.kontaktSoyalarQur();
@@ -1475,6 +1480,7 @@ export class View3D {
       this.controls.target.lerpVectors(tw.n0, tw.n1, e);
       if (u >= 1) this.tween = null;
     }
+    this.uyO.kadrOldi?.(dt, now); // UY-PATCH: GSAP va rig (bitta render sikli)
     if (this.vr?.faol) this.vr.yangila(dt); // VR: kamerani giroskop/pult boshqaradi
     else this.controls.update();
     for (const m of this.modellar.values()) m.kadr?.(dt);
@@ -1521,6 +1527,8 @@ export class View3D {
   yoqot() {
     this.faol = false;
     this.yoqotildi = true;
+    this.uyO.yoqotishda?.(); // UY-PATCH v2: GSAP tween'lari, taymerlar
+    this.sahnaUy?.yoqot?.();
     this.vr?.yoqot();
     this.ochir();
     cancelAnimationFrame(this.raf);
@@ -1568,7 +1576,9 @@ export class View3D {
     const EN = 0.95, BAL = 2.1, QADAM = 1.25, CHET = 0.75;
     const oyna = { z0: 2.05 - 0.68 - 0.15, z1: 2.05 + 0.68 + 0.15 }; // chap devordagi deraza (xonaQur)
     const joylar = [];
-    for (const dv of this.uyO.eshikDevorlar || ['ong']) {
+    // UY-PATCH v2: eshikJoylar — layout bergan aniq joylar (janub devori)
+    for (const j of this.uyO.eshikJoylar || []) joylar.push({ p: new THREE.Vector3(j.x, BAL / 2, j.z), n: new THREE.Vector3(Math.sin(j.ry), 0, Math.cos(j.ry)), ry: j.ry });
+    for (const dv of this.uyO.eshikJoylar ? [] : this.uyO.eshikDevorlar || ['ong']) {
       if (dv === 'orqa') {
         const n = Math.floor((W - 2 * CHET) / QADAM) + 1, x0 = -((n - 1) * QADAM) / 2;
         for (let i = 0; i < n; i++) {

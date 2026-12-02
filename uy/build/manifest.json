@@ -15,17 +15,21 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "8027f777d801ec8cd806e9c04e12fa416542a6dd397e23c8f56b49145cb51316",
-      "kb": 997.9,
+      "sha256": "2c151a9e83856873c0254dc9b5f6a757dd8e2f74aefd25588a61269c2b7f6d85",
+      "kb": 1014.9,
       "gsap": false
     }
   },
   "manbalar": {
     "uy/src/animatsiya.js": "5c326b2cd60720e5aa12025cac5c1e19554dae5d2050e534b7825ba567d2616e",
-    "uy/src/main.js": "e486943ebd79b834c8d6de76727c433aae9b6008ea839cf53e9b24b9c61a067f",
+    "uy/src/main.js": "e48637fb46a89ffbdeb2e34f87641368edd2ff2685efe4c0a89f450d2bdd41c6",
     "uy/src/matnlar.js": "a130a34719f7c3a8337a2335d6ee73aa4a44a963d3a0fc371627520c5b54b246",
     "uy/src/ovoz.js": "ce314d08c519270e1b057e620cb8773e35121a9e88d7dab79a2e129920a49c6b",
     "uy/src/progress.js": "062ef4fe34f497c878dba60c75511bb3bdbc3286a454c7cec8ce49def428fde4",
+    "uy/src/rooms/RoomBuilder.js": "66a51b46c01f5389f74dd26969cb962eb386eaf19eed20a24e44a1866b624441",
+    "uy/src/rooms/layout.js": "1e3ec54f9a7200fa7b019c08e39aca04080c5faadc0ba59b9b60c9bbb0618ef3",
+    "uy/src/rooms/layouts/lab-standard.json": "9670106e265a06e4c10a51de6174ed8b0bdd99d66d5682fd8a0b52f35b15cb8a",
+    "uy/src/rooms/sahna.js": "23bd9c4378be51c593dc386aabaf824f52d76a4d3297662acff1ff7bea22c891",
     "uy/src/uy-reja.js": "1656bf58430e4fde0bfbcf29fae7e7aec903dbd96d1531d6830d06aa6cb1664c",
     "uy/src/xona-turlari.js": "b0976db93ccaac77324c84c22103f47fcdba2566ef013a4f0c17e5d91aece191",
     "uy/src/xona-yuklash.js": "a2934961f93e7af9c381732b1daaf473e690e1e54f7915f7af68aa8552bbcb81",
@@ -58,7 +62,7 @@
     "uy/vendor/lab-v1/engine/state.js": "bbc9def1598e17edc1f32888f077f9de9bd9c85a2e1c3c14ed6daecbb889cc11",
     "uy/vendor/lab-v1/engine/uygoq.js": "a0ce2859a8809f24b105c208d1cb3b2d01d985a24c66d123edf77e82aa082447",
     "uy/vendor/lab-v1/engine/view3d-avto.js": "26faaf381ecad4bbebccbbf684cf0f4b0a2e63b85726dd8ac0cfab7037c4291a",
-    "uy/vendor/lab-v1/engine/view3d.js": "64afdd571b088eab2aa6d72b8d40548821aa22a9d41998b9831c1df97f5b6a8b",
+    "uy/vendor/lab-v1/engine/view3d.js": "7a37a67bcf722ce40a4bd62623d33f5ab88a8d25373759d59d54d55b5783d310",
     "uy/vendor/lab-v1/engine/vr-ekran.js": "1327b4fcdc2201e87b2ef3c44d1997c057c488b070514bc0261685074b333f14",
     "uy/vendor/lab-v1/engine/vr-geometriya.js": "44f3e2efff8f139b36510c1a587f02bf8dc318fbcca20176c2239ee1d79a22f6",
     "uy/vendor/lab-v1/engine/vr-konfig.js": "421df18452eb8099d8e9305d5d04bffa1d87a8182467420e2d6b1a3a8b43b6da",

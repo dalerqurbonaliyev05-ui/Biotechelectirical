@@ -15,6 +15,7 @@ Manba: teg `lab-v1`, commit `113313467adf3db91b2d3fc07000e50014eb1f75` (Merge #6
 | `engine/i18n.js` | `lugatQosh()` eksporti | uy matnlarini qo‘shish |
 | `engine/state.js` | localStorage kalitlari `uy:lab-natijalar`, `uy:qoralama:<id>` | laboratoriya natijalari/qoralamasiga tegmaslik |
 | `engine/view3d.js` | `constructor(root, lab, o)`: eshiklar (`eshiklarQur`, `eshikChiz`, `eshikYangila`), zal progress paneli, `eshik:<xona>` stansiyalari va `fokusNuqta`, bosish (`markazniBos`, sichqoncha), to‘liq `yoqot()` (geometriya/material/tekstura, `forceContextLoss`, DOM) | xonalar orasida o‘tish, xotira sizmasin |
+| `engine/view3d.js` (v2) | `o.sahna` (lab `xonaQur` o‘rniga RoomBuilder xonasi), `o.xona`, `o.kamera`, `o.sifat`, `o.avtoMoslash` (avto qurilmalar uy shitiga), `o.eshikJoylar` (janub devori), `o.kadrOldi` (GSAP — bitta render sikli), `o.yoqotishda` | «Uy» v2 xonalari (`uy/src/rooms/`) |
 | `engine/vr.js` | `kir({ otish })` / `chiq({ otish })` — VR holati (ekran uyg‘oqligi, to‘liq ekran) yangi xonaga uzatiladi; eshikka nazar (`bosKaliti`); menyuda `amallar.boshqa(k)` | VR da xona almashtirish foydalanuvchi bosishisiz |
 
 `o` berilmasa (`new View3D(root, lab)`), `kir()` / `chiq()` argumentsiz — xulq lab-v1 bilan bir xil.
