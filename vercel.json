@@ -245,6 +245,11 @@
       "source": "/laboratoriya/simulyator",
       "destination": "/laboratoriya/simulyator/",
       "permanent": true
+    },
+    {
+      "source": "/uy",
+      "destination": "/uy/",
+      "permanent": true
     }
   ],
   "rewrites": [
