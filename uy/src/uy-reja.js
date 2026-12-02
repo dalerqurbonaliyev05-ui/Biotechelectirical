@@ -5,6 +5,7 @@ import { layoutOl, layoutXatolari, LAYOUTLAR } from './rooms/layout.js';
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const matnmi = (v) => typeof v === 'string' || (v && typeof v === 'object' && !Array.isArray(v) && typeof v.uz === 'string');
+const UI_GURUHLAR = ['montaj', 'motor', 'rele', 'energiya'];
 const ROOM_MAYDON = ['id', 'title', 'type', 'scheme', 'layout', 'unlock', 'doors', 'vr', 'ui'];
 
 /**
@@ -36,6 +37,19 @@ export function uyXatolari(uy, ctx = {}) {
     if (!turBormi(r.type)) { x.push(`${r.id}: noma’lum tur «${r.type}» (mavjud: ${Object.keys(XONA_TURLARI).join(', ')})`); continue; }
     x.push(...XONA_TURLARI[r.type].tekshir(r, ctx));
     if (r.title !== undefined && !matnmi(r.title)) x.push(`${r.id}: title — satr yoki {uz, ru, en}`);
+    // v3: ui — markaz kartasi (sarlavha sxema nomidan, scripts/house-ui.mjs); status open|soon; category — gologramma guruhi
+    if (r.ui !== undefined) {
+      const u = r.ui;
+      if (!u || typeof u !== 'object' || Array.isArray(u)) x.push(`${r.id}: ui — obyekt`);
+      else {
+        if (!u.card || !matnmi(u.card.title)) x.push(`${r.id}: ui.card.title — satr yoki {uz, ru, en}`);
+        if (u.card?.subtitle !== undefined && !matnmi(u.card.subtitle)) x.push(`${r.id}: ui.card.subtitle — satr yoki {uz, ru, en}`);
+        if (u.card?.minutes !== undefined && !(typeof u.card.minutes === 'number' && u.card.minutes > 0)) x.push(`${r.id}: ui.card.minutes — musbat son`);
+        if (!['open', 'soon'].includes(u.status)) x.push(`${r.id}: ui.status — open | soon`);
+        if (!UI_GURUHLAR.includes(u.category)) x.push(`${r.id}: ui.category — ${UI_GURUHLAR.join(' | ')}`);
+        if (r.type === 'soon' && u.status !== 'soon') x.push(`${r.id}: «soon» xonasi ui.status «soon» bo‘lishi kerak`);
+      }
+    } else if (r.type === 'soon') x.push(`${r.id}: «soon» xonasida ui bloki shart`);
     // v2: layout — preset id (rooms/layouts/*.json) yoki inline obyekt (yetishmagan maydonlar presetdan)
     if (r.layout !== undefined) {
       if (XONA_TURLARI[r.type]?.zal || r.type === 'soon') x.push(`${r.id}: zalda layout bo‘lmaydi`);

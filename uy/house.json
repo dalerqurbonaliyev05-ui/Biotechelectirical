@@ -179,6 +179,15 @@
             "ru": "Комната 21",
             "en": "Room 21"
           }
+        },
+        {
+          "to": "soon-potensiometr"
+        },
+        {
+          "to": "soon-transformator"
+        },
+        {
+          "to": "soon-quyosh"
         }
       ]
     },
@@ -200,7 +209,25 @@
         {
           "to": "lab-2"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Yoritish 2: kuch avtomati (MCCB) va kalit orqali lampa",
+            "ru": "Освещение 2: лампа через силовой автомат (MCCB) и выключатель",
+            "en": "Lighting 2: lamp via a moulded-case breaker and a switch"
+          },
+          "subtitle": {
+            "uz": "Ikki qutbli kuch avtomati, bir klavishali kalit va lampadan oddiy zanjir.",
+            "ru": "Простая цепь: двухполюсный автомат, выключатель и лампа.",
+            "en": "A simple circuit: two-pole breaker, switch and lamp."
+          },
+          "icon": "lampa",
+          "minutes": 8
+        },
+        "status": "open",
+        "category": "montaj"
+      }
     },
     {
       "id": "lab-2",
@@ -222,7 +249,25 @@
         {
           "to": "lab-3"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Yoritish 1: bir klavishali kalit orqali lampani boshqarish",
+            "ru": "Освещение 1: управление лампой одноклавишным выключателем",
+            "en": "Lighting 1: controlling a lamp with a single-gang switch"
+          },
+          "subtitle": {
+            "uz": "Tarmoq kirishi, 1P avtomat, taqsimlash qutisi, kalit va lampadan eng oddiy yoritish zanjirini yig‘ing.",
+            "ru": "Соберите простейшую цепь освещения: ввод, автомат 1P, распаячная коробка, выключатель и лампа.",
+            "en": "Build the simplest lighting circuit: mains input, 1P breaker, junction box, switch and lamp."
+          },
+          "icon": "lampa",
+          "minutes": 10
+        },
+        "status": "open",
+        "category": "montaj"
+      }
     },
     {
       "id": "lab-3",
@@ -244,7 +289,25 @@
         {
           "to": "lab-4"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Yoritish 3: o‘tish kalitlari bilan navbatli yoritish",
+            "ru": "Освещение 3: поочерёдное включение проходными выключателями",
+            "en": "Lighting 3: priority lighting with two-way switches"
+          },
+          "subtitle": {
+            "uz": "To‘rtta o‘tish kaliti zanjiri: bir vaqtda faqat bitta lampa yonadi.",
+            "ru": "Цепочка из четырёх проходных выключателей: одновременно горит только одна лампа.",
+            "en": "A chain of four two-way switches: only one lamp is lit at a time."
+          },
+          "icon": "lampa",
+          "minutes": 12
+        },
+        "status": "open",
+        "category": "montaj"
+      }
     },
     {
       "id": "lab-4",
@@ -266,7 +329,25 @@
         {
           "to": "lab-5"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 1: to‘g‘ridan-to‘g‘ri ishga tushirish (DOL)",
+            "ru": "Двигатель 1: прямой пуск (DOL)",
+            "en": "Motor 1: direct-on-line start (DOL)"
+          },
+          "subtitle": {
+            "uz": "Kontaktor, Start/Stop tugmalari va o‘zini ushlab turish kontakti — asosiy motor sxemasi.",
+            "ru": "Контактор, кнопки Пуск/Стоп и самоподхват — базовая схема двигателя.",
+            "en": "Contactor, Start/Stop buttons and a holding contact — the basic motor circuit."
+          },
+          "icon": "motor",
+          "minutes": 15
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-5",
@@ -288,7 +369,25 @@
         {
           "to": "lab-6"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 12: darvoza motori — bir fazali reversiv",
+            "ru": "Двигатель 12: привод ворот — однофазный реверс",
+            "en": "Motor 12: gate motor — single-phase reversing"
+          },
+          "subtitle": {
+            "uz": "Selektor «I» — ochish (KM1), «II» — yopish (KM2); kontaktorlar o‘zaro bloklangan.",
+            "ru": "Селектор «I» — открыть (KM1), «II» — закрыть (KM2); контакторы взаимно заблокированы.",
+            "en": "Selector \"I\" — open (KM1), \"II\" — close (KM2); the contactors are interlocked."
+          },
+          "icon": "motor",
+          "minutes": 20
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-6",
@@ -310,7 +409,25 @@
         {
           "to": "lab-7"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Uy shiti 2: mehmonxona xonasi — karta kaliti",
+            "ru": "Домашний щит 2: гостиничный номер — карточный выключатель",
+            "en": "Home panel 2: hotel room key-card switch"
+          },
+          "subtitle": {
+            "uz": "Karta qo‘yilganda modulli kontaktor rozetka va yoritish guruhlarini yoqadi.",
+            "ru": "Карта вставлена — модульный контактор включает розетки и освещение.",
+            "en": "With the card inserted a modular contactor powers the socket and lighting groups."
+          },
+          "icon": "shit",
+          "minutes": 18
+        },
+        "status": "open",
+        "category": "montaj"
+      }
     },
     {
       "id": "lab-7",
@@ -332,7 +449,25 @@
         {
           "to": "lab-8"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Uy shiti 1: hisoblagich, difavtomat, rozetka, yoritish va ventilyator",
+            "ru": "Домашний щит 1: счётчик, дифавтомат, розетка, освещение и вентилятор",
+            "en": "Home panel 1: meter, RCBO, socket, lighting and fan"
+          },
+          "subtitle": {
+            "uz": "Kvartira shiti: yoritish guruhi va difavtomat bilan himoyalangan rozetka/ventilyator guruhi.",
+            "ru": "Квартирный щит: группа освещения и группа розетки/вентилятора через дифавтомат.",
+            "en": "Flat panel: a lighting group and a socket/fan group protected by an RCBO."
+          },
+          "icon": "shit",
+          "minutes": 20
+        },
+        "status": "open",
+        "category": "montaj"
+      }
     },
     {
       "id": "lab-8",
@@ -354,7 +489,25 @@
         {
           "to": "lab-9"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "O‘lchash 1: motor zanjirida voltmetr va ampermetr",
+            "ru": "Измерения 1: вольтметр и амперметр в цепи двигателя",
+            "en": "Measurement 1: voltmeter and ammeter in a motor circuit"
+          },
+          "subtitle": {
+            "uz": "DOL sxemasi: liniya kuchlanishini voltmetr, motor tokini ampermetr ko‘rsatadi.",
+            "ru": "Схема DOL: вольтметр показывает линейное напряжение, амперметр — ток двигателя.",
+            "en": "DOL circuit: the voltmeter shows line voltage, the ammeter the motor current."
+          },
+          "icon": "olchash",
+          "minutes": 18
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-9",
@@ -376,7 +529,25 @@
         {
           "to": "lab-10"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 3: ikki joydan boshqarish",
+            "ru": "Двигатель 3: управление из двух мест",
+            "en": "Motor 3: control from two places"
+          },
+          "subtitle": {
+            "uz": "Ikkita Stop ketma-ket, ikkita Start parallel — motor ikki postdan boshqariladi.",
+            "ru": "Два Стопа последовательно, два Пуска параллельно — управление с двух постов.",
+            "en": "Two Stops in series, two Starts in parallel — two control stations."
+          },
+          "icon": "motor",
+          "minutes": 18
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-10",
@@ -398,7 +569,25 @@
         {
           "to": "lab-11"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 5: nasos — suzgichli datchik, qo‘lda/avto rejim",
+            "ru": "Двигатель 5: насос — поплавковый датчик, ручной/авто режим",
+            "en": "Motor 5: pump — float switch, hand/auto mode"
+          },
+          "subtitle": {
+            "uz": "Selektor I — qo‘lda (Start/Stop), II — avtomatik (suv sathi yuqori bo‘lsa nasos ishlaydi).",
+            "ru": "Селектор I — ручной (Пуск/Стоп), II — авто (насос работает при высоком уровне).",
+            "en": "Selector I — hand (Start/Stop), II — auto (the pump runs when the level is high)."
+          },
+          "icon": "motor",
+          "minutes": 25
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-11",
@@ -420,7 +609,25 @@
         {
           "to": "lab-12"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 2: DOL — issiqlik relesi va signal lampalari",
+            "ru": "Двигатель 2: DOL — тепловое реле и сигнальные лампы",
+            "en": "Motor 2: DOL with overload relay and pilot lights"
+          },
+          "subtitle": {
+            "uz": "Kuch avtomati, boshqaruv avtomati, issiqlik relesi, uchta signal lampasi: tarmoq, ish, avariya.",
+            "ru": "Силовой и управляющий автоматы, тепловое реле, три лампы: сеть, работа, авария.",
+            "en": "Power and control breakers, overload relay and three lamps: supply, run, trip."
+          },
+          "icon": "motor",
+          "minutes": 25
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-12",
@@ -442,7 +649,25 @@
         {
           "to": "lab-13"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Avtomatika 1: solenoid klapan — taymer va qo‘lda boshqarish",
+            "ru": "Автоматика 1: электромагнитный клапан — таймер и ручное управление",
+            "en": "Automation 1: solenoid valve — timer and manual control"
+          },
+          "subtitle": {
+            "uz": "Avariya tugmasi, selektor (qo‘lda/avto), qulflanadigan tugma, vaqt kaliti, rele va klapan.",
+            "ru": "Аварийная кнопка, селектор (ручн./авто), кнопка с фиксацией, таймер, реле и клапан.",
+            "en": "E-stop, hand/auto selector, latching button, time switch, relay and valve."
+          },
+          "icon": "rele",
+          "minutes": 25
+        },
+        "status": "open",
+        "category": "rele"
+      }
     },
     {
       "id": "lab-13",
@@ -464,7 +689,25 @@
         {
           "to": "lab-14"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Yoritish 4: lyuminessent lampani ikki joydan boshqarish",
+            "ru": "Освещение 4: люминесцентная лампа с управлением из двух мест",
+            "en": "Lighting 4: fluorescent lamp controlled from two places"
+          },
+          "subtitle": {
+            "uz": "Hisoblagich, difavtomat, ikkita o‘tish kaliti, drossel va starterli lyuminessent lampa.",
+            "ru": "Счётчик, дифавтомат, два проходных выключателя, дроссель и стартер.",
+            "en": "Meter, RCBO, two two-way switches, ballast and starter."
+          },
+          "icon": "lampa",
+          "minutes": 20
+        },
+        "status": "open",
+        "category": "montaj"
+      }
     },
     {
       "id": "lab-14",
@@ -486,7 +729,25 @@
         {
           "to": "lab-15"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 13: chastota o‘zgartirgich va radio pult",
+            "ru": "Двигатель 13: частотный преобразователь и радиопульт",
+            "en": "Motor 13: VFD and radio remote"
+          },
+          "subtitle": {
+            "uz": "Pultning ▲/▼ tugmalari chastota o‘zgartirgichning DI1/DI2 kirishlari orqali motorni oldinga/orqaga yurgizadi.",
+            "ru": "Кнопки ▲/▼ пульта через входы DI1/DI2 преобразователя вращают двигатель вперёд/назад.",
+            "en": "The ▲/▼ remote buttons run the motor forward/reverse through the drive inputs DI1/DI2."
+          },
+          "icon": "motor",
+          "minutes": 25
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-15",
@@ -508,7 +769,25 @@
         {
           "to": "lab-16"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 6: ikki motorni vaqt relesi bilan ketma-ket ishga tushirish",
+            "ru": "Двигатель 6: последовательный пуск двух двигателей с реле времени",
+            "en": "Motor 6: sequential start of two motors with a timer"
+          },
+          "subtitle": {
+            "uz": "Start bosilganda M1 ishga tushadi, 5 soniyadan keyin vaqt relesi M2 ni yoqadi.",
+            "ru": "По Пуску запускается M1, через 5 с реле времени включает M2.",
+            "en": "Start runs M1; after 5 s the timer starts M2."
+          },
+          "icon": "motor",
+          "minutes": 30
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-16",
@@ -530,7 +809,25 @@
         {
           "to": "lab-17"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 4: reversiv boshqaruv (konveyer) blokirovka bilan",
+            "ru": "Двигатель 4: реверсивное управление (конвейер) с блокировкой",
+            "en": "Motor 4: reversing control (conveyor) with interlock"
+          },
+          "subtitle": {
+            "uz": "Ikki kontaktor fazalarni almashtiradi; NC kontaktlar bir vaqtda yoqilishiga yo‘l qo‘ymaydi.",
+            "ru": "Два контактора меняют чередование фаз; НЗ контакты не дают включиться одновременно.",
+            "en": "Two contactors swap the phase order; NC contacts stop them closing together."
+          },
+          "icon": "motor",
+          "minutes": 30
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-17",
@@ -552,7 +849,25 @@
         {
           "to": "lab-18"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 10: yulduz–uchburchak (qo‘lda o‘tkazish)",
+            "ru": "Двигатель 10: звезда–треугольник (ручное переключение)",
+            "en": "Motor 10: star–delta (manual change-over)"
+          },
+          "subtitle": {
+            "uz": "Start — yulduzda ishga tushirish, «Δ» tugmasi — uchburchakka o‘tkazish.",
+            "ru": "Пуск — в звезде, кнопка «Δ» — переход на треугольник.",
+            "en": "Start — run in star, the \"Δ\" button — change to delta."
+          },
+          "icon": "motor",
+          "minutes": 35
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-18",
@@ -574,7 +889,25 @@
         {
           "to": "lab-19"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 8: uchta motorni mustaqil boshqarish",
+            "ru": "Двигатель 8: независимое управление тремя двигателями",
+            "en": "Motor 8: independent control of three motors"
+          },
+          "subtitle": {
+            "uz": "Har bir motor — o‘z avtomati, kontaktori, issiqlik relesi va Start/Stop tugmalari bilan.",
+            "ru": "Каждый двигатель — со своим автоматом, контактором, тепловым реле и кнопками.",
+            "en": "Each motor has its own breaker, contactor, overload relay and buttons."
+          },
+          "icon": "motor",
+          "minutes": 40
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-19",
@@ -596,7 +929,25 @@
         {
           "to": "lab-20"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 7: navbatma-navbat ishlash — rele va ikki vaqt relesi",
+            "ru": "Двигатель 7: поочерёдная работа — реле и два реле времени",
+            "en": "Motor 7: alternating operation — relay and two timers"
+          },
+          "subtitle": {
+            "uz": "M1 5 soniya ishlaydi, so‘ng M2 5 soniya ishlaydi va sikl tugaydi.",
+            "ru": "M1 работает 5 с, затем M2 работает 5 с, и цикл заканчивается.",
+            "en": "M1 runs 5 s, then M2 runs 5 s and the cycle ends."
+          },
+          "icon": "motor",
+          "minutes": 40
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-20",
@@ -618,7 +969,25 @@
         {
           "to": "lab-21"
         }
-      ]
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 9: yulduz–uchburchak (avtomatik, vaqt relesi bilan)",
+            "ru": "Двигатель 9: звезда–треугольник (автоматически, с реле времени)",
+            "en": "Motor 9: star–delta (automatic, with a timer)"
+          },
+          "subtitle": {
+            "uz": "Motor yulduzda ishga tushadi, 5 soniyadan keyin vaqt relesi uni uchburchakka o‘tkazadi.",
+            "ru": "Пуск в звезде, через 5 с реле времени переключает на треугольник.",
+            "en": "Start in star; after 5 s the timer switches to delta."
+          },
+          "icon": "motor",
+          "minutes": 40
+        },
+        "status": "open",
+        "category": "motor"
+      }
     },
     {
       "id": "lab-21",
@@ -633,6 +1002,102 @@
       "unlock": [
         "lab-20"
       ],
+      "doors": [
+        {
+          "to": "hall"
+        }
+      ],
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Motor 11: reversiv yulduz–uchburchak",
+            "ru": "Двигатель 11: реверсивный пуск звезда–треугольник",
+            "en": "Motor 11: reversing star–delta"
+          },
+          "subtitle": {
+            "uz": "Oldinga/orqaga (KM1/KM2) va avtomatik yulduz→uchburchak (KM3/KM4, KT1).",
+            "ru": "Вперёд/назад (KM1/KM2) и автоматический переход звезда→треугольник (KM3/KM4, KT1).",
+            "en": "Forward/reverse (KM1/KM2) and automatic star→delta (KM3/KM4, KT1)."
+          },
+          "icon": "motor",
+          "minutes": 50
+        },
+        "status": "open",
+        "category": "motor"
+      }
+    },
+    {
+      "id": "soon-potensiometr",
+      "title": {
+        "uz": "Matorni potensiometr orqali ulash",
+        "ru": "Подключение мотора через потенциометр",
+        "en": "Motor via potentiometer"
+      },
+      "type": "soon",
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Matorni potensiometr orqali ulash",
+            "ru": "Подключение мотора через потенциометр",
+            "en": "Motor via potentiometer"
+          },
+          "icon": "motor"
+        },
+        "status": "soon",
+        "category": "motor"
+      },
+      "doors": [
+        {
+          "to": "hall"
+        }
+      ]
+    },
+    {
+      "id": "soon-transformator",
+      "title": {
+        "uz": "Transformator ulanishi",
+        "ru": "Подключение трансформатора",
+        "en": "Transformer connection"
+      },
+      "type": "soon",
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Transformator ulanishi",
+            "ru": "Подключение трансформатора",
+            "en": "Transformer connection"
+          },
+          "icon": "transformator"
+        },
+        "status": "soon",
+        "category": "energiya"
+      },
+      "doors": [
+        {
+          "to": "hall"
+        }
+      ]
+    },
+    {
+      "id": "soon-quyosh",
+      "title": {
+        "uz": "Quyosh elektr stansiyasi",
+        "ru": "Солнечная электростанция",
+        "en": "Solar power station"
+      },
+      "type": "soon",
+      "ui": {
+        "card": {
+          "title": {
+            "uz": "Quyosh elektr stansiyasi",
+            "ru": "Солнечная электростанция",
+            "en": "Solar power station"
+          },
+          "icon": "quyosh"
+        },
+        "status": "soon",
+        "category": "energiya"
+      },
       "doors": [
         {
           "to": "hall"

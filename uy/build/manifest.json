@@ -20,8 +20,8 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "6f3ae049a20f47dbe73fea57d35901c695f3c57b17c51644e9482404b9e194a4",
-      "kb": 64.3,
+      "sha256": "262b22ce4063a9a003b5ec5aa0b3123babf572c274ef510fd300dc46b3a668c0",
+      "kb": 65.1,
       "gsap": false
     },
     "yurish-testi.js": {
@@ -56,7 +56,7 @@
     "uy/src/ui/Modal.js": "1327ab6cdb937f6540160d0b2be5906ab97c0dc361a6c2432fb621596eb945a0",
     "uy/src/ui/PanelRenderer.js": "e69b6ef99875293c247f2320ea4ed34a81b4bd5da7e67e5de6c197459e9ca72f",
     "uy/src/ui/vidjetlar.js": "033cd273e6f71bd817491d1c6a84e5ed69349aa0d46eebecf359509fde9e6c3f",
-    "uy/src/uy-reja.js": "8f15d4cfed8bd49cac6a23a1935decf9b2c5ad35ce6512a44f486d8c475d71e8",
+    "uy/src/uy-reja.js": "d4461c5f71f2dcab039515f9ac69d51471a04a7d7a5bb6b7a5e1fcd26de4a984",
     "uy/src/xona-turlari.js": "ce78742fde223f42a3c9548c0b07cbc95153b2a779e2c5a8b0937cbbc51ec05f",
     "uy/src/xona-yuklash.js": "a2934961f93e7af9c381732b1daaf473e690e1e54f7915f7af68aa8552bbcb81",
     "uy/src/yurish-testi.js": "c02053926981c2fd8853285b2aa3b47d7a483edcd6301bf377a771fc42f748b5",

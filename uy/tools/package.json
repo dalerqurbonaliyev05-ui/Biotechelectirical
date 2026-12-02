@@ -6,7 +6,7 @@
   "scripts": {
     "yig": "node yig.mjs",
     "lab-frozen": "node ../../scripts/check-lab-frozen.mjs",
-    "test": "npm run lab-frozen && node ../../scripts/validate-house.mjs && node ../../scripts/sync-lab-schemes.mjs --tekshir && node --test \"../../tests/laboratoriya/*.test.mjs\" \"../../tests/uy/*.test.mjs\""
+    "test": "npm run lab-frozen && node ../../scripts/validate-house.mjs && node ../../scripts/sync-lab-schemes.mjs --tekshir && node ../../scripts/house-ui.mjs --tekshir && node --test \"../../tests/laboratoriya/*.test.mjs\" \"../../tests/uy/*.test.mjs\""
   },
   "devDependencies": {
     "esbuild": "0.28.2",
