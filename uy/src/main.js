@@ -12,6 +12,7 @@ import { ProgressStore } from './progress.js';
 import { RoomLoader } from './xona-yuklash.js';
 import { eshiklar, panelSatrlari } from './zal.js';
 import { Ovoz } from './ovoz.js';
+import { gsapYukla } from './animatsiya.js';
 
 lugatQosh(UY_MATNLAR);
 const $ = (id) => document.getElementById(id);
@@ -245,6 +246,7 @@ async function boshla() {
   const kirsaBoladi = (id) => id && xonaOl(uy, id) && (xonaOl(uy, id).type === 'hall' || eshikHolati(uy, id, progress.get()).holat !== 'yopiq');
   const q = new URLSearchParams(location.search).get('xona');
   const boshXona = [q, progress.get().oxirgi].find(kirsaBoladi) || uy.start;
+  gsapYukla().catch((e) => console.warn('GSAP yuklanmadi — animatsiyasiz davom etiladi', e)); // alohida chunk, parallel
   await loader.yukla(boshXona, t('uy.yuklanmoqda'));
   yoriqnoma();
   // Keyingi xona sxemasini oldindan yuklab qo‘yish (bo‘sh vaqtda)
