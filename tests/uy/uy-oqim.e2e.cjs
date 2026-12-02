@@ -1,5 +1,5 @@
 // Asosiy oqim (iPhone 7 landshaft emulyatsiyasi, deviceorientation skript bilan):
-// /uy/ ochiladi → zal → VR → 1-xona eshigiga teleport va nazar (dwell) → 1-xona (VR saqlanadi) → nazar bilan bitta sim →
+// /uy/ ochiladi → markaz → VR → old ekrandagi 1-xona kartasiga nazar (dwell) → 1-xona (VR saqlanadi) → nazar bilan bitta sim →
 // to‘g‘ri javob + «Tekshirish» → «Xona tugadi» (VR menyusi) → «Keyingi xona» → 2-xona ochildi; progress sahifa yangilanganda
 // saqlanadi; konsolda xato yo‘q; ?debug=1 ko‘rsatkichlari.
 //   NODE_PATH=$(npm root -g) node tests/uy/uy-oqim.e2e.cjs
@@ -39,17 +39,16 @@ const { server, TELEFON, GL, sensor } = require('./_server.cjs');
   await sensor(pg, 0); await sensorlar();
   await pg.waitForTimeout(1500);
   const zal = await calls();
-  ok(zal.calls / 2 <= 150, `zal VR (past): ${zal.calls} draw call jami = ${zal.calls / 2}/ko‘z ≤ 150`);
+  ok(zal.calls / 2 <= 150, `markaz VR (past): ${zal.calls} draw call jami = ${zal.calls / 2}/ko‘z ≤ 150`);
   ok(await pg.evaluate(() => window.__vr.sensor === 'bor'), 'deviceorientation: sensor bor');
-  // 1-xona eshigiga teleport chipi orqali, keyin eshikka nazar
-  await pg.evaluate(() => window.__vr.joygaOt('eshik:lab-1'));
-  await pg.waitForTimeout(1500);
-  // sensor bor — qarash markazlash orqali: VR ning boshYaw/stPitch maqsadiga keltiramiz (sinov: yaw/pitch to‘g‘ridan-to‘g‘ri)
+  // v3: markazda eshik yo‘q — old ekrandagi 1-xona kartasiga nazar (mock: yaw/pitch karta markaziga)
   await pg.evaluate(() => { clearInterval(window.__sensorT); window.__vr.sensor = 'yoq'; });
-  await qaraBurchak(() => { const v = window.__vr; v.pitch = v.stPitch + 0.6; v.pauza = 0; });
-  await pg.waitForTimeout(400);
-  await qaraBurchak(() => { const v = window.__vr, c = window.__v3d.camera, e = window.__v3d.eshiklar.find((x) => x.to === 'lab-1'); const d = e.markaz.clone().sub(c.position); v.yaw = Math.atan2(-d.x, -d.z); v.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); v.pauza = 0; });
-  ok(await tayyor('lab-1'), 'eshikka nazar (1.2 s) — 1-xonaga o‘tildi');
+  await qaraBurchak(() => {
+    const u = window.__uy.loader.joriy, v = window.__vr, cam = window.__v3d.camera, p = u.panellar.ol('old'), sp = p.spec, w = sp.vidjetlar.find((x) => x.id === 'karta:lab-1');
+    const lx = w.x + w.w / 2 - sp.w / 2, pt = new cam.position.constructor(sp.R * Math.sin(lx / sp.R), sp.h / 2 - w.y - w.h / 2, sp.R - sp.R * Math.cos(lx / sp.R));
+    p.mesh.localToWorld(pt); const d = pt.sub(cam.position); v.yaw = Math.atan2(-d.x, -d.z); v.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); v.pauza = 0;
+  });
+  ok(await tayyor('lab-1'), 'kartaga nazar (1.2 s) — 1-xonaga o‘tildi');
   await pg.waitForTimeout(1500);
   ok(await pg.evaluate(() => window.__vr.faol && document.body.classList.contains('vr-faol')), 'xonada VR davom etmoqda (qayta kirish so‘ralmadi)');
   const x1 = await calls();
@@ -84,8 +83,8 @@ const { server, TELEFON, GL, sensor } = require('./_server.cjs');
   await pg.evaluate(() => window.__uy.progress.oxirgiXona('hall'));
   await pg.goto(`http://localhost:${port}/uy/?quality=past&yoriqsiz=1`);
   await tayyor('hall');
-  const holat = await pg.evaluate(() => Object.fromEntries(window.__v3d.eshiklar.slice(0, 3).map((e) => [e.to, e.d.holat])));
-  ok(holat['lab-1'] === 'tugadi' && holat['lab-2'] === 'ochiq' && holat['lab-3'] === 'yopiq', `yangilangandan keyin zal eshiklari: ${JSON.stringify(holat)}`);
+  const holat = await pg.evaluate(() => Object.fromEntries(window.__uy.loader.joriy.markaz.malumot().kartalar.slice(0, 3).map((k) => [k.id, k.holat])));
+  ok(holat['lab-1'] === 'tugadi' && holat['lab-2'] === 'open' && holat['lab-3'] === 'yopiq', `yangilangandan keyin markaz kartalari: ${JSON.stringify(holat)}`);
   ok(/1\/21/.test(await pg.evaluate(() => document.getElementById('uy-progress').textContent)), 'umumiy progress 1/21');
   // «Qaytadan boshlash» — tasdiq bilan: «Yo‘q» — o‘zgarmaydi, «Ha» — progress tozalanadi, zal
   await pg.click('#b-qayta-bosh');
@@ -96,7 +95,7 @@ const { server, TELEFON, GL, sensor } = require('./_server.cjs');
   await pg.click('#dlg-qayta button[value="ha"]');
   await tayyor('hall');
   await pg.waitForTimeout(500);
-  ok(await pg.evaluate(() => Object.keys(window.__uy.progress.get().xonalar).length === 0 && Object.keys(JSON.parse(localStorage.getItem('uy:progress:v1') || '{"xonalar":{}}').xonalar).length === 0 && window.__v3d.eshiklar[1].d.holat === 'yopiq'),
+  ok(await pg.evaluate(() => Object.keys(window.__uy.progress.get().xonalar).length === 0 && Object.keys(JSON.parse(localStorage.getItem('uy:progress:v1') || '{"xonalar":{}}').xonalar).length === 0 && window.__uy.loader.joriy.markaz.malumot().kartalar[1].holat === 'yopiq'),
     '«Qaytadan boshlash» → «Ha»: progress tozalandi, 2-xona yana yopiq');
   // Buzuq progress — sahifa yiqilmaydi, tiklanadi
   await pg.evaluate(() => localStorage.setItem('uy:progress:v1', '{buzuq'));
@@ -106,7 +105,7 @@ const { server, TELEFON, GL, sensor } = require('./_server.cjs');
   await b.close(); s.close();
   let hammasi = true;
   for (const [sh, m] of nat) { console.log(`${sh ? 'OK  ' : 'XATO'} ${m}`); if (!sh) hammasi = false; }
-  console.log(`\nzal ${zal.calls} / 1-xona ${x1.calls} draw call (VR, past, jami)`);
+  console.log(`\nmarkaz ${zal.calls} / 1-xona ${x1.calls} draw call (VR, past, jami)`);
   console.log(hammasi ? '\nHAMMASI O‘TDI' : '\nMUAMMO BOR');
   process.exitCode = hammasi ? 0 : 1;
 })();

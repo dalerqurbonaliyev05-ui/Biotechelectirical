@@ -255,6 +255,11 @@
       "source": "/uy/yurish-testi",
       "destination": "/uy/yurish-testi/",
       "permanent": true
+    },
+    {
+      "source": "/uy/markaz-testi",
+      "destination": "/uy/markaz-testi/",
+      "permanent": true
     }
   ],
   "rewrites": [

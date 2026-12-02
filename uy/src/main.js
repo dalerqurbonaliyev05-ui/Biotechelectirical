@@ -459,7 +459,7 @@ async function boshla() {
     tanaffus: () => { const j = loader.joriy; j?.modal.ochi(tanaffusSpec(t), { davom: () => j.modal.yop(), ochir: () => { sozlama.set('tanaffus', false); j.modal.yop(); } }); },
     onChiqdi: (n) => natija2d(n),
   });
-  window.__uy = { uy, loader, progress, sxemalar, sozlama, tweenlarSoni, sessiya, chiqishModal, markazlaModal, ustaModal };
+  window.__uy = { uy, loader, progress, sxemalar, sozlama, tweenlarSoni, sessiya, chiqishModal, markazlaModal, ustaModal, modalSpec: (k) => ({ chiqish: chiqishSpec, markazlash: markazlashSpec, davom: davomSpec, tanaffus: tanaffusSpec })[k](t) };
   tugmalar();
   // Til almashganda: yuqori panel va 3D dagi yozuvlar (eshiklar, zal paneli) ham yangi tilda
   tilniKuzat(() => {
@@ -480,6 +480,18 @@ async function boshla() {
   gsapYukla().catch((e) => console.warn('GSAP yuklanmadi — animatsiyasiz davom etiladi', e)); // alohida chunk, parallel
   await loader.yukla(boshXona, t('uy.yuklanmoqda'));
   if (!kirishEkrani()) yoriqnoma();
+  // v3: PWA — faqat /uy/ doirasida (?sw=0 — o‘chiq)
+  if ('serviceWorker' in navigator && QS.get('sw') !== '0') navigator.serviceWorker.register('sw.js', { scope: './' }).catch((e) => console.warn('SW:', e?.message));
+  // v3: kompyuterda sinash — «sichqoncha = qarash» (?sichqoncha=1) va darhol split-screen VR sessiyasi (?vr=1, sanoqsiz)
+  if (QS.get('sichqoncha') === '1') {
+    document.addEventListener('pointermove', (e) => {
+      const vr = loader?.joriy?.vr;
+      if (!vr?.faol || vr.sensor === 'bor') return;
+      vr.yaw = (vr.boshYaw || 0) + (0.5 - e.clientX / innerWidth) * 2 * Math.PI;
+      vr.pitch = (0.5 - e.clientY / innerHeight) * 1.7;
+    });
+  }
+  if (QS.get('vr') === '1') { sessiya.ruxsat = { uygoq: null, fullscreen: false }; await sessiya.vrBoshla(); }
   // v3: faol vaqt (natijalar: «faol vaqt», oxirgi 7 kun grafigi) — sahifa ko‘rinib, xona ochiq va pauza bo‘lmasa, har 5 s
   setInterval(() => {
     if (document.hidden || !loader.joriy || sessiya.pauzada) return;
