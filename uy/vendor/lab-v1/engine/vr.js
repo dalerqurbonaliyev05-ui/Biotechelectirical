@@ -800,7 +800,8 @@ export class VRRejim {
   bosKaliti(u) {
     if (!u) return null;
     if (u.tur === 'eshik') return `eshik:${u.to}`; // UY-PATCH: eshikka nazar (dwell) — o‘sha xonaga o‘tish
-    if (u.tur === 'uy') return `uy:${u.id}`; // UY-PATCH v2: stansiya halqasi / 3D tugma — o‘sha Dwell bilan
+    // UY-PATCH v2/v3: stansiya halqasi, 3D tugma; panel — UV dagi vidjet (vidjet yo‘q joy — nishon emas); dwellYoq — modal fon
+    if (u.tur === 'uy') { if (u.panel) { const w = u.uv ? u.vidjet?.(u.uv) : null; return w ? `uy:${u.id}:${w}` : null; } return u.dwellYoq ? null : `uy:${u.id}`; }
     if (u.tur === 'kl') return `kl:${u.full}`;
     if (u.tur !== 'bos') return null;
     const el = this.lab.elMap.get(u.el);
@@ -940,7 +941,8 @@ export class VRRejim {
       menyuP = r.progress;
       if (r.bajar) this.chipOch();
     }
-    this.dwell.vaqt = maqsad?.tur === 'marker' ? MARKER_DWELL : this.dwellVaqt;
+    const dwS = maqsad?.tur === 'sahna' && typeof maqsad.u?.dwellS === 'function' && maqsad.u.uv ? maqsad.u.dwellS(maqsad.u.uv) : null; // UY-PATCH v3: vidjetning o‘z dwell vaqti
+    this.dwell.vaqt = maqsad?.tur === 'marker' ? MARKER_DWELL : dwS ?? this.dwellVaqt;
     const r = this.dwell.qadam(ishlaydi && maqsad ? maqsad.kalit : null, rdt);
     if (r.bajar && maqsad) this.faollashtir(maqsad);
     const p = Math.max(r.bajar ? 0 : r.progress, menyuP);

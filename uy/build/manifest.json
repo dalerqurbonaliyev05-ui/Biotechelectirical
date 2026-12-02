@@ -4,14 +4,14 @@
   "gsap": "3.15.1",
   "target": "safari14.1",
   "chiqishlar": {
-    "chunk-HJSEIA6H.js": {
-      "sha256": "cc38c8086bb7b97d7fb7adb7885e5cc928f64de8932abb5529f7e37b7204a8c1",
-      "kb": 1020.2,
-      "gsap": false
-    },
     "chunk-PDZRZTDV.js": {
       "sha256": "7f73703040a5313dd47a308b1e6cef5dc4ac8be1a612d9413a052d4acad120de",
       "kb": 0.3,
+      "gsap": false
+    },
+    "chunk-SKMN6OR6.js": {
+      "sha256": "f2400430fe751d46515e81ff7bb03e10995a84f559b0155f777ba69b6a51ef49",
+      "kb": 1020.4,
       "gsap": false
     },
     "chunk-YMMGXG22.js": {
@@ -20,12 +20,12 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "695193a0e26f9cb318a43341ae7de43cc9e9f7485bbfd6c0cf414181a4aad599",
+      "sha256": "700101871b655db0540ef838bf474dac21000e3ab09ff7150af8b516d40d2ee3",
       "kb": 22.3,
       "gsap": false
     },
     "yurish-testi.js": {
-      "sha256": "0004ad6476068f1a064ffe799306277efcfb90c0c83ca4810c2ed9fe765f3bce",
+      "sha256": "8660a8bb7e34d46c611cc7b76308f8a26c8aab0b1d9e9c6efe348c6337ccde6e",
       "kb": 2.3,
       "gsap": false
     }
@@ -87,7 +87,7 @@
     "uy/vendor/lab-v1/engine/vr-linza.js": "a864284f446d50e421f819ca391b6078da38d287257a102af2132d73eaf0fc84",
     "uy/vendor/lab-v1/engine/vr-maslahat.js": "427d2bf1c942f58e098cf9ff0ec47ade9817c9fddea4a23fc036826f0b251c44",
     "uy/vendor/lab-v1/engine/vr-matematika.js": "2c1cfca77600b50d6e6d98e6454395bb25b149b4f1db007f467bbb982a33b3e3",
-    "uy/vendor/lab-v1/engine/vr.js": "952efc0885684e20131fba2235917754434daa2843d060729d3e82b14615e406",
+    "uy/vendor/lab-v1/engine/vr.js": "55366a2b861984ac1914caadf9f1598239be9a15da62839f8ee03ac2a11e2c6d",
     "uy/vendor/lab-v1/vendor/nosleep/media.js": "8e1a6db559cf298d25b2152876fa6d0b9d78439ef10081af160725095362c86e",
     "uy/vendor/lab-v1/vendor/three/addons/controls/OrbitControls.js": "5a44a9e86a2a0fb11933eed69bc2cd33c76a496854c1aed6ed776efa87d7b064",
     "uy/vendor/lab-v1/vendor/three/addons/environments/RoomEnvironment.js": "e21f41b7ef2016f2984a5d27850b42dffa797a6a194a138e288b06576d765a7b",
