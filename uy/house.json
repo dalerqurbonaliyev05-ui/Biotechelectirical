@@ -1,0 +1,622 @@
+{
+  "_izoh": "Uy rejasi. Yangi xona = rooms ga bitta yozuv (kod emas). Tuzilma: house.schema.json; tekshirish: node scripts/validate-house.mjs. Tartib: guruhlar (yoritish → uy shiti → o'lchash → motorlar → avtomatika), guruh ichida qiyinlik bo'yicha; har xona oldingisi tugaganda ochiladi.",
+  "version": 1,
+  "start": "hall",
+  "rooms": [
+    {
+      "id": "hall",
+      "title": {
+        "uz": "Zal",
+        "ru": "Зал",
+        "en": "Hall"
+      },
+      "type": "hall",
+      "doors": [
+        {
+          "to": "yoritish-01",
+          "label": {
+            "uz": "1-xona",
+            "ru": "Комната 1",
+            "en": "Room 1"
+          }
+        },
+        {
+          "to": "yoritish-02",
+          "label": {
+            "uz": "2-xona",
+            "ru": "Комната 2",
+            "en": "Room 2"
+          }
+        },
+        {
+          "to": "yoritish-03",
+          "label": {
+            "uz": "3-xona",
+            "ru": "Комната 3",
+            "en": "Room 3"
+          }
+        },
+        {
+          "to": "yoritish-04",
+          "label": {
+            "uz": "4-xona",
+            "ru": "Комната 4",
+            "en": "Room 4"
+          }
+        },
+        {
+          "to": "uy-shiti-01",
+          "label": {
+            "uz": "5-xona",
+            "ru": "Комната 5",
+            "en": "Room 5"
+          }
+        },
+        {
+          "to": "uy-shiti-02",
+          "label": {
+            "uz": "6-xona",
+            "ru": "Комната 6",
+            "en": "Room 6"
+          }
+        },
+        {
+          "to": "olchash-01",
+          "label": {
+            "uz": "7-xona",
+            "ru": "Комната 7",
+            "en": "Room 7"
+          }
+        },
+        {
+          "to": "motor-01",
+          "label": {
+            "uz": "8-xona",
+            "ru": "Комната 8",
+            "en": "Room 8"
+          }
+        },
+        {
+          "to": "motor-02",
+          "label": {
+            "uz": "9-xona",
+            "ru": "Комната 9",
+            "en": "Room 9"
+          }
+        },
+        {
+          "to": "motor-03",
+          "label": {
+            "uz": "10-xona",
+            "ru": "Комната 10",
+            "en": "Room 10"
+          }
+        },
+        {
+          "to": "motor-05",
+          "label": {
+            "uz": "11-xona",
+            "ru": "Комната 11",
+            "en": "Room 11"
+          }
+        },
+        {
+          "to": "motor-12",
+          "label": {
+            "uz": "12-xona",
+            "ru": "Комната 12",
+            "en": "Room 12"
+          }
+        },
+        {
+          "to": "motor-04",
+          "label": {
+            "uz": "13-xona",
+            "ru": "Комната 13",
+            "en": "Room 13"
+          }
+        },
+        {
+          "to": "motor-06",
+          "label": {
+            "uz": "14-xona",
+            "ru": "Комната 14",
+            "en": "Room 14"
+          }
+        },
+        {
+          "to": "motor-08",
+          "label": {
+            "uz": "15-xona",
+            "ru": "Комната 15",
+            "en": "Room 15"
+          }
+        },
+        {
+          "to": "motor-10",
+          "label": {
+            "uz": "16-xona",
+            "ru": "Комната 16",
+            "en": "Room 16"
+          }
+        },
+        {
+          "to": "motor-13",
+          "label": {
+            "uz": "17-xona",
+            "ru": "Комната 17",
+            "en": "Room 17"
+          }
+        },
+        {
+          "to": "motor-07",
+          "label": {
+            "uz": "18-xona",
+            "ru": "Комната 18",
+            "en": "Room 18"
+          }
+        },
+        {
+          "to": "motor-09",
+          "label": {
+            "uz": "19-xona",
+            "ru": "Комната 19",
+            "en": "Room 19"
+          }
+        },
+        {
+          "to": "motor-11",
+          "label": {
+            "uz": "20-xona",
+            "ru": "Комната 20",
+            "en": "Room 20"
+          }
+        },
+        {
+          "to": "avtomatika-01",
+          "label": {
+            "uz": "21-xona",
+            "ru": "Комната 21",
+            "en": "Room 21"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yoritish-01",
+      "title": {
+        "uz": "1-xona",
+        "ru": "Комната 1",
+        "en": "Room 1"
+      },
+      "type": "scheme",
+      "scheme": "yoritish-01",
+      "unlock": [],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "yoritish-02"
+        }
+      ]
+    },
+    {
+      "id": "yoritish-02",
+      "title": {
+        "uz": "2-xona",
+        "ru": "Комната 2",
+        "en": "Room 2"
+      },
+      "type": "scheme",
+      "scheme": "yoritish-02",
+      "unlock": [
+        "yoritish-01"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "yoritish-03"
+        }
+      ]
+    },
+    {
+      "id": "yoritish-03",
+      "title": {
+        "uz": "3-xona",
+        "ru": "Комната 3",
+        "en": "Room 3"
+      },
+      "type": "scheme",
+      "scheme": "yoritish-03",
+      "unlock": [
+        "yoritish-02"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "yoritish-04"
+        }
+      ]
+    },
+    {
+      "id": "yoritish-04",
+      "title": {
+        "uz": "4-xona",
+        "ru": "Комната 4",
+        "en": "Room 4"
+      },
+      "type": "scheme",
+      "scheme": "yoritish-04",
+      "unlock": [
+        "yoritish-03"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "uy-shiti-01"
+        }
+      ]
+    },
+    {
+      "id": "uy-shiti-01",
+      "title": {
+        "uz": "5-xona",
+        "ru": "Комната 5",
+        "en": "Room 5"
+      },
+      "type": "scheme",
+      "scheme": "uy-shiti-01",
+      "unlock": [
+        "yoritish-04"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "uy-shiti-02"
+        }
+      ]
+    },
+    {
+      "id": "uy-shiti-02",
+      "title": {
+        "uz": "6-xona",
+        "ru": "Комната 6",
+        "en": "Room 6"
+      },
+      "type": "scheme",
+      "scheme": "uy-shiti-02",
+      "unlock": [
+        "uy-shiti-01"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "olchash-01"
+        }
+      ]
+    },
+    {
+      "id": "olchash-01",
+      "title": {
+        "uz": "7-xona",
+        "ru": "Комната 7",
+        "en": "Room 7"
+      },
+      "type": "scheme",
+      "scheme": "olchash-01",
+      "unlock": [
+        "uy-shiti-02"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-01"
+        }
+      ]
+    },
+    {
+      "id": "motor-01",
+      "title": {
+        "uz": "8-xona",
+        "ru": "Комната 8",
+        "en": "Room 8"
+      },
+      "type": "scheme",
+      "scheme": "motor-01",
+      "unlock": [
+        "olchash-01"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-02"
+        }
+      ]
+    },
+    {
+      "id": "motor-02",
+      "title": {
+        "uz": "9-xona",
+        "ru": "Комната 9",
+        "en": "Room 9"
+      },
+      "type": "scheme",
+      "scheme": "motor-02",
+      "unlock": [
+        "motor-01"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-03"
+        }
+      ]
+    },
+    {
+      "id": "motor-03",
+      "title": {
+        "uz": "10-xona",
+        "ru": "Комната 10",
+        "en": "Room 10"
+      },
+      "type": "scheme",
+      "scheme": "motor-03",
+      "unlock": [
+        "motor-02"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-05"
+        }
+      ]
+    },
+    {
+      "id": "motor-05",
+      "title": {
+        "uz": "11-xona",
+        "ru": "Комната 11",
+        "en": "Room 11"
+      },
+      "type": "scheme",
+      "scheme": "motor-05",
+      "unlock": [
+        "motor-03"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-12"
+        }
+      ]
+    },
+    {
+      "id": "motor-12",
+      "title": {
+        "uz": "12-xona",
+        "ru": "Комната 12",
+        "en": "Room 12"
+      },
+      "type": "scheme",
+      "scheme": "motor-12",
+      "unlock": [
+        "motor-05"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-04"
+        }
+      ]
+    },
+    {
+      "id": "motor-04",
+      "title": {
+        "uz": "13-xona",
+        "ru": "Комната 13",
+        "en": "Room 13"
+      },
+      "type": "scheme",
+      "scheme": "motor-04",
+      "unlock": [
+        "motor-12"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-06"
+        }
+      ]
+    },
+    {
+      "id": "motor-06",
+      "title": {
+        "uz": "14-xona",
+        "ru": "Комната 14",
+        "en": "Room 14"
+      },
+      "type": "scheme",
+      "scheme": "motor-06",
+      "unlock": [
+        "motor-04"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-08"
+        }
+      ]
+    },
+    {
+      "id": "motor-08",
+      "title": {
+        "uz": "15-xona",
+        "ru": "Комната 15",
+        "en": "Room 15"
+      },
+      "type": "scheme",
+      "scheme": "motor-08",
+      "unlock": [
+        "motor-06"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-10"
+        }
+      ]
+    },
+    {
+      "id": "motor-10",
+      "title": {
+        "uz": "16-xona",
+        "ru": "Комната 16",
+        "en": "Room 16"
+      },
+      "type": "scheme",
+      "scheme": "motor-10",
+      "unlock": [
+        "motor-08"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-13"
+        }
+      ]
+    },
+    {
+      "id": "motor-13",
+      "title": {
+        "uz": "17-xona",
+        "ru": "Комната 17",
+        "en": "Room 17"
+      },
+      "type": "scheme",
+      "scheme": "motor-13",
+      "unlock": [
+        "motor-10"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-07"
+        }
+      ]
+    },
+    {
+      "id": "motor-07",
+      "title": {
+        "uz": "18-xona",
+        "ru": "Комната 18",
+        "en": "Room 18"
+      },
+      "type": "scheme",
+      "scheme": "motor-07",
+      "unlock": [
+        "motor-13"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-09"
+        }
+      ]
+    },
+    {
+      "id": "motor-09",
+      "title": {
+        "uz": "19-xona",
+        "ru": "Комната 19",
+        "en": "Room 19"
+      },
+      "type": "scheme",
+      "scheme": "motor-09",
+      "unlock": [
+        "motor-07"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "motor-11"
+        }
+      ]
+    },
+    {
+      "id": "motor-11",
+      "title": {
+        "uz": "20-xona",
+        "ru": "Комната 20",
+        "en": "Room 20"
+      },
+      "type": "scheme",
+      "scheme": "motor-11",
+      "unlock": [
+        "motor-09"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        },
+        {
+          "to": "avtomatika-01"
+        }
+      ]
+    },
+    {
+      "id": "avtomatika-01",
+      "title": {
+        "uz": "21-xona",
+        "ru": "Комната 21",
+        "en": "Room 21"
+      },
+      "type": "scheme",
+      "scheme": "avtomatika-01",
+      "unlock": [
+        "motor-11"
+      ],
+      "doors": [
+        {
+          "to": "hall"
+        }
+      ]
+    }
+  ]
+}
