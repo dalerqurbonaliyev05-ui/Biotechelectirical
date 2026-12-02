@@ -1,7 +1,7 @@
 # Hisobot: «Uy» V2 (xonalar) + V3 (VR markaz, bitta uzluksiz sessiya)
 
 Shox `uy/rooms-v2`, PR [#68](https://github.com/dalerqurbonaliyev05-ui/Biotechelectirical/pull/68) — **MERGE QILINMAGAN** (egasi preview'da tekshiradi).
-Vercel preview: PREVIEW_HAVOLA. Lab (`laboratoriya/`, lab-v1) o‘zgarmagan (`check-lab-frozen` OK); faqat `uy/vendor/lab-v1` nusxasida
+Vercel preview (shox): https://biotechelectirical-git-uy-rooms-v2-dalerqurbonaliyev05-uis-projects.vercel.app/uy/ · oxirgi commit (READY): https://biotechelectirical-ivnz004r7-dalerqurbonaliyev05-uis-projects.vercel.app/uy/ (himoyalangan bo‘lsa — Vercel hisobi bilan ochiladi). Lab (`laboratoriya/`, lab-v1) o‘zgarmagan (`check-lab-frozen` OK); faqat `uy/vendor/lab-v1` nusxasida
 `UY-PATCH` lar. Progress — faqat localStorage; iyuu.uz/SmartEdu yo‘q; tashqi 3D model/CDN yo‘q.
 
 ## Nima qilindi
@@ -25,7 +25,7 @@ Vercel preview: PREVIEW_HAVOLA. Lab (`laboratoriya/`, lab-v1) o‘zgarmagan (`ch
   - markaz 21.5 draw call/ko‘z (≤ 150), lab-1 41/ko‘z (≤ 300); glide S1→S2→S3/S4/S5 Δ 0.0 mm (≤ 10 mm);
   - xato → qizil, to‘g‘ri → tugadi; «Ha, chiqish» dwell 2.2 s; PWA doirasi `/uy/`; konsolda xato yo‘q.
 - Mavjud: uy-oqim, uy-sayqal, uy-ikki-koz (markaz panellari va modal ham ikki ko‘zda bir xil), xona-xotira (bitta renderer,
-  20 o‘tishda geometriya/tekstura o‘zgarmaydi — topilgan 2 ta sizish tuzatildi), uy-xonalar: XONALAR_NATIJA.
+  20 o‘tishda geometriya/tekstura o‘zgarmaydi — topilgan 2 ta sizish tuzatildi), uy-xonalar: 21 xonaning hammasi VR da o‘tdi (stansiyalar, nazar bilan sim, tugatish; eng ko‘pi lab-18 — 107 draw call/ko‘z ≤ 300).
 - Skrinshotlar: `docs/screens/markaz/` (har panel/bo‘lim, chap va o‘ng ko‘z alohida), `docs/screens/xona-lab-1/S1–S5.png`.
 
 ## TEKSHIRILMADI — qurilmada sinash kerak
