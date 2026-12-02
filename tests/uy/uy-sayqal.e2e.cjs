@@ -47,6 +47,27 @@ const { server, TELEFON, GL } = require('./_server.cjs');
     ok(await pg.evaluate(() => !window.__vr.faol && !document.body.classList.contains('vr-faol') && window.__vr.kirish.hidden), 'Esc — VR dan chiqdi, 3D ko‘rinish');
     await ctx.close();
   }
+  // 2b) Til almashtirish — 3D yozuvlar (eshik, zal paneli) ham; kompyuterda «Xona tugadi» dialogi → «Keyingi xona»
+  {
+    const { ctx, pg } = await sahifa();
+    await pg.goto(`${url}?yoriqsiz=1`); await tayyor(pg);
+    await pg.click('.lang-btn[data-lang="ru"]');
+    await pg.waitForTimeout(300);
+    const ru = await pg.evaluate(() => ({ eshik: window.__v3d.eshiklar[0].d.matn, izoh: window.__v3d.eshiklar[1].d.izoh, panel: window.__v3d.panelUy && document.getElementById('uy-progress').textContent }));
+    ok(ru.eshik === 'Комната 1' && /Сначала/.test(ru.izoh) && /комнат/.test(ru.panel), `til RU: eshik «${ru.eshik}», izoh «${ru.izoh}», panel «${ru.panel}»`);
+    await pg.click('.lang-btn[data-lang="uz"]');
+    await pg.evaluate(() => window.__v3d.eshikBosildi('yoritish-01'));
+    await tayyor(pg, 'yoritish-01');
+    await pg.evaluate(() => window.__lab.javobniKorsat());
+    await pg.click('#b-tekshir');
+    await pg.waitForSelector('#dlg-tugadi[open]', { timeout: 5000 }).catch(() => {});
+    const d = await pg.evaluate(() => ({ ochiq: document.getElementById('dlg-tugadi').open, matn: document.getElementById('tugadi-matn').textContent, keyingi: !document.getElementById('b-keyingi').hidden }));
+    ok(d.ochiq && /^Ball/.test(d.matn) && !/tugadi/.test(d.matn) && d.keyingi, `kompyuter: «Xona tugadi» dialogi («${d.matn.slice(0, 60)}»)`);
+    await pg.click('#b-keyingi');
+    ok(await tayyor(pg, 'yoritish-02').then(() => true, () => false), 'dialogdagi «Keyingi xona» — 2-xona');
+    ok(!(await pg.evaluate(() => document.getElementById('dlg-tugadi').open)), 'dialog yopildi');
+    await ctx.close();
+  }
   // 3) Sifat darajalari va tekstura hajmi
   for (const q of ['past', 'orta', 'yuqori']) {
     const { ctx, pg } = await sahifa();

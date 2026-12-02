@@ -110,13 +110,13 @@ function xonaTugadi(j) {
   panelYangila();
   const keyingi = keyingiXona(uy, j.xona.id);
   const u = umumiyProgress(uy, progress.get());
-  const matn = `${t('uy.tugadi_sarlavha')} ${t('uy.tugadi_matn', { b: n.ball, x: n.xato, v: vaqtMatn(n.vaqt) })}${u.tugagan === u.jami ? ` — ${t('uy.hammasi', { b: u.ball })}` : ''}`;
+  const tafsilot = `${t('uy.tugadi_matn', { b: n.ball, x: n.xato, v: vaqtMatn(n.vaqt) })}${u.tugagan === u.jami ? ` — ${t('uy.hammasi', { b: u.ball })}` : ''}`;
   if (j.vr.faol) {
-    j.vr.xabar(matn, 9000);
+    j.vr.xabar(`${t('uy.tugadi_sarlavha')} ${tafsilot}`, 9000);
     j.vr.menyuOch(keyingi ? ['keyingi', 'zalga', 'qol'] : ['zalga', 'qol']);
     return;
   }
-  $('tugadi-matn').textContent = matn;
+  $('tugadi-matn').textContent = tafsilot; // sarlavha dialogning o‘zida (h2)
   $('b-keyingi').hidden = !keyingi;
   $('b-keyingi').dataset.to = keyingi || '';
   const d = $('dlg-tugadi');
@@ -231,7 +231,15 @@ async function boshla() {
   loader = new RoomLoader({ quruvchi: xonaQur, parda });
   window.__uy = { uy, loader, progress, sxemalar };
   tugmalar();
-  tilniKuzat(() => panelYangila());
+  // Til almashganda: yuqori panel va 3D dagi yozuvlar (eshiklar, zal paneli) ham yangi tilda
+  tilniKuzat(() => {
+    panelYangila();
+    const j = loader.joriy;
+    if (!j) return;
+    const p = progress.get();
+    for (const e of eshiklar(uy, j.id, p, { t, tx })) j.v.eshikYangila(e.to, { holat: e.holat, izoh: e.izoh, matn: e.matn });
+    if (j.xona.type === 'hall') j.v.panelYangila(panelSatrlari(uy, p, { t }));
+  });
   $('uy-xabar').textContent = '';
   // Qaysi xonadan boshlanadi: ?xona=<id> → oxirgi xona (progress) → start. Yopiq xonaga — yo‘q.
   const kirsaBoladi = (id) => id && xonaOl(uy, id) && (xonaOl(uy, id).type === 'hall' || eshikHolati(uy, id, progress.get()).holat !== 'yopiq');

@@ -69,7 +69,8 @@ hujjatlari) va eski trenajorlar o‘zgartirilmaydi: `docs/LAB_FROZEN.md`, tekshi
   Tekshiruv: `node scripts/validate-house.mjs`.
 - Kodni o‘zgartirsangiz: `cd uy/tools && npm ci && npm run yig` va natijani commit qiling. Sinovlar: `cd uy/tools && npm test`
   (lab-frozen + house + sxemalar + `node --test` lab va uy), CI `.github/workflows/uy-test.yml`. Brauzer:
-  `NODE_PATH=$(npm root -g) node tests/uy/<uy-oqim|uy-xonalar|xona-xotira|uy-sayqal>.e2e.cjs`.
+  `NODE_PATH=$(npm root -g) node tests/uy/<uy-oqim|uy-xonalar|xona-xotira|uy-sayqal|uy-ikki-koz>.e2e.cjs`
+  (`uy-ikki-koz` — ikki ko‘z piksellari va HUD bir xilligi; `UY_VP=667x260` — brauzer paneli ko‘rinadigan holat).
 - Progress: `localStorage` `uy:progress:v1` (`uy/src/progress.js`, adapter almashtiriladi); lab Lab'i `uy:*` kalitlarida.
 
 ### Boshqa qoidalar

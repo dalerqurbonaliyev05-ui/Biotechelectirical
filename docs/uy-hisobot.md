@@ -78,7 +78,13 @@ Hech bir xona o‘tkazib yuborilmadi. Eng og‘iri motor-08: 215/ko‘z.
   2-xona ochildi; progress yangilashdan keyin saqlangan; «Qaytadan boshlash»; buzuq progress; konsolda xato yo‘q.
 - `tests/uy/uy-xonalar.e2e.cjs` — 21/21 xona (yuqoridagi jadval).
 - `tests/uy/xona-xotira.e2e.cjs` — 10× o‘tish: heap 9.5 → 9.5 MB, DOM 145 → 145, geometriya/tekstura/draw call bir xil.
-- `tests/uy/uy-sayqal.e2e.cjs` — yo‘riqnoma, ovoz, sifat darajalari, kompyuterda split-screen, iPhone 7 past+debug.
+- `tests/uy/uy-ikki-koz.e2e.cjs` — ikki ko‘z bir xil tasvir ko‘radi (667×375 va 667×260, `UY_VP=`): zal, eshik, chiplar
+  menyusi (6 qator), ☰ menyu, panel, 1-xona (o‘tishdan keyin), C maslahat, «Xona tugadi», motor-08 Shit 1.
+  - Piksellar: har ko‘z linza o‘qi atrofidagi kesma bir xil — vertikal siljish 0, gorizontal 0–6 px (stereo disparitet),
+    o‘rtacha farq 0.4–2.8/255.
+  - HUD: har element ikkala ko‘zda birga ko‘rinadi yoki birga yashirinadi; matni va joyi bir xil.
+  - Stereo geometriya xonadan xonaga o‘tganda o‘zgarmaydi.
+- `tests/uy/uy-sayqal.e2e.cjs` — yo‘riqnoma, ovoz, til almashtirish (3D yozuvlar ham), kompyuterda «Xona tugadi» dialogi, sifat darajalari, kompyuterda split-screen, iPhone 7 past+debug.
 - Laboratoriya: VR smoke `tests/laboratoriya/vr-sxemalar.e2e.cjs` (21/21) va lab birlik sinovlari — o‘zgarishsiz o‘tadi.
 
 FPS bu yerda o‘lchanmaydi: SwiftShader dasturiy GPU. Haqiqiy FPS faqat telefonda ko‘rinadi.
