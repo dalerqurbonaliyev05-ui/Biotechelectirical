@@ -1,4 +1,4 @@
-// Ikki ko‘z bir xil tasvir ko‘radimi (VR, iPhone 7 landshaft emulyatsiyasi, «past»):
+// Ikki ko‘z bir xil tasvir ko‘radimi (VR, iPhone 7 landshaft emulyatsiyasi, «past»; v3 — markaz panellari va modal ham):
 //  1) piksellar: har ko‘z linza o‘qi (principal point) atrofidagi kesma bir xil (faqat kichik gorizontal disparitet) —
 //     eng yaxshi gorizontal siljishdagi o‘rtacha farq (MAD) kichik; vertikal siljish yo‘q;
 //  2) HUD (DOM): har element (nishon, belgi/chip, MENYU, panel, menyu, xabar) ikkala ko‘zda bir xil ko‘rinadi
@@ -75,7 +75,7 @@ const hud = (pg) => pg.evaluate(() => {
   const vp = (process.env.UY_VP || '667x375').split('x').map(Number);
   const ctx = await b.newContext({ ...TELEFON, viewport: { width: vp[0], height: vp[1] } });
   console.log(`## viewport ${vp.join('×')}`);
-  const PROG = JSON.stringify({ v: 1, oxirgi: null, xonalar: { 'yoritish-01': { tugadi: true, ball: 90 } } });
+  const PROG = JSON.stringify({ v: 1, oxirgi: null, xonalar: { 'lab-1': { tugadi: true, ball: 90 } } });
   await ctx.addInitScript((p) => { try { localStorage.setItem('energyvibe-vr-yoriqnoma', '1'); localStorage.setItem('uy:progress:v1', p); } catch (e) { /* e’tiborsiz */ } }, PROG);
   const pg = await ctx.newPage();
   const xatolar = [];
@@ -101,25 +101,25 @@ const hud = (pg) => pg.evaluate(() => {
     ok(h.farq.length === 0, `${nom}: HUD ikkala ko‘zda bir xil (${h.korinadi} element ko‘rinadi; nishon ${h.nishon})${h.farq.length ? ` — ${h.farq.slice(0, 3).join('; ')}` : ''}`);
     ok(g === geom0, `${nom}: stereo geometriya o‘zgarmagan (${g})`);
   };
-  // Zal: umumiy, eshik stansiyasi, chiplar menyusi ochiq, ☰ menyu
-  await holat('zal');
-  await holat('zal: 2-xona eshigi', () => pg.evaluate(() => window.__vr.joygaOt('eshik:yoritish-02')));
-  // chiplar menyusi — foydalanuvchi kabi pastga qarab ochiladi (zalda 24 chip, 6 qator); yuqori va pastki qatorlarga qaraladi
-  await holat('zal: chiplar menyusi (yuqori qator)', () => pg.evaluate(() => { const v = window.__vr; v.pitch = -40 * Math.PI / 180; v.gPitch = v.pitch; v.chipOch(); v.chipM.t0 = 0; }));
-  ok(await pg.evaluate(() => window.__vr.joylar.filter((j) => j.dom[0].style.display !== 'none').length >= 4), 'zal: chiplar menyusi ochiq — chiplar ko‘rinadi');
-  await holat('zal: chiplar menyusi (pastki qator)', () => pg.evaluate(() => { const v = window.__vr, j = v.joylar.at(-1); v.chipM.tashqarida = 0; v.yaw = v.chipM.yaw; v.pitch = j.pitch + 0.1; }));
-  await holat('zal: ☰ menyu', () => pg.evaluate(() => { window.__vr.chipYop(); window.__vr.menyuOch(); }));
+  // v3 markaz: old ekran, chap menyu, o‘ng natijalar, gologramma, VR modal (chiqish tasdig‘i), ☰ menyu
+  const yon = (y, p) => pg.evaluate(([y, p]) => { const v = window.__vr; v.sensor = 'yoq'; v.yaw = y * Math.PI / 180; v.pitch = p * Math.PI / 180; v.pauza = performance.now() + 600000; }, [y, p]);
+  await holat('markaz: old ekran', () => yon(0, 5));
+  await holat('markaz: chap menyu', () => yon(66, 0));
+  await holat('markaz: o‘ng natijalar', () => yon(-69, 0));
+  await holat('markaz: gologramma', () => yon(-10, -24));
+  await holat('markaz: VR modal (chiqish tasdig‘i)', () => pg.evaluate(() => { const j = window.__uy.loader.joriy; j.modal.ochi({ ...window.__uy.modalSpec('chiqish') }, {}); }));
+  await pg.evaluate(() => window.__uy.loader.joriy.modal.yop());
+  await holat('markaz: ☰ menyu', () => pg.evaluate(() => window.__vr.menyuOch()));
   await pg.evaluate(() => window.__vr.menyuYop());
-  await holat('zal: panel tomonga qarash', () => pg.evaluate(() => { const v = window.__vr; v.yaw = v.panelYaw + 0.14; v.pitch = v.stPitch; }));
   // Xonaga o‘tish (VR holati uzatiladi) — 1-xona, keyin og‘ir xona (motor-08, Shit 1)
-  await pg.evaluate(() => window.__uy.loader.yukla('yoritish-01'));
-  await tayyor('yoritish-01');
-  await holat('1-xona (o‘tishdan keyin)', () => pg.evaluate(() => window.__vr.joygaOt('Q1')));
+  await pg.evaluate(() => window.__uy.loader.yukla('lab-1'));
+  await tayyor('lab-1');
+  await holat('1-xona (o‘tishdan keyin)', () => pg.evaluate(() => window.__vr.joygaOt('QF1')));
   await holat('1-xona: xabar va C maslahat', () => pg.evaluate(() => window.__vr.maslahatC()));
   await holat('1-xona: «Xona tugadi» menyusi', () => pg.evaluate(() => { window.__lab.javobniKorsat(); window.__vr.menyuBajar('tekshir'); }));
   await pg.evaluate(() => window.__vr.menyuYop());
-  await pg.evaluate(() => window.__uy.loader.yukla('motor-08'));
-  ok(await tayyor('motor-08').then(() => true, () => false) || true, 'motor-08 ga o‘tildi');
+  await pg.evaluate(() => window.__uy.loader.yukla('lab-18'));
+  ok(await tayyor('lab-18').then(() => true, () => false) || true, 'motor-08 ga o‘tildi');
   await holat('motor-08: Shit 1', () => pg.evaluate(() => window.__vr.joygaOt('__shit:1')));
   await holat('motor-08: zalga eshik', () => pg.evaluate(() => window.__vr.joygaOt('eshik:hall')));
   ok(xatolar.length === 0, `konsolda xato yo‘q (${xatolar.slice(0, 2).join(' | ')})`);

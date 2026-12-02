@@ -36,3 +36,39 @@ body:not(.vr-faol) .uy-parda { grid-template-columns: 1fr; }
   .uy-yon { border-left: 0; border-top: 1px solid var(--line); }
 }
 body.vr-faol .uy-head, body.vr-faol .uy-yon, body.vr-faol .uy-toast { display: none !important; }
+
+/* v2: sozlamalar oynasi */
+.uy-sozlama fieldset { border: 1px solid var(--line-2); border-radius: 8px; margin: 10px 0; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.uy-sozlama legend { font-size: 12px; opacity: .8; padding: 0 4px; }
+.uy-s-qator { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.uy-s-qator input[type=range] { flex: 1 1 160px; }
+/* v2: yurishda vinyetka (VR da har ko‘z — linza o‘qi markazida) */
+.uy-vin { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 4;
+  background: radial-gradient(circle at var(--vx, 50%) 50%, transparent 32%, #000 78%); }
+.v3d > .uy-vin { z-index: 3; }
+/* v2: nishon o‘lchami (sozlama) */
+body[data-nishon="kichik"] .vr-nishon { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
+body[data-nishon="katta"] .vr-nishon { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; }
+/* /uy/yurish-testi */
+.yt .yt-st { display: inline-flex; gap: 4px; }
+.yt .yt-st .btn.on { outline: 2px solid #35c6f4; }
+.yt select.btn { background: var(--bg-2); color: var(--ink); }
+
+/* v3: kirish, sanoq, natijalar (2D — VR dan oldin/keyin) */
+.uy-kirish, .uy-natija { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #1b2a3a, #0b0f14 70%); color: #f3f5f7; padding: 16px; }
+.uy-kirish[hidden], .uy-natija[hidden], .uy-sanoq[hidden] { display: none; }
+.uy-kirish-k { max-width: 560px; width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.uy-kirish-k h1 { margin: 0; font-size: clamp(22px, 5vw, 34px); }
+.uy-kirish-k p { margin: 0; color: #c9d0d7; line-height: 1.45; }
+.uy-katta { height: 64px !important; font-size: 20px !important; letter-spacing: .06em; }
+.uy-kirish-ios { font-size: 12px; opacity: .75; }
+.uy-bar { height: 8px; background: #2a3542; border-radius: 4px; overflow: hidden; }
+.uy-bar i { display: block; height: 100%; width: 0; background: #FFB020; transition: width .2s; }
+.uy-sanoq { position: fixed; inset: 0; z-index: 61; display: grid; place-content: center; text-align: center; background: #000; color: #fff; gap: 10px; }
+.uy-sanoq b { font-size: 34vmin; line-height: 1; color: #FFB020; font-variant-numeric: tabular-nums; }
+.uy-sanoq p { margin: 0; font-size: clamp(20px, 5vmin, 36px); }
+.uy-sanoq-ogoh { font-size: 16px !important; color: #35C6F4; max-width: 80vw; }
+.uy-nat-statlar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.uy-nat-statlar div { background: #1b2430; border-radius: 10px; padding: 12px 6px; display: flex; flex-direction: column; gap: 4px; }
+.uy-nat-statlar b { font-size: 24px; color: #FFB020; }
+.uy-nat-statlar span { font-size: 12px; color: #9aa6b2; }

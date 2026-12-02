@@ -800,6 +800,8 @@ export class VRRejim {
   bosKaliti(u) {
     if (!u) return null;
     if (u.tur === 'eshik') return `eshik:${u.to}`; // UY-PATCH: eshikka nazar (dwell) — o‘sha xonaga o‘tish
+    // UY-PATCH v2/v3: stansiya halqasi, 3D tugma; panel — UV dagi vidjet (vidjet yo‘q joy — nishon emas); dwellYoq — modal fon
+    if (u.tur === 'uy') { if (u.panel) { const w = u.uv ? u.vidjet?.(u.uv) : null; return w ? `uy:${u.id}:${w}` : null; } return u.dwellYoq ? null : `uy:${u.id}`; }
     if (u.tur === 'kl') return `kl:${u.full}`;
     if (u.tur !== 'bos') return null;
     const el = this.lab.elMap.get(u.el);
@@ -870,7 +872,7 @@ export class VRRejim {
     if (!this.menyu) {
       const h = menyuHolati({ ochiq: false, qurollangan: this.menyuQurol }, gPitch / D2R);
       this.menyuQurol = h.qurollangan;
-      const r = this.menyuDwell.qadam(ishlaydi && h.sanash ? 'menyu' : null, rdt);
+      const r = this.menyuDwell.qadam(ishlaydi && h.sanash && !maqsad?.kalit?.startsWith('uy:') ? 'menyu' : null, rdt); // UY-PATCH v2: pol halqasiga qaralganda menyu ochilmaydi
       menyuP = r.progress;
       if (r.bajar) this.menyuOch();
     }
@@ -935,11 +937,12 @@ export class VRRejim {
       const h = menyuHolati({ ochiq: false, qurollangan: this.menyuQurol }, gPitch / D2R, false, CHIP_MENYU);
       this.menyuQurol = h.qurollangan;
       this.menyuDwell.vaqt = CHIP_MENYU.ochishS;
-      const r = this.menyuDwell.qadam(ishlaydi && h.sanash && maqsad?.tur !== 'marker' ? 'menyu' : null, rdt);
+      const r = this.menyuDwell.qadam(ishlaydi && h.sanash && maqsad?.tur !== 'marker' && !maqsad?.kalit?.startsWith('uy:') ? 'menyu' : null, rdt); // UY-PATCH v2
       menyuP = r.progress;
       if (r.bajar) this.chipOch();
     }
-    this.dwell.vaqt = maqsad?.tur === 'marker' ? MARKER_DWELL : this.dwellVaqt;
+    const dwS = maqsad?.tur === 'sahna' && typeof maqsad.u?.dwellS === 'function' && maqsad.u.uv ? maqsad.u.dwellS(maqsad.u.uv) : null; // UY-PATCH v3: vidjetning o‘z dwell vaqti
+    this.dwell.vaqt = maqsad?.tur === 'marker' ? MARKER_DWELL : dwS ?? this.dwellVaqt;
     const r = this.dwell.qadam(ishlaydi && maqsad ? maqsad.kalit : null, rdt);
     if (r.bajar && maqsad) this.faollashtir(maqsad);
     const p = Math.max(r.bajar ? 0 : r.progress, menyuP);
@@ -1102,6 +1105,8 @@ export class VRRejim {
    * 3 — to‘g‘ri javob (tasdiq bilan). 1–2 ham maslahat sifatida hisoblanadi (ball kamayadi). Keyingi sim ulangach — yana 1.
    */
   maslahatC() {
+    const yoq = this.amallar?.maslahatYoq?.(); // UY-PATCH v3: imtihon rejimida maslahat yo‘q
+    if (yoq) { this.xabar(yoq, 3000); return; }
     const lab = this.lab;
     const r = this.mc.bos(lab.sxema, lab.els, lab.simlar);
     if (!r.sim) { this.xabar(t('vr.mc.tayyor'), 6000); return; }

@@ -14,7 +14,7 @@ buzishi mumkin. Shuning uchun topshiriqdagi `src/uy/**` va `public/uy/**` o‘rn
 |---|---|---|
 | `src/uy/**` | `uy/src/**` | manba (ES modullar) |
 | `src/uy/vendor/lab-v1/` | `uy/vendor/lab-v1/` | laboratoriya nusxasi (snapshot) |
-| `public/uy/**` | `uy/` (`index.html`, `uy.min.js`, `house.json`) | brauzerga beriladigan fayllar |
+| `public/uy/**` | `uy/` (`index.html`, `build/*.js`, `house.json`) | brauzerga beriladigan fayllar |
 | `public/uy/schemes/` | `uy/schemes/` | sxema JSON nusxalari (faqat o‘qish) |
 | marshrut `/uy` | `uy/index.html` + `vercel.json` da `/uy` → `/uy/` | `/laboratoriya` uslubida |
 | `npm test` | `uy/tools/package.json` (`npm test`) + `.github/workflows/uy-test.yml` | root'da package.json yo‘q |
@@ -46,8 +46,8 @@ Laboratoriya sahifasi (`mashq.js`) dan faqat g‘oya olinadi (VR amallari: topsh
 - **Sxemalar:** `node scripts/sync-lab-schemes.mjs` — `git show lab-v1:laboratoriya/schemes/<id>.json` → `uy/schemes/`
   (faqat o‘qish nusxasi, qo‘lda tahrirlanmaydi). `--tekshir` rejimi va sinov nusxa lab-v1 bilan bir xilligini tekshiradi.
 - **Yig‘ish:** `uy/tools/yig.mjs` (esbuild, target safari14.1, importmap yo‘q — laboratoriya bilan bir xil sabab):
-  `uy/src/main.js` + nusxa + three → bitta `uy/uy.min.js` (i18n ham ichida — sahifada bitta nusxa). Manifest
-  `uy/uy.min.json`, eskirmaganini `tests/uy/yigish.test.mjs` tekshiradi.
+  `uy/src/main.js` + nusxa + three → `uy/build/` (V2 dan: esbuild splitting — `main.js`, umumiy chunk, GSAP alohida chunk;
+  i18n ham ichida — sahifada bitta nusxa). Manifest `uy/build/manifest.json`, eskirmaganini `tests/uy/yigish.test.mjs` tekshiradi.
 
 ## c) Nusxadagi laboratoriyaga xos joylar va umumlashtirish (faqat nusxada)
 

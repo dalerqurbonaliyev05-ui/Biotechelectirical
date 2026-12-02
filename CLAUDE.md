@@ -61,15 +61,26 @@ hujjatlari) va eski trenajorlar o‘zgartirilmaydi: `docs/LAB_FROZEN.md`, tekshi
 - Ko‘p xonali VR uy: zal (hub) va xonalar; hozir 21 sxema xonasi (har biri laboratoriya sxemasi). Hujjatlar:
   `docs/uy-arxitektura.md`, `docs/uy-hisobot.md`.
 - Hamma narsa `uy/` papkasida (root'da `package.json`/`public/` yo‘q — Vercel statik ildizni beradi):
-  `uy/index.html`, `uy/uy.css`, manba `uy/src/`, yig‘ilgan `uy/uy.min.js` (+ `uy.min.json`), reja `uy/house.json`
-  (+ `house.schema.json`), sxemalar `uy/schemes/` (lab-v1 nusxasi, `node scripts/sync-lab-schemes.mjs` — qo‘lda tahrirlanmaydi).
+  `uy/index.html`, `uy/uy.css`, manba `uy/src/`, yig‘ilgan `uy/build/` (esbuild splitting: `main.js`, `yurish-testi.js`, umumiy
+  chunk, GSAP — alohida chunk; `manifest.json`), reja `uy/house.json` (+ `house.schema.json`), sxemalar `uy/schemes/`
+  (lab-v1 nusxasi, `node scripts/sync-lab-schemes.mjs` — qo‘lda tahrirlanmaydi).
+- V2 xonalar (`docs/uy-xonalar-v2.md`): `uy/src/rooms/` — RoomBuilder (protsedura geometriya, atlas), layoutlar
+  (`rooms/layouts/*.json`: lab-standard, lab-sharq, lab-ixcham), shit sxemadan avtomatik (×1.6), S1–S5 grafi va GSAP glide
+  (`yurish.js`), «Vazifa» paneli (`topshiriq.js`); xonalar `lab-1…lab-21` (qiyinlik tartibida). GSAP faqat `uy/src` dan
+  (`animatsiya.js`, bitta render sikli). Sinov sahifasi `/uy/yurish-testi`.
+- V3 VR markaz (`docs/uy-markaz-v3.md`): VR ichida DOM yo‘q — panellar `uy/src/ui/` (PanelRenderer, vidjetlar, Modal);
+  markaz `uy/src/markaz/` (zal — `type: markaz`); bitta uzluksiz sessiya `uy/src/sessiya/` (kirish, ruxsatlar, sanoq,
+  pauza, chiqish); bitta umumiy renderer (View3D `o.renderer`). Kartalar — `house.json` `ui` bloki, faqat
+  `node scripts/house-ui.mjs` yozadi (sxema nomidan; `--tekshir`). PWA faqat `/uy/` (`uy/manifest.webmanifest`, `uy/sw.js`).
+  Kompyuterda sinash: `/uy/markaz-testi` (sichqoncha = qarash, split-screen).
 - **Laboratoriyadan import qilinmaydi.** Kod `uy/vendor/lab-v1/` nusxasidan; nusxadagi o‘zgarishlar `UY-PATCH` izohli va
   `uy/vendor/lab-v1/nusxa.json` da ro‘yxatda (qolganlari lab-v1 bilan bayt-bayt bir xil — `tests/uy/nusxa.test.mjs`).
 - Yangi xona = `uy/house.json` ga bitta yozuv; yangi xona turi = `uy/src/xona-turlari.js` reestriga bitta yozuv.
   Tekshiruv: `node scripts/validate-house.mjs`.
 - Kodni o‘zgartirsangiz: `cd uy/tools && npm ci && npm run yig` va natijani commit qiling. Sinovlar: `cd uy/tools && npm test`
-  (lab-frozen + house + sxemalar + `node --test` lab va uy), CI `.github/workflows/uy-test.yml`. Brauzer:
-  `NODE_PATH=$(npm root -g) node tests/uy/<uy-oqim|uy-xonalar|xona-xotira|uy-sayqal|uy-ikki-koz>.e2e.cjs`
+  (lab-frozen + house + sxemalar + house-ui + `node --test` lab va uy), CI `.github/workflows/uy-test.yml`. Brauzer:
+  `NODE_PATH=$(npm root -g) node tests/uy/<markaz-v3|uy-oqim|uy-xonalar|xona-xotira|uy-sayqal|uy-ikki-koz>.e2e.cjs`
+  (`markaz-v3` — bitta sessiya oqimi, skrinshotlar `docs/screens/markaz/`, `docs/screens/xona-lab-1/`)
   (`uy-ikki-koz` — ikki ko‘z piksellari va HUD bir xilligi; `UY_VP=667x260` — brauzer paneli ko‘rinadigan holat).
 - Progress: `localStorage` `uy:progress:v1` (`uy/src/progress.js`, adapter almashtiriladi); lab Lab'i `uy:*` kalitlarida.
 

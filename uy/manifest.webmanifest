@@ -1,0 +1,17 @@
+{
+  "name": "EnergyVibe — VR uy",
+  "short_name": "VR uy",
+  "description": "VR markaz va elektr montaj xonalari — telefon va VR ko‘zoynak uchun",
+  "lang": "uz",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1016",
+  "theme_color": "#0b1016",
+  "icons": [
+    { "src": "ikonka/uy-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikonka/uy-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikonka/uy-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

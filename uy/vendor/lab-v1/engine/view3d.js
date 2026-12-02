@@ -28,6 +28,10 @@ const RANG_MARKER = { bosh: 0xa3acb6, band: 0x2fa35a, tanlangan: 0xffb020, belgi
 export class View3D {
   // UY-PATCH: o — uy opsiyalari: { eshiklar: [{ to, matn, holat, izoh }], eshikDevorlar: ['orqa'|'ong'|'chap'],
   //   eshikBosildi(to), panel: [satrlar] (zal progress paneli) }. Laboratoriyada o = {} — xulq o‘zgarmaydi.
+  //   v2: avtoMoslash(avto, lab) → avto (avto qurilmalarni uy xonasi shitiga), xona {kenglik, balandlik, chuqurlik},
+  //   kamera {pozitsiya, nishon}, sifat(s) → s, sahna(v) → { yoqot? } (lab xonaQur o‘rniga uy xonasi; v.hemi/v.oldNur ni o‘rnatadi),
+  //   eshikJoylar [{x, z, ry}] (eshiklar aniq joyda), kadrOldi(dt, now) (bitta render sikli — GSAP shu yerda), yoqotishda(),
+  //   renderer — v3: umumiy WebGLRenderer (yoqot() uni yo‘qotmaydi), klemmaR (m) — klemma nishoni radiusi, uyBosildi(u) — userData.tur === 'uy' nishonlar (halqa, 3D tugma) bosilganda.
   constructor(root, lab, o = {}) {
     this.root = root;
     this.lab = lab;
@@ -35,9 +39,10 @@ export class View3D {
     this.eshikBosildi = o.eshikBosildi || null;
     // Sxemada qo‘lda yozilgan sahna bo‘lmasa — avtomatik joylash (shit, devor, shift, pol)
     this.avto = lab.sxema.sahna3d ? null : avtoJoylash(lab);
+    if (this.avto && o.avtoMoslash) this.avto = o.avtoMoslash(this.avto, lab); // UY-PATCH
     const s3 = lab.sxema.sahna3d || this.avto.s3;
     this.s3 = s3;
-    this.xona = { kenglik: 4.6, balandlik: 2.7, chuqurlik: 4.2, ...(s3.xona || {}) };
+    this.xona = { kenglik: 4.6, balandlik: 2.7, chuqurlik: 4.2, ...(s3.xona || {}), ...(o.xona || {}) }; // UY-PATCH: o.xona
     const fokus = this.avto ? [] : lab.els.filter((e) => FOKUS_NOMI[e.tur]);
     const avtoFokus = this.avto ? [`<button type="button" class="chip" data-fokus="__shit"><span data-i18n="3d.shit">${t('3d.shit')}</span></button>`,
       ...lab.els.filter((e) => joyTuri(e.tur) !== 'shit').map((e) => `<button type="button" class="chip" data-fokus="${e.id}">${e.id}</button>`)].join('') : '';
@@ -68,9 +73,27 @@ export class View3D {
     this.faol = true;
     this.soyaKerak = true; // statik soya xaritasini qayta chizish kerakmi (sifat: orta)
     this.sifat = sifatAniqla(); // unumdorlik darajasi (engine/sifat.js)
+    this._sig = null; // UY-PATCH v3: canvas hodisalari signali (pastda o‘rnatiladi)
+    if (o.sifat) this.sifat = o.sifat(this.sifat) || this.sifat; // UY-PATCH
 
     // MSAA barcha darajalarda (antialias faqat renderer yaratilganda beriladi). Postprocessing yo‘q.
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: this.sifat.aa, powerPreference: 'high-performance' });
+    // UY-PATCH v3: o.renderer — sessiya davomida BITTA umumiy renderer (xona almashganda kontekst qayta yaratilmaydi);
+    //   canvas hodisalari AbortController bilan yechiladi (umumiy canvas'da eski xona tinglovchilari qolmasin)
+    this._ac = new AbortController();
+    const sig = { signal: this._ac.signal };
+    this._sig = sig;
+    if (o.renderer) {
+      this.renderer = o.renderer;
+      this.ortaqRenderer = true;
+      const c = o.renderer.domElement;
+      c.className = 'v3d-c'; c.tabIndex = 0;
+      this.canvas.replaceWith(c);
+      this.canvas = c;
+      this.renderer.shadowMap.autoUpdate = true;
+      this.renderer.shadowMap.needsUpdate = true;
+      this.renderer.info.autoReset = true;
+      this.renderer.setRenderTarget(null);
+    } else this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: this.sifat.aa, powerPreference: 'high-performance' });
     const dpr = window.devicePixelRatio || 1;
     this.renderer.setPixelRatio(Math.min(dpr, this.sifat.pr));
     // Moslashuvchan pixelRatio: kadr vaqti uzun bo‘lsa pasayadi, yetarli tez bo‘lsa oshadi (?quality= / ?pr= — o‘chiq)
@@ -91,12 +114,12 @@ export class View3D {
       d.textContent = t('3d.kontekst_yoq');
       this.root.querySelector('.v3d').appendChild(d);
       window.__xatoYoz?.('WebGL konteksti yo‘qoldi (webglcontextlost)');
-    });
+    }, sig); // UY-PATCH v3: sig
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xdfe3e8);
     // near/far xonaga moslab torroq: chuqurlik aniqligi (z-fighting, uzoq chiziqlarda titrash) yaxshilanadi
     this.camera = new THREE.PerspectiveCamera(48, 1, 0.05, Math.max(8, Math.hypot(this.xona.kenglik, this.xona.balandlik, this.xona.chuqurlik) * 1.6));
-    const kam = s3.kamera || { pozitsiya: [0.2, 1.55, 3.1], nishon: [-0.3, 1.7, 0.2] };
+    const kam = o.kamera || s3.kamera || { pozitsiya: [0.2, 1.55, 3.1], nishon: [-0.3, 1.7, 0.2] }; // UY-PATCH: o.kamera
     this.camera.position.set(...kam.pozitsiya);
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.target.set(...kam.nishon);
@@ -108,14 +131,17 @@ export class View3D {
     this.controls.addEventListener('change', () => this.chegarala());
     this.umumiy = { pos: this.camera.position.clone(), nishon: this.controls.target.clone() };
 
-    this.xonaQur();
+    if (o.sahna) this.sahnaUy = o.sahna(this); else this.xonaQur(); // UY-PATCH: uy xonasi (RoomBuilder)
     this.bezaklarQur();
     this.elementlarQur();
     this.kontaktSoyalarQur();
     if (this.sifat.glow) this.glowQur();
     // Muhit yoritilishi: metall va plastik yuzalarda real aks
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(this.renderer), 0.04).texture;
+    const muhit = new RoomEnvironment(this.renderer);
+    this._muhitRT = pmrem.fromScene(muhit, 0.04); // UY-PATCH v3: RT saqlanadi — yoqot() da to‘liq dispose (faqat .texture yetmaydi)
+    this.scene.environment = this._muhitRT.texture;
+    muhit.traverse((m) => { m.geometry?.dispose(); m.material?.dispose?.(); }); // UY-PATCH v3: umumiy rendererda muhit sahnasi qolmasin
     this.scene.traverse((o) => { if (o.isMesh && o.material?.isMeshStandardMaterial && o.material.envMapIntensity > YORUGLIK.env) o.material.envMapIntensity = YORUGLIK.env; });
     pmrem.dispose();
     this.soyalarniSozla();
@@ -724,7 +750,7 @@ export class View3D {
         const full = `${el.id}.${k.id}`;
         const info = m.klemmalar[k.id];
         if (!info) continue;
-        const r = info.r || k.r3d || 0.013;
+        const r = this.uyO.klemmaR ?? (info.r || k.r3d || 0.013); // UY-PATCH v2: klemma ushlash radiusi (9–13 mm)
         // «hit» faqat nur (raycast) uchun: 1-qatlamda, kamera ko‘rmaydi va chizilmaydi (Raycaster.layers.enable(1))
         const hit = new THREE.Mesh(kurinadigan, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
         hit.scale.setScalar(r);
@@ -1171,6 +1197,7 @@ export class View3D {
   markazniBos(u = this.tanlaNdc(0, 0), o = {}) {
     if (!u) { this.lab.bosh(); return null; }
     if (u.tur === 'eshik') { this.eshikBosildi?.(u.to); return u; } // UY-PATCH
+    if (u.tur === 'uy') { this.uyO.uyBosildi?.(u); return u; } // UY-PATCH v2: stansiya halqasi, 3D tugmalar
     if (u.tur === 'kl') this.lab.klemmaBosish(u.full);
     else if (u.tur === 'sim') this.lab.simBosish(u.id);
     else if (u.tur === 'bos') {
@@ -1220,8 +1247,8 @@ export class View3D {
         this.controls.enabled = false;
         this.lab.elementBosish(u.el, a.amal, 'bos');
       }
-    });
-    this.canvas.addEventListener('pointercancel', qoyibYubor);
+    }, this._sig); // UY-PATCH v3
+    this.canvas.addEventListener('pointercancel', qoyibYubor, this._sig); // UY-PATCH v3
     this.canvas.addEventListener('pointerup', (e) => {
       if (this.lahzali) { qoyibYubor(); bosh = null; return; }
       if (!bosh) return;
@@ -1232,6 +1259,7 @@ export class View3D {
       const u = tanla(e);
       if (!u) { this.lab.bosh(); return; }
       if (u.tur === 'eshik') { this.eshikBosildi?.(u.to); return; } // UY-PATCH
+      if (u.tur === 'uy') { this.uyO.uyBosildi?.(u); return; } // UY-PATCH v2
       if (u.tur === 'kl') this.lab.klemmaBosish(u.full);
       else if (u.tur === 'sim') this.lab.simBosish(u.id);
       else if (u.tur === 'bos') {
@@ -1242,7 +1270,7 @@ export class View3D {
         }
         this.lab.elementBosish(u.el);
       }
-    });
+    }, this._sig); // UY-PATCH v3
     this.canvas.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch' || e.buttons) return;
       const u = tanla(e);
@@ -1258,8 +1286,8 @@ export class View3D {
         this.tip.textContent = this.lab.klemmaNomi(yangi);
         this.tip.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 12}px)`;
       } else this.tip.hidden = true;
-    });
-    this.canvas.addEventListener('pointerleave', () => { this.tip.hidden = true; qoyibYubor(); });
+    }, this._sig); // UY-PATCH v3
+    this.canvas.addEventListener('pointerleave', () => { this.tip.hidden = true; qoyibYubor(); }, this._sig); // UY-PATCH v3
     this.root.querySelectorAll('[data-fokus]').forEach((b) => b.addEventListener('click', () => this.fokus(b.dataset.fokus)));
   }
 
@@ -1475,6 +1503,7 @@ export class View3D {
       this.controls.target.lerpVectors(tw.n0, tw.n1, e);
       if (u >= 1) this.tween = null;
     }
+    this.uyO.kadrOldi?.(dt, now); // UY-PATCH: GSAP va rig (bitta render sikli)
     if (this.vr?.faol) this.vr.yangila(dt); // VR: kamerani giroskop/pult boshqaradi
     else this.controls.update();
     for (const m of this.modellar.values()) m.kadr?.(dt);
@@ -1521,6 +1550,8 @@ export class View3D {
   yoqot() {
     this.faol = false;
     this.yoqotildi = true;
+    this.uyO.yoqotishda?.(); // UY-PATCH v2: GSAP tween'lari, taymerlar
+    this.sahnaUy?.yoqot?.();
     this.vr?.yoqot();
     this.ochir();
     cancelAnimationFrame(this.raf);
@@ -1552,9 +1583,14 @@ export class View3D {
     this.scene.clear();
     this.kesh.clear(); this.kl.clear(); this.modellar.clear(); this.simObj.clear();
     this.bosiladigan = []; this.eshiklar = [];
+    this._ac?.abort(); // UY-PATCH v3: canvas tinglovchilari
+    this._muhitRT?.dispose(); // UY-PATCH v3
     this.renderer.renderLists.dispose();
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
+    if (this.ortaqRenderer) { this.canvas.remove(); this.renderer.setRenderTarget(null); } // UY-PATCH v3: umumiy renderer saqlanadi
+    else {
+      this.renderer.dispose();
+      this.renderer.forceContextLoss();
+    }
     this.root.textContent = '';
   }
 
@@ -1568,7 +1604,9 @@ export class View3D {
     const EN = 0.95, BAL = 2.1, QADAM = 1.25, CHET = 0.75;
     const oyna = { z0: 2.05 - 0.68 - 0.15, z1: 2.05 + 0.68 + 0.15 }; // chap devordagi deraza (xonaQur)
     const joylar = [];
-    for (const dv of this.uyO.eshikDevorlar || ['ong']) {
+    // UY-PATCH v2: eshikJoylar — layout bergan aniq joylar (janub devori)
+    for (const j of this.uyO.eshikJoylar || []) joylar.push({ p: new THREE.Vector3(j.x, BAL / 2, j.z), n: new THREE.Vector3(Math.sin(j.ry), 0, Math.cos(j.ry)), ry: j.ry });
+    for (const dv of this.uyO.eshikJoylar ? [] : this.uyO.eshikDevorlar || ['ong']) {
       if (dv === 'orqa') {
         const n = Math.floor((W - 2 * CHET) / QADAM) + 1, x0 = -((n - 1) * QADAM) / 2;
         for (let i = 0; i < n; i++) {

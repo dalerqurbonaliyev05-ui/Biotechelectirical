@@ -7,6 +7,8 @@ export const PROGRESS_KALIT = 'uy:progress:v1';
 export const VERSIYA = 1;
 
 export const boshHolat = () => ({ v: VERSIYA, xonalar: {}, oxirgi: null });
+/** Mahalliy kun kaliti YYYY-MM-DD. */
+export const kunKalit = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const son = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 
@@ -25,9 +27,21 @@ export function tahlil(xom) {
       tugadi: x.tugadi === true,
       ball: son(x.ball), engYaxshiBall: son(x.engYaxshiBall), engYaxshiVaqt: son(x.engYaxshiVaqt),
       xato: son(x.xato), urinish: son(x.urinish) ?? 0,
+      // v3 (ixtiyoriy): yo‘nalish (natijalar donut'i), maslahatlar soni, imtihon natijasi (alohida)
+      ...(typeof x.yonalish === 'string' ? { yonalish: x.yonalish } : {}),
+      ...(son(x.maslahat) != null ? { maslahat: son(x.maslahat) } : {}),
+      ...(x.imtihon && typeof x.imtihon === 'object' ? { imtihon: { ball: son(x.imtihon.ball), vaqt: son(x.imtihon.vaqt), xato: son(x.imtihon.xato) } } : {}),
     };
   }
   holat.oxirgi = typeof d.oxirgi === 'string' ? d.oxirgi : null;
+  // v3: faoliyat — kun (YYYY-MM-DD) → { s: soniya, n: tugatilgan }; sessiya — oxirgi VR sessiya holati (davom ettirish uchun)
+  if (d.faoliyat && typeof d.faoliyat === 'object' && !Array.isArray(d.faoliyat)) {
+    holat.faoliyat = {};
+    for (const [k, v] of Object.entries(d.faoliyat)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') holat.faoliyat[k] = { s: son(v.s) ?? 0, n: son(v.n) ?? 0 };
+  }
+  if (d.sessiya && typeof d.sessiya === 'object' && typeof d.sessiya.xona === 'string') {
+    holat.sessiya = { xona: d.sessiya.xona, stansiya: typeof d.sessiya.stansiya === 'string' ? d.sessiya.stansiya : null, vaqt: son(d.sessiya.vaqt) ?? 0, boshlandi: son(d.sessiya.boshlandi) ?? 0, tugadi: d.sessiya.tugadi === true };
+  }
   return { holat, tiklandi: false };
 }
 
@@ -63,18 +77,54 @@ export class ProgressStore {
     return this.get();
   }
 
-  /** Xona tugadi: eng yaxshi ball / eng tez vaqt saqlanadi, urinishlar sanaladi. */
-  xonaTugadi(id, { ball, vaqt, xato }) {
+  /** Xona tugadi: eng yaxshi ball / eng tez vaqt saqlanadi, urinishlar sanaladi. v3: yonalish, maslahat, rejim ('imtihon' — alohida). */
+  xonaTugadi(id, { ball, vaqt, xato, yonalish, maslahat, rejim }, kun = kunKalit()) {
     const h = this.get();
     const o = h.xonalar[id] || { urinish: 0 };
     h.xonalar[id] = {
+      ...o,
       tugadi: true, ball, xato,
       engYaxshiBall: Math.max(o.engYaxshiBall ?? -Infinity, ball),
       engYaxshiVaqt: Math.min(o.engYaxshiVaqt ?? Infinity, vaqt),
       urinish: (o.urinish || 0) + 1,
+      ...(yonalish ? { yonalish } : {}),
+      ...(maslahat != null ? { maslahat } : {}),
+      ...(rejim === 'imtihon' ? { imtihon: { ball, vaqt, xato } } : {}),
     };
+    h.faoliyat = h.faoliyat || {};
+    const f = h.faoliyat[kun] || { s: 0, n: 0 };
+    h.faoliyat[kun] = { s: f.s, n: f.n + 1 };
     return this.set(h);
   }
 
+  /** v3: faol vaqtni qo‘shish (soniya) — oxirgi 7 kun grafigi uchun. */
+  faoliyatQosh(soniya, kun = kunKalit()) {
+    if (!(soniya > 0)) return this.get();
+    const h = this.get();
+    h.faoliyat = h.faoliyat || {};
+    const f = h.faoliyat[kun] || { s: 0, n: 0 };
+    h.faoliyat[kun] = { s: f.s + Math.round(soniya), n: f.n };
+    // 60 kundan eskisi o‘chiriladi
+    const kal = Object.keys(h.faoliyat).sort();
+    while (kal.length > 60) delete h.faoliyat[kal.shift()];
+    return this.set(h);
+  }
+
+  /** v3: sessiya holati (oxirgi xona, stansiya, vaqt). */
+  sessiyaYoz(s) { const h = this.get(); h.sessiya = { ...(h.sessiya || {}), ...s }; return this.set(h); }
+
   oxirgiXona(id) { const h = this.get(); h.oxirgi = id; return this.set(h); }
+
+  /** Xona id lari o‘zgarganda (v2: sxema id → lab-N) progressni ko‘chirish: { eski: yangi }. Yangi id da yozuv bo‘lsa — tegilmaydi. */
+  idKochir(xarita) {
+    const h = this.get();
+    let o = false;
+    for (const [eski, yangi] of Object.entries(xarita)) {
+      if (eski === yangi) continue;
+      if (h.xonalar[eski] && !h.xonalar[yangi]) { h.xonalar[yangi] = h.xonalar[eski]; o = true; }
+      if (h.xonalar[eski]) { delete h.xonalar[eski]; o = true; }
+      if (h.oxirgi === eski) { h.oxirgi = yangi; o = true; }
+    }
+    return o ? this.set(h) : h;
+  }
 }
