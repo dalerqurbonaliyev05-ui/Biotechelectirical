@@ -106,7 +106,7 @@ export function eshikHolati(uy, id, progress) {
 export function umumiyProgress(uy, progress) {
   const tugaydigan = uy.rooms.filter((r) => XONA_TURLARI[r.type]?.tugash);
   const tugagan = tugaydigan.filter((r) => tugadimi(progress, r.id));
-  const ball = tugagan.reduce((s, r) => s + (progress.xonalar[r.id].ball || 0), 0);
+  const ball = tugagan.reduce((s, r) => s + (progress.xonalar[r.id].engYaxshiBall ?? progress.xonalar[r.id].ball ?? 0), 0);
   return { tugagan: tugagan.length, jami: tugaydigan.length, ball };
 }
 

@@ -185,9 +185,9 @@
     {
       "id": "yoritish-01",
       "title": {
-        "uz": "1-xona",
-        "ru": "Комната 1",
-        "en": "Room 1"
+        "uz": "Yoritish 1",
+        "ru": "Освещение 1",
+        "en": "Lighting 1"
       },
       "type": "scheme",
       "scheme": "yoritish-01",
@@ -204,9 +204,9 @@
     {
       "id": "yoritish-02",
       "title": {
-        "uz": "2-xona",
-        "ru": "Комната 2",
-        "en": "Room 2"
+        "uz": "Yoritish 2",
+        "ru": "Освещение 2",
+        "en": "Lighting 2"
       },
       "type": "scheme",
       "scheme": "yoritish-02",
@@ -225,9 +225,9 @@
     {
       "id": "yoritish-03",
       "title": {
-        "uz": "3-xona",
-        "ru": "Комната 3",
-        "en": "Room 3"
+        "uz": "Yoritish 3",
+        "ru": "Освещение 3",
+        "en": "Lighting 3"
       },
       "type": "scheme",
       "scheme": "yoritish-03",
@@ -246,9 +246,9 @@
     {
       "id": "yoritish-04",
       "title": {
-        "uz": "4-xona",
-        "ru": "Комната 4",
-        "en": "Room 4"
+        "uz": "Yoritish 4",
+        "ru": "Освещение 4",
+        "en": "Lighting 4"
       },
       "type": "scheme",
       "scheme": "yoritish-04",
@@ -267,9 +267,9 @@
     {
       "id": "uy-shiti-01",
       "title": {
-        "uz": "5-xona",
-        "ru": "Комната 5",
-        "en": "Room 5"
+        "uz": "Uy shiti 1",
+        "ru": "Домашний щит 1",
+        "en": "Home panel 1"
       },
       "type": "scheme",
       "scheme": "uy-shiti-01",
@@ -288,9 +288,9 @@
     {
       "id": "uy-shiti-02",
       "title": {
-        "uz": "6-xona",
-        "ru": "Комната 6",
-        "en": "Room 6"
+        "uz": "Uy shiti 2",
+        "ru": "Домашний щит 2",
+        "en": "Home panel 2"
       },
       "type": "scheme",
       "scheme": "uy-shiti-02",
@@ -309,9 +309,9 @@
     {
       "id": "olchash-01",
       "title": {
-        "uz": "7-xona",
-        "ru": "Комната 7",
-        "en": "Room 7"
+        "uz": "O‘lchash 1",
+        "ru": "Измерения 1",
+        "en": "Measurement 1"
       },
       "type": "scheme",
       "scheme": "olchash-01",
@@ -330,9 +330,9 @@
     {
       "id": "motor-01",
       "title": {
-        "uz": "8-xona",
-        "ru": "Комната 8",
-        "en": "Room 8"
+        "uz": "Motor 1",
+        "ru": "Двигатель 1",
+        "en": "Motor 1"
       },
       "type": "scheme",
       "scheme": "motor-01",
@@ -351,9 +351,9 @@
     {
       "id": "motor-02",
       "title": {
-        "uz": "9-xona",
-        "ru": "Комната 9",
-        "en": "Room 9"
+        "uz": "Motor 2",
+        "ru": "Двигатель 2",
+        "en": "Motor 2"
       },
       "type": "scheme",
       "scheme": "motor-02",
@@ -372,9 +372,9 @@
     {
       "id": "motor-03",
       "title": {
-        "uz": "10-xona",
-        "ru": "Комната 10",
-        "en": "Room 10"
+        "uz": "Motor 3",
+        "ru": "Двигатель 3",
+        "en": "Motor 3"
       },
       "type": "scheme",
       "scheme": "motor-03",
@@ -393,9 +393,9 @@
     {
       "id": "motor-05",
       "title": {
-        "uz": "11-xona",
-        "ru": "Комната 11",
-        "en": "Room 11"
+        "uz": "Motor 5",
+        "ru": "Двигатель 5",
+        "en": "Motor 5"
       },
       "type": "scheme",
       "scheme": "motor-05",
@@ -414,9 +414,9 @@
     {
       "id": "motor-12",
       "title": {
-        "uz": "12-xona",
-        "ru": "Комната 12",
-        "en": "Room 12"
+        "uz": "Motor 12",
+        "ru": "Двигатель 12",
+        "en": "Motor 12"
       },
       "type": "scheme",
       "scheme": "motor-12",
@@ -435,9 +435,9 @@
     {
       "id": "motor-04",
       "title": {
-        "uz": "13-xona",
-        "ru": "Комната 13",
-        "en": "Room 13"
+        "uz": "Motor 4",
+        "ru": "Двигатель 4",
+        "en": "Motor 4"
       },
       "type": "scheme",
       "scheme": "motor-04",
@@ -456,9 +456,9 @@
     {
       "id": "motor-06",
       "title": {
-        "uz": "14-xona",
-        "ru": "Комната 14",
-        "en": "Room 14"
+        "uz": "Motor 6",
+        "ru": "Двигатель 6",
+        "en": "Motor 6"
       },
       "type": "scheme",
       "scheme": "motor-06",
@@ -477,9 +477,9 @@
     {
       "id": "motor-08",
       "title": {
-        "uz": "15-xona",
-        "ru": "Комната 15",
-        "en": "Room 15"
+        "uz": "Motor 8",
+        "ru": "Двигатель 8",
+        "en": "Motor 8"
       },
       "type": "scheme",
       "scheme": "motor-08",
@@ -498,9 +498,9 @@
     {
       "id": "motor-10",
       "title": {
-        "uz": "16-xona",
-        "ru": "Комната 16",
-        "en": "Room 16"
+        "uz": "Motor 10",
+        "ru": "Двигатель 10",
+        "en": "Motor 10"
       },
       "type": "scheme",
       "scheme": "motor-10",
@@ -519,9 +519,9 @@
     {
       "id": "motor-13",
       "title": {
-        "uz": "17-xona",
-        "ru": "Комната 17",
-        "en": "Room 17"
+        "uz": "Motor 13",
+        "ru": "Двигатель 13",
+        "en": "Motor 13"
       },
       "type": "scheme",
       "scheme": "motor-13",
@@ -540,9 +540,9 @@
     {
       "id": "motor-07",
       "title": {
-        "uz": "18-xona",
-        "ru": "Комната 18",
-        "en": "Room 18"
+        "uz": "Motor 7",
+        "ru": "Двигатель 7",
+        "en": "Motor 7"
       },
       "type": "scheme",
       "scheme": "motor-07",
@@ -561,9 +561,9 @@
     {
       "id": "motor-09",
       "title": {
-        "uz": "19-xona",
-        "ru": "Комната 19",
-        "en": "Room 19"
+        "uz": "Motor 9",
+        "ru": "Двигатель 9",
+        "en": "Motor 9"
       },
       "type": "scheme",
       "scheme": "motor-09",
@@ -582,9 +582,9 @@
     {
       "id": "motor-11",
       "title": {
-        "uz": "20-xona",
-        "ru": "Комната 20",
-        "en": "Room 20"
+        "uz": "Motor 11",
+        "ru": "Двигатель 11",
+        "en": "Motor 11"
       },
       "type": "scheme",
       "scheme": "motor-11",
@@ -603,9 +603,9 @@
     {
       "id": "avtomatika-01",
       "title": {
-        "uz": "21-xona",
-        "ru": "Комната 21",
-        "en": "Room 21"
+        "uz": "Avtomatika 1",
+        "ru": "Автоматика 1",
+        "en": "Automation 1"
       },
       "type": "scheme",
       "scheme": "avtomatika-01",

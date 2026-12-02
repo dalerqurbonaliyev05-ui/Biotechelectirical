@@ -233,8 +233,10 @@ async function boshla() {
   tugmalar();
   tilniKuzat(() => panelYangila());
   $('uy-xabar').textContent = '';
+  // Qaysi xonadan boshlanadi: ?xona=<id> → oxirgi xona (progress) → start. Yopiq xonaga — yo‘q.
+  const kirsaBoladi = (id) => id && xonaOl(uy, id) && (xonaOl(uy, id).type === 'hall' || eshikHolati(uy, id, progress.get()).holat !== 'yopiq');
   const q = new URLSearchParams(location.search).get('xona');
-  const boshXona = q && xonaOl(uy, q) && (xonaOl(uy, q).type === 'hall' || eshikHolati(uy, q, progress.get()).holat !== 'yopiq') ? q : uy.start;
+  const boshXona = [q, progress.get().oxirgi].find(kirsaBoladi) || uy.start;
   await loader.yukla(boshXona, t('uy.yuklanmoqda'));
   yoriqnoma();
   // Keyingi xona sxemasini oldindan yuklab qo‘yish (bo‘sh vaqtda)
