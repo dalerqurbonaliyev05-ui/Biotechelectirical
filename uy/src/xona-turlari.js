@@ -21,7 +21,7 @@ export const XONA_TURLARI = {
         elementlar: [], togri_ulanishlar: [], maslahatlar: { uz: [], ru: [], en: [] },
         sahna3d: {
           xona: ZAL_XONA, masshtab: 1,
-          kamera: { pozitsiya: [0, 1.6, 6.8], nishon: [0, 1.4, 0] },
+          kamera: { pozitsiya: [0, 1.7, 9.3], nishon: [0, 1.45, 5.4] }, // butun orqa devor (1–10-eshiklar) ko‘rinsin; OrbitControls maxDistance 4.2
           bezaklar: [],
         },
         ...(xona.vr ? { vr: xona.vr } : {}),

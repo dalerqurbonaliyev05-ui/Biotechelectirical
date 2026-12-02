@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uy — VR elektr montaj uyi | EnergyVibe</title>
+<meta name="description" content="Ko‘p xonali VR uy: zaldan xonalarga kirib, elektr sxemalarini yig‘ing. Telefon va VR ko‘zoynak bilan ham ishlaydi.">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" type="image/png" href="/rasmlar1/rasm5/rasm4.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="vendor/lab-v1/lab.css">
+<link rel="stylesheet" href="uy.css">
+</head>
+<body class="uy">
+<header class="app-head uy-head">
+  <a class="uy-orqa" href="/" data-i18n="uy.orqaga">← EnergyVibe</a>
+  <strong class="uy-nom" data-i18n="uy.nom">Uy</strong>
+  <span class="uy-xona" id="uy-xona"></span>
+  <span class="uy-progress" id="uy-progress"></span>
+  <span class="uy-bosh">
+    <button type="button" class="btn" id="b-zal" data-i18n="uy.zalga">Zal</button>
+    <button type="button" class="btn yashil" id="b-vr" data-i18n="uy.vr">VR</button>
+    <button type="button" class="btn" id="b-ovoz" aria-pressed="true">Ovoz</button>
+    <button type="button" class="btn" id="b-qayta-bosh" data-i18n="uy.qayta_bosh">Qaytadan boshlash</button>
+    <span class="uy-til"><button type="button" class="lang-btn" data-lang="uz">UZ</button><button type="button" class="lang-btn" data-lang="ru">RU</button><button type="button" class="lang-btn" data-lang="en">EN</button></span>
+  </span>
+</header>
+<main class="uy-asosiy">
+  <div class="ws" id="ws"><p class="stage-xabar" id="uy-xabar" data-i18n="uy.yuklanmoqda">Yuklanmoqda…</p></div>
+  <aside class="uy-yon">
+    <section id="zal-panel"><p data-i18n="uy.zal_tushuntirish">Eshikka bosing (VR da — 1.2 s qarang) va xonaga kiring.</p></section>
+    <section id="xona-panel" hidden>
+      <p id="xona-topshiriq"></p>
+      <div class="uy-tugmalar">
+        <button type="button" class="btn yashil" id="b-tekshir" data-i18n="uy.tekshir">Tekshirish</button>
+        <button type="button" class="btn" id="b-maslahat" data-i18n="uy.maslahat">Maslahat</button>
+        <button type="button" class="btn" id="b-xqayta" data-i18n="uy.qayta">Qaytadan</button>
+      </div>
+    </section>
+  </aside>
+</main>
+<div class="uy-toast" id="uy-toast" hidden role="status"></div>
+<!-- O‘tish pardasi: qorayish + «Yuklanmoqda» (VR da ikkala ko‘z markazida — chap va o‘ng yarim) -->
+<div class="uy-parda" id="parda" aria-live="polite"><span></span><span></span></div>
+<dialog id="dlg-tugadi" class="uy-dlg">
+  <form method="dialog">
+    <h2 data-i18n="uy.tugadi_sarlavha">Xona tugadi!</h2>
+    <p id="tugadi-matn"></p>
+    <div class="uy-tugmalar">
+      <button class="btn yashil" id="b-keyingi" value="keyingi" data-i18n="uy.keyingi">Keyingi xona →</button>
+      <button class="btn" id="b-tzalga" value="zal" data-i18n="uy.zalga">Zal</button>
+      <button class="btn" value="qol" data-i18n="uy.qol">Shu xonada qolish</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="dlg-qayta" class="uy-dlg">
+  <form method="dialog">
+    <p data-i18n="uy.qayta_sora">Barcha xonalar progressi o‘chiriladi. Davom etasizmi?</p>
+    <div class="uy-tugmalar"><button class="btn" value="ha" data-i18n="uy.ha">Ha</button><button class="btn yashil" value="yoq" data-i18n="uy.yoq">Yo‘q</button></div>
+  </form>
+</dialog>
+<div class="uy-yoriq" id="uy-yoriq" hidden>
+  <div class="uy-yoriq-k">
+    <h2 data-i18n="uy.yoriq_s">Uyga xush kelibsiz</h2>
+    <ol><li data-i18n="uy.yoriq_1"></li><li data-i18n="uy.yoriq_2"></li><li data-i18n="uy.yoriq_3"></li></ol>
+    <div class="uy-tugmalar"><button type="button" class="btn yashil" id="b-yoriq-ok" data-i18n="uy.yoriq_ok">Boshlash</button><button type="button" class="btn" id="b-yoriq-otkaz" data-i18n="uy.yoriq_otkaz">O‘tkazib yuborish</button></div>
+  </div>
+</div>
+<script type="module" src="uy.min.js"></script>
+</body>
+</html>
