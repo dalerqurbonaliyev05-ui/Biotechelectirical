@@ -1,6 +1,13 @@
 // «Uy» bo‘limi matnlari (uz/ru/en) — nusxadagi i18n ga lugatQosh() bilan qo‘shiladi.
 export const UY_MATNLAR = {
   uz: {
+    'uy.b.tekshir': 'TEKSHIRISH', 'uy.b.maslahat': 'MASLAHAT (C)',
+    'uy.q.oqi': 'Sxemani o‘qing (C — maslahat)', 'uy.q.sim': 'Simlarni ulang: {a}/{b}', 'uy.q.tekshir': '«Tekshirish»ga 1.2 s qarang',
+    'uy.sozlama': 'Sozlamalar', 'uy.s.glide': 'Yurish tezligi', 'uy.s.sekin': 'Sekin (1.2 s)', 'uy.s.oddiy': 'Oddiy (0.8 s)', 'uy.s.tez': 'Tez (0.5 s)',
+    'uy.s.vinyetka': 'Yurishda vinyetka (chetlar qorayadi)', 'uy.s.nishon': 'Nishon o‘lchami', 'uy.s.kichik': 'Kichik', 'uy.s.orta': 'O‘rta', 'uy.s.katta': 'Katta',
+    'uy.s.dwell': 'Qarash vaqti (dwell)', 'uy.s.tajriba': 'Tajriba (standart o‘chiq)', 'uy.s.joyida': 'Joyida yurish (telefon harakati)',
+    'uy.s.bosh': 'Bosh egish bilan yurish', 'uy.s.ruxsat_yoq': 'Harakat sensori ruxsati berilmadi', 'uy.s.yop': 'Yopish',
+    'uy.s.sifat': 'Grafika sifati', 'uy.sifat_pasaydi': 'FPS past — sifat «{q}» ga tushirildi',
     'uy.nom': 'Uy', 'uy.sarlavha': 'Uy — VR elektr montaj uyi', 'uy.orqaga': '← EnergyVibe',
     'uy.progress': '{a}/{b} xona', 'uy.ball': '{b} ball',
     'uy.zalga': 'Zal', 'uy.vr': 'VR', 'uy.vr_sina': 'VR (split-screen)', 'uy.qayta_bosh': 'Qaytadan boshlash',
@@ -22,6 +29,13 @@ export const UY_MATNLAR = {
     'vr.m.keyingi': 'Keyingi xona →', 'vr.m.zalga': 'Zalga qaytish', 'vr.m.qol': 'Shu xonada qolish',
   },
   ru: {
+    'uy.b.tekshir': 'ПРОВЕРИТЬ', 'uy.b.maslahat': 'ПОДСКАЗКА (C)',
+    'uy.q.oqi': 'Изучите схему (C — подсказка)', 'uy.q.sim': 'Подключите провода: {a}/{b}', 'uy.q.tekshir': 'Посмотрите 1.2 с на «Проверить»',
+    'uy.sozlama': 'Настройки', 'uy.s.glide': 'Скорость перемещения', 'uy.s.sekin': 'Медленно (1.2 с)', 'uy.s.oddiy': 'Обычно (0.8 с)', 'uy.s.tez': 'Быстро (0.5 с)',
+    'uy.s.vinyetka': 'Виньетка при перемещении', 'uy.s.nishon': 'Размер прицела', 'uy.s.kichik': 'Малый', 'uy.s.orta': 'Средний', 'uy.s.katta': 'Большой',
+    'uy.s.dwell': 'Время взгляда (dwell)', 'uy.s.tajriba': 'Эксперимент (по умолчанию выкл.)', 'uy.s.joyida': 'Ходьба на месте (движение телефона)',
+    'uy.s.bosh': 'Ходьба наклоном головы', 'uy.s.ruxsat_yoq': 'Нет разрешения на датчик движения', 'uy.s.yop': 'Закрыть',
+    'uy.s.sifat': 'Качество графики', 'uy.sifat_pasaydi': 'Низкий FPS — качество снижено до «{q}»',
     'uy.nom': 'Дом', 'uy.sarlavha': 'Дом — VR-дом электромонтажа', 'uy.orqaga': '← EnergyVibe',
     'uy.progress': '{a}/{b} комнат', 'uy.ball': '{b} баллов',
     'uy.zalga': 'Зал', 'uy.vr': 'VR', 'uy.vr_sina': 'VR (split-screen)', 'uy.qayta_bosh': 'Начать заново',
@@ -43,6 +57,13 @@ export const UY_MATNLAR = {
     'vr.m.keyingi': 'Следующая →', 'vr.m.zalga': 'В зал', 'vr.m.qol': 'Остаться',
   },
   en: {
+    'uy.b.tekshir': 'CHECK', 'uy.b.maslahat': 'HINT (C)',
+    'uy.q.oqi': 'Read the diagram (C — hint)', 'uy.q.sim': 'Connect the wires: {a}/{b}', 'uy.q.tekshir': 'Look at «Check» for 1.2 s',
+    'uy.sozlama': 'Settings', 'uy.s.glide': 'Movement speed', 'uy.s.sekin': 'Slow (1.2 s)', 'uy.s.oddiy': 'Normal (0.8 s)', 'uy.s.tez': 'Fast (0.5 s)',
+    'uy.s.vinyetka': 'Vignette while moving', 'uy.s.nishon': 'Reticle size', 'uy.s.kichik': 'Small', 'uy.s.orta': 'Medium', 'uy.s.katta': 'Large',
+    'uy.s.dwell': 'Gaze time (dwell)', 'uy.s.tajriba': 'Experimental (off by default)', 'uy.s.joyida': 'Walk in place (phone motion)',
+    'uy.s.bosh': 'Walk by tilting head', 'uy.s.ruxsat_yoq': 'Motion sensor permission denied', 'uy.s.yop': 'Close',
+    'uy.s.sifat': 'Graphics quality', 'uy.sifat_pasaydi': 'Low FPS — quality lowered to «{q}»',
     'uy.nom': 'House', 'uy.sarlavha': 'House — VR wiring house', 'uy.orqaga': '← EnergyVibe',
     'uy.progress': '{a}/{b} rooms', 'uy.ball': '{b} pts',
     'uy.zalga': 'Hall', 'uy.vr': 'VR', 'uy.vr_sina': 'VR (split-screen)', 'uy.qayta_bosh': 'Start over',

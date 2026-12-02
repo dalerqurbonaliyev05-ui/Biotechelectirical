@@ -23,6 +23,7 @@
     <button type="button" class="btn" id="b-zal" data-i18n="uy.zalga">Zal</button>
     <button type="button" class="btn yashil" id="b-vr" data-i18n="uy.vr">VR</button>
     <button type="button" class="btn" id="b-ovoz" aria-pressed="true">Ovoz</button>
+    <button type="button" class="btn" id="b-sozlama" data-i18n="uy.sozlama">Sozlamalar</button>
     <button type="button" class="btn" id="b-qayta-bosh" data-i18n="uy.qayta_bosh">Qaytadan boshlash</button>
     <span class="uy-til"><button type="button" class="lang-btn" data-lang="uz">UZ</button><button type="button" class="lang-btn" data-lang="ru">RU</button><button type="button" class="lang-btn" data-lang="en">EN</button></span>
   </span>
@@ -53,6 +54,34 @@
       <button class="btn" id="b-tzalga" value="zal" data-i18n="uy.zalga">Zal</button>
       <button class="btn" value="qol" data-i18n="uy.qol">Shu xonada qolish</button>
     </div>
+  </form>
+</dialog>
+<dialog id="dlg-sozlama" class="uy-dlg uy-sozlama">
+  <form method="dialog">
+    <h2 data-i18n="uy.sozlama">Sozlamalar</h2>
+    <fieldset><legend data-i18n="uy.s.glide">Yurish tezligi</legend>
+      <label><input type="radio" name="glide" value="sekin"> <span data-i18n="uy.s.sekin">Sekin (1.2 s)</span></label>
+      <label><input type="radio" name="glide" value="oddiy"> <span data-i18n="uy.s.oddiy">Oddiy (0.8 s)</span></label>
+      <label><input type="radio" name="glide" value="tez"> <span data-i18n="uy.s.tez">Tez (0.5 s)</span></label>
+    </fieldset>
+    <label class="uy-s-qator"><input type="checkbox" name="vinyetka"> <span data-i18n="uy.s.vinyetka">Yurishda vinyetka</span></label>
+    <fieldset><legend data-i18n="uy.s.nishon">Nishon o‘lchami</legend>
+      <label><input type="radio" name="nishon" value="kichik"> <span data-i18n="uy.s.kichik">Kichik</span></label>
+      <label><input type="radio" name="nishon" value="orta"> <span data-i18n="uy.s.orta">O‘rta</span></label>
+      <label><input type="radio" name="nishon" value="katta"> <span data-i18n="uy.s.katta">Katta</span></label>
+    </fieldset>
+    <label class="uy-s-qator"><span data-i18n="uy.s.dwell">Qarash vaqti (dwell)</span>: <b id="s-dwell-q">1.2</b> s
+      <input type="range" name="dwell" min="0.8" max="2" step="0.1"></label>
+    <fieldset><legend data-i18n="uy.s.sifat">Grafika sifati</legend>
+      <label><input type="radio" name="sifat" value="past"> past</label>
+      <label><input type="radio" name="sifat" value="orta"> orta</label>
+      <label><input type="radio" name="sifat" value="yuqori"> yuqori</label>
+    </fieldset>
+    <fieldset><legend data-i18n="uy.s.tajriba">Tajriba (standart o‘chiq)</legend>
+      <label class="uy-s-qator"><input type="checkbox" name="joyidaYurish"> <span data-i18n="uy.s.joyida">Joyida yurish</span></label>
+      <label class="uy-s-qator"><input type="checkbox" name="boshEgish"> <span data-i18n="uy.s.bosh">Bosh egish bilan yurish</span></label>
+    </fieldset>
+    <div class="uy-tugmalar"><button class="btn yashil" value="ok" data-i18n="uy.s.yop">Yopish</button></div>
   </form>
 </dialog>
 <dialog id="dlg-qayta" class="uy-dlg">

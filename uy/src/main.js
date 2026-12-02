@@ -14,7 +14,11 @@ import { eshiklar, panelSatrlari } from './zal.js';
 import { Ovoz } from './ovoz.js';
 import { gsapYukla, gsapQadam } from './animatsiya.js';
 import { layoutOl } from './rooms/layout.js';
-import { layoutOpsiyalar } from './rooms/sahna.js';
+import { layoutOpsiyalar, sxemaLayout, uySifat } from './rooms/sahna.js';
+import { Yurish } from './rooms/yurish.js';
+import { Topshiriq } from './rooms/topshiriq.js';
+import { Sozlamalar } from './sozlamalar.js';
+import { SIFAT } from '../vendor/lab-v1/engine/sifat.js';
 
 lugatQosh(UY_MATNLAR);
 const $ = (id) => document.getElementById(id);
@@ -23,7 +27,7 @@ const YORIQ_KALIT = 'uy:yoriqnoma:v1';
 const vaqtMatn = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const json = async (url) => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); };
 
-let uy, sxemaIdlar, loader, progress, ovoz;
+let uy, sxemaIdlar, loader, progress, ovoz, sozlama;
 const sxemalar = new Map(); // id → JSON (kechiktirib, kerak bo‘lganda yuklanadi)
 let vrKorinsin = new URLSearchParams(location.search).get('rejim') === 'vr';
 void MOSLIK;
@@ -85,6 +89,38 @@ function panelYangila() {
   if (sxemami) $('xona-topshiriq').textContent = tx(j.lab.sxema.topshiriq);
 }
 
+// ---------- grafika sifati: qo‘lda tanlov (sozlama) va avto pasaytirish (3 s o‘rtacha FPS < 24) ----------
+const QS = new URLSearchParams(location.search);
+const SIFAT_KALIT = 'uy:sifat:v1'; // qo‘lda tanlangan daraja (localStorage)
+const SIFAT_AVTO = 'uy:sifat:avto'; // avto pasaytirilgan daraja (sessionStorage — shu seans)
+const PAST_DARAJA = { yuqori: 'orta', orta: 'past' };
+const oqi = (st, k) => { try { return st.getItem(k); } catch (e) { return null; } };
+const yoz = (st, k, v) => { try { if (v == null) st.removeItem(k); else st.setItem(k, v); } catch (e) { /* e’tiborsiz */ } };
+/** ?quality= bo‘lsa — o‘sha (lab qoidasi); aks holda qo‘lda tanlov → avto pasaytirilgan → qurilma bo‘yicha. */
+function sifatQoy(s) {
+  if (QS.has('quality')) return s;
+  const nom = oqi(localStorage, SIFAT_KALIT) || oqi(sessionStorage, SIFAT_AVTO);
+  if (!SIFAT[nom] || nom === s.nom) return s;
+  return { ...s, ...SIFAT[nom], nom, sabab: oqi(localStorage, SIFAT_KALIT) ? 'qo‘lda (Sozlamalar)' : 'avto: FPS < 24' };
+}
+const fpsK = { t0: 0, n: 0, boshlandi: 0 };
+const avtoSifat = !QS.has('quality') && QS.get('avtosifat') !== '0';
+function fpsKuzat(now) {
+  if (!avtoSifat || loader?.band || now - fpsK.boshlandi < 2500) return; // yuklanish silkinishi hisobga olinmaydi
+  if (!fpsK.t0) { fpsK.t0 = now; fpsK.n = 0; return; }
+  fpsK.n++;
+  if (now - fpsK.t0 < 3000) return;
+  const fps = (fpsK.n * 1000) / (now - fpsK.t0);
+  fpsK.t0 = now; fpsK.n = 0;
+  const j = loader?.joriy;
+  const keyingi = j && PAST_DARAJA[j.v.sifat.nom];
+  if (fps >= 24 || !keyingi || oqi(localStorage, SIFAT_KALIT)) return; // qo‘lda tanlangan bo‘lsa — tegilmaydi
+  yoz(sessionStorage, SIFAT_AVTO, keyingi);
+  fpsK.boshlandi = Infinity;
+  xabar(t('uy.sifat_pasaydi', { q: keyingi }));
+  loader.yukla(j.id, t('uy.yuklanmoqda')).catch((e) => console.error(e));
+}
+
 // ---------- eshiklar ----------
 function eshikka(to) {
   const p = progress.get();
@@ -112,6 +148,7 @@ function xonaTugadi(j) {
   for (const e of eshiklar(uy, j.xona.id, progress.get(), { t, tx })) j.v.eshikYangila(e.to, { holat: e.holat, izoh: e.izoh, matn: e.matn });
   panelYangila();
   const keyingi = keyingiXona(uy, j.xona.id);
+  j.top?.eshikNurla([keyingi, uy.start].filter(Boolean)); // v2: keyingi xona va zal eshigi nurlanadi
   const u = umumiyProgress(uy, progress.get());
   const tafsilot = `${t('uy.tugadi_matn', { b: n.ball, x: n.xato, v: vaqtMatn(n.vaqt) })}${u.tugagan === u.jami ? ` — ${t('uy.hammasi', { b: u.ball })}` : ''}`;
   if (j.vr.faol) {
@@ -135,30 +172,51 @@ async function xonaQur(id, { vrHolat }) {
   const esh = eshiklar(uy, id, p, { t, tx });
   // Nusxa: eshik stansiyalari nomlari VR chiplari uchun ("vr".nomlar) — asl sxema o‘zgarmaydi
   const asl = tur.sxema(xona, { sxemalar });
-  const sxema = { ...asl, vr: { ...(asl.vr || {}), nomlar: { ...(asl.vr?.nomlar || {}), ...Object.fromEntries(esh.map((e) => [`eshik:${e.to}`, e.matn])) } } };
+  // v2: sxema xonasida VR boshlang‘ich nuqtasi — umumiy ko‘rinish (S1, kirish), shitga teleport emas
+  const sxema = { ...asl, vr: { ...(asl.vr || {}), ...(xona.type === 'hall' ? {} : { boshlangich: '' }), nomlar: { ...(asl.vr?.nomlar || {}), ...Object.fromEntries(esh.map((e) => [`eshik:${e.to}`, e.matn])) } } };
   const lab = new Lab(sxema);
   // Tugatilgan xonaga qayta kirish — toza boshlanadi
   if (tur.tugash && p.xonalar[id]?.tugadi && lab.ball.tugadi) lab.qayta();
+  // v2: sxema xonasi — layout bo‘yicha RoomBuilder xonasi (rooms/); zal — avvalgidek
+  const L = xona.type === 'hall' ? null : sxemaLayout(layoutOl(xona.layout), sxema);
+  const j = { id, xona, lab, L, tugadi: false };
   const root = document.createElement('div');
   root.className = 'stage';
   $('ws').appendChild(root);
-  // v2: sxema xonasi — layout bo‘yicha RoomBuilder xonasi (rooms/); zal — avvalgidek
-  const L = xona.type === 'hall' ? null : layoutOl(xona.layout);
   const v = new View3D(root, lab, {
     eshiklar: esh,
     eshikDevorlar: xona.type === 'hall' ? ['orqa', 'ong', 'chap'] : ['ong'],
     eshikBosildi: eshikka,
     panel: xona.type === 'hall' ? panelSatrlari(uy, p, { t }) : null,
     ...(L ? layoutOpsiyalar(L, { hudMatn: () => ({ sarlavha: tx(lab.sxema.topshiriq) }) }) : {}),
-    kadrOldi: (dt, now) => gsapQadam(now / 1000),
+    sifat: (s) => sifatQoy(L ? uySifat(s) : s),
+    kadrOldi: (dt, now) => { gsapQadam(now / 1000); j.yur?.kadr(dt, now); fpsKuzat(now); },
+    uyBosildi: (u) => { if (!j.yur?.bosildi(u.id)) j.top?.bosildi(u.id); },
+    yoqotishda: () => { j.yur?.yoqot(); j.top?.yoqot(); },
   });
   const vr = new VRRejim(v);
-  const j = { id, xona, lab, v, vr, L, tugadi: false };
+  j.v = v; j.vr = vr;
+  vr.dwellVaqt = sozlama.get().dwell; vr.dwell.vaqt = vr.dwellVaqt; // «Uy» sozlamasi (0.8–2.0 s)
+  if (L && v.sahnaUy) {
+    j.yur = new Yurish(v, L, sozlama, () => vr);
+    j.yur.joyidaYurishYoq(sozlama.get().joyidaYurish);
+    j.top = new Topshiriq(v, L, v.sahnaUy.xona, lab, {
+      t, tx,
+      tekshir: () => {
+        const r = lab.tekshir();
+        if (!r.togri) { ovoz.ijro('xato'); xabar(t(r.xatolar[0].kalit, parametr(lab, r.xatolar[0].p)), 'xato'); }
+        return r;
+      },
+      maslahat: () => { if (vr.faol) vr.maslahatC(); else toast(lab.maslahat().matn); },
+    });
+  }
+  fpsK.t0 = 0; fpsK.boshlandi = performance.now();
   vr.amallar = {
     topshiriq: () => tx(lab.sxema.topshiriq),
     tekshir: () => {
       if (!tur.tugash) return t('uy.zal_tekshir');
       const r = lab.tekshir();
+      if (!r.togri) j.top?.natija(false);
       return r.togri ? t('vr.natija', { b: lab.ballHisob() }) : t(r.xatolar[0].kalit, parametr(lab, r.xatolar[0].p));
     },
     qayta: () => { lab.qayta(); j.tugadi = false; },
@@ -203,14 +261,47 @@ function tugmalar() {
     const j = loader.joriy;
     if (!j) return;
     const r = j.lab.tekshir();
-    if (!r.togri) { ovoz.ijro('xato'); toast(t(r.xatolar[0].kalit, parametr(j.lab, r.xatolar[0].p)), 'xato'); }
+    if (!r.togri) { ovoz.ijro('xato'); toast(t(r.xatolar[0].kalit, parametr(j.lab, r.xatolar[0].p)), 'xato'); j.top?.natija(false); }
   });
   $('b-maslahat').addEventListener('click', () => { const j = loader.joriy; if (j) toast(j.lab.maslahat().matn); });
   $('b-xqayta').addEventListener('click', () => { const j = loader.joriy; if (j) { j.lab.qayta(); j.tugadi = false; } });
   $('b-keyingi').addEventListener('click', (e) => { e.preventDefault(); const to = e.currentTarget.dataset.to; if (to) eshikka(to); });
   $('b-tzalga').addEventListener('click', (e) => { e.preventDefault(); eshikka(uy.start); });
+  sozlamaUI();
   // Ovoz faqat foydalanuvchi bosishidan keyin (brauzer avtomatik ijro cheklovi)
   document.addEventListener('pointerdown', () => ovoz.ochish(), { passive: true });
+}
+
+// ---------- v2: sozlamalar oynasi ----------
+function sozlamaUI() {
+  const d = $('dlg-sozlama'), f = d.querySelector('form');
+  const qoy = () => {
+    const q = sozlama.get();
+    f.glide.value = q.glide; f.nishon.value = q.nishon; f.vinyetka.checked = q.vinyetka;
+    f.dwell.value = String(q.dwell); $('s-dwell-q').textContent = q.dwell.toFixed(1);
+    f.joyidaYurish.checked = q.joyidaYurish; f.boshEgish.checked = q.boshEgish;
+    f.sifat.value = loader?.joriy?.v.sifat.nom || '';
+    document.body.dataset.nishon = q.nishon;
+  };
+  qoy();
+  $('b-sozlama').addEventListener('click', () => { qoy(); if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); });
+  f.addEventListener('change', async (e) => {
+    const el = e.target, nom = el.name;
+    if (nom === 'sifat') { yoz(localStorage, SIFAT_KALIT, el.value); yoz(sessionStorage, SIFAT_AVTO, null); const j = loader.joriy; if (j) loader.yukla(j.id, t('uy.yuklanmoqda')); return; }
+    if (nom === 'joyidaYurish' && el.checked) {
+      const r = await Yurish.harakatRuxsati(); // iOS: ruxsat shu bosishda so‘raladi
+      if (r !== 'bor') { el.checked = false; toast(t('uy.s.ruxsat_yoq'), 'ogoh'); return; }
+    }
+    sozlama.set(nom, el.type === 'checkbox' ? el.checked : nom === 'dwell' ? Number(el.value) : el.value);
+    qoy();
+  });
+  f.dwell.addEventListener('input', () => { $('s-dwell-q').textContent = Number(f.dwell.value).toFixed(1); });
+  sozlama.kuzat((q, k) => {
+    const j = loader?.joriy;
+    if (!j) return;
+    if (k === 'dwell') { j.vr.dwellVaqt = q.dwell; j.vr.dwell.vaqt = q.dwell; }
+    if (k === 'joyidaYurish') j.yur?.joyidaYurishYoq(q.joyidaYurish);
+  });
 }
 
 function yoriqnoma() {
@@ -227,6 +318,7 @@ function yoriqnoma() {
 async function boshla() {
   i18nBoshlash();
   ovoz = new Ovoz();
+  sozlama = new Sozlamalar();
   try {
     [uy, sxemaIdlar] = await Promise.all([json('house.json'), json('schemes/royxat.json').then((r) => r.sxemalar)]);
   } catch (e) { console.error(e); $('uy-xabar').textContent = t('uy.xato_yuklash'); return; }
@@ -246,6 +338,7 @@ async function boshla() {
     const p = progress.get();
     for (const e of eshiklar(uy, j.id, p, { t, tx })) j.v.eshikYangila(e.to, { holat: e.holat, izoh: e.izoh, matn: e.matn });
     if (j.xona.type === 'hall') j.v.panelYangila(panelSatrlari(uy, p, { t }));
+    j.top?.tilYangila();
   });
   $('uy-xabar').textContent = '';
   // Qaysi xonadan boshlanadi: ?xona=<id> → oxirgi xona (progress) → start. Yopiq xonaga — yo‘q.

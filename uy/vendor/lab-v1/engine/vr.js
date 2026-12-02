@@ -800,6 +800,7 @@ export class VRRejim {
   bosKaliti(u) {
     if (!u) return null;
     if (u.tur === 'eshik') return `eshik:${u.to}`; // UY-PATCH: eshikka nazar (dwell) — o‘sha xonaga o‘tish
+    if (u.tur === 'uy') return `uy:${u.id}`; // UY-PATCH v2: stansiya halqasi / 3D tugma — o‘sha Dwell bilan
     if (u.tur === 'kl') return `kl:${u.full}`;
     if (u.tur !== 'bos') return null;
     const el = this.lab.elMap.get(u.el);
@@ -870,7 +871,7 @@ export class VRRejim {
     if (!this.menyu) {
       const h = menyuHolati({ ochiq: false, qurollangan: this.menyuQurol }, gPitch / D2R);
       this.menyuQurol = h.qurollangan;
-      const r = this.menyuDwell.qadam(ishlaydi && h.sanash ? 'menyu' : null, rdt);
+      const r = this.menyuDwell.qadam(ishlaydi && h.sanash && !maqsad?.kalit?.startsWith('uy:') ? 'menyu' : null, rdt); // UY-PATCH v2: pol halqasiga qaralganda menyu ochilmaydi
       menyuP = r.progress;
       if (r.bajar) this.menyuOch();
     }
@@ -935,7 +936,7 @@ export class VRRejim {
       const h = menyuHolati({ ochiq: false, qurollangan: this.menyuQurol }, gPitch / D2R, false, CHIP_MENYU);
       this.menyuQurol = h.qurollangan;
       this.menyuDwell.vaqt = CHIP_MENYU.ochishS;
-      const r = this.menyuDwell.qadam(ishlaydi && h.sanash && maqsad?.tur !== 'marker' ? 'menyu' : null, rdt);
+      const r = this.menyuDwell.qadam(ishlaydi && h.sanash && maqsad?.tur !== 'marker' && !maqsad?.kalit?.startsWith('uy:') ? 'menyu' : null, rdt); // UY-PATCH v2
       menyuP = r.progress;
       if (r.bajar) this.chipOch();
     }

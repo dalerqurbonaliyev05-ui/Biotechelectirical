@@ -25,7 +25,7 @@ const { server, TELEFON, GL } = require('./_server.cjs');
   // 1) Yo‘riqnoma va ovoz (kompyuter)
   {
     const { ctx, pg } = await sahifa();
-    await pg.goto(url); await tayyor(pg);
+    await pg.goto(`${url}?avtosifat=0`); await tayyor(pg);
     ok(await pg.isVisible('#uy-yoriq'), 'birinchi kirishda yo‘riqnoma ko‘rinadi');
     await pg.click('#b-yoriq-otkaz');
     ok(!(await pg.isVisible('#uy-yoriq')), '«O‘tkazib yuborish» — yopildi');
@@ -50,7 +50,7 @@ const { server, TELEFON, GL } = require('./_server.cjs');
   // 2b) Til almashtirish — 3D yozuvlar (eshik, zal paneli) ham; kompyuterda «Xona tugadi» dialogi → «Keyingi xona»
   {
     const { ctx, pg } = await sahifa();
-    await pg.goto(`${url}?yoriqsiz=1`); await tayyor(pg);
+    await pg.goto(`${url}?yoriqsiz=1&avtosifat=0`); await tayyor(pg);
     await pg.click('.lang-btn[data-lang="ru"]');
     await pg.waitForTimeout(300);
     const ru = await pg.evaluate(() => ({ eshik: window.__v3d.eshiklar[0].d.matn, izoh: window.__v3d.eshiklar[1].d.izoh, panel: window.__v3d.panelUy && document.getElementById('uy-progress').textContent }));

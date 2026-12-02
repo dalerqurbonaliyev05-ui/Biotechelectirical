@@ -36,3 +36,16 @@ body:not(.vr-faol) .uy-parda { grid-template-columns: 1fr; }
   .uy-yon { border-left: 0; border-top: 1px solid var(--line); }
 }
 body.vr-faol .uy-head, body.vr-faol .uy-yon, body.vr-faol .uy-toast { display: none !important; }
+
+/* v2: sozlamalar oynasi */
+.uy-sozlama fieldset { border: 1px solid var(--line-2); border-radius: 8px; margin: 10px 0; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.uy-sozlama legend { font-size: 12px; opacity: .8; padding: 0 4px; }
+.uy-s-qator { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.uy-s-qator input[type=range] { flex: 1 1 160px; }
+/* v2: yurishda vinyetka (VR da har ko‘z — linza o‘qi markazida) */
+.uy-vin { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 4;
+  background: radial-gradient(circle at var(--vx, 50%) 50%, transparent 32%, #000 78%); }
+.v3d > .uy-vin { z-index: 3; }
+/* v2: nishon o‘lchami (sozlama) */
+body[data-nishon="kichik"] .vr-nishon { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
+body[data-nishon="katta"] .vr-nishon { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; }
