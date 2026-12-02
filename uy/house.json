@@ -6,11 +6,11 @@
     {
       "id": "hall",
       "title": {
-        "uz": "Zal",
-        "ru": "Зал",
-        "en": "Hall"
+        "uz": "EnergyVibe markazi",
+        "ru": "Центр EnergyVibe",
+        "en": "EnergyVibe hub"
       },
-      "type": "hall",
+      "type": "markaz",
       "doors": [
         {
           "to": "lab-1",

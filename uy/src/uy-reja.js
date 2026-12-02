@@ -5,7 +5,7 @@ import { layoutOl, layoutXatolari, LAYOUTLAR } from './rooms/layout.js';
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const matnmi = (v) => typeof v === 'string' || (v && typeof v === 'object' && !Array.isArray(v) && typeof v.uz === 'string');
-const ROOM_MAYDON = ['id', 'title', 'type', 'scheme', 'layout', 'unlock', 'doors', 'vr'];
+const ROOM_MAYDON = ['id', 'title', 'type', 'scheme', 'layout', 'unlock', 'doors', 'vr', 'ui'];
 
 /**
  * house.json xatolari (bo‘sh — to‘g‘ri).
@@ -38,7 +38,7 @@ export function uyXatolari(uy, ctx = {}) {
     if (r.title !== undefined && !matnmi(r.title)) x.push(`${r.id}: title — satr yoki {uz, ru, en}`);
     // v2: layout — preset id (rooms/layouts/*.json) yoki inline obyekt (yetishmagan maydonlar presetdan)
     if (r.layout !== undefined) {
-      if (r.type === 'hall') x.push(`${r.id}: zalda layout bo‘lmaydi`);
+      if (XONA_TURLARI[r.type]?.zal || r.type === 'soon') x.push(`${r.id}: zalda layout bo‘lmaydi`);
       else if (typeof r.layout === 'string' && !LAYOUTLAR[r.layout]) x.push(`${r.id}: noma’lum layout «${r.layout}» (mavjud: ${Object.keys(LAYOUTLAR).join(', ')})`);
       else if (typeof r.layout !== 'string' && (!r.layout || typeof r.layout !== 'object' || Array.isArray(r.layout))) x.push(`${r.id}: layout — preset id yoki obyekt`);
       else x.push(...layoutXatolari(layoutOl(r.layout)).map((e) => `${r.id}: layout: ${e}`));

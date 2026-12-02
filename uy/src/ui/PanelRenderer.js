@@ -154,10 +154,10 @@ function vidjetChiz(x, w, k, scale) {
     }
     case 'Stat': {
       yumaloq(x, X, Y, W, Hh, 0.03 * k); x.fillStyle = RANG.karta; x.fill();
-      font(Math.min(Hh * 0.42, fs * 1.6), true); x.fillStyle = w.rang || aks; x.textAlign = 'left';
-      x.fillText(qatorla(x, String(w.qiymat ?? '—'), W - 0.06 * k, 1)[0], X + 0.03 * k, Y + Hh * 0.38);
-      font(fs * 0.9); x.fillStyle = RANG.xira;
-      x.fillText(qatorla(x, w.nom || '', W - 0.06 * k, 1)[0] || '', X + 0.03 * k, Y + Hh * 0.76);
+      font(Math.min(Hh * 0.38, fs * 1.5), true); x.fillStyle = w.rang || aks; x.textAlign = 'left';
+      x.fillText(qatorla(x, String(w.qiymat ?? '—'), W - 0.06 * k, 1)[0], X + 0.03 * k, Y + Hh * 0.34);
+      font(Math.min(fs * 0.9, Hh * 0.24)); x.fillStyle = RANG.xira;
+      x.fillText(qatorla(x, w.nom || '', W - 0.06 * k, 1)[0] || '', X + 0.03 * k, Y + Hh * 0.78);
       break;
     }
     case 'Chart': {

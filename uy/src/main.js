@@ -24,6 +24,8 @@ import { Panellar } from './ui/PanelRenderer.js';
 import { Modal } from './ui/Modal.js';
 import { SessionManager, seansNatija } from './sessiya/SessionManager.js';
 import { markazlashSpec, chiqishSpec, natijaSpec, davomSpec, tanaffusSpec } from './sessiya/modallar.js';
+import { Markaz, markazSahna } from './markaz/Markaz.js';
+import { yulduz } from './markaz/natijalar.js';
 
 lugatQosh(UY_MATNLAR);
 const $ = (id) => document.getElementById(id);
@@ -32,7 +34,7 @@ const YORIQ_KALIT = 'uy:yoriqnoma:v1';
 const vaqtMatn = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const json = async (url) => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); };
 
-let uy, sxemaIdlar, loader, progress, ovoz, sozlama, sessiya;
+let uy, sxemaIdlar, loader, progress, ovoz, sozlama, sessiya, nazariyaNamuna;
 // v3: sessiya davomida BITTA WebGL renderer (xona almashganda kontekst qayta yaratilmaydi)
 let ortaqR = null;
 const renderer = () => ortaqR || (ortaqR = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
@@ -135,7 +137,8 @@ function eshikka(to) {
   const h = eshikHolati(uy, to, p);
   const x = xonaOl(uy, to);
   if (!x) return;
-  if (x.type !== 'hall' && h.holat === 'yopiq') {
+  if (XONA_TURLARI[x.type].kirilmaydi) return; // «Tez orada» kartasi
+  if (!XONA_TURLARI[x.type].zal && h.holat === 'yopiq') {
     ovoz.ijro('xato');
     xabar(t('uy.yopiq_xabar', { x: tx(x.title) || to, k: h.kerak.map((k) => tx(xonaOl(uy, k)?.title) || k).join(', ') }), 'ogoh');
     return;
@@ -149,8 +152,9 @@ function eshikka(to) {
 // ---------- xona tugadi ----------
 function xonaTugadi(j) {
   const lab = j.lab;
-  const n = { ball: lab.ballHisob(), vaqt: lab.vaqt(), xato: lab.ball.xato };
+  const n = { ball: lab.ballHisob(), vaqt: lab.vaqt(), xato: lab.ball.xato, yonalish: lab.sxema.yonalish, maslahat: lab.ball.maslahat || 0, rejim: sozlama.get().rejim };
   progress.xonaTugadi(j.xona.id, n);
+  sessiya?.xonaTugadi({ id: j.xona.id, xato: n.xato, yulduz: yulduz(n.ball) });
   ovoz.ijro('tugadi');
   // Shu xonadagi eshiklar holati (keyingi xona ochildi)
   for (const e of eshiklar(uy, j.xona.id, progress.get(), { t, tx })) j.v.eshikYangila(e.to, { holat: e.holat, izoh: e.izoh, matn: e.matn });
@@ -186,22 +190,24 @@ async function xonaQur(id, { vrHolat }) {
   // Tugatilgan xonaga qayta kirish — toza boshlanadi
   if (tur.tugash && p.xonalar[id]?.tugadi && lab.ball.tugadi) lab.qayta();
   // v2: sxema xonasi — layout bo‘yicha RoomBuilder xonasi (rooms/); zal — avvalgidek
-  const L = xona.type === 'hall' ? null : sxemaLayout(layoutOl(xona.layout), sxema);
+  const zal = !!tur.zal;
+  const L = zal ? null : sxemaLayout(layoutOl(xona.layout), sxema);
   const j = { id, xona, lab, L, tugadi: false };
   const root = document.createElement('div');
   root.className = 'stage';
   $('ws').appendChild(root);
   const v = new View3D(root, lab, {
-    eshiklar: esh,
+    eshiklar: xona.type === 'markaz' ? [] : esh, // markazda eshik o‘rniga kartalar va gologramma
     eshikDevorlar: xona.type === 'hall' ? ['orqa', 'ong', 'chap'] : ['ong'],
     eshikBosildi: eshikka,
     panel: xona.type === 'hall' ? panelSatrlari(uy, p, { t }) : null,
+    ...(xona.type === 'markaz' ? { sahna: markazSahna } : {}),
     renderer: renderer(),
     ...(L ? layoutOpsiyalar(L, { hudMatn: () => ({ sarlavha: tx(lab.sxema.topshiriq) }) }) : {}),
-    sifat: (s) => sifatQoy(L ? uySifat(s) : s),
+    sifat: (s) => sifatQoy(L || xona.type === 'markaz' ? uySifat(s) : s),
     kadrOldi: (dt, now) => { gsapQadam(now / 1000); j.yur?.kadr(dt, now); j.modal?.kadr(); j.panellar?.kadr(); fpsKuzat(now); },
-    uyBosildi: (u) => { if (j.panellar?.uyBosildi(u)) return; if (!j.yur?.bosildi(u.id)) j.top?.bosildi(u.id); },
-    yoqotishda: () => { j.yur?.yoqot(); j.top?.yoqot(); j.panellar?.yoqot(); },
+    uyBosildi: (u) => { if (j.panellar?.uyBosildi(u)) return; if (j.markaz?.uyBosildi(u)) return; if (!j.yur?.bosildi(u.id)) j.top?.bosildi(u.id); },
+    yoqotishda: () => { j.yur?.yoqot(); j.top?.yoqot(); j.markaz?.yoqot(); j.panellar?.yoqot(); },
   });
   const vr = new VRRejim(v);
   j.v = v; j.vr = vr;
@@ -209,6 +215,14 @@ async function xonaQur(id, { vrHolat }) {
   // v3: VR panellari (DOM yo‘q) va modal — har xonada
   j.panellar = new Panellar(v.scene, v.bosiladigan, { vrOl: () => vr, bosildi: (pid, w) => panelBosildi(j, pid, w), hoverOvoz: () => ovoz.ijro('hover') });
   j.modal = new Modal(v, j.panellar);
+  if (xona.type === 'markaz') {
+    if (!nazariyaNamuna) nazariyaNamuna = await json('theory/namuna.json').catch(() => null);
+    j.markaz = new Markaz({
+      v, panellar: j.panellar, uy, progress, sozlama, t, tx, nazariya: nazariyaNamuna,
+      eshikka, markazla: () => markazlaModal(), chiqish: () => (sessiya.faol ? chiqishModal() : null), xabar,
+      ovozYoqmi: () => ovoz.yoqilgan, ovozAlmashtir: () => { ovoz.almashtir(); panelYangila(); }, ovozTanla: () => ovoz.ijro('tanlash'),
+    });
+  }
   if (L && v.sahnaUy) {
     j.yur = new Yurish(v, L, sozlama, () => vr);
     j.yur.joyidaYurishYoq(sozlama.get().joyidaYurish);
@@ -435,11 +449,12 @@ async function boshla() {
     const p = progress.get();
     for (const e of eshiklar(uy, j.id, p, { t, tx })) j.v.eshikYangila(e.to, { holat: e.holat, izoh: e.izoh, matn: e.matn });
     if (j.xona.type === 'hall') j.v.panelYangila(panelSatrlari(uy, p, { t }));
+    j.markaz?.yangila();
     j.top?.tilYangila();
   });
   $('uy-xabar').textContent = '';
   // Qaysi xonadan boshlanadi: ?xona=<id> → oxirgi xona (progress) → start. Yopiq xonaga — yo‘q.
-  const kirsaBoladi = (id) => id && xonaOl(uy, id) && (xonaOl(uy, id).type === 'hall' || eshikHolati(uy, id, progress.get()).holat !== 'yopiq');
+  const kirsaBoladi = (id) => id && xonaOl(uy, id) && !XONA_TURLARI[xonaOl(uy, id).type].kirilmaydi && (XONA_TURLARI[xonaOl(uy, id).type].zal || eshikHolati(uy, id, progress.get()).holat !== 'yopiq');
   const q = new URLSearchParams(location.search).get('xona');
   const boshXona = [q, progress.get().oxirgi].find(kirsaBoladi) || uy.start;
   gsapYukla().catch((e) => console.warn('GSAP yuklanmadi — animatsiyasiz davom etiladi', e)); // alohida chunk, parallel

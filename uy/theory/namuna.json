@@ -1,0 +1,10 @@
+{
+  "_izoh": "NAMUNA modul — faqat format (skelet) uchun. Haqiqiy ma’ruza va test kontenti foydalanuvchi/o‘qituvchidan keladi; bu yerga to‘qilgan nazariya yozilmaydi.",
+  "id": "namuna",
+  "sarlavha": { "uz": "Namuna modul (kontent kutilmoqda)", "ru": "Пример модуля (ожидается контент)", "en": "Sample module (content pending)" },
+  "maruza": { "uz": "Bu yerda ma’ruza matni bo‘ladi. Matnni o‘qituvchi qo‘shadi: uy/theory/<modul>.json (sarlavha, maruza, savollar).", "ru": "Здесь будет текст лекции. Его добавляет преподаватель: uy/theory/<модуль>.json.", "en": "The lecture text goes here. A teacher adds it: uy/theory/<module>.json." },
+  "savollar": [
+    { "savol": { "uz": "Namuna savol 1 (format)", "ru": "Пример вопроса 1 (формат)", "en": "Sample question 1 (format)" }, "javoblar": [{ "uz": "Javob A", "ru": "Ответ A", "en": "Answer A" }, { "uz": "Javob B", "ru": "Ответ B", "en": "Answer B" }], "togri": 0 },
+    { "savol": { "uz": "Namuna savol 2 (format)", "ru": "Пример вопроса 2 (формат)", "en": "Sample question 2 (format)" }, "javoblar": [{ "uz": "Javob A", "ru": "Ответ A", "en": "Answer A" }, { "uz": "Javob B", "ru": "Ответ B", "en": "Answer B" }, { "uz": "Javob C", "ru": "Ответ C", "en": "Answer C" }], "togri": 2 }
+  ]
+}
