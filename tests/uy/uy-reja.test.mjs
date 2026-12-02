@@ -29,7 +29,8 @@ test('house.json: katalogdagi har sxema uchun bitta xona, zal start', () => {
   const sx = UY.rooms.filter((r) => r.type === 'scheme').map((r) => r.scheme).sort();
   assert.deepEqual(sx, [...SX].sort());
   assert.equal(UY.start, 'hall');
-  assert.equal(xonaOl(UY, 'hall').doors.length, SX.length);
+  assert.equal(xonaOl(UY, 'hall').doors.filter((d) => xonaOl(UY, d.to).type === 'scheme').length, SX.length);
+  assert.equal(xonaOl(UY, 'hall').type, 'markaz');
 });
 
 test('validatsiya: mavjud bo‘lmagan sxema, takroriy id, yetim eshik, noma’lum tur', () => {
