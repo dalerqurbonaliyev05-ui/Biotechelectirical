@@ -20,8 +20,8 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "d7013ffe6d1a982e7255c592216a66086405ae3c47c15bc40616bd34cd3fda56",
-      "kb": 66.4,
+      "sha256": "230d0f8bbe376f9033157a9716b6308ebe652c6836c64249d90ea2673f7eb467",
+      "kb": 66.5,
       "gsap": false
     },
     "yurish-testi.js": {
@@ -32,7 +32,7 @@
   },
   "manbalar": {
     "uy/src/animatsiya.js": "043b87759f148a25e8d9685277918c2440eeec3c21099d4e9c00b56c51bac1a6",
-    "uy/src/main.js": "194fd511b6635496991fbe675616ed00aca9b411b7d570fd7aa479c28032a67e",
+    "uy/src/main.js": "074f6baa0063f88b84bbad290972c233f58c47275a00d2c6083a2c7adfe74afb",
     "uy/src/markaz/Markaz.js": "668767da203c57b2c2c78cf5534b3d6219cbc0fc10da1a83a5274d7345bf23ef",
     "uy/src/markaz/kartalar.js": "65a2033fc96e6e41923f62eecd1c48b9c042ee85a664f08759c5e34bd1f793cb",
     "uy/src/markaz/natijalar.js": "d89b13066b8ee8a66f47fba332c7b6493b4a41c439c4f4ca29068cba2a99a461",

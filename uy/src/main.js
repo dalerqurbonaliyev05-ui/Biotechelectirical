@@ -467,6 +467,11 @@ async function boshla() {
   gsapYukla().catch((e) => console.warn('GSAP yuklanmadi — animatsiyasiz davom etiladi', e)); // alohida chunk, parallel
   await loader.yukla(boshXona, t('uy.yuklanmoqda'));
   if (!kirishEkrani()) yoriqnoma();
+  // v3: faol vaqt (natijalar: «faol vaqt», oxirgi 7 kun grafigi) — sahifa ko‘rinib, xona ochiq va pauza bo‘lmasa, har 5 s
+  setInterval(() => {
+    if (document.hidden || !loader.joriy || sessiya.pauzada) return;
+    progress.faoliyatQosh(5);
+  }, 5000);
   // Keyingi xona sxemasini oldindan yuklab qo‘yish (bo‘sh vaqtda)
   const oldin = () => { const n = keyingiXona(uy, loader.joriy?.id); const x = n && xonaOl(uy, n); if (x?.scheme && !sxemalar.has(x.scheme)) json(`schemes/${x.scheme}.json`).then((s) => sxemalar.set(x.scheme, s)).catch(() => {}); };
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(oldin);
