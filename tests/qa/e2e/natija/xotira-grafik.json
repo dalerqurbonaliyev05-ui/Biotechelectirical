@@ -1,0 +1,144 @@
+[
+ {
+  "id": "hall(0)",
+  "geom": 23,
+  "tex": 10,
+  "prog": 7,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 1,
+  "tozalandi": 0
+ },
+ {
+  "id": "lab-1",
+  "ms": 3038,
+  "geom": 37,
+  "tex": 17,
+  "prog": 17,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 2,
+  "tozalandi": 1
+ },
+ {
+  "id": "hall",
+  "ms": 2061,
+  "geom": 23,
+  "tex": 10,
+  "prog": 7,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 3,
+  "tozalandi": 2
+ },
+ {
+  "id": "lab-2",
+  "ms": 3705,
+  "geom": 56,
+  "tex": 29,
+  "prog": 20,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 4,
+  "tozalandi": 3
+ },
+ {
+  "id": "hall",
+  "ms": 2157,
+  "geom": 23,
+  "tex": 10,
+  "prog": 7,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 5,
+  "tozalandi": 4
+ },
+ {
+  "id": "lab-3",
+  "ms": 3777,
+  "geom": 46,
+  "tex": 34,
+  "prog": 17,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 6,
+  "tozalandi": 5
+ },
+ {
+  "id": "hall",
+  "ms": 2227,
+  "geom": 23,
+  "tex": 10,
+  "prog": 7,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 7,
+  "tozalandi": 6
+ },
+ {
+  "id": "lab-1",
+  "ms": 3203,
+  "geom": 37,
+  "tex": 17,
+  "prog": 17,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 8,
+  "tozalandi": 7
+ },
+ {
+  "id": "hall",
+  "ms": 2157,
+  "geom": 23,
+  "tex": 10,
+  "prog": 7,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 9,
+  "tozalandi": 8
+ },
+ {
+  "id": "lab-2",
+  "ms": 3893,
+  "geom": 56,
+  "tex": 29,
+  "prog": 20,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 10,
+  "tozalandi": 9
+ },
+ {
+  "id": "hall",
+  "ms": 2134,
+  "geom": 23,
+  "tex": 10,
+  "prog": 7,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 11,
+  "tozalandi": 10
+ },
+ {
+  "id": "lab-3",
+  "ms": 3698,
+  "geom": 46,
+  "tex": 34,
+  "prog": 17,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 12,
+  "tozalandi": 11
+ },
+ {
+  "id": "hall",
+  "ms": 2096,
+  "geom": 23,
+  "tex": 10,
+  "prog": 7,
+  "tween": 0,
+  "heap": 10000000,
+  "yaratildi": 13,
+  "tozalandi": 12
+ }
+]

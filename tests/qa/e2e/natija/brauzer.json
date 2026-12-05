@@ -1,0 +1,624 @@
+[
+ {
+  "id": "E1 /uy/?quality=past",
+  "holat": "OK",
+  "tafsilot": "konsol xato 0, sahifa xatosi 0, ogohlantirish 6",
+  "dalil": {
+   "xato": [],
+   "ogoh": [
+    "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+    "[.WebGL-0x19bc003b9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x19bc003b9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "Service Worker registration blocked by Playwright",
+    "[.WebGL-0x19bc003b9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x19bc003b9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ],
+   "sahifaXato": [],
+   "http": []
+  }
+ },
+ {
+  "id": "E1 /uy/yurish-testi/?quality=past",
+  "holat": "OK",
+  "tafsilot": "konsol xato 0, sahifa xatosi 0, ogohlantirish 0",
+  "dalil": {
+   "xato": [],
+   "ogoh": [],
+   "sahifaXato": [],
+   "http": []
+  }
+ },
+ {
+  "id": "E1 /uy/markaz-testi/?quality=past",
+  "holat": "OK",
+  "tafsilot": "konsol xato 0, sahifa xatosi 0, ogohlantirish 1",
+  "dalil": {
+   "xato": [],
+   "ogoh": [
+    "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr."
+   ],
+   "sahifaXato": [],
+   "http": []
+  }
+ },
+ {
+  "id": "E1 /",
+  "holat": "OK",
+  "tafsilot": "konsol xato 0, sahifa xatosi 0, ogohlantirish 0",
+  "dalil": {
+   "xato": [],
+   "ogoh": [],
+   "sahifaXato": [],
+   "http": []
+  }
+ },
+ {
+  "id": "E1 bosh sahifa kartasi",
+  "holat": "OK",
+  "tafsilot": "/uy havolalari: [\"uy-elektr-shiti/index.html\",\"/uyovqat/\",\"/elektr-uy/\",\"/uy/\"]"
+ },
+ {
+  "id": "QA-011 brauzer: house.json doors={}",
+  "holat": "BUG",
+  "tafsilot": "uy-xabar=«Yuklanmoqda…» (o‘zgarmagan «Yuklanmoqda…» = foydalanuvchiga xato ko‘rsatilmaydi), __uy=false, sahifaXato=[\"TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))\"]",
+  "dalil": {
+   "xato": [],
+   "ogoh": [],
+   "sahifaXato": [
+    "TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))"
+   ],
+   "http": []
+  }
+ },
+ {
+  "id": "E3a house.json 500",
+  "holat": "OK",
+  "tafsilot": "uy-xabar=«Uy yuklanmadi. Sahifani yangilang.»",
+  "dalil": {
+   "xato": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Error: house.json: 500\n    at ht (http://localhost:37945/uy/build/main.js:2:54792)\n    at async Promise.all (index 0)\n    at async uo (http://localhost:37945/uy"
+   ],
+   "ogoh": [],
+   "sahifaXato": [],
+   "http": [
+    "500 /uy/house.json"
+   ]
+  }
+ },
+ {
+  "id": "E3b house.json buzuq JSON",
+  "holat": "OK",
+  "tafsilot": "uy-xabar=«Uy yuklanmadi. Sahifani yangilang.»",
+  "dalil": {
+   "xato": [
+    "SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+   ],
+   "ogoh": [],
+   "sahifaXato": [],
+   "http": []
+  }
+ },
+ {
+  "id": "E3c offline qayta yuklash (SW nazorat qilmaydi — brauzer xatosi kutiladi)",
+  "holat": "INFO",
+  "tafsilot": "SW controller: bor; sahifa matni: «Uy\nEnergyVibe markazi\n0/21 xona · 0 ball\nZAL\nVR\nOVOZ: YOQIQ\n»"
+ },
+ {
+  "id": "QA-030 xona yuklash xatosi: eski xona allaqachon yo‘qotilgan",
+  "holat": "PAST",
+  "tafsilot": "yukla('lab-2') xato=«Error: schemes/yoritish-01.json: 404» → joriy=null, canvas=0, «Zal» tugmasi disabled=false; «Zal» bosilgach zal tiklandi=true. (main.js eshikka() faqat toast ko‘rsatadi; foydalanuvchi «Zal» ni bosguncha bo‘sh ekranda qoladi; «Zal» ishlaydi — o‘lik holat EMAS)",
+  "dalil": {
+   "natija": {
+    "xato": "Error: schemes/yoritish-01.json: 404",
+    "joriy": null,
+    "band": false,
+    "canvasSoni": 0,
+    "zalDisabled": false
+   },
+   "tiklandi": true,
+   "log": {
+    "xato": [
+     "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright",
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr."
+    ],
+    "sahifaXato": [],
+    "http": [
+     "404 /uy/schemes/yoritish-01.json"
+    ]
+   }
+  }
+ },
+ {
+  "id": "QA-031 webglcontextrestored: kontekst qaytgach sahifa tiklanadimi",
+  "holat": "BUG",
+  "tafsilot": "yo‘qolganda xabar=true; tiklangandan keyin xabar=true, chizish davom etadi=false, kontekstYoq=true",
+  "dalil": {
+   "xabarBor": true,
+   "xabarHaliBor": true,
+   "chizish": false,
+   "kadr0": 77,
+   "k1": 0,
+   "k2": 0,
+   "kontekstYoq": true
+  }
+ },
+ {
+  "id": "QA-003 brauzer: localStorage taqiqlangan",
+  "holat": "BUG",
+  "tafsilot": "zal ochildi=false, uy-xabar=«Yuklanmoqda…», sahifaXato=[\"SecurityError: denied\"]",
+  "dalil": {
+   "xato": [],
+   "ogoh": [],
+   "sahifaXato": [
+    "SecurityError: denied"
+   ],
+   "http": []
+  }
+ },
+ {
+  "id": "QA-001 brauzer: ikki tab (A xonani tugatdi, B 5 s dan keyin yozdi)",
+  "holat": "BUG",
+  "tafsilot": "lab-1 saqlanganda qoldi=false"
+ },
+ {
+  "id": "E8 xotira: 12 o‘tish (hall→xona→hall…)",
+  "holat": "OK",
+  "tafsilot": "zal geom 23→23, tex 10→10, tween 0→0, yaratildi/tozalandi 13/12, heap 10.0→10.0 MB",
+  "dalil": {
+   "grafik": [
+    {
+     "id": "hall(0)",
+     "geom": 23,
+     "tex": 10,
+     "prog": 7,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 1,
+     "tozalandi": 0
+    },
+    {
+     "id": "lab-1",
+     "ms": 3038,
+     "geom": 37,
+     "tex": 17,
+     "prog": 17,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 2,
+     "tozalandi": 1
+    },
+    {
+     "id": "hall",
+     "ms": 2061,
+     "geom": 23,
+     "tex": 10,
+     "prog": 7,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 3,
+     "tozalandi": 2
+    },
+    {
+     "id": "lab-2",
+     "ms": 3705,
+     "geom": 56,
+     "tex": 29,
+     "prog": 20,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 4,
+     "tozalandi": 3
+    },
+    {
+     "id": "hall",
+     "ms": 2157,
+     "geom": 23,
+     "tex": 10,
+     "prog": 7,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 5,
+     "tozalandi": 4
+    },
+    {
+     "id": "lab-3",
+     "ms": 3777,
+     "geom": 46,
+     "tex": 34,
+     "prog": 17,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 6,
+     "tozalandi": 5
+    },
+    {
+     "id": "hall",
+     "ms": 2227,
+     "geom": 23,
+     "tex": 10,
+     "prog": 7,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 7,
+     "tozalandi": 6
+    },
+    {
+     "id": "lab-1",
+     "ms": 3203,
+     "geom": 37,
+     "tex": 17,
+     "prog": 17,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 8,
+     "tozalandi": 7
+    },
+    {
+     "id": "hall",
+     "ms": 2157,
+     "geom": 23,
+     "tex": 10,
+     "prog": 7,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 9,
+     "tozalandi": 8
+    },
+    {
+     "id": "lab-2",
+     "ms": 3893,
+     "geom": 56,
+     "tex": 29,
+     "prog": 20,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 10,
+     "tozalandi": 9
+    },
+    {
+     "id": "hall",
+     "ms": 2134,
+     "geom": 23,
+     "tex": 10,
+     "prog": 7,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 11,
+     "tozalandi": 10
+    },
+    {
+     "id": "lab-3",
+     "ms": 3698,
+     "geom": 46,
+     "tex": 34,
+     "prog": 17,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 12,
+     "tozalandi": 11
+    },
+    {
+     "id": "hall",
+     "ms": 2096,
+     "geom": 23,
+     "tex": 10,
+     "prog": 7,
+     "tween": 0,
+     "heap": 10000000,
+     "yaratildi": 13,
+     "tozalandi": 12
+    }
+   ],
+   "log": {
+    "xato": [],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright",
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr."
+    ],
+    "sahifaXato": [],
+    "http": []
+   }
+  }
+ },
+ {
+  "id": "E9 poyga: yukla×3 ketma-ket (band bo‘lsa e’tiborsiz)",
+  "holat": "INFO",
+  "tafsilot": "natija=[true,false,false], joriy=lab-1, band=false — 2-3-bosishlar JIM yo‘qoladi (foydalanuvchi qaysi eshikni bosgani eslab qolinmaydi)",
+  "dalil": {
+   "r": {
+    "natija": [
+     true,
+     false,
+     false
+    ],
+    "joriy": "lab-1",
+    "band": false
+   },
+   "log": {
+    "xato": [],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright"
+    ],
+    "sahifaXato": [],
+    "http": []
+   }
+  }
+ },
+ {
+  "id": "E10 viewport 667×375",
+  "holat": "OK",
+  "tafsilot": "zal=true, canvas 657×225, scroll 667×397 (oyna 667×375; vertikal ortiqcha 22 px), xato 0",
+  "dalil": {
+   "o": {
+    "cw": 657,
+    "ch": 225,
+    "sw": 667,
+    "sh": 397,
+    "iw": 667,
+    "ih": 375
+   },
+   "log": {
+    "xato": [],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright"
+    ],
+    "sahifaXato": [],
+    "http": []
+   }
+  }
+ },
+ {
+  "id": "E10 viewport 844×390",
+  "holat": "OK",
+  "tafsilot": "zal=true, canvas 534×299, scroll 844×390 (oyna 844×390; vertikal ortiqcha 0 px), xato 0",
+  "dalil": {
+   "o": {
+    "cw": 534,
+    "ch": 299,
+    "sw": 844,
+    "sh": 390,
+    "iw": 844,
+    "ih": 390
+   },
+   "log": {
+    "xato": [],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright"
+    ],
+    "sahifaXato": [],
+    "http": []
+   }
+  }
+ },
+ {
+  "id": "E10 viewport 926×428",
+  "holat": "OK",
+  "tafsilot": "zal=true, canvas 616×337, scroll 926×428 (oyna 926×428; vertikal ortiqcha 0 px), xato 0",
+  "dalil": {
+   "o": {
+    "cw": 616,
+    "ch": 337,
+    "sw": 926,
+    "sh": 428,
+    "iw": 926,
+    "ih": 428
+   },
+   "log": {
+    "xato": [],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright"
+    ],
+    "sahifaXato": [],
+    "http": []
+   }
+  }
+ },
+ {
+  "id": "E10 viewport 915×412",
+  "holat": "OK",
+  "tafsilot": "zal=true, canvas 605×321, scroll 915×412 (oyna 915×412; vertikal ortiqcha 0 px), xato 0",
+  "dalil": {
+   "o": {
+    "cw": 605,
+    "ch": 321,
+    "sw": 915,
+    "sh": 412,
+    "iw": 915,
+    "ih": 412
+   },
+   "log": {
+    "xato": [],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright"
+    ],
+    "sahifaXato": [],
+    "http": []
+   }
+  }
+ },
+ {
+  "id": "E10 viewport 1000×412",
+  "holat": "OK",
+  "tafsilot": "zal=true, canvas 690×321, scroll 1000×412 (oyna 1000×412; vertikal ortiqcha 0 px), xato 0",
+  "dalil": {
+   "o": {
+    "cw": 690,
+    "ch": 321,
+    "sw": 1000,
+    "sh": 412,
+    "iw": 1000,
+    "ih": 412
+   },
+   "log": {
+    "xato": [],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright"
+    ],
+    "sahifaXato": [],
+    "http": []
+   }
+  }
+ },
+ {
+  "id": "E10 viewport 1334×750",
+  "holat": "OK",
+  "tafsilot": "zal=true, canvas 1024×690, scroll 1334×750 (oyna 1334×750; vertikal ortiqcha 0 px), xato 0",
+  "dalil": {
+   "o": {
+    "cw": 1024,
+    "ch": 690,
+    "sw": 1334,
+    "sh": 750,
+    "iw": 1334,
+    "ih": 750
+   },
+   "log": {
+    "xato": [],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright"
+    ],
+    "sahifaXato": [],
+    "http": []
+   }
+  }
+ },
+ {
+  "id": "E11 tez resize/orientation (6 marta)",
+  "holat": "OK",
+  "tafsilot": "canvas 657 (boshida 657), chizish davom=true, sahifaXato=0",
+  "dalil": {
+   "xato": [],
+   "ogoh": [
+    "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+    "Service Worker registration blocked by Playwright"
+   ],
+   "sahifaXato": [],
+   "http": []
+  }
+ },
+ {
+  "id": "QA-050 VR pulti: Ctrl/Cmd+S/D/L brauzer yorliqlarini bloklaydi",
+  "holat": "BUG",
+  "tafsilot": "defaultPrevented: Ctrl+S=true, Ctrl+D=true, Cmd+L=true",
+  "dalil": {
+   "ctrlS": true,
+   "ctrlD": true,
+   "metaL": true,
+   "arrow": false,
+   "tiqilgan": true,
+   "escdanKeyinVrFaol": false,
+   "escdanKeyinSessiya": false,
+   "modal": false
+  }
+ },
+ {
+  "id": "QA-051 VR pulti: oyna fokusni yo‘qotganda bosilgan tugma «tiqilib» qoladi",
+  "holat": "BUG",
+  "tafsilot": "blur/visibilitychange dan keyin bosilgan.has(KeyW)=true (yurish davom etadi)",
+  "dalil": {
+   "ctrlS": true,
+   "ctrlD": true,
+   "metaL": true,
+   "arrow": false,
+   "tiqilgan": true,
+   "escdanKeyinVrFaol": false,
+   "escdanKeyinSessiya": false,
+   "modal": false
+  }
+ },
+ {
+  "id": "QA-052 VR pulti: Esc tasdiqsiz chiqaradi (Android «orqaga» esa tasdiq so‘raydi)",
+  "holat": "INFO",
+  "tafsilot": "Esc dan keyin vr.faol=false, sessiya.faol=false, tasdiq oynasi=false",
+  "dalil": {
+   "ctrlS": true,
+   "ctrlD": true,
+   "metaL": true,
+   "arrow": false,
+   "tiqilgan": true,
+   "escdanKeyinVrFaol": false,
+   "escdanKeyinSessiya": false,
+   "modal": false
+  }
+ },
+ {
+  "id": "E12 ArrowUp preventDefault",
+  "holat": "INFO",
+  "tafsilot": "ArrowUp defaultPrevented=false (VR da klaviatura skrolli kerak emas — QURILMADA tekshirish shart emas)",
+  "dalil": {
+   "ctrlS": true,
+   "ctrlD": true,
+   "metaL": true,
+   "arrow": false,
+   "tiqilgan": true,
+   "escdanKeyinVrFaol": false,
+   "escdanKeyinSessiya": false,
+   "modal": false
+  }
+ },
+ {
+  "id": "QA-053 imtihon taymeri: sessiya pauzada ham ketadi",
+  "holat": "BUG",
+  "tafsilot": "pauzada=true; 3 s pauzada qolgan vaqt 478.6→475.6 s (ayirma 3.0)",
+  "dalil": {
+   "q0": 478.57770000000016,
+   "q1": 475.5774000000001,
+   "pauzada": true,
+   "ayirma": 3.0003000000000384
+  }
+ },
+ {
+  "id": "QA-054 Esc bilan VR dan chiqilganda SessionManager seansi tugamaydi",
+  "holat": "OK",
+  "tafsilot": "boshida sessiya=true, vr=true; Esc dan keyin vr=false, sessiya.faol=false, natijalar ko‘rinadi=true; 5 s dan keyin saqlangan.tugadi=true, «Davom ettirish» taklifi=false",
+  "dalil": {
+   "bosh": {
+    "sessiya": true,
+    "vr": true
+   },
+   "t1": {
+    "sessiya": false,
+    "vr": false,
+    "natija": true,
+    "saqlangan": true
+   },
+   "t2": {
+    "saqlangan": {
+     "xona": "hall",
+     "stansiya": null,
+     "vaqt": 1796470272285,
+     "boshlandi": 1796470270500,
+     "tugadi": true
+    },
+    "davomMumkin": false
+   },
+   "log": {
+    "xato": [],
+    "ogoh": [
+     "VR konfig (uy-hall): vr.nomlar: noma’lum stansiya «eshik:lab-1»; vr.nomlar: noma’lum stansiya «eshik:lab-2»; vr.nomlar: noma’lum stansiya «eshik:lab-3»; vr.nomlar: noma’lum stansiya «eshik:lab-4»; vr.nomlar: noma’lum stansiya «eshik:lab-5»; vr.nomlar: noma’lum stansiya «eshik:lab-6»; vr.nomlar: noma’lum stansiya «eshik:lab-7»; vr.nomlar: noma’lum stansiya «eshik:lab-8»; vr.nomlar: noma’lum stansiya «eshik:lab-9»; vr.nomlar: noma’lum stansiya «eshik:lab-10»; vr.nomlar: noma’lum stansiya «eshik:lab-11»; vr.nomlar: noma’lum stansiya «eshik:lab-12»; vr.nomlar: noma’lum stansiya «eshik:lab-13»; vr.",
+     "Service Worker registration blocked by Playwright"
+    ],
+    "sahifaXato": [],
+    "http": []
+   }
+  }
+ }
+]
