@@ -106,7 +106,7 @@ function soxta() {
   return { lab: { els }, avto: { K: 0.0006, x0: 0, y0: 0, map2d: () => [0, 0], joy, shit: {}, s3: { xona: {}, kamera: {}, bezaklar: [{ tur: 'shit_korpus' }] } } };
 }
 
-test('shitni sxemadan to‘ldirish: shit ichida, ×1.6, devor/shift/pol joylari; sxema mantiqi (id, tur) o‘zgarmaydi', () => {
+test('shitni sxemadan to‘ldirish: shit ichida, ×1.6; qolgan qurilmalar shit yonidagi stendda; sxema mantiqi (id, tur) o‘zgarmaydi', () => {
   const L = LAYOUTLAR['lab-standard'];
   const { lab, avto } = soxta();
   const els0 = nusxa(lab.els);
@@ -120,17 +120,44 @@ test('shitni sxemadan to‘ldirish: shit ichida, ×1.6, devor/shift/pol joylari;
     assert.ok(Math.abs(x - shX) < L.shit.en / 2 && y > y0 && y < y1, `${id} shit ichida (${x}, ${y})`);
     assert.equal(a.joy.get(id).K, a.K);
   }
-  // devor — shitdan o‘ngda, balandligi saqlanadi; shift — shiftda; pol — polda, xona ichida
-  for (const id of ['SA1', 'XS1']) assert.ok(a.joy.get(id).pos[0] > shX + L.shit.en / 2 && a.joy.get(id).pos[0] < L.olcham.x / 2, id);
-  assert.equal(a.joy.get('XS1').pos[1], 0.4);
-  assert.equal(a.joy.get('HL1').pos[1], L.olcham.h);
-  for (const id of ['M1', 'M2', 'M3']) { const p = a.joy.get(id).pos; assert.ok(p[1] === 0 && p[0] < L.olcham.x / 2 - 0.2 && p[2] > 0.3 && p[2] < L.olcham.z, id); }
+  // Stend (egasi talabi: «hamma qurilmalar bitta doskada»): shitdan tashqaridagi hamma qurilma shit yonidagi stendda —
+  // shift/pol/devor emas; sim devor bo‘ylab (tur 'devor'), model asl joy turi bo‘yicha (model)
+  const st = a.uyStend;
+  assert.ok(st && st.x0 > shX + L.shit.en / 2 && st.x1 <= L.olcham.x / 2 && st.y0 === y0 && st.y1 === y1, 'stend shitning o‘ng yonida, o‘sha balandlikda');
+  const asl = { SA1: 'devor', XS1: 'devor', HL1: 'shift', M1: 'pol', M2: 'pol', M3: 'pol' };
+  for (const [id, model] of Object.entries(asl)) {
+    const j = a.joy.get(id);
+    assert.equal(j.tur, 'devor', id);
+    assert.equal(j.model, model, id);
+    assert.ok(j.pos[0] > st.x0 && j.pos[0] < st.x1 && j.pos[1] > st.y0 && j.pos[1] < st.y1 && j.pos[2] < 0.3, `${id} stendda (${j.pos})`);
+    assert.ok(j.fokus?.nishon?.length === 3 && j.fokus?.pos?.length === 3, `${id}: menyudan tanlanganda kamera ko‘rinishi`);
+  }
+  // tepadan pastga: yoritish, kalit/rozetka, motorlar (polkada)
+  assert.ok(a.joy.get('HL1').pos[1] > a.joy.get('SA1').pos[1] && a.joy.get('SA1').pos[1] > a.joy.get('M1').pos[1]);
+  for (const id of ['M1', 'M2', 'M3']) assert.ok(st.polkalar.includes(a.joy.get(id).pos[1]), `${id} polkada`);
+  assert.equal(a.joy.get('HL1').aylanY, Math.PI, 'lampa klemmalari oldga qaraydi');
+  assert.equal(st.kronshteynlar.length, 1);
+  // bir qatordagi qurilmalar bir-birining ustiga tushmaydi
+  const m = ['M1', 'M2', 'M3'].map((id) => a.joy.get(id).pos);
+  for (const p of m) for (const q of m) if (p !== q && p[1] === q[1]) assert.ok(Math.abs(p[0] - q[0]) >= 0.48, 'bir qatordagi motorlar orasi');
   assert.deepEqual(a.shit.olcham, [L.shit.en, L.shit.bal, 0.16]);
   assert.deepEqual(a.s3.bezaklar, [], 'korpus — RoomBuilder da');
   assert.ok(a.uyDin.length >= 3);
   // map2d — shit elementi joyi bilan mos
   const qf = lab.els[0];
   assert.deepEqual(a.map2d(...qf.pozitsiya2d), a.joy.get('QF1').pos.slice(0, 2));
+});
+
+test('stend: qurilma faqat shitda bo‘lsa — stend yo‘q; har uch layoutda stend xona ichida va shit bilan kesishmaydi', () => {
+  const { lab, avto } = soxta();
+  const faqatShit = { els: lab.els.slice(0, 3) };
+  assert.equal(avtoMoslash(LAYOUTLAR['lab-standard'], avto, faqatShit).uyStend, null);
+  for (const [nom, L] of Object.entries(LAYOUTLAR)) {
+    const a = avtoMoslash(L, avto, lab);
+    const shX = sahnaX(L, L.shit.x);
+    assert.ok(a.uyStend.x0 - 0.05 > shX + L.shit.en / 2 + 0.05 && a.uyStend.x1 + 0.05 < L.olcham.x / 2, nom);
+    for (const e of lab.els.slice(3)) { const p = a.joy.get(e.id).pos; assert.ok(p[0] > a.uyStend.x0 && p[0] < a.uyStend.x1, `${nom} ${e.id}`); }
+  }
 });
 
 test('katta sxema shitga sig‘guncha kichraytiriladi (×1.6 dan kam)', () => {

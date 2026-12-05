@@ -316,6 +316,8 @@ function lyumModel(v, el) {
 
 /** Avto rejimdagi element modeli. */
 export function avtoModel(v, el, j) {
+  // UY-PATCH: stend (doska) — joy turi (j.tur: sim yo‘li, kamera) va model turi (j.model) alohida; stendda model old tomoni bilan turadi (shiftdagi naqsh burilmaydi), j.aylanY — Y o‘qi bo‘yicha burilish
+  if (j.model) { const m = avtoModel(v, el, { ...j, tur: j.model, model: undefined }); m.obj.rotation.set(0, j.aylanY || 0, 0); return m; }
   if (j.tur === 'pol') return motorModel(v, el);
   if (el.tur === 'lyum_lampa') return lyumModel(v, el);
   if (el.tur === 'lampochka') {
