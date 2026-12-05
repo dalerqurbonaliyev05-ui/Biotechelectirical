@@ -149,7 +149,8 @@ test('davomMumkin: 24 soatdan eski, tugagan yoki xonasiz sessiya taklif qilinmay
 });
 
 test('QA-061: «Davom ettirish» mavjud bo‘lmagan xonaga (house.json dan o‘chirilgan id) taklif qilinmasligi kerak', () => {
-  const { s, p } = sessiyaYarat();
+  // tuzatishdan keyin: SessionManager xonaning mavjudligini o.xonaBor orqali biladi (main.js shuni beradi) — test ham shuni beradi
+  const { s, p } = sessiyaYarat({ xonaBor: (id) => !!xonaOl(uy, id) });
   p.sessiyaYoz({ xona: 'yoritish-01', stansiya: null, vaqt: Date.now(), boshlandi: 1, tugadi: false });
   const d = s.davomMumkin();
   assert.ok(!d || xonaOl(uy, d.xona), `davomMumkin() «${d?.xona}» ni qaytardi — house.json da bunday xona yo‘q → yuklash xatosi (QA-005 bilan bog‘liq)`);

@@ -520,6 +520,7 @@ async function boshla() {
   sessiya = new SessionManager({
     progress, ovoz, sozlama,
     joriy: () => loader.joriy,
+    xonaBor: (id) => !!xonaOl(uy, id),
     yukla: async (id, f) => { f?.(0.2); if (loader.joriy?.id !== id) await loader.yukla(id, t('uy.yuklanmoqda')); f?.(0.8); await gsapYukla().catch(() => null); },
     markazla: () => markazlaModal(),
     pauza: () => loader.joriy?.top?.pauza('sessiya'),

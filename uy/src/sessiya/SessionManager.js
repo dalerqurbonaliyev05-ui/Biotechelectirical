@@ -63,7 +63,8 @@ export class SessionManager {
   /** Saqlangan (tugamagan) sessiya — «Davom ettirish» taklifi uchun. */
   davomMumkin() {
     const s = this.o.progress.get().sessiya;
-    return s && !s.tugadi && s.xona && Date.now() - (s.vaqt || 0) < 24 * 3600 * 1000 ? s : null;
+    // QA-061: house.json dan o‘chirilgan xonaga «Davom ettirish» taklif qilinmaydi (o.xonaBor — mavjud xonami; bermasa tekshirilmaydi)
+    return s && !s.tugadi && s.xona && (!this.o.xonaBor || this.o.xonaBor(s.xona)) && Date.now() - (s.vaqt || 0) < 24 * 3600 * 1000 ? s : null;
   }
 
   /**

@@ -217,12 +217,17 @@ export class ProgressStore {
   /** Xona tugadi: eng yaxshi ball / eng tez vaqt saqlanadi, urinishlar sanaladi. v3: yonalish, maslahat, rejim ('imtihon' — alohida). */
   xonaTugadi(id, { ball, vaqt, xato, yonalish, maslahat, rejim }, kun = kunKalit()) {
     const h = this.get();
+    const yangi = !h.xonalar[id]?.tugadi; // QA-013: takroriy tugatish «bugungi tugatilgan» sonini oshirmaydi
     const o = h.xonalar[id] || { urinish: 0 };
+    // QA-014: aniqlanmagan (undefined/NaN) ball — 0 deb olinadi (xona tugadi, ammo natijada null/NaN bo‘lmaydi); vaqt/xato ham shunday
+    if (!Number.isFinite(ball)) ball = 0;
+    if (!Number.isFinite(xato)) xato = 0;
+    const vaqtOk = Number.isFinite(vaqt);
     h.xonalar[id] = {
       ...o,
       tugadi: true, ball, xato,
       engYaxshiBall: Math.max(o.engYaxshiBall ?? -Infinity, ball),
-      engYaxshiVaqt: Math.min(o.engYaxshiVaqt ?? Infinity, vaqt),
+      engYaxshiVaqt: vaqtOk ? Math.min(o.engYaxshiVaqt ?? Infinity, vaqt) : (o.engYaxshiVaqt ?? null),
       urinish: (o.urinish || 0) + 1,
       ...(yonalish ? { yonalish } : {}),
       ...(maslahat != null ? { maslahat } : {}),
@@ -230,7 +235,7 @@ export class ProgressStore {
     };
     h.faoliyat = h.faoliyat || {};
     const f = h.faoliyat[kun] || { s: 0, n: 0 };
-    h.faoliyat[kun] = { s: f.s, n: f.n + 1 };
+    h.faoliyat[kun] = { s: f.s, n: f.n + (yangi ? 1 : 0) };
     return this.set(h);
   }
 
@@ -261,6 +266,7 @@ export class ProgressStore {
       if (h.xonalar[eski] && !h.xonalar[yangi]) { h.xonalar[yangi] = h.xonalar[eski]; o = true; }
       if (h.xonalar[eski]) { delete h.xonalar[eski]; o = true; }
       if (h.oxirgi === eski) { h.oxirgi = yangi; o = true; }
+      if (h.sessiya?.xona === eski) { h.sessiya = { ...h.sessiya, xona: yangi }; o = true; } // QA-005: «Davom ettirish» eski id ga olib bormasin
     }
     return o ? this.set(h) : h;
   }
