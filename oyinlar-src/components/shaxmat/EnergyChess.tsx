@@ -15,6 +15,7 @@ import NewGameDialog, { type Cfg, type OnlineIntent } from "./NewGameDialog";
 import OnlinePanel from "./OnlinePanel";
 import { useOnlineRoom } from "./useOnlineRoom";
 import { BOT_USERNAME } from "@/lib/shaxmat/online/config";
+import { setClosingConfirmation } from "@/lib/shaxmat/online/tg";
 import RulesDialog from "./RulesDialog";
 import SidePanel from "./SidePanel";
 import { playRecord } from "./replayCache";
@@ -149,6 +150,13 @@ export default function EnergyChess() {
     // liveState plies bilan birga o'zgaradi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aiTurn, plies, cfg.level, record.options]);
+
+  // Onlayn o'yin davomida Mini App'ni tasodifan yopishdan oldin so'raladi
+  const onlineActive = isOnline && onlineRoom?.status === "playing";
+  useEffect(() => {
+    setClosingConfirmation(onlineActive);
+    return () => setClosingConfirmation(false);
+  }, [onlineActive]);
 
   // ----- tovush -----
   const prevPlies = useRef(plies);
@@ -296,11 +304,11 @@ export default function EnergyChess() {
             <button type="button" className={`${s.tb} ${s.tbPrimary}`} onClick={() => setDlg("new")}>
               Yangi o&apos;yin
             </button>
-            <button type="button" className={s.tb} onClick={undo} disabled={!canUndo}>
-              ↶ Ortga
+            <button type="button" className={s.tb} onClick={undo} disabled={!canUndo} aria-label="Ortga" title="Ortga">
+              ↶<span className={s.tbText}> Ortga</span>
             </button>
-            <button type="button" className={s.tb} onClick={() => setFlip((f) => !f)}>
-              ⇅ Aylantirish
+            <button type="button" className={s.tb} onClick={() => setFlip((f) => !f)} aria-label="Aylantirish" title="Taxtani aylantirish">
+              ⇅<span className={s.tbText}> Aylantirish</span>
             </button>
             <button
               type="button"
@@ -309,8 +317,9 @@ export default function EnergyChess() {
               disabled={!power}
               onClick={() => setNetwork((n) => !n)}
               title={power ? "Figuralar orasidagi ulanish chiziqlarini ko'rsatish" : "Klassik rejimda tarmoq yo'q"}
+              aria-label="Tarmoq ko'rinishi"
             >
-              ⚡ Tarmoq ko&apos;rinishi
+              ⚡<span className={s.tbText}> Tarmoq ko&apos;rinishi</span>
             </button>
             <button
               type="button"

@@ -335,3 +335,10 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
+/* Telegram Mini App ichida (html.tg-mini — Energetika shaxmati qo'yadi): sayt navbar'i va footer'i yashiriladi */
+html.tg-mini body > header,
+html.tg-mini body > footer,
+html.tg-mini .skip-link {
+  display: none;
+}
