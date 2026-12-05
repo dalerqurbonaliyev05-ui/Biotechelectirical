@@ -26,11 +26,13 @@ test('RoomLoader: bir vaqtda bitta xona; o‘tishda oldingisi tozalanadi; VR hol
 
 test('RoomLoader: o‘tish davomida ikkinchi so‘rov e’tiborsiz; quruvchi xato bersa band holat bo‘shaydi', async () => {
   let ruxsat;
-  const L = new RoomLoader({ qorayishMs: 0, quruvchi: (id) => (id === 'xato' ? Promise.reject(new Error('yuklanmadi')) : new Promise((r) => { ruxsat = () => r({ id, yoqot() {} }); })) });
+  // QA-030 dan keyin: xato bo‘lsa oldingi xona ('a') qayta quriladi — soxta quruvchi takroriy qurilishni darhol bajaradi
+  const L = new RoomLoader({ qorayishMs: 0, quruvchi: (id) => (id === 'xato' ? Promise.reject(new Error('yuklanmadi')) : ruxsat ? Promise.resolve({ id, yoqot() {} }) : new Promise((r) => { ruxsat = () => r({ id, yoqot() {} }); })) });
   const p = L.yukla('a');
   assert.equal(await L.yukla('b'), false);
   ruxsat(); await p;
   assert.equal(L.joriy.id, 'a');
   await assert.rejects(L.yukla('xato'));
   assert.equal(L.band, false);
+  assert.equal(L.joriy.id, 'a', 'QA-030: oldingi xona tiklandi');
 });

@@ -50,7 +50,9 @@
   "ozgartirilgan": [
     "engine/i18n.js",
     "engine/state.js",
+    "engine/view3d-avto.js",
     "engine/view3d.js",
+    "engine/vr-geometriya.js",
     "engine/vr.js"
   ]
 }

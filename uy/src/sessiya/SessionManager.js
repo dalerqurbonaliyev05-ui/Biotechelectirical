@@ -22,8 +22,10 @@ export async function ruxsatlarSora(o = {}) {
     if (typeof E.requestPermission !== 'function') return 'bor';
     try { return (await E.requestPermission()) === 'granted' ? 'bor' : 'rad'; } catch (e) { return 'rad'; }
   };
-  n.orientatsiya = await sorov(DOE);
-  n.harakat = await sorov(DME);
+  // QA-062: ikkala so‘rov BIR VAQTDA (bosish ichida) boshlanadi — iOS faqat foydalanuvchi bosishi ichidagi birinchi so‘rovga ruxsat beradi
+  const promO = sorov(DOE), promM = sorov(DME);
+  n.orientatsiya = await promO;
+  n.harakat = await promM;
   try {
     const el = d.documentElement;
     const req = el?.requestFullscreen || el?.webkitRequestFullscreen;
@@ -61,7 +63,8 @@ export class SessionManager {
   /** Saqlangan (tugamagan) sessiya — «Davom ettirish» taklifi uchun. */
   davomMumkin() {
     const s = this.o.progress.get().sessiya;
-    return s && !s.tugadi && s.xona && Date.now() - (s.vaqt || 0) < 24 * 3600 * 1000 ? s : null;
+    // QA-061: house.json dan o‘chirilgan xonaga «Davom ettirish» taklif qilinmaydi (o.xonaBor — mavjud xonami; bermasa tekshirilmaydi)
+    return s && !s.tugadi && s.xona && (!this.o.xonaBor || this.o.xonaBor(s.xona)) && Date.now() - (s.vaqt || 0) < 24 * 3600 * 1000 ? s : null;
   }
 
   /**
@@ -122,8 +125,8 @@ export class SessionManager {
   visibility() {
     if (!this.faol) return;
     const j = this.o.joriy?.();
-    if (document.hidden) { this.pauzada = true; j?.v.korinsin(false); this.saqla(); return; }
-    if (this.pauzada) { this.pauzada = false; j?.v.korinsin(true); this.o.davomSora?.(); }
+    if (document.hidden) { this.pauzada = true; this.o.pauza?.(); j?.v.korinsin(false); this.saqla(); return; }
+    if (this.pauzada) { this.pauzada = false; j?.v.korinsin(true); this.o.davomSora?.(); } // imtihon vaqti «Davom etish» bosilgunicha to‘xtab turadi (o.davom)
   }
 
   /** Android «orqaga»: sahifadan chiqmaymiz — chiqish tasdig‘i (VR ichida). */
@@ -138,6 +141,7 @@ export class SessionManager {
     if (!this.faol) return null;
     const natija = seansNatija(this.seans);
     this.faol = false;
+    this.o.davom?.(); // sessiya tugadi — imtihon taymeri «sessiya pauzasi»da qolib ketmasin
     clearInterval(this._t);
     this.saqla({ tugadi: true });
     document.removeEventListener('visibilitychange', this._v);
