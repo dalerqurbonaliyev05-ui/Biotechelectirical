@@ -443,6 +443,10 @@ async function boshla() {
   } catch (e) { console.error(e); $('uy-xabar').textContent = t('uy.xato_yuklash'); return; }
   const xatolar = uyXatolari(uy, { sxemaIdlar });
   if (xatolar.length) { console.error('house.json:', xatolar); $('uy-xabar').textContent = `house.json: ${xatolar[0]}`; return; }
+  // Test rejimi: house.json `unlockAll`; ?ochiq=0|1 vaqtincha almashtiradi (saqlanmaydi)
+  const ochiqQ = new URLSearchParams(location.search).get('ochiq');
+  if (ochiqQ === '0' || ochiqQ === '1') uy.unlockAll = ochiqQ === '1';
+  $('uy-test').hidden = uy.unlockAll !== true;
   if (!webglBormi()) { $('uy-xabar').textContent = t('3d.webgl_yoq'); return; }
   progress = new ProgressStore();
   if (progress.tiklandi) console.warn('uy: progress buzilgan edi — tiklandi');

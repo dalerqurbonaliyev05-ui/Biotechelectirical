@@ -2,6 +2,7 @@
 // /uy/ ochiladi → markaz → VR → old ekrandagi 1-xona kartasiga nazar (dwell) → 1-xona (VR saqlanadi) → nazar bilan bitta sim →
 // to‘g‘ri javob + «Tekshirish» → «Xona tugadi» (VR menyusi) → «Keyingi xona» → 2-xona ochildi; progress sahifa yangilanganda
 // saqlanadi; konsolda xato yo‘q; ?debug=1 ko‘rsatkichlari.
+// Ketma-ket ochilish tekshiriladi — test rejimi (house.json unlockAll) vaqtincha o‘chiriladi: ?ochiq=0 (unlockAll: tests/uy/unlockall.e2e.cjs)
 //   NODE_PATH=$(npm root -g) node tests/uy/uy-oqim.e2e.cjs
 const pw = require('playwright');
 const { server, TELEFON, GL, sensor } = require('./_server.cjs');
@@ -28,7 +29,7 @@ const { server, TELEFON, GL, sensor } = require('./_server.cjs');
   const sensorlar = () => pg.evaluate(() => { window.__sensorT = setInterval(() => { const e = new Event('deviceorientation'); Object.assign(e, { alpha: 0, beta: 0, gamma: -90 }); window.dispatchEvent(e); }, 100); });
   const qaraBurchak = (fn) => pg.evaluate(fn);
 
-  await pg.goto(`http://localhost:${port}/uy/?quality=past&debug=1&yoriqsiz=1&vr_fps=0`);
+  await pg.goto(`http://localhost:${port}/uy/?quality=past&debug=1&yoriqsiz=1&vr_fps=0&ochiq=0`);
   ok(await tayyor('hall'), '/uy/ ochildi — zal');
   const dbg = await pg.evaluate(() => document.querySelector('.v3d-dbg')?.innerText || '');
   ok(/FPS/.test(dbg) && /calls \d+/.test(dbg) && /tri /.test(dbg), `?debug=1: FPS, draw call, uchburchak ko‘rinadi («${dbg.split('\n')[1]}»)`);
@@ -81,7 +82,7 @@ const { server, TELEFON, GL, sensor } = require('./_server.cjs');
   await pg.reload();
   ok(await tayyor('lab-2'), 'sahifa yangilandi — oxirgi xonadan (2-xona) davom etadi');
   await pg.evaluate(() => window.__uy.progress.oxirgiXona('hall'));
-  await pg.goto(`http://localhost:${port}/uy/?quality=past&yoriqsiz=1`);
+  await pg.goto(`http://localhost:${port}/uy/?quality=past&yoriqsiz=1&ochiq=0`);
   await tayyor('hall');
   const holat = await pg.evaluate(() => Object.fromEntries(window.__uy.loader.joriy.markaz.malumot().kartalar.slice(0, 3).map((k) => [k.id, k.holat])));
   ok(holat['lab-1'] === 'tugadi' && holat['lab-2'] === 'open' && holat['lab-3'] === 'yopiq', `yangilangandan keyin markaz kartalari: ${JSON.stringify(holat)}`);

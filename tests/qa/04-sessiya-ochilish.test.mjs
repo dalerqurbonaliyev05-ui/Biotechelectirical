@@ -12,7 +12,8 @@ register('../uy/_three-hook.mjs', import.meta.url); // 'three' → vendor nusxa 
 const { klemmaRadius } = await import('../../uy/src/rooms/sahna.js');
 import { snapRadiuslari, SNAP_MM } from '../../uy/vendor/lab-v1/engine/vr-konfig.js';
 
-const uy = uyReja();
+// ketma-ket ochilish mantig‘i tekshiriladi — test rejimi (unlockAll) o‘chirilgan; unlockAll: tests/uy/unlockall.test.mjs
+const uy = { ...uyReja(), unlockAll: false };
 const bosh = () => new ProgressStore(new LocalStorageAdapter(xotira()));
 
 // ── ochilish mantiqi ─────────────────────────────────────────────────────

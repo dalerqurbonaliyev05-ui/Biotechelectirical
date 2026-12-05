@@ -4,9 +4,9 @@
   "gsap": "3.15.1",
   "target": "safari14.1",
   "chiqishlar": {
-    "chunk-2L5C5RQ5.js": {
-      "sha256": "9b1704467a72f74030ef10781f3b28c5cd2be1cdb9d73ea815f68197d70f5d45",
-      "kb": 1042.5,
+    "chunk-3Y55SM3X.js": {
+      "sha256": "de069d98cdc4b187eebbb3e5198bae28e0698c4d7587a59437c67d6578f54c8b",
+      "kb": 1042.8,
       "gsap": false
     },
     "chunk-PDZRZTDV.js": {
@@ -20,24 +20,24 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "1c3ee12684d05130cfd82e4c9912176e11cc8ae9839df6ba445e6493d4315d3c",
-      "kb": 68,
+      "sha256": "2fce5034f84b31a097a124712ed6feafc0cccac8d1c60db3b13f6e815a5ea1fd",
+      "kb": 68.4,
       "gsap": false
     },
     "yurish-testi.js": {
-      "sha256": "4d0bfe5f68551382eebfe146e322e3a7cd02bee0e2ef5db8cd5667162ac66fe2",
+      "sha256": "1dd59cd835f223aef161c27e427b858816520f5db322efd040358b145c1b2713",
       "kb": 2.3,
       "gsap": false
     }
   },
   "manbalar": {
     "uy/src/animatsiya.js": "043b87759f148a25e8d9685277918c2440eeec3c21099d4e9c00b56c51bac1a6",
-    "uy/src/main.js": "b0314a1c13fb8438ec5e87a05e76f3e4d72a5097447e5c6d28a14594afc2e590",
-    "uy/src/markaz/Markaz.js": "668767da203c57b2c2c78cf5534b3d6219cbc0fc10da1a83a5274d7345bf23ef",
+    "uy/src/main.js": "c588ca00f77a0651d8fd9fcd6eac35c1d50d72dca786f38db910961d18cb8640",
+    "uy/src/markaz/Markaz.js": "6850eba9ba9aad3ab7c47b5b185b1ece56c1bcd03706523364c5d64034632261",
     "uy/src/markaz/kartalar.js": "65a2033fc96e6e41923f62eecd1c48b9c042ee85a664f08759c5e34bd1f793cb",
     "uy/src/markaz/natijalar.js": "d89b13066b8ee8a66f47fba332c7b6493b4a41c439c4f4ca29068cba2a99a461",
-    "uy/src/markaz/spec.js": "64899384935abf0373a37c5481f270161cdf851b066a3fd005104bba95de91c7",
-    "uy/src/matnlar.js": "0b023fc57980b20bbfe7a322b1d2ceb25ddde39a7ce4659ca84e8ef21b49154e",
+    "uy/src/markaz/spec.js": "41bedce91b29a1857e1c8c2c45000507f6780f5e4f9d0ec4054c5c7fd956dee2",
+    "uy/src/matnlar.js": "e7475e0a67cf7683f5070de40bbd758029022db6a22acecad0a1b521038a7835",
     "uy/src/ovoz.js": "fb477524d8685ccb084da96780403576a76f8e44dc8eaf29c5b18c775fbae3bb",
     "uy/src/progress.js": "fb237cd9eae3132afc5dfbec988b6ab80bb89eca46670652257cb39731ba3a99",
     "uy/src/rooms/RoomBuilder.js": "ad26898426e48af08c5aeb3547bf4626ef303405316525eceeaf911b2797e592",
@@ -56,7 +56,7 @@
     "uy/src/ui/Modal.js": "840bcf94374998e47e9887fef08a9d43d9ea86c237af78f6f08793d19b9b5118",
     "uy/src/ui/PanelRenderer.js": "e69b6ef99875293c247f2320ea4ed34a81b4bd5da7e67e5de6c197459e9ca72f",
     "uy/src/ui/vidjetlar.js": "033cd273e6f71bd817491d1c6a84e5ed69349aa0d46eebecf359509fde9e6c3f",
-    "uy/src/uy-reja.js": "d4461c5f71f2dcab039515f9ac69d51471a04a7d7a5bb6b7a5e1fcd26de4a984",
+    "uy/src/uy-reja.js": "0db533a63f22c5416deda53ba67b318e28ba3698cf5de4d077e7c160b0fa91b1",
     "uy/src/xona-turlari.js": "ce78742fde223f42a3c9548c0b07cbc95153b2a779e2c5a8b0937cbbc51ec05f",
     "uy/src/xona-yuklash.js": "a2934961f93e7af9c381732b1daaf473e690e1e54f7915f7af68aa8552bbcb81",
     "uy/src/yurish-testi.js": "c02053926981c2fd8853285b2aa3b47d7a483edcd6301bf377a771fc42f748b5",

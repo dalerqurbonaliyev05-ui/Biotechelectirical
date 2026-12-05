@@ -19,8 +19,9 @@ export function uyXatolari(uy, ctx = {}) {
   const x = [];
   if (!uy || typeof uy !== 'object' || Array.isArray(uy)) return ['house.json obyekt bo‘lishi kerak'];
   if (uy.version !== 1) x.push(`version: 1 bo‘lishi kerak (${JSON.stringify(uy.version)})`);
+  if (uy.unlockAll !== undefined && typeof uy.unlockAll !== 'boolean') x.push('unlockAll: true yoki false bo‘lishi kerak');
   if (!Array.isArray(uy.rooms) || !uy.rooms.length) return [...x, 'rooms: bo‘sh bo‘lmagan ro‘yxat bo‘lishi kerak'];
-  for (const k of Object.keys(uy)) if (!['version', 'start', 'rooms', '_izoh'].includes(k)) x.push(`noma’lum maydon: ${k}`);
+  for (const k of Object.keys(uy)) if (!['version', 'start', 'rooms', 'unlockAll', '_izoh'].includes(k)) x.push(`noma’lum maydon: ${k}`);
 
   const idlar = new Map();
   uy.rooms.forEach((r, i) => {
@@ -111,10 +112,17 @@ export const xonaOl = (uy, id) => uy.rooms.find((r) => r.id === id) || null;
 /** progress: { xonalar: { id: { tugadi } } } */
 export const tugadimi = (progress, id) => !!progress?.xonalar?.[id]?.tugadi;
 
-/** Xona ochiqmi: barcha ochilish shartlari (unlock) tugatilgan. */
+/**
+ * Xona ochiqmi: barcha ochilish shartlari (unlock) tugatilgan.
+ * `uy.unlockAll === true` (test rejimi) — barcha xonalar ketma-ketliksiz ochiq. «Tez orada» (soon) kartasi baribir
+ * kirilmaydi: buni `XONA_TURLARI.soon.kirilmaydi` va karta holati «soon» ta’minlaydi (bayroqqa bog‘liq emas).
+ * `unlock` maydonlari va siklni tekshirish o‘zgarmaydi — `unlockAll: false` ketma-ket ochilishni qaytaradi.
+ */
 export function ochiqmi(uy, id, progress) {
   const r = xonaOl(uy, id);
-  return !!r && (r.unlock || []).every((u) => tugadimi(progress, u));
+  if (!r) return false;
+  if (uy.unlockAll === true) return true;
+  return (r.unlock || []).every((u) => tugadimi(progress, u));
 }
 
 /** Eshik holati: 'tugadi' | 'ochiq' | 'yopiq' (+ yopiq bo‘lsa — qaysi xonalar kerak). */

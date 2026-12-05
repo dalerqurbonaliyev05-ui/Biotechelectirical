@@ -9,6 +9,7 @@
   "properties": {
     "_izoh": { "type": "string" },
     "version": { "const": 1 },
+    "unlockAll": { "type": "boolean", "description": "true — test rejimi: kirish mumkin bo‘lgan barcha xonalar ketma-ketliksiz ochiq (unlock maydonlari saqlanadi); false — ketma-ket ochilish" },
     "start": { "$ref": "#/$defs/id" },
     "rooms": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/room" } }
   },

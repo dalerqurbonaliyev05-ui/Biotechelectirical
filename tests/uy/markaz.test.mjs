@@ -7,7 +7,8 @@ import { natijalar, yulduz, oxirgiKunlar } from '../../uy/src/markaz/natijalar.j
 import { oldSpec, menyuSpec, natijaPanelSpec, orqaSpec, kirishSpec, BOLIMLAR, OLD, MENYU, NATIJA, KIRISH } from '../../uy/src/markaz/spec.js';
 import { panelTekshir, vidjetTop } from '../../uy/src/ui/vidjetlar.js';
 
-const UY = JSON.parse(readFileSync(new URL('../../uy/house.json', import.meta.url)));
+// ketma-ket ochilish mantig‘i sinaladi — test rejimi (unlockAll) o‘chirilgan; unlockAll bo‘yicha: tests/uy/unlockall.test.mjs
+const UY = { ...JSON.parse(readFileSync(new URL('../../uy/house.json', import.meta.url))), unlockAll: false };
 const tx = (v) => (typeof v === 'string' ? v : v?.uz);
 const t = (k, p) => (p ? `${k} ${JSON.stringify(p)}` : k);
 const P0 = { xonalar: {} };
