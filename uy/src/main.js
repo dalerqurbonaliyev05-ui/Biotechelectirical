@@ -516,7 +516,9 @@ async function boshla() {
   if (progress.tiklandi) console.warn('uy: progress buzilgan edi — tiklandi');
   // v2: xona id lari sxema id dan lab-N ga o‘zgardi — eski progress yo‘qolmasin
   progress.idKochir(Object.fromEntries(uy.rooms.filter((r) => r.scheme && r.scheme !== r.id && !uy.rooms.some((x) => x.id === r.scheme)).map((r) => [r.scheme, r.id])));
-  loader = new RoomLoader({ quruvchi: xonaQur, parda, qorayishMs: 400 }); // v3: fade 0.4 s
+  // QA-030: sxema JSON eski xona yo‘qotilishidan OLDIN yuklanadi — 404 bo‘lsa foydalanuvchi joriy xonada qoladi
+  const tayyorla = async (id) => { const x = xonaOl(uy, id); if (x?.type === 'scheme' && !sxemalar.has(x.scheme)) sxemalar.set(x.scheme, await json(`schemes/${x.scheme}.json`)); };
+  loader = new RoomLoader({ quruvchi: xonaQur, tayyorla, parda, qorayishMs: 400 }); // v3: fade 0.4 s
   sessiya = new SessionManager({
     progress, ovoz, sozlama,
     joriy: () => loader.joriy,

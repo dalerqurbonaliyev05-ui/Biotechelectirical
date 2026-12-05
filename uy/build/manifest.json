@@ -20,8 +20,8 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "c6fbe5fd8e5a00a43930e3352614a58236473af82194fb1afa075bea680098bf",
-      "kb": 74.2,
+      "sha256": "a85a2c3235bf5a76edf457900dd37def7e1b7a92e25dae9806835c59c5ccb6d5",
+      "kb": 74.5,
       "gsap": false
     },
     "yurish-testi.js": {
@@ -32,7 +32,7 @@
   },
   "manbalar": {
     "uy/src/animatsiya.js": "043b87759f148a25e8d9685277918c2440eeec3c21099d4e9c00b56c51bac1a6",
-    "uy/src/main.js": "5d0f1dd33b0f15fb8d05c51ce173f8e0f3bfa0bbf0e3313c0120066a8e93dd4f",
+    "uy/src/main.js": "c8355b30ce2b33f90ef962b3886c33ad1d9bd0221dc536218c7800c3d083d143",
     "uy/src/markaz/Markaz.js": "6850eba9ba9aad3ab7c47b5b185b1ece56c1bcd03706523364c5d64034632261",
     "uy/src/markaz/kartalar.js": "65a2033fc96e6e41923f62eecd1c48b9c042ee85a664f08759c5e34bd1f793cb",
     "uy/src/markaz/natijalar.js": "d89b13066b8ee8a66f47fba332c7b6493b4a41c439c4f4ca29068cba2a99a461",
@@ -59,7 +59,7 @@
     "uy/src/ui/vidjetlar.js": "033cd273e6f71bd817491d1c6a84e5ed69349aa0d46eebecf359509fde9e6c3f",
     "uy/src/uy-reja.js": "2682ae35ae8dd411486924c55f2c357eb8619c224d2e950c5ee567100e549bf6",
     "uy/src/xona-turlari.js": "ce78742fde223f42a3c9548c0b07cbc95153b2a779e2c5a8b0937cbbc51ec05f",
-    "uy/src/xona-yuklash.js": "a2934961f93e7af9c381732b1daaf473e690e1e54f7915f7af68aa8552bbcb81",
+    "uy/src/xona-yuklash.js": "ccfdae3bf29a77f1e261fa81a9434af589541ed6ca66c9913efe6a0797b72b2c",
     "uy/src/xotira.js": "358610205bdedd926fb98a34d8d1e66571561aaef52753e20896b296822d10b0",
     "uy/src/yurish-testi.js": "c02053926981c2fd8853285b2aa3b47d7a483edcd6301bf377a771fc42f748b5",
     "uy/src/zal.js": "0521c9ba9613d16dcbc6401410634418f24d8c4bb51779a705d70139ac05bebd",
