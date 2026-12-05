@@ -7,6 +7,7 @@ import { XavfsizXotira, mahalliyXotira } from './xotira.js';
 
 export const PROGRESS_KALIT = 'uy:progress:v1';
 export const VERSIYA = 1;
+export const ZAXIRA_SONI = 3; // «uy:progress:v1:bak:<vaqt>» — eng ko‘pi bilan shuncha, eskilari almashtiriladi
 
 export const boshHolat = () => ({ v: VERSIYA, xonalar: {}, oxirgi: null });
 /** Mahalliy kun kaliti YYYY-MM-DD. */
@@ -98,6 +99,20 @@ export class LocalStorageAdapter {
   oqi() { return this.s.getItem(this.kalit); }
   yoz(matn) { return this.s.setItem(this.kalit, matn); }
   ochir() { this.s.removeItem(this.kalit); }
+  /** Tiklanishdan oldin eski/buzuq xom matnni «<kalit>:bak:<vaqt>» ostida saqlaydi; faqat oxirgi `son` ta zaxira qoladi (QA-004). */
+  zaxiraYoz(xom, vaqt, son = ZAXIRA_SONI) {
+    const bak = `${this.kalit}:bak:`;
+    const t = (k) => Number(k.slice(bak.length));
+    const barchasi = () => this.s.kalitlar().filter((k) => k.startsWith(bak) && Number.isFinite(t(k))).sort((a, b) => t(a) - t(b));
+    if (barchasi().some((k) => this.s.getItem(k) === xom)) return null; // xuddi shu matn allaqachon zaxirada
+    let k = `${bak}${vaqt}`;
+    while (this.s.getItem(k) != null) k = `${bak}${++vaqt}`; // bir xil millisekund — to‘qnashmasin
+    this.s.setItem(k, xom);
+    const hammasi = barchasi();
+    for (const eski of hammasi.slice(0, Math.max(0, hammasi.length - son))) this.s.removeItem(eski);
+    return k;
+  }
+  zaxiralar() { const bak = `${this.kalit}:bak:`; return this.s.kalitlar().filter((k) => k.startsWith(bak)).sort(); }
   /** «Qaytadan boshlash» belgisi (ms) — boshqa tablar o‘zlarining eski nusxasini tashlab yuborishi uchun (QA-001). */
   resetVaqti() { const v = Number(this.s.getItem(`${this.kalit}:reset`)); return Number.isFinite(v) ? v : 0; }
   resetBelgila(t) { this.s.setItem(`${this.kalit}:reset`, String(t)); }
@@ -119,13 +134,27 @@ export class ProgressStore {
     this.tiklandi = t.tiklandi; // buzuq qiymat topilgan va tiklangan
     this.baza = xom; // oxirgi marta shu tab o‘qigan/yozgan xom matn — undan farq bo‘lsa, boshqa tab yozgan
     this.t0 = soat(); // xotira bilan oxirgi sinxronlash vaqti (reset belgisi bilan solishtiriladi)
-    if (t.tiklandi) this._yoz();
+    if (t.tiklandi) { this._zaxira(xom); this._yoz(); }
   }
 
   /** Doimiy saqlash holati (adapter bunga javob bermasa — true deb qaraladi). */
   saqlash() { return this.a.holat ? this.a.holat() : { doimiy: true, sabab: null }; }
   /** Saqlash qobiliyatini sinaydi: { doimiy, sabab }. */
   saqlashSinovi() { return this.a.sinov ? this.a.sinov() : { doimiy: true, sabab: null }; }
+
+  /** QA-004: o‘qib bo‘lmaydigan / boshqa versiyali xom matn bo‘sh holat bilan almashtirilishidan oldin zaxiraga olinadi. */
+  _zaxira(xom) {
+    if (xom == null || xom === '' || !this.a.zaxiraYoz) return null;
+    return this.a.zaxiraYoz(xom, this.soat());
+  }
+
+  /** Xotiradagi matnni tahlil qiladi; tiklash kerak bo‘lsa — avval zaxiralaydi. */
+  _oqiSaqlangan() {
+    const xom = this.a.oqi();
+    const t = tahlil(xom);
+    if (t.tiklandi) this._zaxira(xom);
+    return t.holat;
+  }
 
   _yoz() {
     const m = JSON.stringify(this.holat);
@@ -144,7 +173,7 @@ export class ProgressStore {
   sinxron() {
     const xom = this.a.oqi();
     if (xom === this.baza) return false;
-    const saq = tahlil(xom).holat;
+    const saq = this._oqiSaqlangan();
     const eski = JSON.stringify(this.holat);
     this.holat = this._resetBulgan() ? saq : birlashtir(saq, this.holat);
     this.t0 = this.soat();
@@ -159,7 +188,7 @@ export class ProgressStore {
   set(holat) {
     const yangi = tahlil(JSON.stringify(holat)).holat;
     if (this.a.oqi() !== this.baza) {
-      const saq = tahlil(this.a.oqi()).holat;
+      const saq = this._oqiSaqlangan();
       this.holat = this._resetBulgan() ? saq : birlashtir(saq, yangi); // reset bo‘lgan bo‘lsa — shu tabning eskirgan nusxasi bekor
       this.t0 = this.soat();
     } else this.holat = yangi;
