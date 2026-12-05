@@ -36,6 +36,7 @@ export function tahlil(xom) {
     };
   }
   holat.oxirgi = typeof d.oxirgi === 'string' ? d.oxirgi : null;
+  if (son(d.oxirgiT) != null && son(d.oxirgiT) > 0) holat.oxirgiT = son(d.oxirgiT); // «oxirgi xona» qachon belgilangan (ms) — tablar birlashtirilganda yangisi yutadi
   // v3: faoliyat — kun (YYYY-MM-DD) → { s: soniya, n: tugatilgan }; sessiya — oxirgi VR sessiya holati (davom ettirish uchun)
   if (d.faoliyat && typeof d.faoliyat === 'object' && !Array.isArray(d.faoliyat)) {
     holat.faoliyat = {};
@@ -45,6 +46,44 @@ export function tahlil(xom) {
     holat.sessiya = { xona: d.sessiya.xona, stansiya: typeof d.sessiya.stansiya === 'string' ? d.sessiya.stansiya : null, vaqt: son(d.sessiya.vaqt) ?? 0, boshlandi: son(d.sessiya.boshlandi) ?? 0, tugadi: d.sessiya.tugadi === true };
   }
   return { holat, tiklandi: false };
+}
+
+const eng = (f, a, b) => (a == null ? b : b == null ? a : f(a, b));
+
+/**
+ * Ikki holatni birlashtiradi (QA-001: ikki tab bir-birining progressini o‘chirib yubormasin).
+ * a — saqlangan (boshqa tab yozgan), b — shu tabning yangi holati. Qoidalar:
+ *  - xonalar birlashmasi; ikkalasida bo‘lsa: tugadi = YOKI, engYaxshiBall = max, engYaxshiVaqt = min, urinish = max,
+ *    qolgan maydonlar (ball, xato, imtihon…) urinishi ko‘p yozuvdan (teng bo‘lsa b dan);
+ *  - oxirgi xona — oxirgiT yangi bo‘lgani (teng bo‘lsa b);
+ *  - faoliyat — har kun uchun max (s, n); sessiya — vaqt yangi bo‘lgani.
+ */
+export function birlashtir(a, b) {
+  const h = JSON.parse(JSON.stringify(b));
+  for (const [id, x] of Object.entries(a.xonalar || {})) {
+    const y = h.xonalar[id];
+    if (!y) { h.xonalar[id] = JSON.parse(JSON.stringify(x)); continue; }
+    const asos = (x.urinish ?? 0) > (y.urinish ?? 0) ? x : y;
+    const boshqa = asos === x ? y : x;
+    h.xonalar[id] = {
+      ...boshqa, ...asos,
+      tugadi: x.tugadi === true || y.tugadi === true,
+      engYaxshiBall: eng(Math.max, x.engYaxshiBall, y.engYaxshiBall),
+      engYaxshiVaqt: eng(Math.min, x.engYaxshiVaqt, y.engYaxshiVaqt),
+      urinish: Math.max(x.urinish ?? 0, y.urinish ?? 0),
+    };
+  }
+  const T = (o) => o.oxirgiT ?? 0;
+  if (a.oxirgi && (T(a) > T(b) || !b.oxirgi)) { h.oxirgi = a.oxirgi; if (a.oxirgiT) h.oxirgiT = a.oxirgiT; }
+  if (a.faoliyat) {
+    h.faoliyat = h.faoliyat || {};
+    for (const [k, v] of Object.entries(a.faoliyat)) {
+      const w = h.faoliyat[k];
+      h.faoliyat[k] = w ? { s: Math.max(v.s, w.s), n: Math.max(v.n, w.n) } : { ...v };
+    }
+  }
+  if (a.sessiya && (!b.sessiya || (a.sessiya.vaqt ?? 0) > (b.sessiya.vaqt ?? 0))) h.sessiya = { ...a.sessiya };
+  return h;
 }
 
 /**
@@ -59,6 +98,9 @@ export class LocalStorageAdapter {
   oqi() { return this.s.getItem(this.kalit); }
   yoz(matn) { return this.s.setItem(this.kalit, matn); }
   ochir() { this.s.removeItem(this.kalit); }
+  /** «Qaytadan boshlash» belgisi (ms) — boshqa tablar o‘zlarining eski nusxasini tashlab yuborishi uchun (QA-001). */
+  resetVaqti() { const v = Number(this.s.getItem(`${this.kalit}:reset`)); return Number.isFinite(v) ? v : 0; }
+  resetBelgila(t) { this.s.setItem(`${this.kalit}:reset`, String(t)); }
   /** Doimiy saqlash ishlayaptimi: { doimiy, sabab } — sabab: null | 'toldi' | 'taqiqlangan'. */
   holat() { return { doimiy: this.s.doimiy, sabab: this.s.sabab }; }
   /** Saqlashni sinab ko‘radi (kichik vaqtinchalik yozuv). */
@@ -67,12 +109,17 @@ export class LocalStorageAdapter {
 }
 
 export class ProgressStore {
-  constructor(adapter = new LocalStorageAdapter()) {
+  /** soat — vaqt manbai (ms); sinovlarda almashtiriladi. */
+  constructor(adapter = new LocalStorageAdapter(), { soat = () => Date.now() } = {}) {
     this.a = adapter;
-    const t = tahlil(adapter.oqi());
+    this.soat = soat;
+    const xom = adapter.oqi();
+    const t = tahlil(xom);
     this.holat = t.holat;
     this.tiklandi = t.tiklandi; // buzuq qiymat topilgan va tiklangan
-    if (t.tiklandi) this.a.yoz(JSON.stringify(this.holat));
+    this.baza = xom; // oxirgi marta shu tab o‘qigan/yozgan xom matn — undan farq bo‘lsa, boshqa tab yozgan
+    this.t0 = soat(); // xotira bilan oxirgi sinxronlash vaqti (reset belgisi bilan solishtiriladi)
+    if (t.tiklandi) this._yoz();
   }
 
   /** Doimiy saqlash holati (adapter bunga javob bermasa — true deb qaraladi). */
@@ -80,18 +127,53 @@ export class ProgressStore {
   /** Saqlash qobiliyatini sinaydi: { doimiy, sabab }. */
   saqlashSinovi() { return this.a.sinov ? this.a.sinov() : { doimiy: true, sabab: null }; }
 
+  _yoz() {
+    const m = JSON.stringify(this.holat);
+    this.a.yoz(m);
+    this.baza = m;
+  }
+
+  /** Boshqa tab «Qaytadan boshlash» bosganidan keyin shu tab xotirani sinxronlaganmi (adapter belgi bermasa — yo‘q). */
+  _resetBulgan() { return (this.a.resetVaqti ? this.a.resetVaqti() : 0) > this.t0; }
+
+  /**
+   * Xotiradagi (boshqa tab yozgan) holatni shu tabning nusxasi bilan birlashtiradi (QA-001). Xotira shu tab oxirgi yozganidan farq qilsa —
+   * birlashtiradi; boshqa tab «Qaytadan boshlash» bosgan bo‘lsa — shu tabning eski nusxasi tashlanadi.
+   * @returns {boolean} shu tabning holati o‘zgardimi (interfeysni yangilash kerakmi)
+   */
+  sinxron() {
+    const xom = this.a.oqi();
+    if (xom === this.baza) return false;
+    const saq = tahlil(xom).holat;
+    const eski = JSON.stringify(this.holat);
+    this.holat = this._resetBulgan() ? saq : birlashtir(saq, this.holat);
+    this.t0 = this.soat();
+    if (JSON.stringify(saq) !== JSON.stringify(this.holat)) this._yoz(); else this.baza = xom;
+    return JSON.stringify(this.holat) !== eski;
+  }
+
   /** Nusxa (tashqaridan o‘zgartirilmasin). */
   get() { return JSON.parse(JSON.stringify(this.holat)); }
 
+  /** Yozish: boshqa tab oraliqda yozgan bo‘lsa, uning ma’lumoti birlashtiriladi — eski nusxa bilan ustiga yozilmaydi (QA-001). */
   set(holat) {
-    this.holat = tahlil(JSON.stringify(holat)).holat;
-    this.a.yoz(JSON.stringify(this.holat));
+    const yangi = tahlil(JSON.stringify(holat)).holat;
+    if (this.a.oqi() !== this.baza) {
+      const saq = tahlil(this.a.oqi()).holat;
+      this.holat = this._resetBulgan() ? saq : birlashtir(saq, yangi); // reset bo‘lgan bo‘lsa — shu tabning eskirgan nusxasi bekor
+      this.t0 = this.soat();
+    } else this.holat = yangi;
+    this._yoz();
     return this.get();
   }
 
+  /** Foydalanuvchi aniq «Qaytadan boshlash» bosdi: hammasi tozalanadi va boshqa tablarga reset belgisi orqali yetkaziladi. */
   reset() {
+    this.t0 = this.soat();
     this.holat = boshHolat();
+    this.a.resetBelgila?.(this.t0);
     this.a.ochir();
+    this.baza = this.a.oqi();
     return this.get();
   }
 
@@ -131,7 +213,7 @@ export class ProgressStore {
   /** v3: sessiya holati (oxirgi xona, stansiya, vaqt). */
   sessiyaYoz(s) { const h = this.get(); h.sessiya = { ...(h.sessiya || {}), ...s }; return this.set(h); }
 
-  oxirgiXona(id) { const h = this.get(); h.oxirgi = id; return this.set(h); }
+  oxirgiXona(id) { const h = this.get(); h.oxirgi = id; h.oxirgiT = this.soat(); return this.set(h); }
 
   /** Xona id lari o‘zgarganda (v2: sxema id → lab-N) progressni ko‘chirish: { eski: yangi }. Yangi id da yozuv bo‘lsa — tegilmaydi. */
   idKochir(xarita) {

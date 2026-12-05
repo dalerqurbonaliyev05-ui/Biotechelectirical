@@ -8,7 +8,7 @@ import { t, tx, lugatQosh, i18nBoshlash, tilniKuzat } from '../vendor/lab-v1/eng
 import { UY_MATNLAR } from './matnlar.js';
 import { uyXatolari, xonaOl, eshikHolati, keyingiXona, umumiyProgress } from './uy-reja.js';
 import { XONA_TURLARI } from './xona-turlari.js';
-import { ProgressStore } from './progress.js';
+import { ProgressStore, PROGRESS_KALIT } from './progress.js';
 import { mahalliyXotira, seansXotira } from './xotira.js';
 import { RoomLoader } from './xona-yuklash.js';
 import { eshiklar, panelSatrlari } from './zal.js';
@@ -87,6 +87,15 @@ function toast(matn, daraja = 'info') {
 function xabar(matn, daraja = 'info') {
   const vr = loader?.joriy?.vr;
   if (vr?.faol) vr.xabar(matn, 5000); else toast(matn, daraja);
+}
+
+// ---------- boshqa tab o‘zgartirdi (QA-001): panel, eshiklar va markaz kartalari qayta chiziladi ----------
+function tashqiOzgarish() {
+  panelYangila();
+  const j = loader?.joriy;
+  if (!j) return;
+  for (const e of eshiklar(uy, j.xona.id, progress.get(), { t, tx })) j.v?.eshikYangila(e.to, { holat: e.holat, izoh: e.izoh, matn: e.matn });
+  j.markaz?.yangila();
 }
 
 // ---------- xotira ogohlantirishi (QA-003) ----------
@@ -514,6 +523,11 @@ async function boshla() {
     if (document.hidden || !loader.joriy || sessiya.pauzada) return;
     progress.faoliyatQosh(5);
   }, 5000);
+  // QA-001: boshqa tab progressni o‘zgartirsa (yoki «Qaytadan boshlash» bossa) — shu tabning nusxasi yangilanadi, eski nusxa bilan ustiga yozilmaydi
+  window.addEventListener('storage', (e) => {
+    if (e.key !== null && !String(e.key).startsWith(PROGRESS_KALIT)) return;
+    if (progress.sinxron()) tashqiOzgarish();
+  });
   // Keyingi xona sxemasini oldindan yuklab qo‘yish (bo‘sh vaqtda)
   const oldin = () => { const n = keyingiXona(uy, loader.joriy?.id); const x = n && xonaOl(uy, n); if (x?.scheme && !sxemalar.has(x.scheme)) json(`schemes/${x.scheme}.json`).then((s) => sxemalar.set(x.scheme, s)).catch(() => {}); };
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(oldin);
