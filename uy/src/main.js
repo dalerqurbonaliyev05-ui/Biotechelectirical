@@ -248,7 +248,7 @@ async function xonaQur(id, { vrHolat }) {
   // Nusxa: eshik stansiyalari nomlari VR chiplari uchun ("vr".nomlar) — asl sxema o‘zgarmaydi
   const asl = tur.sxema(xona, { sxemalar });
   // v2: sxema xonasida VR boshlang‘ich nuqtasi — umumiy ko‘rinish (S1, kirish), shitga teleport emas
-  const sxema = { ...asl, vr: { ...(asl.vr || {}), ...(xona.type === 'hall' ? {} : { boshlangich: '' }), nomlar: { ...(asl.vr?.nomlar || {}), ...Object.fromEntries(esh.map((e) => [`eshik:${e.to}`, e.matn])) } } };
+  const sxema = { ...asl, vr: { ...(asl.vr || {}), ...(xona.type === 'hall' ? {} : { boshlangich: '' }), nomlar: { ...(asl.vr?.nomlar || {}), ...(tur.zal ? {} : Object.fromEntries(esh.map((e) => [`eshik:${e.to}`, e.matn]))) } } }; // QA-040: markazda 3D eshik stansiyasi yo‘q — nomlari berilmaydi (konsolda 21 ta «noma’lum stansiya» ogohlantirishi)
   const lab = new Lab(sxema);
   // Tugatilgan xonaga qayta kirish — toza boshlanadi
   if (tur.tugash && p.xonalar[id]?.tugadi && lab.ball.tugadi) lab.qayta();
@@ -432,7 +432,7 @@ function tugmalar() {
     if ($('dlg-qayta').returnValue !== 'ha') return;
     progress.reset();
     for (const k of LS.kalitlar()) if (k.startsWith('uy:qoralama:')) LS.removeItem(k);
-    loader.yukla(uy.start, t('uy.yuklanmoqda'));
+    loader.yukla(uy.start, t('uy.yuklanmoqda')).catch((e) => { console.error(e); toast(t('uy.xato_yuklash'), 'xato'); }); // QA-063
   });
   $('b-tekshir').addEventListener('click', () => {
     const j = loader.joriy;
@@ -578,4 +578,5 @@ async function boshla() {
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(oldin);
 }
 
-boshla();
+// QA-063: ushlanmagan promise rad etilishi o‘rniga — aniq xabar (foydalanuvchi «Yuklanmoqda…» da qolmaydi)
+boshla().catch((e) => { console.error(e); const el = $('uy-xabar'); if (el) el.textContent = t('uy.xato_yuklash'); });
