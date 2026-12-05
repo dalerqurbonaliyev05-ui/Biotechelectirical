@@ -1,10 +1,13 @@
 "use client";
 import { useT } from "@/lib/i18n";
-import { MAIN_SITE_HREF } from "@/lib/seo";
+import { isStandalonePath, MAIN_SITE_HREF } from "@/lib/seo";
+import { usePathname } from "next/navigation";
 import s from "./SiteFooter.module.css";
 
 export default function SiteFooter() {
   const t = useT();
+  const path = usePathname();
+  if (isStandalonePath(path)) return null;
   return (
     <footer className={s.footer}>
       <div className="ikat-band" aria-hidden="true" />
