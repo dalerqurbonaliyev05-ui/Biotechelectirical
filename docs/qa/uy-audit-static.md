@@ -20,6 +20,6 @@ Barcha buyruqlar `main` 315e170 da, kod o‘zgartirilmasdan yurgizildi. Belgi: *
 | 14 | `setInterval` / `clearInterval` | `main.js:496` — **clear yo‘q** (sahifa umri). `topshiriq.js:38/116`, `SessionManager.js:97/96,141` — juft |
 | 15 | Global holat | `window.__uy`, `__v3d`, `__vr`, `__lab` (main.js:270,462) — production da ham ochiq (debug; xavf past, K). Singleton: `loader`, `progress`, `sozlama`, `sessiya` modul darajasida |
 | 16 | Yo‘q DOM elementlar | `$('id')` yordamchisi null tekshirmaydi (`main.js`) — HTML dagi id o‘zgarsa darhol TypeError (K, past) |
-| 17 | Foydalanilmagan eksportlar | Qo‘lda skript (grep): topilganlar `hisobot` ga kiritilmadi — ular xato emas |
+| 17 | Foydalanilmagan eksportlar | **Tekshirilmadi** (vosita yo‘q; ESLint `no-unused-vars` faqat modul ichidagi o‘zgaruvchilarni ko‘radi) |
 
 Chiqish: statik tahlilda **yangi BLOKER yo‘q**; topilganlar (11, 13, 14) hisobotda ID bilan.
