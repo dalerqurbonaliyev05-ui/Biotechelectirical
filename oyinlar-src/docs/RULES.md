@@ -1,6 +1,6 @@
 # Energetika shaxmati — qoidalar va qabul qilingan qarorlar
 
-Sahifa: `/oyinlar/energetika-shaxmati/` (EnergyVibe → Milliy o'yinlar bo'limi, Next.js 16 static export).
+Sahifa: `/oyinlar/energetika-shaxmati/` — alohida ilova (EnergyVibe → Ilovalar bo'limi; Milliy o'yinlar ro'yxati va navbar'iga kirmaydi). Kod `oyinlar-src` ichida (Next.js 16 static export).
 Dvigatel: `lib/shaxmat/` (sof TypeScript, React'ga bog'liq emas). Barcha raqamlar: `lib/shaxmat/rules.config.ts`.
 
 ## 1. G'oya

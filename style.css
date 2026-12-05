@@ -569,6 +569,8 @@ ul, ol { list-style: none; }
 .ap5 { background: #a8f0d6; }
 .ap6 { grid-column: span 2; color: #fff; background: linear-gradient(120deg, #0a0f18 0%, #112a3d 55%, #1f6f8b 100%); }
 .ap1 .app-ico, .ap6 .app-ico { width: 66px; height: 66px; }
+.ap8 { grid-column: 1 / -1; color: #fff; background: linear-gradient(120deg, #080d1f 0%, #18234a 55%, #ff9a2e 150%); }
+.ap8 .app-ico { width: 66px; height: 66px; }
 
 /* ---------- Responsive ---------- */
 @media (min-width: 1280px) { .rail { display: flex; } }
@@ -708,6 +710,7 @@ ul, ol { list-style: none; }
     .apps .bento { grid-auto-rows: auto; }
     .ap1, .ap2, .ap3, .ap4, .ap5, .ap6 { grid-column: span 1; min-height: 250px; padding-top: 104px; }
     .ap1, .ap6 { padding-top: 116px; }
+    .ap8 { min-height: 250px; padding-top: 116px; }
     .form-group { grid-template-columns: 1fr; }
     .contact-form { padding: 24px 20px; }
     .about-stats { gap: 8px; }

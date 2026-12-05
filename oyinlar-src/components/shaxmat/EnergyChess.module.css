@@ -17,7 +17,8 @@
     radial-gradient(1000px 500px at 85% -10%, rgba(59, 155, 255, 0.16), transparent 60%),
     radial-gradient(900px 500px at 5% 0%, rgba(255, 154, 46, 0.12), transparent 60%),
     linear-gradient(180deg, var(--bg2), var(--bg));
-  min-height: calc(100vh - 140px);
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: 18px 0 40px;
   color-scheme: dark;
 }
@@ -33,6 +34,18 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 14px;
+}
+/* Alohida ilova: asosiy saytning «Ilovalar» bo'limiga qaytish */
+.back {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font: 700 0.8rem var(--font);
+  text-decoration: none;
+}
+.back:hover,
+.back:focus-visible {
+  color: var(--text);
 }
 .title {
   font: 800 clamp(1.25rem, 3.2vw, 1.9rem) var(--display);
@@ -790,6 +803,9 @@
 /* Telegram Mini App ichida: sayt sarlavhasi va pastki qismi kerak emas */
 :global(html.tg-mini) .root {
   min-height: var(--tg-viewport-stable-height, 100vh);
+}
+:global(html.tg-mini) .back {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { setLang, useLang, useT, type Key } from "@/lib/i18n";
 import { LANGS } from "@/lib/i18n/types";
-import { MAIN_SITE_HREF } from "@/lib/seo";
+import { isStandalonePath, MAIN_SITE_HREF } from "@/lib/seo";
 import SoundToggle from "./SoundToggle";
 import s from "./SiteHeader.module.css";
 
@@ -35,6 +35,9 @@ export default function SiteHeader() {
 
   const norm = (p: string) => (p.endsWith("/") ? p : p + "/");
   const isActive = (href: string) => (href === "/" ? norm(path) === "/" : norm(path).startsWith(href));
+
+  // Alohida ilovalar (masalan, Energetika shaxmati) Milliy o'yinlar navbar'isiz ochiladi
+  if (isStandalonePath(path)) return null;
 
   return (
     <header className={s.navbar}>

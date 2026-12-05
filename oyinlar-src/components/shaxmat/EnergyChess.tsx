@@ -16,6 +16,7 @@ import OnlinePanel from "./OnlinePanel";
 import { useOnlineRoom } from "./useOnlineRoom";
 import { BOT_USERNAME } from "@/lib/shaxmat/online/config";
 import { setClosingConfirmation } from "@/lib/shaxmat/online/tg";
+import { MAIN_SITE_HREF } from "@/lib/seo";
 import RulesDialog from "./RulesDialog";
 import SidePanel from "./SidePanel";
 import { playRecord } from "./replayCache";
@@ -294,6 +295,10 @@ export default function EnergyChess() {
       <div className={s.inner}>
         <div className={s.head}>
           <div>
+            {/* basePath (/oyinlar) dan tashqariga — shuning uchun next/link emas */}
+            <a className={s.back} href={`${MAIN_SITE_HREF}#apps`}>
+              ← EnergyVibe · Ilovalar
+            </a>
             <h1 className={s.title}>Energetika shaxmati</h1>
             <p className={s.sub}>
               Shimol va Janub tarmoqlari · {power ? "ulanish zanjiri qoidasi bilan" : "klassik shaxmat (energiya qoidalarisiz)"}
