@@ -22,8 +22,10 @@ export async function ruxsatlarSora(o = {}) {
     if (typeof E.requestPermission !== 'function') return 'bor';
     try { return (await E.requestPermission()) === 'granted' ? 'bor' : 'rad'; } catch (e) { return 'rad'; }
   };
-  n.orientatsiya = await sorov(DOE);
-  n.harakat = await sorov(DME);
+  // QA-062: ikkala so‘rov BIR VAQTDA (bosish ichida) boshlanadi — iOS faqat foydalanuvchi bosishi ichidagi birinchi so‘rovga ruxsat beradi
+  const promO = sorov(DOE), promM = sorov(DME);
+  n.orientatsiya = await promO;
+  n.harakat = await promM;
   try {
     const el = d.documentElement;
     const req = el?.requestFullscreen || el?.webkitRequestFullscreen;
