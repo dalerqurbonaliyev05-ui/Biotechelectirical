@@ -268,10 +268,10 @@ export function xonaQur(v, L) {
   for (let i = 0; i < Math.ceil(W); i++) {
     for (let j = 0; j < Math.ceil(D); j++) {
       const w = Math.min(1, W - i), d = Math.min(1, D - j);
-      g.quad([-W / 2 + i, 0, j], [0, 0, d], [w, 0, 0], '#1b2127', [H.pol[0], H.pol[1], H.pol[2] * w, H.pol[3] * d]);
+      g.quad([-W / 2 + i, 0, j], [0, 0, d], [w, 0, 0], P.pol, [H.pol[0], H.pol[1], H.pol[2] * w, H.pol[3] * d]);
     }
   }
-  g.quad([-W / 2, HH, 0], [W, 0, 0], [0, 0, D], P.panel); // shift (pastga qaragan)
+  g.quad([-W / 2, HH, 0], [W, 0, 0], [0, 0, D], P.shift); // shift (pastga qaragan)
   // --- devorlar: pastda grafit shifer, tepasida och panellar (1.2 m) ---
   const devor = (nom) => {
     // har devor uchun: boshlanish nuqtasi, yo‘nalish (ichkaridan qaraganda chapdan o‘ngga), uzunligi
@@ -306,8 +306,8 @@ export function xonaQur(v, L) {
   const dinY = v.avto?.uyDin?.length ? v.avto.uyDin : Array.from({ length: din }, (_, i) => shY1 - (s.bal / din) * (i + 0.5));
   if (korpus) {
     g.quad([shX - shW / 2, shY0, 0.006], [shW, 0, 0], [0, s.bal, 0], '#b4bcc4', H.shitOrqa); // orqa panel
-    g.quti([shX - shW / 2 - ram / 2, (shY0 + shY1) / 2, KZ / 2], [ram, s.bal + ram * 2, KZ], P.panel, { ustRang: '#3a444f' });
-    g.quti([shX + shW / 2 + ram / 2, (shY0 + shY1) / 2, KZ / 2], [ram, s.bal + ram * 2, KZ], P.panel, { ustRang: '#3a444f' });
+    g.quti([shX - shW / 2 - ram / 2, (shY0 + shY1) / 2, KZ / 2], [ram, s.bal + ram * 2, KZ], P.panel, { ustRang: '#66727F' });
+    g.quti([shX + shW / 2 + ram / 2, (shY0 + shY1) / 2, KZ / 2], [ram, s.bal + ram * 2, KZ], P.panel, { ustRang: '#66727F' });
     g.quti([shX, shY1 + ram / 2, KZ / 2], [shW, ram, KZ], P.panel);
     g.quti([shX, shY0 - ram / 2, KZ / 2], [shW, ram, KZ], P.panel);
     for (const y of dinY) g.quti([shX, y, 0.012], [shW - 0.08, 0.035, 0.01], P.metall, { ustRang: '#e6eaee' });
@@ -318,10 +318,10 @@ export function xonaQur(v, L) {
   if (st) {
     const sw = st.x1 - st.x0, sc = (st.x0 + st.x1) / 2, sh = st.y1 - st.y0, sy = (st.y0 + st.y1) / 2;
     g.quad([st.x0, st.y0, 0.006], [sw, 0, 0], [0, sh, 0], '#b4bcc4', H.shitOrqa);
-    for (const x of [st.x0 - ram / 2, st.x1 + ram / 2]) g.quti([x, sy, KZ / 2], [ram, sh + ram * 2, KZ], P.panel, { ustRang: '#3a444f' });
+    for (const x of [st.x0 - ram / 2, st.x1 + ram / 2]) g.quti([x, sy, KZ / 2], [ram, sh + ram * 2, KZ], P.panel, { ustRang: '#66727F' });
     g.quti([sc, st.y1 + ram / 2, KZ / 2], [sw, ram, KZ], P.panel);
     g.quti([sc, st.y0 - ram / 2, KZ / 2], [sw, ram, KZ], P.panel);
-    for (const y of st.polkalar) g.quti([sc, y - 0.0125, 0.16], [sw, 0.025, 0.32], P.panel, { ustRang: '#3a444f' });
+    for (const y of st.polkalar) g.quti([sc, y - 0.0125, 0.16], [sw, 0.025, 0.32], P.panel, { ustRang: '#66727F' });
     for (const [x, y, z] of st.kronshteynlar) g.quti([x, y - 0.01, z / 2 + 0.003], [0.03, 0.02, z], P.metall);
   }
   // kabel kanali (shit ostidan devor bo‘ylab)
@@ -442,7 +442,7 @@ export function xonaQur(v, L) {
   hud.userData.uyStatik = true;
 
   // --- yorug‘lik: 1 hemisphere + 1 directional ---
-  const hemi = new THREE.HemisphereLight(0xeef4ff, 0x2a3038, past ? 1.55 : 1.15);
+  const hemi = new THREE.HemisphereLight(0xeef4ff, 0x9aa3ad, past ? 1.55 : 1.15);
   const nurD = new THREE.DirectionalLight(0xfff6ea, past ? 1.9 : 1.6);
   nurD.position.set(0.6, HH - 0.1, D * 0.78);
   nurD.target.position.set(shX * 0.3, 1.1, 0);
@@ -467,7 +467,7 @@ export function hudChiz(hud, L, { sarlavha = '', qadam = 0, jami = 0, qadamlar =
   const c = hud.c, x = c.getContext('2d'), k = c.width / 1024, w = 1024, h = Math.round(1024 * 0.82);
   const P = L.palitra;
   x.setTransform(k, 0, 0, k, 0, 0);
-  x.fillStyle = 'rgba(16,21,27,0.96)'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#F4F7FA'; x.fillRect(0, 0, w, h); // och mavzu
   x.strokeStyle = P.hud; x.lineWidth = 10; x.strokeRect(8, 8, w - 16, h - 16);
   x.fillStyle = P.hud; x.fillRect(8, 8, w - 16, 92);
   x.fillStyle = P.grafit; x.font = 'bold 50px system-ui, sans-serif'; x.textAlign = 'left';
@@ -475,7 +475,7 @@ export function hudChiz(hud, L, { sarlavha = '', qadam = 0, jami = 0, qadamlar =
   x.textAlign = 'right';
   if (jami) x.fillText(`${Math.min(qadam + 1, jami)}/${jami}`, w - 40, 72);
   x.textAlign = 'left';
-  x.fillStyle = '#ffffff'; x.font = 'bold 46px system-ui, sans-serif';
+  x.fillStyle = '#14181D'; x.font = 'bold 46px system-ui, sans-serif';
   const qatorla = (s, n, max) => { const r = []; let q = ''; for (const so of String(s).split(/\s+/)) { if ((q + ' ' + so).trim().length > n) { r.push(q.trim()); q = so; } else q += ` ${so}`; } if (q.trim()) r.push(q.trim()); return r.slice(0, max); };
   let y = 160;
   for (const q of qatorla(sarlavha, 34, 3)) { x.fillText(q, 40, y); y += 56; }
@@ -483,9 +483,9 @@ export function hudChiz(hud, L, { sarlavha = '', qadam = 0, jami = 0, qadamlar =
   x.font = '38px system-ui, sans-serif';
   qadamlar.slice(0, 6).forEach((q, i) => {
     const tugadi = i < qadam, faol = i === qadam;
-    x.fillStyle = tugadi ? P.togri : faol ? P.aksent : '#7c8794';
+    x.fillStyle = tugadi ? '#12804F' : faol ? '#A86400' : '#7A8794';
     x.fillText(tugadi ? '✓' : faol ? '▶' : '•', 40, y);
-    x.fillStyle = tugadi ? '#9aa6b2' : faol ? '#ffffff' : '#b9c2cc';
+    x.fillStyle = tugadi ? '#5B6875' : faol ? '#14181D' : '#7A8794';
     x.fillText(qatorla(q, 40, 1)[0] || '', 92, y);
     y += 52;
   });

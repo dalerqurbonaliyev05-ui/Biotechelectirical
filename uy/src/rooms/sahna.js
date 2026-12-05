@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { xonaQur, hudChiz } from './RoomBuilder.js';
 import { sahnaX, eshikJoylari } from './layout.js';
 import { avtoMoslash } from './shit-joylash.js';
+import { realModel } from './real-qurilma.js';
 
 /** Klemma ushlash radiusi: 9–13 mm (standart 11), ?klemma_r=9..13 (mm). */
 export function klemmaRadius(qs = typeof location !== 'undefined' ? location.search : '') {
@@ -28,10 +29,12 @@ export function layoutOpsiyalar(L, { hudMatn } = {}) {
     sifat: uySifat,
     eshikJoylar: eshikJoylari(L),
     avtoMoslash: (avto, lab) => avtoMoslash(L, avto, lab),
+    // Real (hajmli) qurilmalar; ?real=0 — eski naqsh (rasm) modellari (A/B taqqoslash)
+    realModel: new URLSearchParams(globalThis.location?.search || '').get('real') === '0' ? null : realModel,
     klemmaR: klemmaRadius(),
     sahna: (v) => {
       xona = xonaQur(v, L);
-      v.scene.background = new THREE.Color(L.palitra.grafit);
+      v.scene.background = new THREE.Color(L.palitra.devorOch); // och fon (xona tashqarisi deyarli ko‘rinmaydi)
       v.scene.add(xona.qobiq, xona.nur, xona.aksent, xona.hud.mesh);
       for (const m of [xona.qobiq, xona.nur, xona.aksent, xona.hud.mesh]) m.updateMatrix();
       const { hemi, nur } = xona.yorugliklar;

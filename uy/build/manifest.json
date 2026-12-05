@@ -4,9 +4,9 @@
   "gsap": "3.15.1",
   "target": "safari14.1",
   "chiqishlar": {
-    "chunk-C6MYGWI7.js": {
-      "sha256": "0151faa0ec00a8b2d7a421c64206b17986f0bd8bdfba1fdf88de423a58ccb857",
-      "kb": 1051,
+    "chunk-4BKTSCI2.js": {
+      "sha256": "3cf3141b02dc1e5b5e9cfc4318a180b92b92f446e2c8eec3fbc67eb6fcbfb31b",
+      "kb": 1090.9,
       "gsap": false
     },
     "chunk-PDZRZTDV.js": {
@@ -20,12 +20,12 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "b3f22a49e4579e8c9ed3a65ed0f8f86d46d2aa5760fb3ce9d30245a3d13ddf85",
-      "kb": 74.5,
+      "sha256": "f4b45fbb428ddcb2e93b2a854b2a81873672eb6cf49cf253bc5bf7f5118ab7d9",
+      "kb": 74.9,
       "gsap": false
     },
     "yurish-testi.js": {
-      "sha256": "39fa5b6f632609b41efe51799aa04dced2faad2e51902691321ba4482193e1b3",
+      "sha256": "6eaec65eb0efa938862da11ebec0f470c35af2638fd306fd8193731194246f93",
       "kb": 2.3,
       "gsap": false
     }
@@ -33,29 +33,30 @@
   "manbalar": {
     "uy/src/animatsiya.js": "043b87759f148a25e8d9685277918c2440eeec3c21099d4e9c00b56c51bac1a6",
     "uy/src/main.js": "c8355b30ce2b33f90ef962b3886c33ad1d9bd0221dc536218c7800c3d083d143",
-    "uy/src/markaz/Markaz.js": "6850eba9ba9aad3ab7c47b5b185b1ece56c1bcd03706523364c5d64034632261",
+    "uy/src/markaz/Markaz.js": "89cba699074049508ad7c27f727dd0bae19b166bee10a514024e08acfbebb730",
     "uy/src/markaz/kartalar.js": "65a2033fc96e6e41923f62eecd1c48b9c042ee85a664f08759c5e34bd1f793cb",
     "uy/src/markaz/natijalar.js": "d89b13066b8ee8a66f47fba332c7b6493b4a41c439c4f4ca29068cba2a99a461",
     "uy/src/markaz/spec.js": "41bedce91b29a1857e1c8c2c45000507f6780f5e4f9d0ec4054c5c7fd956dee2",
     "uy/src/matnlar.js": "1f904e4a2ac7a679323100c11c6153a2392d6ba65aea221a95a19741fa25586b",
     "uy/src/ovoz.js": "fb477524d8685ccb084da96780403576a76f8e44dc8eaf29c5b18c775fbae3bb",
     "uy/src/progress.js": "d198cbafbef894d5c6c07e75b4b72101a8cda6d90a95fbcf7b13cc85af0cb33d",
-    "uy/src/rooms/RoomBuilder.js": "15366a602a4aaac6b984c36aef40686a2cb218d07541afc88e4cf5f855165fc1",
-    "uy/src/rooms/layout.js": "f5498553321bc0a5106e2d647993983b2f28a8c6346ca936b2d29c8f667f148e",
-    "uy/src/rooms/layouts/lab-ixcham.json": "2b11c5a7d40e2f6e7c9b99812994e961d84c77de0a1bb54ce09ce64aace75d6e",
-    "uy/src/rooms/layouts/lab-sharq.json": "3fea936502ba451562db77419fea90457b5b0484be35f9edab1327840ad538df",
-    "uy/src/rooms/layouts/lab-standard.json": "80386818b38dd514093b68d6793bc8e1d22d50073b740d468c7619a2cc7715d6",
+    "uy/src/rooms/RoomBuilder.js": "4acc7208e7311c6698e2ae2603ea2c2863f27dbc0f42df9c0b296b486dd491a2",
+    "uy/src/rooms/layout.js": "5ae5423c8914156a61aa3f3ab6497287605b096ce08c8ceee70dfca979427605",
+    "uy/src/rooms/layouts/lab-ixcham.json": "c4f52b84f377b05099c7b10ebb4ac7bf48153f63255ff56ed9b649c0af56371c",
+    "uy/src/rooms/layouts/lab-sharq.json": "51c94b6a70bbd7b5e8d2942da871089cfed42ac3fe55f54b99e3b76aa1949bdc",
+    "uy/src/rooms/layouts/lab-standard.json": "2e9b74b4152d3aa19dcdf971b096a8341d6d80f625afcfea6eb5e3f62c6c7265",
     "uy/src/rooms/qadamlar.js": "4cc58a72ec3aac89d509b34ff5834ea91cb16f967408997925483f420b8bd874",
-    "uy/src/rooms/sahna.js": "db0b6d8cbda2842c8a2c7d5e00794db52adabf9c1d9d25e620be5c346348402f",
+    "uy/src/rooms/real-qurilma.js": "aac401231002dfa4dc133809075c5a84c0975a95ae20bc715d5e8397be80051d",
+    "uy/src/rooms/sahna.js": "d252d2429f87263b8f86193123b9e2f2eebce3e1055eb875f5151d5e9cb5c3f8",
     "uy/src/rooms/shit-joylash.js": "99b452533073d8c02d0fbdafb04056882a0c02252321f1519b8bf369c38f57c0",
     "uy/src/rooms/taymer.js": "382cb627442e874de1c6646948ee4a7a3308aa699611c52bb215476bbf8530db",
     "uy/src/rooms/topshiriq.js": "ca340d96563fb506269216d3b887031504b20b8715ee3c559217d37a17b39f9e",
-    "uy/src/rooms/yurish.js": "b5f666a7dcfa87157436e9b7e4aab39a4a35050272342724325ef89bc5bd9dd5",
+    "uy/src/rooms/yurish.js": "148ead4cd581d66fe72e131f9d81aa398819f06bf1685e597a0a816c3513523e",
     "uy/src/sessiya/SessionManager.js": "98d5b458c0a65c2d4f24dbd5a5b7fd58f79c9f56d4c6a95b13e4492fa046466e",
     "uy/src/sessiya/modallar.js": "a09fb6aedc03c953f2819e3b533f7837184ee91e5f1929a2b539167782f46c16",
     "uy/src/sozlamalar.js": "3e8e58ac6955cbc5899407718fdc452e46ca7189861ba8e14174101ea1a0d40f",
     "uy/src/ui/Modal.js": "840bcf94374998e47e9887fef08a9d43d9ea86c237af78f6f08793d19b9b5118",
-    "uy/src/ui/PanelRenderer.js": "e69b6ef99875293c247f2320ea4ed34a81b4bd5da7e67e5de6c197459e9ca72f",
+    "uy/src/ui/PanelRenderer.js": "4bf003948dd3c95c5c2cdda62c92b2ac27ccc15708f7fbf1bc81117458ca4c77",
     "uy/src/ui/vidjetlar.js": "033cd273e6f71bd817491d1c6a84e5ed69349aa0d46eebecf359509fde9e6c3f",
     "uy/src/uy-reja.js": "2682ae35ae8dd411486924c55f2c357eb8619c224d2e950c5ee567100e549bf6",
     "uy/src/xona-turlari.js": "ce78742fde223f42a3c9548c0b07cbc95153b2a779e2c5a8b0937cbbc51ec05f",
@@ -90,8 +91,8 @@
     "uy/vendor/lab-v1/engine/simulator.js": "73bc3675d16de7a5c173dd89efdd88b53dca96959871b351883b721cb8e74062",
     "uy/vendor/lab-v1/engine/state.js": "bbc9def1598e17edc1f32888f077f9de9bd9c85a2e1c3c14ed6daecbb889cc11",
     "uy/vendor/lab-v1/engine/uygoq.js": "a0ce2859a8809f24b105c208d1cb3b2d01d985a24c66d123edf77e82aa082447",
-    "uy/vendor/lab-v1/engine/view3d-avto.js": "890b641ce9a81cfb8de16dbca83660ab35b9be5376e4514d92468b69ac21cfb2",
-    "uy/vendor/lab-v1/engine/view3d.js": "7a4580252d144d72c985fbf9255fd5b169d0c15701f9f0c47a00f399e121992c",
+    "uy/vendor/lab-v1/engine/view3d-avto.js": "ad407ce1d913e1488540105eacf8862a9cbd36183442fd2aaaf2ce0b6cd57c77",
+    "uy/vendor/lab-v1/engine/view3d.js": "c81314900bfc775f4dcc84a5cd7bce6f5d499ed5162ad01a3b49ab306e93b79e",
     "uy/vendor/lab-v1/engine/vr-ekran.js": "1327b4fcdc2201e87b2ef3c44d1997c057c488b070514bc0261685074b333f14",
     "uy/vendor/lab-v1/engine/vr-geometriya.js": "e9fbf2114c783e4795b15839bba92db79ea58368d43c32675af60d9eecb6106d",
     "uy/vendor/lab-v1/engine/vr-konfig.js": "421df18452eb8099d8e9305d5d04bffa1d87a8182467420e2d6b1a3a8b43b6da",

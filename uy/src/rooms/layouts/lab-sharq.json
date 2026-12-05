@@ -91,14 +91,16 @@
   "koz": 1.6,
   "palitra": {
     "grafit": "#14181D",
-    "panel": "#2A323B",
-    "devor": "#262D35",
+    "panel": "#7D8A97",
+    "devor": "#A9B7C4",
     "oq": "#F3F5F7",
     "metall": "#C9D0D7",
     "aksent": "#35C6F4",
     "hud": "#35C6F4",
     "togri": "#3DDC97",
     "xato": "#FF5A5F",
-    "devorOch": "#C9CED4"
+    "devorOch": "#EEF1F4",
+    "pol": "#B4BDC6",
+    "shift": "#F2F4F6"
   }
 }

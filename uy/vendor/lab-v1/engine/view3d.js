@@ -1036,6 +1036,7 @@ export class View3D {
       const m = this.modellar.get(el.id);
       const meshlar = [];
       m.obj.traverse((o) => { if (o.isMesh) meshlar.push(o); });
+      if (m.statikQism) { meshlar.forEach((o) => { if (!m.statikQism.has(o)) istisno.add(o); }); continue; } // UY-PATCH: real qurilma — statik qismlar birlashadi, harakatlanuvchilar alohida
       if (m.kadr) { meshlar.forEach((o) => istisno.add(o)); continue; } // aylanuvchi/animatsiyali model
       if (m.amalTop) { meshlar.forEach((o) => rangIstisno.add(o)); continue; } // rasm-asosli (naqsh) modelda yuz tekstura bilan almashadi — yangila()ni bu yerda chaqirmaymiz
       if (!m.yangila) continue;

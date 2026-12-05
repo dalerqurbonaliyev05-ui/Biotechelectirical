@@ -6,10 +6,18 @@ import * as THREE from 'three';
 import { kanvasOlcham, vidjetTop, vidjetOl, matnBalandligi, egriNuqta, konturYoli, yoyJoyi, bosiladimi } from './vidjetlar.js';
 import { gsapTayyor, tweenlarniOchir } from '../animatsiya.js';
 
+// Och mavzu: oq/och-kulrang panel, to‘q matn. Yorqin aksentlar fon/ramka/tugma uchun; matnda — to‘qroq juftligi (o‘qilsin).
 export const RANG = {
-  fon: '#121821', karta: '#1b2430', karta2: '#232e3b', chiziq: '#2e3b4a', matn: '#f3f5f7', xira: '#9aa6b2',
+  fon: '#F4F7FA', karta: '#FFFFFF', karta2: '#E8EEF4', chiziq: '#C5D0DB', matn: '#14181D', xira: '#5B6875',
   aksent: '#FFB020', siyon: '#35C6F4', yashil: '#3DDC97', qizil: '#FF5A5F', ochiq: '#C9D0D7',
+  izsiz: '#D6DEE6', ochVidjet: '#B8C3CE', belgiFon: '#E8EEF4', xavfFon: '#FFE3E4', xavfMatn: '#B3261E', susmatn: '#7A8794',
 };
+const MATN_TOQ = {
+  '#FFB020': '#A86400', '#35C6F4': '#0B78A6', '#3DDC97': '#12804F', '#FF5A5F': '#C62C32', '#B98CFF': '#6D43C4',
+  '#FF7A45': '#C04A14', '#9AA6B2': '#5B6875', '#C9D0D7': '#3E4A56', '#F3F5F7': '#14181D', '#FFFFFF': '#14181D',
+};
+/** Och fondagi matn/belgi uchun rang: yorqin aksent → to‘q juftligi (boshqalari o‘zgarmaydi). */
+export const matnRang = (c) => MATN_TOQ[String(c || '').toUpperCase()] || c;
 const SHRIFT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 function yumaloq(x, a, b, w, h, r) {
@@ -77,7 +85,7 @@ function vidjetChiz(x, w, k, scale) {
   switch (w.tur) {
     case 'Text': {
       font(fs, w.qalin);
-      x.fillStyle = w.rang || RANG.matn;
+      x.fillStyle = matnRang(w.rang) || RANG.matn;
       x.textAlign = w.tekislash || 'left';
       const qq = qatorla(x, w.matn, W, w.qatorlar || Math.max(1, Math.floor(Hh / (fs * 1.25))));
       const ax = w.tekislash === 'center' ? X + W / 2 : w.tekislash === 'right' ? X + W : X;
@@ -88,18 +96,18 @@ function vidjetChiz(x, w, k, scale) {
       const asosiy = w.uslub === 'asosiy' || (w.tur === 'Tab' && w.faol);
       const xavf = w.uslub === 'xavf';
       yumaloq(x, X, Y, W, Hh, Math.min(Hh * 0.3, 0.05 * k));
-      x.fillStyle = xavf ? '#4a1a1d' : asosiy ? aks : RANG.karta2; x.fill();
+      x.fillStyle = xavf ? RANG.xavfFon : asosiy ? aks : RANG.karta2; x.fill();
       x.lineWidth = Math.max(2, 0.008 * k); x.strokeStyle = xavf ? RANG.qizil : asosiy ? aks : RANG.chiziq; x.stroke();
       let tx = X + W / 2;
-      if (w.belgi) { belgiChiz(x, w.belgi, X + Hh * 0.55, Y + Hh / 2, Hh * 0.32, asosiy ? '#14181D' : aks); tx = X + Hh * 0.95 + (W - Hh * 0.95) / 2; }
+      if (w.belgi) { belgiChiz(x, w.belgi, X + Hh * 0.55, Y + Hh / 2, Hh * 0.32, asosiy ? '#14181D' : matnRang(aks)); tx = X + Hh * 0.95 + (W - Hh * 0.95) / 2; }
       if (w.tur === 'Toggle') {
         const tw = Hh * 0.9, th = Hh * 0.45, ta = X + W - tw - Hh * 0.25, tb = Y + (Hh - th) / 2;
-        yumaloq(x, ta, tb, tw, th, th / 2); x.fillStyle = w.yoq ? RANG.yashil : '#3a4654'; x.fill();
+        yumaloq(x, ta, tb, tw, th, th / 2); x.fillStyle = w.yoq ? RANG.yashil : RANG.ochVidjet; x.fill();
         x.fillStyle = '#fff'; x.beginPath(); x.arc(w.yoq ? ta + tw - th / 2 : ta + th / 2, tb + th / 2, th * 0.4, 0, 7); x.fill();
         tx = X + (W - tw - Hh * 0.3) / 2;
       }
       font(fs, true);
-      x.fillStyle = asosiy ? '#14181D' : xavf ? '#ffd9da' : RANG.matn;
+      x.fillStyle = asosiy ? '#14181D' : xavf ? RANG.xavfMatn : RANG.matn;
       x.textAlign = 'center';
       const en = w.tur === 'Toggle' ? W - Hh * 1.4 : w.belgi ? W - Hh * 1.1 : W - fs;
       x.fillText(qatorla(x, w.matn, en, 1)[0] || '', tx, Y + Hh / 2 + fs * 0.04);
@@ -111,8 +119,8 @@ function vidjetChiz(x, w, k, scale) {
       x.fillStyle = RANG.karta; x.fill();
       x.lineWidth = Math.max(2, 0.006 * k); x.strokeStyle = w.holat === 'tugadi' ? RANG.yashil : w.holat === 'soon' ? RANG.chiziq : aks; x.stroke();
       const b = Math.min(Hh * 0.42, W * 0.3);
-      x.fillStyle = '#0e141b'; yumaloq(x, X + 0.03 * k, Y + 0.03 * k, b, b, 0.02 * k); x.fill();
-      belgiChiz(x, w.belgi || 'chaqmoq', X + 0.03 * k + b / 2, Y + 0.03 * k + b / 2, b * 0.38, w.holat === 'soon' ? RANG.xira : aks);
+      x.fillStyle = RANG.belgiFon; yumaloq(x, X + 0.03 * k, Y + 0.03 * k, b, b, 0.02 * k); x.fill();
+      belgiChiz(x, w.belgi || 'chaqmoq', X + 0.03 * k + b / 2, Y + 0.03 * k + b / 2, b * 0.38, w.holat === 'soon' ? RANG.xira : matnRang(aks));
       font(fs, true); x.fillStyle = RANG.matn; x.textAlign = 'left';
       const tx = X + 0.06 * k + b, en = W - (tx - X) - 0.03 * k;
       const s = qatorla(x, w.sarlavha, en, 2);
@@ -125,14 +133,14 @@ function vidjetChiz(x, w, k, scale) {
       const yy = Y + Hh - fs * 0.75;
       if (w.daqiqa) { x.fillStyle = RANG.xira; x.fillText(`${w.daqiqa} daq`, X + 0.03 * k, yy); }
       x.textAlign = 'right';
-      x.fillStyle = w.holat === 'tugadi' ? RANG.yashil : w.holat === 'soon' ? RANG.xira : w.holat === 'yopiq' ? RANG.xira : aks;
+      x.fillStyle = w.holat === 'tugadi' ? matnRang(RANG.yashil) : w.holat === 'soon' ? RANG.xira : w.holat === 'yopiq' ? RANG.xira : matnRang(aks);
       x.fillText(w.holatMatn || '', X + W - 0.03 * k, yy);
       break;
     }
     case 'ProgressRing': {
       const r = Math.min(W, Hh) * 0.4, cx = X + W / 2, cy = Y + Hh / 2;
       x.lineWidth = r * 0.22; x.lineCap = 'round';
-      x.strokeStyle = '#2a3542'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+      x.strokeStyle = RANG.izsiz; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
       x.strokeStyle = aks; x.beginPath(); x.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, w.qiymat || 0))); x.stroke();
       font(r * 0.55, true); x.fillStyle = RANG.matn; x.textAlign = 'center';
       x.fillText(w.matn ?? `${Math.round((w.qiymat || 0) * 100)}%`, cx, cy);
@@ -146,15 +154,15 @@ function vidjetChiz(x, w, k, scale) {
         x.lineWidth = Math.max(2, r * 0.25);
         x.strokeStyle = b.tayyor ? RANG.yashil : b.faol ? aks : RANG.xira;
         x.beginPath(); x.arc(X + r + 2, cy, r, 0, Math.PI * 2); x.stroke();
-        if (b.tayyor) belgiChiz(x, 'belgi', X + r + 2, cy, r * 0.9, RANG.yashil);
-        x.fillStyle = b.tayyor ? RANG.xira : b.faol ? RANG.matn : '#b9c2cc';
+        if (b.tayyor) belgiChiz(x, 'belgi', X + r + 2, cy, r * 0.9, matnRang(RANG.yashil));
+        x.fillStyle = b.tayyor ? RANG.xira : b.faol ? RANG.matn : RANG.susmatn;
         x.fillText(qatorla(x, b.matn, W - r * 3, 1)[0] || '', X + r * 2.6, cy);
       });
       break;
     }
     case 'Stat': {
       yumaloq(x, X, Y, W, Hh, 0.03 * k); x.fillStyle = RANG.karta; x.fill();
-      font(Math.min(Hh * 0.38, fs * 1.5), true); x.fillStyle = w.rang || aks; x.textAlign = 'left';
+      font(Math.min(Hh * 0.38, fs * 1.5), true); x.fillStyle = matnRang(w.rang || aks); x.textAlign = 'left';
       x.fillText(qatorla(x, String(w.qiymat ?? '—'), W - 0.06 * k, 1)[0], X + 0.03 * k, Y + Hh * 0.34);
       font(Math.min(fs * 0.9, Hh * 0.24)); x.fillStyle = RANG.xira;
       x.fillText(qatorla(x, w.nom || '', W - 0.06 * k, 1)[0] || '', X + 0.03 * k, Y + Hh * 0.78);
@@ -168,7 +176,7 @@ function vidjetChiz(x, w, k, scale) {
         const r = Math.min(W * 0.4, Hh - 2 * p) / 2, cx = X + p + r, cy = Y + Hh / 2;
         let a0 = -Math.PI / 2;
         x.lineWidth = r * 0.38;
-        if (!jami) { x.strokeStyle = '#2a3542'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); }
+        if (!jami) { x.strokeStyle = RANG.izsiz; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); }
         for (const b of w.bolaklar || []) {
           if (!jami) break;
           const a1 = a0 + (b.qiymat / jami) * Math.PI * 2;

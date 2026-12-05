@@ -66,7 +66,8 @@ hujjatlari) va eski trenajorlar o‘zgartirilmaydi: `docs/LAB_FROZEN.md`, tekshi
   (lab-v1 nusxasi, `node scripts/sync-lab-schemes.mjs` — qo‘lda tahrirlanmaydi).
 - V2 xonalar (`docs/uy-xonalar-v2.md`): `uy/src/rooms/` — RoomBuilder (protsedura geometriya, atlas), layoutlar
   (`rooms/layouts/*.json`: lab-standard, lab-sharq, lab-ixcham), shit sxemadan avtomatik (×1.6), S1–S5 grafi va GSAP glide
-  (`yurish.js`), «Vazifa» paneli (`topshiriq.js`); xonalar `lab-1…lab-21` (qiyinlik tartibida). GSAP faqat `uy/src` dan
+  (`yurish.js`), «Vazifa» paneli (`topshiriq.js`); xonalar `lab-1…lab-21` (qiyinlik tartibida). Qurilmalar hajmli — `rooms/real-qurilma.js`
+  (`o.realModel`; `?real=0` — eski 2D naqsh). GSAP faqat `uy/src` dan
   (`animatsiya.js`, bitta render sikli). Sinov sahifasi `/uy/yurish-testi`.
 - V3 VR markaz (`docs/uy-markaz-v3.md`): VR ichida DOM yo‘q — panellar `uy/src/ui/` (PanelRenderer, vidjetlar, Modal);
   markaz `uy/src/markaz/` (zal — `type: markaz`); bitta uzluksiz sessiya `uy/src/sessiya/` (kirish, ruxsatlar, sanoq,

@@ -29,6 +29,20 @@
   (`gsap.ticker` o‘chiriladi, `lagSmoothing(0)`).
 - **Xonalar:** `house.json` ga `layout` (preset yoki inline); 1-xona `lab-1` = eng oddiy sxema (yoritish-02: avtomat + kalit + lampa).
 - **Sifat:** past/orta/yuqori (past — Lambert/Basic, soya yo‘q, atlas 512²), avto pasaytirish (3 s FPS < 24), qo‘lda tugma.
+- **Yorug‘ mavzu** (egasi talabi: «qorong‘u ranglar emas, yorqinroq»): layout `palitra` — devor `#A9B7C4`/`devorOch #EEF1F4`, pol `pol`,
+  shift `shift` (yangi kalitlar), fon = `devorOch`; VR panellar (`ui/PanelRenderer.js RANG`) — och fon, to‘q matn; aksent ranglar matnda
+  to‘qroq soyada (`matnRang`). Zal (markaz) — och devor/pol, och gologramma yorliqlari. DOM — `body.oq` (lab-v1 oq mavzusi);
+  sanoq va parda qora qoladi (telefon qutida — ko‘z qamashmasin). `grafit/aksent/hud` o‘zgarmagan (matn va urg‘u ranglari).
+- **Real (hajmli) qurilmalar** (egasi talabi: «rasm yopishtirilgandek emas, realga yaqin»): `uy/src/rooms/real-qurilma.js`
+  View3D `o.realModel` hook'i orqali (nusxada `UY-PATCH`: `view3d-avto.js avtoModel` → `realModel`, `view3d.js statikniBirlashtir` →
+  `m.statikQism`). Shit/stend qurilmasi 2D rasm o‘rniga hajmli quriladi: DIN modul profili (yelka + old panel), vintli klemma
+  quduqlari (qisqich + krest vint), avtomat dastagi va holat oynasi, kontaktor yakori, issiqlik relesining ko‘k tok diski va
+  TEST/RESET, 22 mm tugmalar (xrom halqa, avariya — sariq fonda qo‘ziqorin), signal linzalari (yonganda nur sochadi), hisoblagich
+  LCD, analog strelka, VFD displeyi, radio pult, suzgich baki, motor — quyma korpus, qovurg‘alar, ventilyator qopqog‘i, klemma
+  qutisi, pasport, val/mufta. Ranglar: modul — oq-kulrang (RAL 9003 ga yaqin), kirish klemmalari — L1 sariq / L2 yashil / L3 qizil
+  (2D bilan bir xil), N ko‘k, PE sariq-yashil; kabel tomirlari IEC 60445 (jigarrang/qora/kulrang/ko‘k/sariq-yashil).
+  Klemma joylari, amallar (`data-amal` → uv) va VR stansiyalari 2D rasmi bilan bir xil (o‘lchov `naqsh()` dan). Bosma yozuvlar —
+  har qurilmaga bitta zich atlas, statik qismlar vertex-rang bilan birlashadi (draw call). `?real=0` — eski naqsh modellari (A/B).
 
 ## Qadamlar (har biri alohida commit)
 
