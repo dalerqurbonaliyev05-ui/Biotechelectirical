@@ -124,8 +124,8 @@ export class SessionManager {
   visibility() {
     if (!this.faol) return;
     const j = this.o.joriy?.();
-    if (document.hidden) { this.pauzada = true; j?.v.korinsin(false); this.saqla(); return; }
-    if (this.pauzada) { this.pauzada = false; j?.v.korinsin(true); this.o.davomSora?.(); }
+    if (document.hidden) { this.pauzada = true; this.o.pauza?.(); j?.v.korinsin(false); this.saqla(); return; }
+    if (this.pauzada) { this.pauzada = false; j?.v.korinsin(true); this.o.davomSora?.(); } // imtihon vaqti «Davom etish» bosilgunicha to‘xtab turadi (o.davom)
   }
 
   /** Android «orqaga»: sahifadan chiqmaymiz — chiqish tasdig‘i (VR ichida). */
@@ -140,6 +140,7 @@ export class SessionManager {
     if (!this.faol) return null;
     const natija = seansNatija(this.seans);
     this.faol = false;
+    this.o.davom?.(); // sessiya tugadi — imtihon taymeri «sessiya pauzasi»da qolib ketmasin
     clearInterval(this._t);
     this.saqla({ tugadi: true });
     document.removeEventListener('visibilitychange', this._v);

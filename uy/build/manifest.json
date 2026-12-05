@@ -20,8 +20,8 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "4eeede69b0e9bc0479092593be9e84b62a544c9618084adeb43b71eac6b2ef41",
-      "kb": 71.7,
+      "sha256": "65bfcb4192ce0979d46601983e27994d2a38f48d47f4f8c18d00061378c6e422",
+      "kb": 72.7,
       "gsap": false
     },
     "yurish-testi.js": {
@@ -32,7 +32,7 @@
   },
   "manbalar": {
     "uy/src/animatsiya.js": "043b87759f148a25e8d9685277918c2440eeec3c21099d4e9c00b56c51bac1a6",
-    "uy/src/main.js": "a74b628ae4efba5f24ba6394581dece890002f02e35caba962d0d56b27a087d5",
+    "uy/src/main.js": "7ce69d9aa8ce7d64fc366ff1585ec57bdd6eff5811ff25edcaaec1d71260aaac",
     "uy/src/markaz/Markaz.js": "6850eba9ba9aad3ab7c47b5b185b1ece56c1bcd03706523364c5d64034632261",
     "uy/src/markaz/kartalar.js": "65a2033fc96e6e41923f62eecd1c48b9c042ee85a664f08759c5e34bd1f793cb",
     "uy/src/markaz/natijalar.js": "d89b13066b8ee8a66f47fba332c7b6493b4a41c439c4f4ca29068cba2a99a461",
@@ -48,9 +48,10 @@
     "uy/src/rooms/qadamlar.js": "4cc58a72ec3aac89d509b34ff5834ea91cb16f967408997925483f420b8bd874",
     "uy/src/rooms/sahna.js": "db0b6d8cbda2842c8a2c7d5e00794db52adabf9c1d9d25e620be5c346348402f",
     "uy/src/rooms/shit-joylash.js": "dd782f06b75af5657af1923f87ed96f5c3d1b281cec0f0f50eec80e6a90f567a",
-    "uy/src/rooms/topshiriq.js": "8335278c4101e31da83c1f5cf1bcb56a829e40b1022fef71b6429c239c2c8957",
+    "uy/src/rooms/taymer.js": "382cb627442e874de1c6646948ee4a7a3308aa699611c52bb215476bbf8530db",
+    "uy/src/rooms/topshiriq.js": "ca340d96563fb506269216d3b887031504b20b8715ee3c559217d37a17b39f9e",
     "uy/src/rooms/yurish.js": "b5f666a7dcfa87157436e9b7e4aab39a4a35050272342724325ef89bc5bd9dd5",
-    "uy/src/sessiya/SessionManager.js": "beea8270d7634abe79defc8ee81cf394bc9875c7bed945049d8943151f1ed662",
+    "uy/src/sessiya/SessionManager.js": "a90ba220d180ae30cc6eb10d66e0e04947f46a2ee8ac70f8c29da2b8a196847b",
     "uy/src/sessiya/modallar.js": "a09fb6aedc03c953f2819e3b533f7837184ee91e5f1929a2b539167782f46c16",
     "uy/src/sozlamalar.js": "3e8e58ac6955cbc5899407718fdc452e46ca7189861ba8e14174101ea1a0d40f",
     "uy/src/ui/Modal.js": "840bcf94374998e47e9887fef08a9d43d9ea86c237af78f6f08793d19b9b5118",

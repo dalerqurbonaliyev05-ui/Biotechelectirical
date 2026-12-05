@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { gsapTayyor, tweenlarniOchir } from '../animatsiya.js';
 import { kutilganSimlar, qadamHolati, vazifaSpec } from './qadamlar.js';
+import { Taymer } from './taymer.js';
 
 export { kutilganSimlar, qadamHolati, vazifaSpec };
 
@@ -23,7 +24,10 @@ export class Topshiriq {
     this.w = xona3d.hud.w;
     if (this.rejim === 'imtihon') {
       this.limit = Math.max(60, (lab.sxema.vaqt_min || 10) * 60);
-      this.t0 = performance.now();
+      // QA-053: faol vaqt yig‘iladi — tab ko‘rinmasa, sessiya pauzada yoki «Davom etish» kutilayotgan bo‘lsa vaqt ketmaydi
+      this.taymer = new Taymer(this.limit, { pauzada: typeof document !== 'undefined' && document.hidden ? ['korinmas'] : [] });
+      this._vis = () => { if (document.hidden) this.taymer.pauza('korinmas'); else this.taymer.davom('korinmas'); this.chiz(); };
+      document.addEventListener('visibilitychange', this._vis);
     }
     this.panel = o.panellar.qosh(this.spec());
     const h = this.panel.spec.h;
@@ -46,7 +50,11 @@ export class Topshiriq {
     this.chiz();
   }
 
-  qolgan() { return this.limit ? this.limit - (performance.now() - this.t0) / 1000 : null; }
+  qolgan() { return this.taymer ? this.taymer.qolgan() : null; }
+
+  /** Sessiya pauzasi / «Davom etish» (SessionManager → main.js): imtihon vaqti to‘xtaydi / davom etadi. */
+  pauza(sabab = 'sessiya') { this.taymer?.pauza(sabab); this.chiz(); }
+  davom(sabab = 'sessiya') { this.taymer?.davom(sabab); this.chiz(); }
 
   qadamlar() {
     const { t } = this.o;
@@ -114,6 +122,7 @@ export class Topshiriq {
   yoqot() {
     clearTimeout(this._t);
     clearInterval(this._tm);
+    if (this._vis) document.removeEventListener('visibilitychange', this._vis);
     this.ochir?.();
     tweenlarniOchir(this.panel?.mesh.position, ...this.nurlar.map((n) => n.m.material));
   }
