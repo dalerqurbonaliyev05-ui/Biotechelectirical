@@ -11,7 +11,10 @@ import type { AiRequest } from "@/lib/shaxmat/ai.worker";
 import type { SearchInfo } from "@/lib/shaxmat/ai";
 import Board, { type CutEdge } from "./Board";
 import Modal from "./Modal";
-import NewGameDialog, { type Cfg } from "./NewGameDialog";
+import NewGameDialog, { type Cfg, type OnlineIntent } from "./NewGameDialog";
+import OnlinePanel from "./OnlinePanel";
+import { useOnlineRoom } from "./useOnlineRoom";
+import { BOT_USERNAME } from "@/lib/shaxmat/online/config";
 import RulesDialog from "./RulesDialog";
 import SidePanel from "./SidePanel";
 import { playRecord } from "./replayCache";
@@ -20,6 +23,7 @@ import s from "./EnergyChess.module.css";
 
 const GAME_KEY = "shaxmat:game:v1";
 const CFG_KEY = "shaxmat:cfg:v1";
+const ROOM_KEY = "shaxmat:room:v1";
 const EMPTY: GameRecord = emptyRecord();
 const DEFAULT_CFG: Cfg = { mode: "ai", level: "medium", human: "w" };
 
@@ -32,8 +36,27 @@ function turnAfter(plies: number): Color {
 export default function EnergyChess() {
   const stored = useStored<GameRecord>(GAME_KEY, EMPTY);
   const cfgStored = useStored<Cfg>(CFG_KEY, DEFAULT_CFG);
-  const record = isGameRecord(stored) ? stored : EMPTY;
-  const cfg: Cfg = cfgStored && (cfgStored.mode === "pvp" || cfgStored.mode === "ai") ? cfgStored : DEFAULT_CFG;
+  const roomCode = useStored<string | null>(ROOM_KEY, null);
+  const cfg: Cfg =
+    cfgStored && (cfgStored.mode === "pvp" || cfgStored.mode === "ai" || cfgStored.mode === "online") ? cfgStored : DEFAULT_CFG;
+  const isOnline = cfg.mode === "online";
+
+  // ----- onlayn xona (server — haqiqat manbasi) -----
+  const online = useOnlineRoom(isOnline ? roomCode : null, (code) => {
+    writeJSON<string | null>(ROOM_KEY, code);
+    writeJSON<Cfg>(CFG_KEY, { ...DEFAULT_CFG, mode: "online" });
+  });
+  const onlineRoom = isOnline ? online.room : null;
+  const myColor: Color | null = isOnline ? online.me : null;
+
+  const localRecord = isGameRecord(stored) ? stored : EMPTY;
+  const record: GameRecord = useMemo(() => {
+    if (!isOnline) return localRecord;
+    if (!onlineRoom) return EMPTY;
+    const moves = [...onlineRoom.moves] as GameRecord["moves"];
+    if (online.pending) moves.push(online.pending as GameRecord["moves"][number]);
+    return { v: 1, options: onlineRoom.options, moves, ...(onlineRoom.resigned ? { resigned: onlineRoom.resigned } : {}) };
+  }, [isOnline, localRecord, onlineRoom, online.pending]);
 
   const played = useMemo(() => playRecord(record), [record]);
   const last = played.states.length - 1;
@@ -53,12 +76,22 @@ export default function EnergyChess() {
   const power = state.options.powerRules;
   const over = liveState.result !== null;
   const aiTurn = cfg.mode === "ai" && !over && liveState.turn !== cfg.human;
-  const interactive = live && !over && (cfg.mode === "pvp" || liveState.turn === cfg.human);
-  const bottom: Color = (cfg.mode === "ai" && cfg.human === "b") !== flip ? "b" : "w";
+  const onlineLive = isOnline && onlineRoom?.status === "playing" && !online.pending;
+  const interactive =
+    live &&
+    !over &&
+    (cfg.mode === "pvp" || (cfg.mode === "ai" && liveState.turn === cfg.human) || (onlineLive && liveState.turn === myColor));
+  const viewer: Color = cfg.mode === "ai" ? cfg.human : isOnline ? (myColor ?? "w") : "w";
+  const bottom: Color = (viewer === "b") !== flip ? "b" : "w";
   const top: Color = bottom === "w" ? "b" : "w";
 
   // ----- yurish qo'shish -----
   const pushMove = (mv: { from: number; to: number; promo?: number }): void => {
+    if (isOnline) {
+      setView(null);
+      void online.move(mv);
+      return;
+    }
     const cur = readJSON<GameRecord>(GAME_KEY, EMPTY);
     const rec = isGameRecord(cur) ? cur : EMPTY;
     const p = playRecord(rec);
@@ -168,7 +201,7 @@ export default function EnergyChess() {
   }, [plies, live]);
 
   // ----- harakatlar -----
-  const canUndo = plies > 0 && !(cfg.mode === "ai" && cfg.human === "b" && plies <= 1 && !record.resigned);
+  const canUndo = !isOnline && plies > 0 && !(cfg.mode === "ai" && cfg.human === "b" && plies <= 1 && !record.resigned);
   const undo = (): void => {
     if (!canUndo) return;
     setView(null);
@@ -181,11 +214,30 @@ export default function EnergyChess() {
     writeJSON<GameRecord>(GAME_KEY, { ...record, moves });
   };
   const resignNow = (): void => {
+    if (isOnline) {
+      void online.resign();
+      setDlg(null);
+      return;
+    }
     const loser: Color = cfg.mode === "ai" ? cfg.human : liveState.turn;
     writeJSON<GameRecord>(GAME_KEY, { ...record, resigned: loser });
     setDlg(null);
   };
-  const startNew = (next: Cfg, opts: { powerRules: boolean; extended: boolean }): void => {
+  const startNew = (next: Cfg, opts: { powerRules: boolean; extended: boolean }, intent?: OnlineIntent): void => {
+    if (next.mode === "online") {
+      if (!intent) return;
+      const go = intent.kind === "create" ? online.create(opts, intent.color) : online.join(intent.code).then((ok) => (ok ? intent.code : null));
+      void go.then((code) => {
+        if (!code) return;
+        writeJSON<string | null>(ROOM_KEY, code);
+        writeJSON<Cfg>(CFG_KEY, { ...next, mode: "online" });
+        setView(null);
+        setFlip(false);
+        setDlg(null);
+      });
+      return;
+    }
+    writeJSON<string | null>(ROOM_KEY, null);
     writeJSON<Cfg>(CFG_KEY, next);
     writeJSON<GameRecord>(GAME_KEY, emptyRecord(opts));
     setView(null);
@@ -206,12 +258,22 @@ export default function EnergyChess() {
     return out;
   }, [played, idx]);
 
+  // Raqib kutilayotganda kod va havola taxta tepasida turadi (telefonda pastga aylantirmaslik uchun)
+  const panelOnTop = isOnline && (!onlineRoom || onlineRoom.status === "waiting");
+  const onlinePanel = isOnline ? <OnlinePanel online={online} code={roomCode} onNew={() => setDlg("new")} /> : null;
+
   const res = state.result;
   const rt = res ? resultText(res) : null;
   const inCheck = !res && analysis.check;
   const toMove = state.turn;
-  const tagFor = (c: Color): string | undefined =>
-    cfg.mode === "ai" ? (c === cfg.human ? "siz" : `kompyuter · ${LEVEL_NAME[cfg.level]}`) : undefined;
+  const tagFor = (c: Color): string | undefined => {
+    if (cfg.mode === "ai") return c === cfg.human ? "siz" : `kompyuter · ${LEVEL_NAME[cfg.level]}`;
+    if (isOnline && onlineRoom) {
+      if (c === myColor) return "siz";
+      return (c === "w" ? onlineRoom.white : onlineRoom.black)?.name ?? "raqib kutilmoqda";
+    }
+    return undefined;
+  };
 
   const statusCls = [
     s.card,
@@ -250,7 +312,12 @@ export default function EnergyChess() {
             >
               ⚡ Tarmoq ko&apos;rinishi
             </button>
-            <button type="button" className={`${s.tb} ${s.tbDanger}`} onClick={() => setDlg("resign")} disabled={over}>
+            <button
+              type="button"
+              className={`${s.tb} ${s.tbDanger}`}
+              onClick={() => setDlg("resign")}
+              disabled={over || (isOnline && onlineRoom?.status !== "playing")}
+            >
               Taslim
             </button>
             <button type="button" className={s.tb} onClick={() => setDlg("rules")}>
@@ -261,6 +328,7 @@ export default function EnergyChess() {
 
         <div className={s.layout}>
           <div className={s.boardCol}>
+            {panelOnTop && onlinePanel}
             <SidePanel
               color={top}
               state={state}
@@ -303,6 +371,8 @@ export default function EnergyChess() {
               </div>
             )}
 
+            {isOnline && !panelOnTop && onlinePanel}
+
             <div className={statusCls} role="status" aria-live="polite">
               <span className={toMove === "w" ? s.dotW : s.dotB} aria-hidden="true" />
               <div>
@@ -322,7 +392,15 @@ export default function EnergyChess() {
                     <small>
                       {aiTurn && live
                         ? "Kompyuter o'ylayapti…"
-                        : inCheck
+                        : isOnline && !onlineRoom
+                          ? "Onlayn xonaga ulanilmoqda…"
+                          : isOnline && onlineRoom?.status === "waiting"
+                            ? "Raqib qo'shilishini kutyapmiz."
+                            : isOnline && !over && live && liveState.turn !== myColor
+                              ? "Raqib yurishini kuting…"
+                              : isOnline && !over && live
+                                ? `Siz — ${SIDE_NAME[myColor ?? "w"]}. Sizning navbatingiz.`
+                                : inCheck
                           ? "Dispetcherni himoyalang: xavfni yo'qoting yoki uni uzoqlashtiring."
                           : cfg.mode === "ai"
                             ? `Siz — ${SIDE_NAME[cfg.human]}. Figurani bosing yoki sudrab yuring.`
@@ -380,11 +458,18 @@ export default function EnergyChess() {
         onClose={() => setDlg(null)}
         initial={{ cfg, options: record.options }}
         onStart={startNew}
+        online={{
+          tg: online.tg,
+          botConfigured: BOT_USERNAME !== "",
+          botUsername: BOT_USERNAME,
+          busy: online.busy,
+          error: online.error,
+        }}
       />
       <RulesDialog open={dlg === "rules"} onClose={() => setDlg(null)} />
       <Modal open={dlg === "resign"} onClose={() => setDlg(null)} title="Taslim bo'lasizmi?">
         <p className={s.hint} style={{ marginBottom: 14 }}>
-          {SIDE_NAME[cfg.mode === "ai" ? cfg.human : liveState.turn]} taslim bo&apos;ladi, o&apos;yin tugaydi.
+          {SIDE_NAME[cfg.mode === "ai" ? cfg.human : isOnline ? (myColor ?? liveState.turn) : liveState.turn]} taslim bo&apos;ladi, o&apos;yin tugaydi.
         </p>
         <div className={s.formFoot}>
           <button type="button" className={s.tb} onClick={() => setDlg(null)}>

@@ -129,3 +129,20 @@ npm test               # dvigatel testlari (perft, energetika)
 npm run lint && npm run typecheck && npm run build
 npm run deploy         # build + out/ → ../oyinlar/ (natijani commit qiling)
 ```
+
+## 6. Onlayn rejim (Telegram Mini App)
+
+Ikki o'yinchi turli qurilmalarda Telegram orqali o'ynaydi.
+
+- **Oqim.** O'yinchi 1: «Yangi o'yin → Onlayn → Yangi xona ochish» → 6 belgili kod va «Do'stga yuborish» havolasi
+  (`t.me/<bot>?start=KOD`). O'yinchi 2 havolani ochadi → bot «O'yinga qo'shilish» tugmasini yuboradi → Mini App `?room=KOD`
+  bilan ochiladi va xonaga o'zi qo'shiladi. Kodni qo'lda ham kiritish mumkin («Kod bilan qo'shilish»). Botda `/new` ham xona yaratadi.
+- **Haqiqat manbasi — server.** Xona (`chess_rooms`, Supabase) yurishlar ro'yxatini saqlaydi. Har yurishni server **o'sha
+  dvigatel bilan** qayta o'ynab tekshiradi (navbat, qonuniylik, energiya qoidalari); noto'g'ri yurish rad etiladi.
+  Mijoz yurishni darhol ko'rsatadi (optimistik), server javobi bilan tasdiqlanadi.
+- **Autentifikatsiya.** Har so'rovda Telegram `initData`; server uni bot tokeni bilan HMAC-SHA256 orqali tekshiradi
+  (24 soatdan eskirgan rad etiladi). Brauzerdan jadvalga to'g'ridan-to'g'ri kirish yo'q (RLS yoqilgan, siyosat yo'q).
+- **Sinxronlash.** Mijoz xonani davriy so'raydi (raqib yurishini kutganda ~1.5 s, o'z navbatida ~4 s, sahifa yashirin bo'lsa ~15 s,
+  o'yin tugagach to'xtaydi). Server har o'zgarishda Realtime Broadcast ham yuboradi (kelajakda polling o'rniga ulanadi).
+- **Cheklovlar.** Onlayn rejimda «Ortga» yo'q; «Taslim» serverga boradi. Faqat Telegram ichida ishlaydi (tashqarida
+  «faqat Telegram ichida» xabari). Bir xonada aynan ikki o'yinchi. Soat (vaqt nazorati) yo'q. Server sozlash: `shaxmat-server/README.md`.
