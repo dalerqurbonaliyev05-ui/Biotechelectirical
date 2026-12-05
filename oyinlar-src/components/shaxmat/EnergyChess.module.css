@@ -1,0 +1,663 @@
+/* Energetika shaxmati — qorong'i "energetik" mavzu (sayt mavzusidan mustaqil). */
+.root {
+  --bg: #080d1f;
+  --bg2: #0e1630;
+  --panel: #121b3b;
+  --panel2: #18234a;
+  --line: #27345f;
+  --text: #e8eefc;
+  --muted: #9aa9d4;
+  --orange: #ff9a2e;
+  --blue: #3b9bff;
+  --good: #3ddc97;
+  --bad: #ff5a6a;
+  --warn: #ffd23f;
+  color: var(--text);
+  background:
+    radial-gradient(1000px 500px at 85% -10%, rgba(59, 155, 255, 0.16), transparent 60%),
+    radial-gradient(900px 500px at 5% 0%, rgba(255, 154, 46, 0.12), transparent 60%),
+    linear-gradient(180deg, var(--bg2), var(--bg));
+  min-height: calc(100vh - 140px);
+  padding: 18px 0 40px;
+  color-scheme: dark;
+}
+.inner {
+  width: min(1240px, 100% - 24px);
+  margin-inline: auto;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.title {
+  font: 800 clamp(1.25rem, 3.2vw, 1.9rem) var(--display);
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, var(--orange), #ffe08a 45%, var(--blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sub {
+  color: var(--muted);
+  font: 600 0.85rem var(--font);
+  margin-top: 2px;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: 700 0.85rem var(--font);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.tb:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: var(--panel2);
+}
+.tb:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.tb:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.tb[aria-pressed="true"] {
+  border-color: var(--warn);
+  background: rgba(255, 210, 63, 0.14);
+  color: #fff3c4;
+}
+.tbPrimary {
+  background: linear-gradient(120deg, #1d6fd8, #2a8cff);
+  border-color: transparent;
+}
+.tbDanger:hover:not(:disabled) {
+  border-color: var(--bad);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, max(420px, min(700px, calc(100vh - 400px)))) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.boardCol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.sideCol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.card h2 {
+  font: 800 0.8rem var(--font);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+/* Holat */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 800 1.05rem var(--font);
+}
+.status small {
+  display: block;
+  font: 600 0.82rem var(--font);
+  color: var(--muted);
+  margin-top: 2px;
+}
+.statusW {
+  border-color: rgba(255, 154, 46, 0.55);
+}
+.statusB {
+  border-color: rgba(59, 155, 255, 0.55);
+}
+.statusCheck {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 1px var(--bad) inset;
+}
+.statusEnd {
+  border-color: var(--warn);
+  background: linear-gradient(160deg, #1d2a5c, #2a1d45);
+}
+.endTitle {
+  font: 800 1.25rem var(--display);
+  color: #fff3c4;
+}
+.dotW,
+.dotB {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.dotW {
+  background: var(--orange);
+  box-shadow: 0 0 12px var(--orange);
+}
+.dotB {
+  background: var(--blue);
+  box-shadow: 0 0 12px var(--blue);
+}
+.review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 210, 63, 0.12);
+  border: 1.5px solid rgba(255, 210, 63, 0.5);
+  font: 700 0.85rem var(--font);
+}
+
+/* Tushuntirish */
+.explain p {
+  font: 600 0.95rem/1.5 var(--font);
+}
+.explain p + p {
+  margin-top: 6px;
+  color: #cdd9fb;
+}
+.explain .san {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--panel2);
+  font: 800 0.8rem var(--mono);
+  color: var(--warn);
+}
+
+/* Yurishlar ro'yxati */
+.moves {
+  max-height: 300px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 34px 1fr 1fr;
+  gap: 2px 4px;
+  align-content: start;
+  scrollbar-width: thin;
+}
+.num {
+  color: var(--muted);
+  font: 700 0.8rem var(--mono);
+  padding: 6px 0;
+  text-align: right;
+  padding-right: 6px;
+}
+.mv {
+  text-align: left;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: 700 0.9rem var(--mono);
+  cursor: pointer;
+}
+.mv:hover {
+  background: var(--panel2);
+}
+.mvOn {
+  background: #24407f;
+  color: #fff;
+}
+.empty {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font: 600 0.85rem var(--font);
+}
+
+/* Tomon paneli */
+.side {
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  padding: 10px 12px;
+  transition: border-color 0.2s;
+}
+.sideW.sideTurn {
+  border-color: var(--orange);
+  box-shadow: 0 0 22px rgba(255, 154, 46, 0.18);
+}
+.sideB.sideTurn {
+  border-color: var(--blue);
+  box-shadow: 0 0 22px rgba(59, 155, 255, 0.2);
+}
+.sideHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sideHead strong {
+  font: 800 0.95rem var(--font);
+}
+.sideDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.sideW .sideDot {
+  background: var(--orange);
+}
+.sideB .sideDot {
+  background: var(--blue);
+}
+.sideTag {
+  color: var(--muted);
+  font: 700 0.75rem var(--font);
+}
+.turnPill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--warn);
+  color: #2a1c00;
+  font: 800 0.7rem var(--font);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.captured {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  max-width: 55%;
+  justify-content: flex-end;
+}
+.capIcon {
+  width: 22px;
+  height: 22px;
+  margin-left: -4px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+.stat small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font: 600 0.7rem var(--font);
+}
+.statTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 700 0.78rem var(--font);
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.statTop b {
+  color: var(--text);
+  font-family: var(--mono);
+}
+.bad {
+  color: var(--bad) !important;
+}
+.bar {
+  position: relative;
+  height: 9px;
+  border-radius: 999px;
+  background: #0b1228;
+  overflow: visible;
+}
+.barProd,
+.barSupply {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  transition: width 0.4s;
+}
+.sideW .barProd,
+.sideW .barSupply {
+  background: linear-gradient(90deg, #ff7a1a, #ffc15a);
+}
+.sideB .barProd,
+.sideB .barSupply {
+  background: linear-gradient(90deg, #1d6fd8, #6cc0ff);
+}
+.barProd.barOver {
+  background: linear-gradient(90deg, #d8334a, #ff8a7a);
+}
+.barCons {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+  transition: left 0.4s;
+}
+.statRow {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  font: 700 0.75rem var(--font);
+  color: #cdd9fb;
+}
+.chip i {
+  font-style: normal;
+  color: var(--muted);
+}
+.chipOk {
+  border-color: rgba(61, 220, 151, 0.5);
+  color: #9af0c8;
+}
+.chipBad {
+  border-color: var(--bad);
+  background: rgba(255, 90, 106, 0.16);
+  color: #ffb3bb;
+  animation: blink 1s ease-in-out infinite;
+}
+.chipWarn {
+  border-color: var(--warn);
+  color: #ffe58a;
+}
+.chipInfo {
+  border-color: rgba(108, 192, 255, 0.5);
+  color: #a9d3ff;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+.overNote {
+  grid-column: 1 / -1;
+  font: 600 0.78rem/1.4 var(--font);
+  color: #ffe58a;
+}
+
+/* Dialoglar */
+.dialog {
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 0;
+  max-width: min(560px, calc(100vw - 20px));
+  width: 100%;
+  background: #0f1736;
+  color: #e8eefc;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+}
+.dialogWide {
+  max-width: min(860px, calc(100vw - 20px));
+}
+.dialog::backdrop {
+  background: rgba(3, 6, 18, 0.72);
+  backdrop-filter: blur(3px);
+}
+.dialogBody {
+  padding: 18px 20px 22px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dialogHead h2 {
+  font: 800 1.2rem var(--display);
+}
+.iconBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.iconBtn:hover {
+  border-color: var(--blue);
+}
+.form {
+  display: grid;
+  gap: 14px;
+}
+.field legend,
+.field > label:first-child {
+  font: 800 0.78rem var(--font);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.field {
+  border: 0;
+  min-width: 0;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choice {
+  position: relative;
+}
+.choice input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.choice span {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--panel);
+  font: 700 0.88rem var(--font);
+}
+.choice input:checked + span {
+  border-color: var(--blue);
+  background: #1a3a78;
+  color: #fff;
+}
+.choice input:focus-visible + span {
+  outline: 3px solid var(--warn);
+}
+.hint {
+  color: var(--muted);
+  font: 600 0.8rem/1.45 var(--font);
+  margin-top: 4px;
+}
+.formFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font: 700 0.9rem var(--font);
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: #2a8cff;
+}
+.check small {
+  display: block;
+  font: 600 0.78rem/1.4 var(--font);
+  color: var(--muted);
+}
+
+.soon {
+  opacity: 0.55;
+}
+
+/* Qoidalar / lug'at */
+.prose {
+  font: 500 0.93rem/1.6 var(--font);
+  display: grid;
+  gap: 10px;
+}
+.prose h3 {
+  font: 800 1rem var(--font);
+  color: #ffe08a;
+  margin-top: 8px;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+}
+.prose b {
+  color: #fff;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 600 0.85rem/1.4 var(--font);
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table th {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tIcon {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+.gloss {
+  display: grid;
+  gap: 8px;
+}
+.gloss dt {
+  font: 800 0.95rem var(--font);
+  color: #ffe08a;
+}
+.gloss dd {
+  font: 500 0.88rem/1.5 var(--font);
+  margin: 0 0 6px;
+  color: #d4defa;
+}
+.demo {
+  display: block;
+  margin: 6px auto 0;
+  max-width: 340px;
+  width: 100%;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .layout > *,
+  .sideCol > * {
+    width: 100%;
+    max-width: 700px;
+  }
+  /* Telefonda: holat kartasi taxta ustida */
+  .sideCol {
+    display: contents;
+  }
+  .review {
+    order: -3;
+  }
+  .status {
+    order: -2;
+  }
+  .boardCol {
+    order: -1;
+  }
+}
+@media (max-width: 520px) {
+  .stat small {
+    display: none;
+  }
+  .tb {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+  .captured {
+    max-width: 100%;
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chipBad {
+    animation: none;
+  }
+}

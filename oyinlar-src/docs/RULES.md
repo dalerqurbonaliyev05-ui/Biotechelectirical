@@ -98,3 +98,34 @@ bo'lsa **ko'proq ishlab chiqarish**; yana teng bo'lsa **durang**. Faqat `powerRu
 7. **Saqlash.** O'yin `GameRecord` (variantlar + yurishlar ro'yxati) sifatida `localStorage` ga yoziladi va qayta o'ynatib tiklanadi.
 8. **Til.** Barcha UI matni o'zbekcha (lotin); kod identifikatorlari inglizcha.
 9. **Onlayn.** Backend tanlovi egasi bilan kelishilgunga qadar boshlanmaydi (1-6 bosqich tayyor).
+10. **UI.** Sahifa `app/energetika-shaxmati/`, komponentlar `components/shaxmat/`. Holat — `GameRecord` (`localStorage`,
+    kalit `milliy-oyinlar:shaxmat:game:v1`), sozlamalar (rejim/daraja/tomon) — `…:shaxmat:cfg:v1`; UI har safar yozuvdan
+    `playRecord()` (oldingi natijadan davom ettiruvchi keshli replay) orqali holatni tiklaydi. Figuralarga barqaror id beriladi (animatsiya).
+11. **Kompyuter.** Web Worker (`lib/shaxmat/ai.worker.ts`); Worker ochilmasa — asosiy oqimda zaxira. Yurish bo'yicha "Ortga"
+    kompyuterga qarshi rejimda odamning navbatigacha qaytaradi.
+12. **Tarmoq ko'rinishi.** Har komponentning minimal yoyilgan daraxti + barcha magistral LEP chiziqlari chiziladi (chiziqlar
+    tiqilib ketmasligi uchun); oldingi yurishda ulangan, endi uzilgan juftliklar qizil chiziq bilan 1,8 s yonib o'chadi.
+
+## 4. Sinov va sozlash natijalari
+
+`npm run simulate -- random 200` va `npm run simulate -- ai 20 medium 200` (tasodifiy urug' bilan takrorlanadi).
+
+**200 ta tasodifiy-tasodifiy o'yin** (standart sozlama): ~85% o'yin 40 yurish qoidasi bilan tugaydi, ~97% hal qiluvchi
+(g'olib bor), 1–2 yurishda Blackout hodisasi yo'q. O'yin buzilmagan — `rules.config.ts` o'zgartirilmadi.
+
+**20 ta AI(o'rta, 200 ms) — AI o'yin:** Janub 6 (30%), Shimol 10 (50%), durang 4 (20%); o'rtacha uzunlik 68,2 ply
+(7–80); sabablar: 40 yurish 10, generator qolmadi 4, takrorlanish 3, mat 3. Blackout taymeri 7/20 o'yinda ishga tushdi.
+Ya'ni o'yin ham taktik (mat/generator yo'qotish), ham pozitsion (iste'molchi kataklar) tarzda hal bo'ladi; doimiy durang yo'q.
+Shimolning ozgina ustunligi 20 o'yinli tanlanmada statistik ahamiyatga ega emas — **sozlash talab qilinmadi**, lekin ko'proq
+o'yin (`ai 100 medium 200`) bilan qayta tekshirish tavsiya etiladi.
+
+## 5. Ishga tushirish
+
+```bash
+cd oyinlar-src
+npm ci
+npm run dev            # http://localhost:3000/oyinlar/energetika-shaxmati/
+npm test               # dvigatel testlari (perft, energetika)
+npm run lint && npm run typecheck && npm run build
+npm run deploy         # build + out/ → ../oyinlar/ (natijani commit qiling)
+```

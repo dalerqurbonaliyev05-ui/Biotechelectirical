@@ -1,0 +1,328 @@
+.wrap {
+  width: 100%;
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0d1530;
+  box-shadow:
+    0 0 0 2px #26335f,
+    0 18px 50px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(59, 155, 255, 0.08);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.board:focus-visible {
+  box-shadow:
+    0 0 0 3px #ffd23f,
+    0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+}
+
+.sq {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.light {
+  background: #2b3866;
+}
+.dark {
+  background: #1a2447;
+}
+.sq.last::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 210, 63, 0.22);
+}
+.sq.selected::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 210, 63, 0.42);
+  box-shadow: inset 0 0 0 3px rgba(255, 210, 63, 0.9);
+}
+.sq.check {
+  background: radial-gradient(circle at center, rgba(255, 60, 60, 0.85) 0%, rgba(255, 60, 60, 0.35) 55%, transparent 80%),
+    #1a2447;
+}
+.sq.warn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px #ff4d4d;
+  animation: pulse 0.9s ease-in-out infinite;
+}
+.sq.cursor {
+  outline: 3px solid #7ee7ff;
+  outline-offset: -3px;
+  z-index: 3;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Iste'molchi kataklar: Shahar / Zavod */
+.cons {
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 6px, transparent 6px 12px);
+}
+.consW {
+  box-shadow: inset 0 0 0 100px rgba(255, 154, 46, 0.14);
+}
+.consB {
+  box-shadow: inset 0 0 0 100px rgba(59, 155, 255, 0.16);
+}
+.consTag {
+  position: absolute;
+  bottom: 3%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 700 clamp(7px, 1.5vw, 11px) var(--font);
+  letter-spacing: 0.02em;
+  color: rgba(214, 226, 255, 0.55);
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 0;
+}
+.consW .consTag {
+  color: rgba(255, 190, 120, 0.8);
+}
+.consB .consTag {
+  color: rgba(150, 205, 255, 0.85);
+}
+
+.rank,
+.file {
+  position: absolute;
+  font: 800 clamp(8px, 1.6vw, 12px) var(--font);
+  color: rgba(214, 226, 255, 0.45);
+  pointer-events: none;
+}
+.rank {
+  top: 3%;
+  left: 5%;
+}
+.file {
+  bottom: 3%;
+  right: 6%;
+}
+
+.dot {
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(126, 231, 255, 0.55);
+  box-shadow: 0 0 12px rgba(126, 231, 255, 0.6);
+  z-index: 2;
+}
+.ring {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 99, 99, 0.75);
+  z-index: 2;
+}
+
+/* Tarmoq ko'rinishi */
+.net {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.edge {
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.edgeW {
+  stroke: #ffb25c;
+  color: #ff9a2e;
+}
+.edgeB {
+  stroke: #6cb7ff;
+  color: #3b9bff;
+}
+.edgeLep {
+  stroke-width: 4.5;
+  stroke-dasharray: 10 6;
+  animation: flow 1.2s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.cut {
+  stroke: #ff3d3d;
+  stroke-width: 4;
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px #ff3d3d);
+  animation: cutfade 1.8s ease-out forwards;
+}
+@keyframes cutfade {
+  0% {
+    opacity: 1;
+    stroke-width: 7;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-width: 2;
+  }
+}
+
+/* Figuralar */
+.pieces {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.piece {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  padding: 0.9%;
+  transition:
+    left 0.22s cubic-bezier(0.3, 0.7, 0.2, 1),
+    top 0.22s cubic-bezier(0.3, 0.7, 0.2, 1),
+    filter 0.3s;
+  will-change: left, top;
+}
+.piece.movable {
+  cursor: grab;
+}
+.piece.dragging {
+  transition: none;
+  z-index: 5;
+  cursor: grabbing;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6));
+}
+.icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+.piece.off .icon {
+  filter: grayscale(1) brightness(0.62) contrast(0.9);
+  opacity: 0.8;
+}
+.badge {
+  position: absolute;
+  top: 2%;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px 4px 1px 2px;
+  border-radius: 999px;
+  background: #3a1220;
+  border: 1px solid #ff5a6a;
+  color: #ff8a96;
+  font: 800 clamp(7px, 1.4vw, 10px) var(--font);
+  line-height: 1.2;
+}
+.badge svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+/* Piyoda tanlash oynasi */
+.promo {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(7, 11, 28, 0.9);
+  color: #e8eefc;
+  text-align: center;
+}
+.promo p {
+  font: 700 clamp(0.85rem, 2.4vw, 1.05rem) var(--font);
+}
+.promoRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 460px;
+}
+.promoBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 2px solid #34437a;
+  background: #151f45;
+  color: inherit;
+  cursor: pointer;
+  font: 600 0.7rem var(--font);
+}
+.promoBtn strong {
+  font-size: 0.78rem;
+}
+.promoBtn span {
+  opacity: 0.6;
+  font-size: 0.65rem;
+}
+.promoBtn:hover,
+.promoBtn:focus-visible {
+  border-color: #ffd23f;
+  background: #1d2a5c;
+}
+.promoIcon {
+  width: 52px;
+  height: 52px;
+}
+.promoCancel {
+  background: none;
+  border: 0;
+  color: #9fb2ff;
+  text-decoration: underline;
+  cursor: pointer;
+  font: 600 0.85rem var(--font);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    transition: none;
+  }
+  .edgeLep,
+  .sq.warn::after {
+    animation: none;
+  }
+}

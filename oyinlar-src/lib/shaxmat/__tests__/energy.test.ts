@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { fromFen, kindOf, parseSq, startingState } from "../board";
 import { applyMove, analyze, newGame } from "../game";
-import { applyMoveCore, legalMoves } from "../moves";
+import { legalMoves } from "../moves";
 import { computePower, economy, isLinked, networkEdges, weakLinks, buildGraph } from "../power";
 import { RULES } from "../rules.config";
 import { supplyTotals } from "../scoring";

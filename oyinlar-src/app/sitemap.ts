@@ -5,7 +5,7 @@ import { BASE, SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["/", ...CATALOG.map((c) => `/${c.slug}/`), "/yutuqlar/", "/reyting/"];
+  const paths = ["/", ...CATALOG.map((c) => `/${c.slug}/`), "/energetika-shaxmati/", "/yutuqlar/", "/reyting/"];
   return paths.map((p) => ({
     url: `${SITE_URL}${BASE}${p}`,
     changeFrequency: "monthly",

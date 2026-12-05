@@ -98,6 +98,21 @@ export default function HomeView() {
           ))}
         </div>
 
+        <Link
+          href="/energetika-shaxmati/"
+          className={s.continue}
+          style={{ "--accent": "#3b9bff" } as React.CSSProperties}
+        >
+          <span className={s.cardEmoji} aria-hidden="true">
+            ⚡
+          </span>
+          <span>
+            <small>Yangi · shaxmat</small>
+            <strong>Energetika shaxmati</strong>
+          </span>
+          <span className={s.go}>▶</span>
+        </Link>
+
         <h2 className={s.h2}>{t("home.stats")}</h2>
         <div className={s.stats}>
           <div className={s.stat}>

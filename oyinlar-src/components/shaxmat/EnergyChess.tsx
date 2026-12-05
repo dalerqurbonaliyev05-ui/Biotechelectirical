@@ -1,0 +1,435 @@
+"use client";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { sfx } from "@/lib/games/audio";
+import { readJSON, useStored, writeJSON } from "@/lib/games/storage";
+import { explainMove } from "@/lib/shaxmat/explain";
+import { analyze, emptyRecord, isGameRecord } from "@/lib/shaxmat/game";
+import { isLinked, networkEdges } from "@/lib/shaxmat/power";
+import type { AiLevel } from "@/lib/shaxmat/rules.config";
+import { SIDE_NAME, type Color, type GameRecord, type Move } from "@/lib/shaxmat/types";
+import type { AiRequest } from "@/lib/shaxmat/ai.worker";
+import type { SearchInfo } from "@/lib/shaxmat/ai";
+import Board, { type CutEdge } from "./Board";
+import Modal from "./Modal";
+import NewGameDialog, { type Cfg } from "./NewGameDialog";
+import RulesDialog from "./RulesDialog";
+import SidePanel from "./SidePanel";
+import { playRecord } from "./replayCache";
+import { resultText } from "./texts";
+import s from "./EnergyChess.module.css";
+
+const GAME_KEY = "shaxmat:game:v1";
+const CFG_KEY = "shaxmat:cfg:v1";
+const EMPTY: GameRecord = emptyRecord();
+const DEFAULT_CFG: Cfg = { mode: "ai", level: "medium", human: "w" };
+
+const LEVEL_NAME: Record<AiLevel, string> = { easy: "oson", medium: "o'rta", hard: "qiyin" };
+
+function turnAfter(plies: number): Color {
+  return plies % 2 === 0 ? "w" : "b";
+}
+
+export default function EnergyChess() {
+  const stored = useStored<GameRecord>(GAME_KEY, EMPTY);
+  const cfgStored = useStored<Cfg>(CFG_KEY, DEFAULT_CFG);
+  const record = isGameRecord(stored) ? stored : EMPTY;
+  const cfg: Cfg = cfgStored && (cfgStored.mode === "pvp" || cfgStored.mode === "ai") ? cfgStored : DEFAULT_CFG;
+
+  const played = useMemo(() => playRecord(record), [record]);
+  const last = played.states.length - 1;
+
+  const [view, setView] = useState<number | null>(null);
+  const [flip, setFlip] = useState(false);
+  const [network, setNetwork] = useState(false);
+  const [dlg, setDlg] = useState<null | "new" | "rules" | "resign">(null);
+
+  const idx = view !== null && view <= last ? view : last;
+  const live = idx === last;
+  const state = played.states[idx];
+  const liveState = played.states[last];
+  const analysis = useMemo(() => analyze(state), [state]);
+  const lastMove = idx > 0 ? played.moves[idx - 1] : null;
+
+  const power = state.options.powerRules;
+  const over = liveState.result !== null;
+  const aiTurn = cfg.mode === "ai" && !over && liveState.turn !== cfg.human;
+  const interactive = live && !over && (cfg.mode === "pvp" || liveState.turn === cfg.human);
+  const bottom: Color = (cfg.mode === "ai" && cfg.human === "b") !== flip ? "b" : "w";
+  const top: Color = bottom === "w" ? "b" : "w";
+
+  // ----- yurish qo'shish -----
+  const pushMove = (mv: { from: number; to: number; promo?: number }): void => {
+    const cur = readJSON<GameRecord>(GAME_KEY, EMPTY);
+    const rec = isGameRecord(cur) ? cur : EMPTY;
+    const p = playRecord(rec);
+    if (p.states[p.states.length - 1].result) return;
+    const entry = mv.promo ? { from: mv.from, to: mv.to, promo: mv.promo as 2 | 3 | 4 | 5 } : { from: mv.from, to: mv.to };
+    writeJSON<GameRecord>(GAME_KEY, { ...rec, moves: [...rec.moves, entry] });
+    setView(null);
+  };
+
+  // ----- kompyuter raqib -----
+  const workerRef = useRef<Worker | null>(null);
+  const reqId = useRef(0);
+  const invalidate = (): void => {
+    reqId.current++;
+  };
+  const onAiDone = useEffectEvent((id: number, info: SearchInfo) => {
+    if (id !== reqId.current || !info.move) return;
+    pushMove(info.move);
+  });
+
+  useEffect(() => {
+    try {
+      const w = new Worker(new URL("../../lib/shaxmat/ai.worker.ts", import.meta.url));
+      w.onmessage = (e: MessageEvent<{ id: number; ok: boolean; info?: SearchInfo }>) => {
+        if (e.data.ok && e.data.info) onAiDone(e.data.id, e.data.info);
+      };
+      workerRef.current = w;
+      return () => {
+        w.terminate();
+        workerRef.current = null;
+      };
+    } catch {
+      workerRef.current = null;
+    }
+  }, []);
+
+  const plies = record.moves.length;
+  useEffect(() => {
+    if (!aiTurn) return;
+    const id = ++reqId.current;
+    const t = setTimeout(() => {
+      const w = workerRef.current;
+      if (w) {
+        const req: AiRequest = { id, state: liveState, level: cfg.level };
+        w.postMessage(req);
+      } else {
+        // Worker ishlamasa — asosiy oqimda (sahifa qisqa muddat qotishi mumkin)
+        void import("@/lib/shaxmat/ai").then(({ searchBest }) => onAiDone(id, searchBest(liveState, cfg.level)));
+      }
+    }, 280);
+    return () => {
+      clearTimeout(t);
+      invalidate();
+    };
+    // liveState plies bilan birga o'zgaradi
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiTurn, plies, cfg.level, record.options]);
+
+  // ----- tovush -----
+  const prevPlies = useRef(plies);
+  useEffect(() => {
+    if (plies > prevPlies.current) {
+      const mv = played.moves[plies - 1];
+      if (liveState.result) sfx.rhythm();
+      else if (mv?.capture) sfx.doira(true);
+      else sfx.tak();
+    }
+    prevPlies.current = plies;
+  }, [plies, played, liveState.result]);
+
+  // ----- tushuntirish va uzilgan chiziqlar -----
+  const notes = useMemo(
+    () => (idx > 0 ? explainMove(played.states[idx - 1], played.moves[idx - 1], played.states[idx]) : []),
+    [played, idx],
+  );
+
+  const cuts: CutEdge[] = useMemo(() => {
+    if (!network || !power || idx === 0) return [];
+    const before = played.states[idx - 1].board;
+    const now = played.states[idx].board;
+    const idsBefore = played.ids[idx - 1];
+    const idsNow = played.ids[idx];
+    const where = new Map<number, number>();
+    for (let q = 0; q < 64; q++) if (idsNow[q] >= 0) where.set(idsNow[q], q);
+    const out: CutEdge[] = [];
+    for (const c of ["w", "b"] as Color[]) {
+      for (const e of networkEdges(before, c)) {
+        const ia = idsBefore[e.a];
+        const ib = idsBefore[e.b];
+        const qa = where.get(ia) ?? e.a;
+        const qb = where.get(ib) ?? e.b;
+        const aAlive = where.has(ia);
+        const bAlive = where.has(ib);
+        if (aAlive && bAlive && isLinked(now, qa, qb)) continue;
+        if (!aAlive && !bAlive) continue;
+        out.push({ a: qa, b: qb, color: c });
+      }
+    }
+    return out;
+  }, [network, power, played, idx]);
+
+  // ----- ro'yxat -----
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = listRef.current;
+    if (el && live) el.scrollTop = el.scrollHeight;
+  }, [plies, live]);
+
+  // ----- harakatlar -----
+  const canUndo = plies > 0 && !(cfg.mode === "ai" && cfg.human === "b" && plies <= 1 && !record.resigned);
+  const undo = (): void => {
+    if (!canUndo) return;
+    setView(null);
+    if (record.resigned) {
+      writeJSON<GameRecord>(GAME_KEY, { ...record, resigned: undefined });
+      return;
+    }
+    const moves = record.moves.slice(0, -1);
+    if (cfg.mode === "ai") while (moves.length > 0 && turnAfter(moves.length) !== cfg.human) moves.pop();
+    writeJSON<GameRecord>(GAME_KEY, { ...record, moves });
+  };
+  const resignNow = (): void => {
+    const loser: Color = cfg.mode === "ai" ? cfg.human : liveState.turn;
+    writeJSON<GameRecord>(GAME_KEY, { ...record, resigned: loser });
+    setDlg(null);
+  };
+  const startNew = (next: Cfg, opts: { powerRules: boolean; extended: boolean }): void => {
+    writeJSON<Cfg>(CFG_KEY, next);
+    writeJSON<GameRecord>(GAME_KEY, emptyRecord(opts));
+    setView(null);
+    setFlip(false);
+    setDlg(null);
+  };
+
+  // olingan figuralar (har bir tomon bo'yicha)
+  const capturedBy = useMemo(() => {
+    const out: Record<Color, number[]> = { w: [], b: [] };
+    for (let i = 0; i < idx; i++) {
+      const cap = played.moves[i].capture;
+      const ep = played.moves[i].kind === "ep";
+      const mover = i % 2 === 0 ? "w" : "b";
+      if (cap) out[mover].push(cap);
+      else if (ep) out[mover].push(mover === "w" ? -1 : 1);
+    }
+    return out;
+  }, [played, idx]);
+
+  const res = state.result;
+  const rt = res ? resultText(res) : null;
+  const inCheck = !res && analysis.check;
+  const toMove = state.turn;
+  const tagFor = (c: Color): string | undefined =>
+    cfg.mode === "ai" ? (c === cfg.human ? "siz" : `kompyuter · ${LEVEL_NAME[cfg.level]}`) : undefined;
+
+  const statusCls = [
+    s.card,
+    s.status,
+    res ? s.statusEnd : inCheck ? s.statusCheck : toMove === "w" ? s.statusW : s.statusB,
+  ].join(" ");
+
+  return (
+    <div className={s.root}>
+      <div className={s.inner}>
+        <div className={s.head}>
+          <div>
+            <h1 className={s.title}>Energetika shaxmati</h1>
+            <p className={s.sub}>
+              Shimol va Janub tarmoqlari · {power ? "ulanish zanjiri qoidasi bilan" : "klassik shaxmat (energiya qoidalarisiz)"}
+              {state.options.extended ? " · kengaytirilgan" : ""}
+            </p>
+          </div>
+          <div className={s.toolbar} role="toolbar" aria-label="O'yin boshqaruvi">
+            <button type="button" className={`${s.tb} ${s.tbPrimary}`} onClick={() => setDlg("new")}>
+              Yangi o&apos;yin
+            </button>
+            <button type="button" className={s.tb} onClick={undo} disabled={!canUndo}>
+              ↶ Ortga
+            </button>
+            <button type="button" className={s.tb} onClick={() => setFlip((f) => !f)}>
+              ⇅ Aylantirish
+            </button>
+            <button
+              type="button"
+              className={s.tb}
+              aria-pressed={network}
+              disabled={!power}
+              onClick={() => setNetwork((n) => !n)}
+              title={power ? "Figuralar orasidagi ulanish chiziqlarini ko'rsatish" : "Klassik rejimda tarmoq yo'q"}
+            >
+              ⚡ Tarmoq ko&apos;rinishi
+            </button>
+            <button type="button" className={`${s.tb} ${s.tbDanger}`} onClick={() => setDlg("resign")} disabled={over}>
+              Taslim
+            </button>
+            <button type="button" className={s.tb} onClick={() => setDlg("rules")}>
+              Qoidalar
+            </button>
+          </div>
+        </div>
+
+        <div className={s.layout}>
+          <div className={s.boardCol}>
+            <SidePanel
+              color={top}
+              state={state}
+              analysis={analysis}
+              captured={capturedBy[top]}
+              tag={tagFor(top)}
+              thinking={aiTurn && toMove === top}
+            />
+            <Board
+              state={state}
+              ids={played.ids[idx]}
+              analysis={analysis}
+              flipped={bottom === "b"}
+              lastMove={lastMove}
+              interactive={interactive}
+              ply={idx}
+              showNetwork={network}
+              cuts={cuts}
+              onMove={(mv: Move) => pushMove(mv)}
+            />
+            <SidePanel
+              color={bottom}
+              state={state}
+              analysis={analysis}
+              captured={capturedBy[bottom]}
+              tag={tagFor(bottom)}
+              thinking={aiTurn && toMove === bottom}
+            />
+          </div>
+
+          <div className={s.sideCol}>
+            {!live && (
+              <div className={s.review} role="status">
+                <span>
+                  Ko&apos;rib chiqish: {idx}-yurishdan keyingi holat
+                </span>
+                <button type="button" className={s.tb} onClick={() => setView(null)}>
+                  Joriy holatga qaytish
+                </button>
+              </div>
+            )}
+
+            <div className={statusCls} role="status" aria-live="polite">
+              <span className={toMove === "w" ? s.dotW : s.dotB} aria-hidden="true" />
+              <div>
+                {rt ? (
+                  <>
+                    <div className={s.endTitle}>{rt.title}</div>
+                    <small>{rt.detail}</small>
+                    <div style={{ marginTop: 10 }}>
+                      <button type="button" className={`${s.tb} ${s.tbPrimary}`} onClick={() => setDlg("new")}>
+                        Yangi o&apos;yin
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {inCheck ? `Dispetcherga xavf! — ${SIDE_NAME[toMove]}` : `Navbat: ${SIDE_NAME[toMove]}`}
+                    <small>
+                      {aiTurn && live
+                        ? "Kompyuter o'ylayapti…"
+                        : inCheck
+                          ? "Dispetcherni himoyalang: xavfni yo'qoting yoki uni uzoqlashtiring."
+                          : cfg.mode === "ai"
+                            ? `Siz — ${SIDE_NAME[cfg.human]}. Figurani bosing yoki sudrab yuring.`
+                            : "Ikki o'yinchi bitta qurilmada. Figurani bosing yoki sudrab yuring."}
+                    </small>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className={`${s.card} ${s.explain}`}>
+              <h2>Nima bo&apos;ldi?</h2>
+              {idx > 0 && <span className={s.san}>{idx % 2 === 1 ? `${Math.ceil(idx / 2)}.` : `${idx / 2}...`} {played.sans[idx - 1]}</span>}
+              {idx === 0 ? (
+                <p>
+                  {power
+                    ? "Hamma figuralar generatorga ulangan. Har bir yurishdan keyin tarmoq qayta hisoblanadi: ulanishini yo'qotgan figura yura olmaydi. Raqib Dispetcherini o'chiring!"
+                    : "Klassik shaxmat: energiya qoidalari o'chirilgan."}
+                </p>
+              ) : (
+                notes.map((n, i) => <p key={i}>{n}</p>)
+              )}
+            </div>
+
+            <div className={s.card}>
+              <h2>Yurishlar</h2>
+              <div ref={listRef} className={s.moves} role="list">
+                {plies === 0 && <span className={s.empty}>Hali yurish yo&apos;q.</span>}
+                {Array.from({ length: Math.ceil(played.sans.length / 2) }, (_, r) => (
+                  <MoveRow
+                    key={r}
+                    n={r + 1}
+                    white={played.sans[r * 2]}
+                    black={played.sans[r * 2 + 1]}
+                    active={idx}
+                    onPick={(i) => setView(i === last ? null : i)}
+                  />
+                ))}
+              </div>
+              <div className={s.formFoot} style={{ justifyContent: "flex-start", marginTop: 8 }}>
+                <button type="button" className={s.tb} onClick={() => setView(Math.max(0, idx - 1))} disabled={idx === 0}>
+                  ‹
+                </button>
+                <button type="button" className={s.tb} onClick={() => setView(idx + 1 >= last ? null : idx + 1)} disabled={live}>
+                  ›
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <NewGameDialog
+        open={dlg === "new"}
+        onClose={() => setDlg(null)}
+        initial={{ cfg, options: record.options }}
+        onStart={startNew}
+      />
+      <RulesDialog open={dlg === "rules"} onClose={() => setDlg(null)} />
+      <Modal open={dlg === "resign"} onClose={() => setDlg(null)} title="Taslim bo'lasizmi?">
+        <p className={s.hint} style={{ marginBottom: 14 }}>
+          {SIDE_NAME[cfg.mode === "ai" ? cfg.human : liveState.turn]} taslim bo&apos;ladi, o&apos;yin tugaydi.
+        </p>
+        <div className={s.formFoot}>
+          <button type="button" className={s.tb} onClick={() => setDlg(null)}>
+            Davom etish
+          </button>
+          <button type="button" className={`${s.tb} ${s.tbDanger}`} onClick={resignNow}>
+            Taslim bo&apos;lish
+          </button>
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+function MoveRow({
+  n,
+  white,
+  black,
+  active,
+  onPick,
+}: {
+  n: number;
+  white: string;
+  black?: string;
+  active: number;
+  onPick: (ply: number) => void;
+}) {
+  const wi = n * 2 - 1;
+  const bi = n * 2;
+  return (
+    <>
+      <span className={s.num} role="listitem">
+        {n}.
+      </span>
+      <button type="button" className={`${s.mv} ${active === wi ? s.mvOn : ""}`} onClick={() => onPick(wi)}>
+        {white}
+      </button>
+      {black ? (
+        <button type="button" className={`${s.mv} ${active === bi ? s.mvOn : ""}`} onClick={() => onPick(bi)}>
+          {black}
+        </button>
+      ) : (
+        <span />
+      )}
+    </>
+  );
+}
+

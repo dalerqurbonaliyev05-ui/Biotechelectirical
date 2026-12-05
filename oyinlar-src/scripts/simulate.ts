@@ -31,7 +31,7 @@ function playGame(options: Options, pick: (st: GameState) => { from: number; to:
   let st = newGame(options);
   let plies = 0;
   let firstBlackout = -1;
-  let overload = 0;
+  const overload = 0;
   while (!st.result && plies < 400) {
     const m = pick(st);
     if (!m) throw new Error("Yurish topilmadi, lekin o'yin tugamagan");
