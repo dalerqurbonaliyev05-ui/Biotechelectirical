@@ -4,14 +4,14 @@
   "gsap": "3.15.1",
   "target": "safari14.1",
   "chiqishlar": {
-    "chunk-3GHIBO3W.js": {
-      "sha256": "05124896a30373dc267aec2efed4067dacb3c822a07d5e5583e933abd6696f13",
-      "kb": 1048.4,
-      "gsap": false
-    },
     "chunk-PDZRZTDV.js": {
       "sha256": "7f73703040a5313dd47a308b1e6cef5dc4ac8be1a612d9413a052d4acad120de",
       "kb": 0.3,
+      "gsap": false
+    },
+    "chunk-VL4R6IF5.js": {
+      "sha256": "2606e5f92bd9d1f3879fa593959ee5ab288bf31eb3bfce3b42537b038dee603d",
+      "kb": 1048.9,
       "gsap": false
     },
     "chunk-YMMGXG22.js": {
@@ -20,12 +20,12 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "b57e1e231b5c5e9c4666ee6887d0d0779000782bd3f1cf413dcec46b728f34fa",
-      "kb": 73.7,
+      "sha256": "d50eaf46f76ec22133a5f8fccb9048a9101cf00566b218bb2271c2d42ee48d78",
+      "kb": 73.8,
       "gsap": false
     },
     "yurish-testi.js": {
-      "sha256": "6309c20c8f2a128fc7b410ef5cfc3f104b3b9d4646a780fa1fbd86dc0eabadb7",
+      "sha256": "5080eb90dec51bc746c26384abb863260d64bff6251555b807b71db2166e997c",
       "kb": 2.3,
       "gsap": false
     }
@@ -41,7 +41,7 @@
     "uy/src/ovoz.js": "fb477524d8685ccb084da96780403576a76f8e44dc8eaf29c5b18c775fbae3bb",
     "uy/src/progress.js": "de23513391d4d9b3a42dcbeea21c9876fb64ccd9d360ac342478d53c54953a42",
     "uy/src/rooms/RoomBuilder.js": "ad26898426e48af08c5aeb3547bf4626ef303405316525eceeaf911b2797e592",
-    "uy/src/rooms/layout.js": "c57c3b59590d2c4bf3c6657ee4d01de233a2d7870c6b492efd89d290ae967352",
+    "uy/src/rooms/layout.js": "f5498553321bc0a5106e2d647993983b2f28a8c6346ca936b2d29c8f667f148e",
     "uy/src/rooms/layouts/lab-ixcham.json": "2b11c5a7d40e2f6e7c9b99812994e961d84c77de0a1bb54ce09ce64aace75d6e",
     "uy/src/rooms/layouts/lab-sharq.json": "3fea936502ba451562db77419fea90457b5b0484be35f9edab1327840ad538df",
     "uy/src/rooms/layouts/lab-standard.json": "80386818b38dd514093b68d6793bc8e1d22d50073b740d468c7619a2cc7715d6",
@@ -57,7 +57,7 @@
     "uy/src/ui/Modal.js": "840bcf94374998e47e9887fef08a9d43d9ea86c237af78f6f08793d19b9b5118",
     "uy/src/ui/PanelRenderer.js": "e69b6ef99875293c247f2320ea4ed34a81b4bd5da7e67e5de6c197459e9ca72f",
     "uy/src/ui/vidjetlar.js": "033cd273e6f71bd817491d1c6a84e5ed69349aa0d46eebecf359509fde9e6c3f",
-    "uy/src/uy-reja.js": "0db533a63f22c5416deda53ba67b318e28ba3698cf5de4d077e7c160b0fa91b1",
+    "uy/src/uy-reja.js": "2682ae35ae8dd411486924c55f2c357eb8619c224d2e950c5ee567100e549bf6",
     "uy/src/xona-turlari.js": "ce78742fde223f42a3c9548c0b07cbc95153b2a779e2c5a8b0937cbbc51ec05f",
     "uy/src/xona-yuklash.js": "a2934961f93e7af9c381732b1daaf473e690e1e54f7915f7af68aa8552bbcb81",
     "uy/src/xotira.js": "358610205bdedd926fb98a34d8d1e66571561aaef52753e20896b296822d10b0",

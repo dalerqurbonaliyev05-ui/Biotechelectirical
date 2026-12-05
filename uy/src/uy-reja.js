@@ -54,7 +54,7 @@ export function uyXatolari(uy, ctx = {}) {
     // v2: layout — preset id (rooms/layouts/*.json) yoki inline obyekt (yetishmagan maydonlar presetdan)
     if (r.layout !== undefined) {
       if (XONA_TURLARI[r.type]?.zal || r.type === 'soon') x.push(`${r.id}: zalda layout bo‘lmaydi`);
-      else if (typeof r.layout === 'string' && !LAYOUTLAR[r.layout]) x.push(`${r.id}: noma’lum layout «${r.layout}» (mavjud: ${Object.keys(LAYOUTLAR).join(', ')})`);
+      else if (typeof r.layout === 'string' && !Object.hasOwn(LAYOUTLAR, r.layout)) x.push(`${r.id}: noma’lum layout «${r.layout}» (mavjud: ${Object.keys(LAYOUTLAR).join(', ')})`);
       else if (typeof r.layout !== 'string' && (!r.layout || typeof r.layout !== 'object' || Array.isArray(r.layout))) x.push(`${r.id}: layout — preset id yoki obyekt`);
       else x.push(...layoutXatolari(layoutOl(r.layout)).map((e) => `${r.id}: layout: ${e}`));
     }
@@ -78,7 +78,7 @@ export function uyXatolari(uy, ctx = {}) {
     }
     // ochilish sharti
     if (r.unlock !== undefined && !Array.isArray(r.unlock)) x.push(`${r.id}: unlock — xona id lari ro‘yxati`);
-    for (const u of r.unlock || []) {
+    for (const u of Array.isArray(r.unlock) ? r.unlock : []) { // QA-011/012 fuzz: unlock massiv bo‘lmasa — yuqorida xato qaytadi
       if (!bor(u)) x.push(`${r.id}: ochilish sharti — noma’lum xona «${u}»`);
       if (u === r.id) x.push(`${r.id}: ochilish sharti o‘zini talab qiladi`);
     }
@@ -93,7 +93,8 @@ export function uyXatolari(uy, ctx = {}) {
     if (holat.get(id) === 2) return;
     if (holat.get(id) === 1) { x.push(`siklik ochilish sharti: ${[...yol.slice(yol.indexOf(id)), id].join(' → ')}`); return; }
     holat.set(id, 1);
-    for (const u of idlar.get(id)?.unlock || []) if (bor(u) && u !== id) yur(u, [...yol, id]);
+    const ul = idlar.get(id)?.unlock;
+    for (const u of Array.isArray(ul) ? ul : []) if (bor(u) && u !== id) yur(u, [...yol, id]);
     holat.set(id, 2);
   };
   for (const id of idlar.keys()) yur(id, []);
@@ -101,7 +102,7 @@ export function uyXatolari(uy, ctx = {}) {
   // startdan eshiklar orqali yetib boriladimi
   if (bor(uy.start)) {
     const kor = new Set([uy.start]), navbat = [uy.start];
-    while (navbat.length) for (const d of idlar.get(navbat.shift()).doors || []) if (bor(d?.to) && !kor.has(d.to)) { kor.add(d.to); navbat.push(d.to); }
+    while (navbat.length) { const dd = idlar.get(navbat.shift()).doors; for (const d of Array.isArray(dd) ? dd : []) if (bor(d?.to) && !kor.has(d.to)) { kor.add(d.to); navbat.push(d.to); } } // QA-011: doors massiv bo‘lmasa — istisno emas (yuqorida xato qaytadi)
     for (const id of idlar.keys()) if (!kor.has(id)) x.push(`${id}: yetim xona — startdan hech qaysi eshik olib bormaydi`);
   }
   return x;
