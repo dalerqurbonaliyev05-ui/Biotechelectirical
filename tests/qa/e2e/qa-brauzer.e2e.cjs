@@ -119,7 +119,9 @@ const url = (port, p) => `http://localhost:${port}${p}`;
     const { ctx, pg, log } = await yangi(b, port, { init: () => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('denied', 'SecurityError'); } }); } });
     await pg.goto(url(port, '/uy/' + Q)); const ok = await tayyor(pg, 'hall', 20000);
     const xabar = await pg.evaluate(() => document.getElementById('uy-xabar')?.textContent?.trim() || '');
-    yoz('QA-003 brauzer: localStorage taqiqlangan', ok ? 'OK' : 'BUG', `zal ochildi=${ok}, uy-xabar=«${xabar}», sahifaXato=${JSON.stringify(log.sahifaXato)}`, log);
+    // tuzatishdan keyin: birinchi ekranda «progress saqlanmaydi» ogohlantirishi ko‘rinishi kerak
+    const ogoh = await pg.evaluate(() => { const e = document.getElementById('uy-saqlash'); return e && !e.hidden && e.offsetParent !== null ? e.textContent.trim() : ''; });
+    yoz('QA-003 brauzer: localStorage taqiqlangan', ok && /shu seans/.test(ogoh) ? 'OK' : 'BUG', `zal ochildi=${ok}, uy-xabar=«${xabar}», ogohlantirish=«${ogoh.slice(0, 70)}», sahifaXato=${JSON.stringify(log.sahifaXato)}`, log);
     await ctx.close();
   }
 

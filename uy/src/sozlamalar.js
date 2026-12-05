@@ -1,6 +1,8 @@
 // «Uy» sozlamalari (localStorage `uy:sozlama:v1`): yurish tezligi, vinyetka, nishon o‘lchami, dwell vaqti,
 // tajriba rejimlari (joyida yurish, bosh egish bilan yurish — standart o‘chiq). Sof qism Node'da sinaladi.
 
+import { mahalliyXotira } from './xotira.js';
+
 export const SOZLAMA_KALIT = 'uy:sozlama:v1';
 export const LAB_DWELL_KALIT = 'energyvibe-vr-dwell'; // lab-v1 VR dwell kaliti — ikkalasi bir xil qiymatda turadi
 /** Glide davomiyligi (soniya): sekin / oddiy / tez. */
@@ -34,7 +36,7 @@ export function glideSoniya(s, kamHarakat = false) {
   return kamHarakat ? 0.01 : GLIDE[s.glide] ?? GLIDE.oddiy;
 }
 
-const xotira = (st) => st || (typeof localStorage !== 'undefined' ? localStorage : null);
+const xotira = (st) => st || mahalliyXotira();
 
 export class Sozlamalar {
   constructor(storage) {

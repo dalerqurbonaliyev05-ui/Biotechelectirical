@@ -9,6 +9,7 @@ import { UY_MATNLAR } from './matnlar.js';
 import { uyXatolari, xonaOl, eshikHolati, keyingiXona, umumiyProgress } from './uy-reja.js';
 import { XONA_TURLARI } from './xona-turlari.js';
 import { ProgressStore } from './progress.js';
+import { mahalliyXotira, seansXotira } from './xotira.js';
 import { RoomLoader } from './xona-yuklash.js';
 import { eshiklar, panelSatrlari } from './zal.js';
 import { Ovoz } from './ovoz.js';
@@ -88,6 +89,14 @@ function xabar(matn, daraja = 'info') {
   if (vr?.faol) vr.xabar(matn, 5000); else toast(matn, daraja);
 }
 
+// ---------- xotira ogohlantirishi (QA-003) ----------
+function saqlashOgohi(h) {
+  const el = $('uy-saqlash');
+  if (!el) return;
+  el.hidden = h.doimiy;
+  if (!h.doimiy) el.textContent = t(h.sabab === 'toldi' ? 'uy.saqlash_toldi' : 'uy.saqlash_yopiq');
+}
+
 // ---------- yuqori panel ----------
 function panelYangila() {
   const p = progress.get();
@@ -109,14 +118,16 @@ const QS = new URLSearchParams(location.search);
 const SIFAT_KALIT = 'uy:sifat:v1'; // qo‘lda tanlangan daraja (localStorage)
 const SIFAT_AVTO = 'uy:sifat:avto'; // avto pasaytirilgan daraja (sessionStorage — shu seans)
 const PAST_DARAJA = { yuqori: 'orta', orta: 'past' };
+// QA-003: `localStorage` / `sessionStorage` nomiga murojaatning o‘zi istisno tashlashi mumkin — xavfsiz o‘ramlar (uy/src/xotira.js)
+const LS = mahalliyXotira(), SS = seansXotira();
 const oqi = (st, k) => { try { return st.getItem(k); } catch (e) { return null; } };
 const yoz = (st, k, v) => { try { if (v == null) st.removeItem(k); else st.setItem(k, v); } catch (e) { /* e’tiborsiz */ } };
 /** ?quality= bo‘lsa — o‘sha (lab qoidasi); aks holda qo‘lda tanlov → avto pasaytirilgan → qurilma bo‘yicha. */
 function sifatQoy(s) {
   if (QS.has('quality')) return s;
-  const nom = oqi(localStorage, SIFAT_KALIT) || oqi(sessionStorage, SIFAT_AVTO);
+  const nom = oqi(LS, SIFAT_KALIT) || oqi(SS, SIFAT_AVTO);
   if (!SIFAT[nom] || nom === s.nom) return s;
-  return { ...s, ...SIFAT[nom], nom, sabab: oqi(localStorage, SIFAT_KALIT) ? 'qo‘lda (Sozlamalar)' : 'avto: FPS < 24' };
+  return { ...s, ...SIFAT[nom], nom, sabab: oqi(LS, SIFAT_KALIT) ? 'qo‘lda (Sozlamalar)' : 'avto: FPS < 24' };
 }
 const fpsK = { t0: 0, n: 0, boshlandi: 0 };
 const avtoSifat = !QS.has('quality') && QS.get('avtosifat') !== '0';
@@ -129,8 +140,8 @@ function fpsKuzat(now) {
   fpsK.t0 = now; fpsK.n = 0;
   const j = loader?.joriy;
   const keyingi = j && PAST_DARAJA[j.v.sifat.nom];
-  if (fps >= 24 || !keyingi || oqi(localStorage, SIFAT_KALIT)) return; // qo‘lda tanlangan bo‘lsa — tegilmaydi
-  yoz(sessionStorage, SIFAT_AVTO, keyingi);
+  if (fps >= 24 || !keyingi || oqi(LS, SIFAT_KALIT)) return; // qo‘lda tanlangan bo‘lsa — tegilmaydi
+  yoz(SS, SIFAT_AVTO, keyingi);
   fpsK.boshlandi = Infinity;
   xabar(t('uy.sifat_pasaydi', { q: keyingi }));
   loader.yukla(j.id, t('uy.yuklanmoqda')).catch((e) => console.error(e));
@@ -372,7 +383,7 @@ function tugmalar() {
   $('dlg-qayta').addEventListener('close', () => {
     if ($('dlg-qayta').returnValue !== 'ha') return;
     progress.reset();
-    try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k?.startsWith('uy:qoralama:')) localStorage.removeItem(k); } } catch (e) { /* e’tiborsiz */ }
+    for (const k of LS.kalitlar()) if (k.startsWith('uy:qoralama:')) LS.removeItem(k);
     loader.yukla(uy.start, t('uy.yuklanmoqda'));
   });
   $('b-tekshir').addEventListener('click', () => {
@@ -405,7 +416,7 @@ function sozlamaUI() {
   $('b-sozlama').addEventListener('click', () => { qoy(); if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); });
   f.addEventListener('change', async (e) => {
     const el = e.target, nom = el.name;
-    if (nom === 'sifat') { yoz(localStorage, SIFAT_KALIT, el.value); yoz(sessionStorage, SIFAT_AVTO, null); const j = loader.joriy; if (j) loader.yukla(j.id, t('uy.yuklanmoqda')); return; }
+    if (nom === 'sifat') { yoz(LS, SIFAT_KALIT, el.value); yoz(SS, SIFAT_AVTO, null); const j = loader.joriy; if (j) loader.yukla(j.id, t('uy.yuklanmoqda')); return; }
     if (nom === 'joyidaYurish' && el.checked) {
       const r = await Yurish.harakatRuxsati(); // iOS: ruxsat shu bosishda so‘raladi
       if (r !== 'bor') { el.checked = false; toast(t('uy.s.ruxsat_yoq'), 'ogoh'); return; }
@@ -449,6 +460,8 @@ async function boshla() {
   $('uy-test').hidden = uy.unlockAll !== true;
   if (!webglBormi()) { $('uy-xabar').textContent = t('3d.webgl_yoq'); return; }
   progress = new ProgressStore();
+  // QA-003: brauzer xotirasi yopiq (Safari private, cookie bloklangan) — progress shu seansdan keyin saqlanmaydi: birinchi ekranda ogohlantiramiz
+  saqlashOgohi(progress.saqlashSinovi());
   if (progress.tiklandi) console.warn('uy: progress buzilgan edi — tiklandi');
   // v2: xona id lari sxema id dan lab-N ga o‘zgardi — eski progress yo‘qolmasin
   progress.idKochir(Object.fromEntries(uy.rooms.filter((r) => r.scheme && r.scheme !== r.id && !uy.rooms.some((x) => x.id === r.scheme)).map((r) => [r.scheme, r.id])));

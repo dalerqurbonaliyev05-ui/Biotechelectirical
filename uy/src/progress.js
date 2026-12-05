@@ -3,6 +3,8 @@
 // interfeysli yangi adapter: { oqi() → string|null, yoz(string), ochir() }. ProgressStore o‘zgarmaydi.
 // Buzuq / eski versiyali qiymat — xavfsiz tiklanadi (boshlang‘ich holat), sahifa yiqilmaydi.
 
+import { XavfsizXotira, mahalliyXotira } from './xotira.js';
+
 export const PROGRESS_KALIT = 'uy:progress:v1';
 export const VERSIYA = 1;
 
@@ -45,12 +47,23 @@ export function tahlil(xom) {
   return { holat, tiklandi: false };
 }
 
-/** localStorage adapteri (storage berilmasa — global). Xotira yopiq/to‘la bo‘lsa — jim (ishlashda davom etadi). */
+/**
+ * localStorage adapteri. Storage berilmasa — sahifaning xavfsiz o‘rami (`mahalliyXotira`): `localStorage` ga murojaat yoki
+ * yozish istisno tashlasa (Safari private, cookie bloklangan, xotira to‘la) — qiymat xotirada saqlanadi, sahifa ishlashda davom etadi (QA-003).
+ */
 export class LocalStorageAdapter {
-  constructor(storage = (typeof localStorage !== 'undefined' ? localStorage : null), kalit = PROGRESS_KALIT) { this.s = storage; this.kalit = kalit; }
-  oqi() { try { return this.s ? this.s.getItem(this.kalit) : null; } catch (e) { return null; } }
-  yoz(matn) { try { this.s?.setItem(this.kalit, matn); return true; } catch (e) { return false; } }
-  ochir() { try { this.s?.removeItem(this.kalit); } catch (e) { /* e’tiborsiz */ } }
+  constructor(storage, kalit = PROGRESS_KALIT) {
+    this.s = storage === undefined ? mahalliyXotira() : storage instanceof XavfsizXotira ? storage : new XavfsizXotira(() => storage);
+    this.kalit = kalit;
+  }
+  oqi() { return this.s.getItem(this.kalit); }
+  yoz(matn) { return this.s.setItem(this.kalit, matn); }
+  ochir() { this.s.removeItem(this.kalit); }
+  /** Doimiy saqlash ishlayaptimi: { doimiy, sabab } — sabab: null | 'toldi' | 'taqiqlangan'. */
+  holat() { return { doimiy: this.s.doimiy, sabab: this.s.sabab }; }
+  /** Saqlashni sinab ko‘radi (kichik vaqtinchalik yozuv). */
+  sinov() { return this.s.sinov(); }
+  kuzat(f) { return this.s.kuzat(f); }
 }
 
 export class ProgressStore {
@@ -61,6 +74,11 @@ export class ProgressStore {
     this.tiklandi = t.tiklandi; // buzuq qiymat topilgan va tiklangan
     if (t.tiklandi) this.a.yoz(JSON.stringify(this.holat));
   }
+
+  /** Doimiy saqlash holati (adapter bunga javob bermasa — true deb qaraladi). */
+  saqlash() { return this.a.holat ? this.a.holat() : { doimiy: true, sabab: null }; }
+  /** Saqlash qobiliyatini sinaydi: { doimiy, sabab }. */
+  saqlashSinovi() { return this.a.sinov ? this.a.sinov() : { doimiy: true, sabab: null }; }
 
   /** Nusxa (tashqaridan o‘zgartirilmasin). */
   get() { return JSON.parse(JSON.stringify(this.holat)); }
