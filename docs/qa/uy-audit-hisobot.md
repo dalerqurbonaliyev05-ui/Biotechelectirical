@@ -10,16 +10,16 @@ Linza qiymatlari (f=45, R=20, k1=0.34) taxminiy — xato deb yozilmadi. **WebKit
 
 ## 1. Qisqacha xulosa
 
-- Topilgan nosozliklar: **20 ta** (BLOKER **0**, YUQORI **1**, O‘RTA **8**, PAST **11**). Yana 3 ta ma’lumot (INFO) qatori.
-- **Yaxshi ishlayotgan joylar** (sinab ko‘rildi, nosozlik topilmadi): xona almashganda xotira **o‘smaydi** (12 o‘tishda geometriya 23→23, tekstura 10→10, tween 0), draw call barcha 21 xonada ≤ 107/ko‘z (chegara 300), zal ≤ 75/ko‘z, 6 ta viewportda gorizontal skroll yo‘q va chizish davom etadi, konsolda xato yo‘q, o‘tishlarda sahifa **bitta** (navigatsiya 0), GSAP faqat alohida chunkda, tashqi CDN yo‘q, SW faqat `/uy/` ni ushlaydi, to‘g‘ridan-to‘g‘ri `?xona=` bilan yopiq xonaga kirib bo‘lmaydi, `Esc` bilan chiqishda seans to‘g‘ri tugaydi.
+- Topilgan nosozliklar: **21 ta** (BLOKER **0**, YUQORI **1**, O‘RTA **8**, PAST **12**). Yana 3 ta ma’lumot (INFO) qatori.
+- **Yaxshi ishlayotgan joylar** (sinab ko‘rildi, nosozlik topilmadi): xona almashganda xotira **o‘smaydi** (12 o‘tishda geometriya 23→23, tekstura 10→10, tween 0), draw call barcha 21 xonada ≤ 107/ko‘z (chegara 300), zal 22/ko‘z, 6 ta viewportda gorizontal skroll yo‘q va chizish davom etadi, konsolda xato yo‘q, o‘tishlarda sahifa **bitta** (navigatsiya 0), GSAP faqat alohida chunkda, tashqi CDN yo‘q, SW faqat `/uy/` ni ushlaydi, `?xona=` bilan yopiq xonaga kirish kodda to‘silgan (`main.js:477–479`, KOD — brauzerda sinalmadi), `Esc` bilan chiqishda seans to‘g‘ri tugaydi.
 - Mavjud sinovlar: `uy/tools npm test` **227/227 o‘tdi**; mavjud brauzer sinovlari (`markaz-v3`, `uy-oqim`, `uy-xonalar` 21/21, `uy-sayqal`, `uy-ikki-koz`) **hammasi o‘tdi**.
-- Yangi QA sinovlari: `cd tests/qa && npm run qa` → **81 ta, 65 o‘tadi, 16 ta ataylab yiqiladi** (topilgan nosozliklar; CI ga ulanmagan). Brauzer: `tests/qa/e2e/qa-brauzer.e2e.cjs` → 29 tekshiruv, 7 BUG.
+- Yangi QA sinovlari: `cd tests/qa && npm run qa` → **81 ta, 65 o‘tadi, 16 ta ataylab yiqiladi** (topilgan nosozliklar; CI ga ulanmagan). Brauzer: `tests/qa/e2e/qa-brauzer.e2e.cjs` → 28 tekshiruv: 7 BUG, 1 PAST (QA-030), 16 OK, 4 INFO.
 
 ### Jiddiylik bo‘yicha taqsimot
 
 | BLOKER | YUQORI | O‘RTA | PAST |
 |---|---|---|---|
-| 0 | 1 | 8 | 11 |
+| 0 | 1 | 8 | 12 |
 
 ### Top-5 (nimadan boshlash kerak)
 
@@ -49,7 +49,7 @@ Hajm: **S** (≤ 1 soat) · **M** (yarim kun) · **L** (kun+). Sinov nomi — `t
 | **QA-021** | O‘RTA | GUMON · **QURILMADA TEKSHIRILADI** | `vr.js:97`, `vr-geometriya.js:24–37` (jadvalda faqat iPhone) | Noma’lum (Android) telefon uchun diagonal 4.7″ deb olinadi: 6.4″ da fizik kenglik ~27% kam hisoblanadi → linza o‘qlari/paneller siljiydi (foydalanuvchi diagonalni qo‘lda kiritmaguncha) | `03-nazar-geometriya` «QA-021» | Android o‘lchamlarini qo‘shish yoki birinchi kirishda diagonal so‘rash | M |
 | **QA-030** | PAST | TAKRORLANDI | `xona-yuklash.js:28–33`, `main.js:154` | Xona yuklanmasa (sxema 404) **eski xona oldin yo‘qotiladi**, foydalanuvchi «Zal» ni bosguncha bo‘sh ekranda qoladi (toast bor; «Zal» ishlaydi — o‘lik holat emas) | e2e `QA-030` (+ `natija/qa-030-yuklash-xatosi.png`) | Yangisi tayyor bo‘lgach eskisini yoqotish yoki xatoda zalga qaytish | M |
 | **QA-031** | O‘RTA | TAKRORLANDI (simulyatsiya) · **QURILMADA TEKSHIRILADI** | `view3d.js:107–118` (`webglcontextlost` bor, `webglcontextrestored` **yo‘q**) | Brauzer kontekstni qaytarsa ham «grafik xotira yetmadi» xabari qoladi, chizish to‘xtaydi; sahifani yangilash VR sessiyani yo‘qotadi (telefonda ilovalar almashganda uchraydi) | e2e `QA-031` | `webglcontextrestored` da qayta tiklash yoki faqat haqiqiy xotira yetishmovchiligida xabar | M |
-| **QA-040** | PAST | TAKRORLANDI | `vr-konfig.js` (`vr.nomlar`) — zal konfigi | Zal ochilganda konsolda ogohlantirish: «noma’lum stansiya «eshik:lab-1»…lab-21» (21 ta) | e2e `E1 /uy/` (ogohlantirish matni `brauzer.json` da) | Zal konfigidan nomlarni olib tashlash yoki stansiya ro‘yxatiga qo‘shish | S |
+| **QA-040** | PAST | TAKRORLANDI | `vr.js:110` (`console.warn`), `vr-konfig.js:92` (`vr.nomlar` tekshiruvi) — zal konfigi | Zal ochilganda konsolda ogohlantirish: «noma’lum stansiya «eshik:lab-1»…lab-21» (21 ta) | e2e `E1 /uy/` (ogohlantirish matni `brauzer.json` da) | Zal konfigidan nomlarni olib tashlash yoki stansiya ro‘yxatiga qo‘shish | S |
 | **QA-050** | PAST | TAKRORLANDI | `vr.js:567–581` (`tugma`) | VR rejimida (kompyuter klaviaturasi) Ctrl/Cmd+S/D/L kabi brauzer yorliqlari `preventDefault` qilinadi | e2e `QA-050` | `ctrlKey/metaKey/altKey` bo‘lsa e’tiborsiz | S |
 | **QA-051** | PAST | TAKRORLANDI | `vr.js:575–580` | Tugma bosilgan holda oyna fokusni yo‘qotsa (`keyup` kelmaydi) `bosilgan` da qoladi → harakat davom etadi, keyingi bosish yutiladi | e2e `QA-051` | `blur`/`visibilitychange` da `bosilgan.clear()` | S |
 | **QA-053** | O‘RTA | TAKRORLANDI | `rooms/topshiriq.js:26,49` (`performance.now()`), `SessionManager.js` `visibility()` | Imtihon rejimida sessiya pauzada (ilova yopilgan/fon) ham taymer ketadi → «vaqt tugadi» | e2e `QA-053` (3 s pauza → 3.0 s kamaydi) | Taymerni sessiya `pauzada` bilan bog‘lash | M |
@@ -57,7 +57,7 @@ Hajm: **S** (≤ 1 soat) · **M** (yarim kun) · **L** (kun+). Sinov nomi — `t
 | **QA-062** | O‘RTA | KOD · **QURILMADA TEKSHIRILADI** | `SessionManager.js:11–36` (ikkinchi `requestPermission` birinchisini kutgandan keyin) | iOS da DeviceMotion ruxsati bosish (user gesture) oynasidan tashqarida so‘ralsa rad bo‘lishi mumkin → gyro yo‘q | `04-sessiya` «QA-062» | Ikkala so‘rovni bir vaqtda (`Promise.all`) boshlash | S |
 | **QA-063** | PAST | KOD | `main.js:377` (`loader.yukla(uy.start…)` `.catch`siz), `main.js:505` (`boshla();`) | Yuklash xatosida ushlanmagan promise rad etilishi (toast yo‘q, konsol xatosi) | statik (`docs/qa/uy-audit-static.md` 8–11) | `.catch` qo‘shish | S |
 
-> `QA-0xx` raqamlari sinovlar nomlarida ishlatiladi; jadvaldagi **20** qatorning **16 tasi** `npm run qa` da (yoki e2e da) ataylab yiqiladi. QA-002, QA-040, QA-063 — kod/ogohlantirish asosida (alohida yiqiluvchi sinovsiz).
+> `QA-0xx` raqamlari sinovlar nomlarida ishlatiladi; jadvaldagi **21** qatordan 13 tasi `npm run qa` da (16 ta yiqiluvchi sinov), 7 tasi brauzer e2e da (QA-001/003/011 ikkala joyda) ataylab yiqiladi; QA-002, QA-040, QA-063 — kod/ogohlantirish asosida (alohida yiqiluvchi sinovsiz).
 
 ### INFO (xato emas, ma’lumot)
 
@@ -98,7 +98,7 @@ Hajm: **S** (≤ 1 soat) · **M** (yarim kun) · **L** (kun+). Sinov nomi — `t
 | lab-6 | 37 | lab-13 | 33 | lab-20 | 62 |
 | lab-7 | 68.5 | lab-14 | 46.5 | lab-21 | 66 |
 
-Hammasi ≤ 300/ko‘z; zal ≤ 150 (mavjud `uy-oqim` tekshiruvi). Uchburchaklar soni xonalar bo‘yicha alohida o‘lchanmadi (mavjud sinov faqat zal va 1-xonani ko‘rsatadi).
+Hammasi ≤ 300/ko‘z. Zal (VR, `past`): 44 jami = 22/ko‘z (mavjud `uy-oqim`, chegara ≤ 150); 1-xona 82 jami. Uchburchaklar soni xonalar bo‘yicha alohida o‘lchanmadi (mavjud sinov faqat zal va 1-xonani ko‘rsatadi).
 
 ### Xotira o‘sishi (12 o‘tish: zal ↔ lab-1/2/3, `tests/qa/e2e/natija/xotira-grafik.json`)
 
