@@ -35,7 +35,7 @@ import { Dwell, DWELL, dwellQirq, burchakFarqi, yoyBurchaklari } from './nazar.j
 import { EkranUygoq } from './uygoq.js';
 import { stereoViewportlar, soyaBirMarta } from './render-sozlama.js';
 import { iosmi, joriyKorinish, yoriqnomaTuri, korinadiganMaydon, menyuTorlimi, menyuHolati, MENYU_HISTEREZIS } from './vr-ekran.js';
-import { vrParametrlar, ekranMm, ndcShift, sAuto, disparitetFoiz, diagonalTop, rtYarim, yostiqChegaralar, yostiqRt, yostiqIchida, gBuzilish, DIAGONALLAR, DIAG_STANDART, LINZA } from './vr-geometriya.js';
+import { vrParametrlar, ekranMm, ndcShift, sAuto, disparitetFoiz, diagonalOl, rtYarim, yostiqChegaralar, yostiqRt, yostiqIchida, gBuzilish, DIAGONALLAR, LINZA } from './vr-geometriya.js';
 const LINZA_ZAXIRA = LINZA.rtZaxira;
 import { LinzaRender } from './vr-linza.js';
 import { vrKonfig, ozaroTuri, snapRadiuslari, OZARO } from './vr-konfig.js';
@@ -94,7 +94,7 @@ export class VRRejim {
     this.prm = vrParametrlar(location.search, { stereo: oqi(STEREO_KEY) });
     this.eski = this.prm.center === 'half';
     const d0 = parseFloat(oqi(DIAG_KEY));
-    this.diag = d0 >= 3.5 && d0 <= 8 ? d0 : (diagonalTop(screen.width, screen.height, window.devicePixelRatio || 1) || DIAG_STANDART);
+    this.diag = d0 >= 3.5 && d0 <= 8 ? d0 : diagonalOl(screen.width, screen.height, window.devicePixelRatio || 1); // UY-PATCH (QA-021): noma’lum telefon — taxmin, 4.7″ emas
     this.fovQolda = new URLSearchParams(location.search).has('vrfov');
     this.buzilishAvtoOchiq = false; // FPS < 30 bo‘lsa buzilish pass'i o‘chiriladi (to‘g‘ridan-to‘g‘ri yo‘l, markaz siljishi saqlanadi)
     this.zMin = 2; this.sJoriy = null; this._sT = 0;
@@ -378,6 +378,10 @@ export class VRRejim {
     this._ku = (e) => this.tugma(e, false);
     document.addEventListener('keydown', this._kd);
     document.addEventListener('keyup', this._ku);
+    // UY-PATCH (QA-051): oyna fokusni yo‘qotsa keyup kelmaydi — bosilgan tugmalar tozalanadi (yurish «tiqilib» qolmasin)
+    this._blur = () => this.bosilgan.clear();
+    window.addEventListener('blur', this._blur);
+    document.addEventListener('visibilitychange', this._blur);
     this._fs = () => { if (this.faol && this.fsHaqiqiy && !(document.fullscreenElement || document.webkitFullscreenElement)) this.chiq(); };
     document.addEventListener('fullscreenchange', this._fs);
     document.addEventListener('webkitfullscreenchange', this._fs);
@@ -514,6 +518,8 @@ export class VRRejim {
     window.removeEventListener('deviceorientation', this._ori);
     document.removeEventListener('keydown', this._kd);
     document.removeEventListener('keyup', this._ku);
+    window.removeEventListener('blur', this._blur); // UY-PATCH (QA-051)
+    document.removeEventListener('visibilitychange', this._blur);
     document.removeEventListener('fullscreenchange', this._fs);
     document.removeEventListener('webkitfullscreenchange', this._fs);
     clearTimeout(this._st);
@@ -569,6 +575,7 @@ export class VRRejim {
     const bor = Object.values(KALIT).some((x) => x.includes(k));
     if (k === 'Escape' && bosildi) { this.chiq(); return; }
     if (!bor) return;
+    if (bosildi && (e.ctrlKey || e.metaKey || e.altKey)) return; // UY-PATCH (QA-050): Ctrl/Cmd/Alt+… — brauzer yorlig‘i, VR pulti emas
     e.preventDefault();
     e.stopPropagation();
     if (bosildi) {

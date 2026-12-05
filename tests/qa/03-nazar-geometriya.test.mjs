@@ -146,9 +146,11 @@ test('QA-021: Android/noma’lum 6–7″ telefon qo‘lda diagonal kiritilmagun
   // Jadvalda Android o‘lchamlari yo‘q: 915×412@2.625 (6.4″), 960×480@2 (7.0″) → diagonalTop null → DIAG_STANDART=4.7
   const noma = QURILMALAR.filter(([, , L, S, dpr]) => G.diagonalTop(L, S, dpr) == null);
   assert.ok(noma.length >= 4, 'jadvalda yo‘q qurilmalar soni');
-  // 6.4″ telefonda 4.7″ deb hisoblasa, fizik o‘lcham ~27% kichik hisoblanadi → linza o‘qlari/ndcShift noto‘g‘ri
-  const haqiqiy = G.ekranMm(6.4, 915, 412).Wmm, xato = G.ekranMm(G.DIAG_STANDART, 915, 412).Wmm;
-  assert.ok(Math.abs(haqiqiy - xato) / haqiqiy < 0.05, `Wmm ${xato.toFixed(1)} (4.7″) vs ${haqiqiy.toFixed(1)} (6.4″): farq ${(100 * (1 - xato / haqiqiy)).toFixed(0)}% — foydalanuvchi diagonalni qo‘lda kiritmasa VR noto‘g‘ri (QURILMADA tekshiriladi)`);
+  // 6.4″ telefonda 4.7″ deb hisoblasa, fizik o‘lcham ~27% kichik hisoblanadi → linza o‘qlari/ndcShift noto‘g‘ri.
+  // Tuzatishdan keyin: vr.js standart diagonalni G.diagonalOl() dan oladi (ilgari — G.DIAG_STANDART doimiysi), sinov shuni tekshiradi.
+  const standart = G.diagonalOl ? G.diagonalOl(915, 412, 2.625) : G.DIAG_STANDART;
+  const haqiqiy = G.ekranMm(6.4, 915, 412).Wmm, xato = G.ekranMm(standart, 915, 412).Wmm;
+  assert.ok(Math.abs(haqiqiy - xato) / haqiqiy < 0.05, `Wmm ${xato.toFixed(1)} (${standart}″) vs ${haqiqiy.toFixed(1)} (6.4″): farq ${(100 * (1 - xato / haqiqiy)).toFixed(0)}% — foydalanuvchi diagonalni qo‘lda kiritmasa VR noto‘g‘ri (QURILMADA tekshiriladi)`);
 });
 
 test('vrParametrlar: noto‘g‘ri URL qiymatlari standartga qaytadi (NaN, chegaradan tashqari)', () => {
