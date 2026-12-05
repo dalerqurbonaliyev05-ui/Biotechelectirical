@@ -1,11 +1,22 @@
-# VR YADRO topilmalari — kalibrovka bosqichi uchun (kod O‘ZGARTIRILMAGAN)
+# VR YADRO topilmalari — kalibrovka bosqichi uchun
 
-Bu hujjat `docs/qa/uy-tuzatish-reja.md` §6 bo‘yicha: **VR YADRO** fayllariga (`vr.js`, `view3d.js`, `vr-geometriya.js`) tegishli
+> **Yangilanish:** sayt egasi «barcha xatoliklarni tuzat» deb buyurgandan keyin to‘rttala topilma ham **tuzatildi** — `uy/vendor/lab-v1/engine/`
+> nusxasida (`vr.js`, `vr-geometriya.js`, `UY-PATCH` izohlari, `uy/vendor/lab-v1/nusxa.json` → `ozgartirilgan`). `laboratoriya/` ga tegilmadi.
+> QA-020/021 — hisob va sinov darajasida; **qurilmada tasdiqlanmagan** (pastdagi eslatmalar haligacha amal qiladi).
+>
+> | ID | Qanday tuzatildi |
+> |---|---|
+> | QA-020 | `LINZA.sMin` 0.1 → 0.04: `Zmin ≥ 0.2 m` (vr.js poli) da 4.0–7″, IPD 58.5–70.5 — disparitet ≤ 1.5% |
+> | QA-021 | `diagonalOl()`: jadval → CSS o‘lchamidan taxmin (≈155 px/dyuym) → 4.7″; 6.4″ Android 6.5″ deb olinadi |
+> | QA-050 | `tugma()`: Ctrl/Cmd/Alt bosilgan bo‘lsa — e’tiborsiz (brauzer yorliqlari ishlaydi) |
+> | QA-051 | `blur` va `visibilitychange` da `bosilgan.clear()`; `chiq()` da tinglovchilar olib tashlanadi |
+
+Dastlab bu hujjat `docs/qa/uy-tuzatish-reja.md` §6 bo‘yicha yozilgan edi: **VR YADRO** fayllariga (`vr.js`, `view3d.js`, `vr-geometriya.js`) tegishli
 QA topilmalari. Ular QA tuzatish bosqichida **tuzatilmadi** — kalibrovka (VR sifati/geometriya) promptining audit bosqichiga
 tayyorlab qo‘yildi. Tegishli fayllar: `uy/vendor/lab-v1/engine/*` (lab-v1 nusxasi; o‘zgarsa `UY-PATCH` izohi va
 `uy/vendor/lab-v1/nusxa.json` dagi yozuv kerak; `laboratoriya/` ga TEGILMAYDI).
 
-Manba: `docs/qa/uy-audit-hisobot.md`, sinovlar — `tests/qa/` (hozir ataylab **yiqiladigan** testlar sifatida qoldirilgan).
+Manba: `docs/qa/uy-audit-hisobot.md`, sinovlar — `tests/qa/` (endi o‘tadi) va `tests/uy/vr-geometriya-qa.test.mjs`.
 
 | ID | Daraja | Nima | Qaysi funksiya / joy | Qaysi sinov | Taklif etilgan yo‘l | Hajm |
 |---|---|---|---|---|---|---|

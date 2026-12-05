@@ -6,11 +6,11 @@
   "dalil": {
    "xato": [],
    "ogoh": [
-    "[.WebGL-0x2744003c5600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[.WebGL-0x2744003c5600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x164c003b9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x164c003b9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
     "Service Worker registration blocked by Playwright",
-    "[.WebGL-0x2744003c5600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[.WebGL-0x2744003c5600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    "[.WebGL-0x164c003b9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x164c003b9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
    ],
    "sahifaXato": [],
    "http": []
@@ -74,7 +74,7 @@
   "dalil": {
    "xato": [
     "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-    "Error: house.json: 500\n    at ct (http://localhost:35977/uy/build/main.js:2:59193)\n    at async Promise.all (index 0)\n    at async wo (http://localhost:35977/uy"
+    "Error: house.json: 500\n    at at (http://localhost:39951/uy/build/main.js:2:59448)\n    at async Promise.all (index 0)\n    at async wo (http://localhost:39951/uy"
    ],
    "ogoh": [],
    "sahifaXato": [],
@@ -103,14 +103,14 @@
  },
  {
   "id": "QA-030 xona yuklash xatosi: eski xona allaqachon yo‘qotilgan",
-  "holat": "PAST",
-  "tafsilot": "yukla('lab-2') xato=«Error: schemes/yoritish-01.json: 404» → joriy=null, canvas=0, «Zal» tugmasi disabled=false; «Zal» bosilgach zal tiklandi=true. (main.js eshikka() faqat toast ko‘rsatadi; foydalanuvchi «Zal» ni bosguncha bo‘sh ekranda qoladi; «Zal» ishlaydi — o‘lik holat EMAS)",
+  "holat": "OK",
+  "tafsilot": "yukla('lab-2') xato=«Error: schemes/yoritish-01.json: 404» → joriy=lab-1, canvas=1, «Zal» tugmasi disabled=false; «Zal» bosilgach zal tiklandi=true. (main.js eshikka() faqat toast ko‘rsatadi; foydalanuvchi «Zal» ni bosguncha bo‘sh ekranda qoladi; «Zal» ishlaydi — o‘lik holat EMAS)",
   "dalil": {
    "natija": {
     "xato": "Error: schemes/yoritish-01.json: 404",
-    "joriy": null,
+    "joriy": "lab-1",
     "band": false,
-    "canvasSoni": 0,
+    "canvasSoni": 1,
     "zalDisabled": false
    },
    "tiklandi": true,
@@ -136,9 +136,9 @@
    "xabarBor": true,
    "xabarHaliBor": false,
    "chizish": true,
-   "kadr0": 93,
-   "k1": 71,
-   "k2": 120,
+   "kadr0": 92,
+   "k1": 69,
+   "k2": 115,
    "kontekstYoq": false
   }
  },
@@ -178,7 +178,7 @@
     },
     {
      "id": "lab-1",
-     "ms": 2628,
+     "ms": 2540,
      "geom": 37,
      "tex": 17,
      "prog": 17,
@@ -189,7 +189,7 @@
     },
     {
      "id": "hall",
-     "ms": 1836,
+     "ms": 1814,
      "geom": 23,
      "tex": 10,
      "prog": 7,
@@ -200,7 +200,7 @@
     },
     {
      "id": "lab-2",
-     "ms": 2859,
+     "ms": 3039,
      "geom": 56,
      "tex": 29,
      "prog": 20,
@@ -211,7 +211,7 @@
     },
     {
      "id": "hall",
-     "ms": 1758,
+     "ms": 1941,
      "geom": 23,
      "tex": 10,
      "prog": 7,
@@ -222,7 +222,7 @@
     },
     {
      "id": "lab-3",
-     "ms": 2560,
+     "ms": 2889,
      "geom": 46,
      "tex": 34,
      "prog": 17,
@@ -233,7 +233,7 @@
     },
     {
      "id": "hall",
-     "ms": 1771,
+     "ms": 1884,
      "geom": 23,
      "tex": 10,
      "prog": 7,
@@ -244,7 +244,7 @@
     },
     {
      "id": "lab-1",
-     "ms": 2241,
+     "ms": 2522,
      "geom": 37,
      "tex": 17,
      "prog": 17,
@@ -255,7 +255,7 @@
     },
     {
      "id": "hall",
-     "ms": 1807,
+     "ms": 1939,
      "geom": 23,
      "tex": 10,
      "prog": 7,
@@ -266,7 +266,7 @@
     },
     {
      "id": "lab-2",
-     "ms": 2613,
+     "ms": 3338,
      "geom": 56,
      "tex": 29,
      "prog": 20,
@@ -277,7 +277,7 @@
     },
     {
      "id": "hall",
-     "ms": 1770,
+     "ms": 1881,
      "geom": 23,
      "tex": 10,
      "prog": 7,
@@ -288,7 +288,7 @@
     },
     {
      "id": "lab-3",
-     "ms": 2657,
+     "ms": 2614,
      "geom": 46,
      "tex": 34,
      "prog": 17,
@@ -299,7 +299,7 @@
     },
     {
      "id": "hall",
-     "ms": 1855,
+     "ms": 1881,
      "geom": 23,
      "tex": 10,
      "prog": 7,
@@ -497,14 +497,14 @@
  },
  {
   "id": "QA-050 VR pulti: Ctrl/Cmd+S/D/L brauzer yorliqlarini bloklaydi",
-  "holat": "BUG",
-  "tafsilot": "defaultPrevented: Ctrl+S=true, Ctrl+D=true, Cmd+L=true",
+  "holat": "OK",
+  "tafsilot": "defaultPrevented: Ctrl+S=false, Ctrl+D=false, Cmd+L=false",
   "dalil": {
-   "ctrlS": true,
-   "ctrlD": true,
-   "metaL": true,
+   "ctrlS": false,
+   "ctrlD": false,
+   "metaL": false,
    "arrow": false,
-   "tiqilgan": true,
+   "tiqilgan": false,
    "escdanKeyinVrFaol": false,
    "escdanKeyinSessiya": false,
    "modal": false
@@ -512,14 +512,14 @@
  },
  {
   "id": "QA-051 VR pulti: oyna fokusni yo‘qotganda bosilgan tugma «tiqilib» qoladi",
-  "holat": "BUG",
-  "tafsilot": "blur/visibilitychange dan keyin bosilgan.has(KeyW)=true (yurish davom etadi)",
+  "holat": "OK",
+  "tafsilot": "blur/visibilitychange dan keyin bosilgan.has(KeyW)=false (yurish davom etadi)",
   "dalil": {
-   "ctrlS": true,
-   "ctrlD": true,
-   "metaL": true,
+   "ctrlS": false,
+   "ctrlD": false,
+   "metaL": false,
    "arrow": false,
-   "tiqilgan": true,
+   "tiqilgan": false,
    "escdanKeyinVrFaol": false,
    "escdanKeyinSessiya": false,
    "modal": false
@@ -530,11 +530,11 @@
   "holat": "INFO",
   "tafsilot": "Esc dan keyin vr.faol=false, sessiya.faol=false, tasdiq oynasi=false",
   "dalil": {
-   "ctrlS": true,
-   "ctrlD": true,
-   "metaL": true,
+   "ctrlS": false,
+   "ctrlD": false,
+   "metaL": false,
    "arrow": false,
-   "tiqilgan": true,
+   "tiqilgan": false,
    "escdanKeyinVrFaol": false,
    "escdanKeyinSessiya": false,
    "modal": false
@@ -545,11 +545,11 @@
   "holat": "INFO",
   "tafsilot": "ArrowUp defaultPrevented=false (VR da klaviatura skrolli kerak emas — QURILMADA tekshirish shart emas)",
   "dalil": {
-   "ctrlS": true,
-   "ctrlD": true,
-   "metaL": true,
+   "ctrlS": false,
+   "ctrlD": false,
+   "metaL": false,
    "arrow": false,
-   "tiqilgan": true,
+   "tiqilgan": false,
    "escdanKeyinVrFaol": false,
    "escdanKeyinSessiya": false,
    "modal": false
@@ -558,10 +558,10 @@
  {
   "id": "QA-053 imtihon taymeri: sessiya pauzada ham ketadi",
   "holat": "OK",
-  "tafsilot": "pauzada=true; 3 s pauzada qolgan vaqt 479.0→479.0 s (ayirma 0.0)",
+  "tafsilot": "pauzada=true; 3 s pauzada qolgan vaqt 478.7→478.7 s (ayirma 0.0)",
   "dalil": {
-   "q0": 478.9866999999999,
-   "q1": 478.9866999999999,
+   "q0": 478.6988999999999,
+   "q1": 478.6988999999999,
    "pauzada": true,
    "ayirma": 0
   }
@@ -585,8 +585,8 @@
     "saqlangan": {
      "xona": "hall",
      "stansiya": null,
-     "vaqt": 1796489623976,
-     "boshlandi": 1796489622667,
+     "vaqt": 1796491786796,
+     "boshlandi": 1796491785550,
      "tugadi": true
     },
     "davomMumkin": false
