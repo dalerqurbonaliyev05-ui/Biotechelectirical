@@ -4,14 +4,14 @@
   "gsap": "3.15.1",
   "target": "safari14.1",
   "chiqishlar": {
+    "chunk-JVIIVMJ2.js": {
+      "sha256": "ccb448d6e97fd856679ea93c2c5c8ef91ce92a67ae6cbbd0c5fe3175bdd1669c",
+      "kb": 1047.2,
+      "gsap": false
+    },
     "chunk-PDZRZTDV.js": {
       "sha256": "7f73703040a5313dd47a308b1e6cef5dc4ac8be1a612d9413a052d4acad120de",
       "kb": 0.3,
-      "gsap": false
-    },
-    "chunk-RCTMZEEX.js": {
-      "sha256": "81326a8226b61048e84946b6acf3f6b698d059a3e8a9a73fdefb35e3b2ec9b98",
-      "kb": 1046.8,
       "gsap": false
     },
     "chunk-YMMGXG22.js": {
@@ -20,26 +20,26 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "f22d211187484c0e703ebeccc8654199f4ac54fa6fbc1d8ce74fc31dc20fdbc8",
-      "kb": 71.4,
+      "sha256": "7f67470d672e4e62dfcaeed180e42493c8eb6eec2d9f3f05fdcb4e90b68eea2d",
+      "kb": 71.7,
       "gsap": false
     },
     "yurish-testi.js": {
-      "sha256": "aa47da6886fc672499e15073739e0dea4ee4185a63b0804510c7257eab7d1aa4",
+      "sha256": "d3beeeada1765bda2a9e058078c2a9fcc71ce2e8104620596a2997fe20020b20",
       "kb": 2.3,
       "gsap": false
     }
   },
   "manbalar": {
     "uy/src/animatsiya.js": "043b87759f148a25e8d9685277918c2440eeec3c21099d4e9c00b56c51bac1a6",
-    "uy/src/main.js": "ba3623b0d363522fa705e6fa9f1e5fd878137784fb3d42104bb207c2765bf7a0",
+    "uy/src/main.js": "a74b628ae4efba5f24ba6394581dece890002f02e35caba962d0d56b27a087d5",
     "uy/src/markaz/Markaz.js": "6850eba9ba9aad3ab7c47b5b185b1ece56c1bcd03706523364c5d64034632261",
     "uy/src/markaz/kartalar.js": "65a2033fc96e6e41923f62eecd1c48b9c042ee85a664f08759c5e34bd1f793cb",
     "uy/src/markaz/natijalar.js": "d89b13066b8ee8a66f47fba332c7b6493b4a41c439c4f4ca29068cba2a99a461",
     "uy/src/markaz/spec.js": "41bedce91b29a1857e1c8c2c45000507f6780f5e4f9d0ec4054c5c7fd956dee2",
-    "uy/src/matnlar.js": "6cf2a756d5ced467d1dae18b2f06a851c1f40f39ac1b1b534173d99cc607de09",
+    "uy/src/matnlar.js": "75fdcb4836fec541df3852304a9a23484da7699c5cc99b4128500b079ea6334f",
     "uy/src/ovoz.js": "fb477524d8685ccb084da96780403576a76f8e44dc8eaf29c5b18c775fbae3bb",
-    "uy/src/progress.js": "bee82148ee29c90e234751f20240927236112ff4340f04b4e7304a117d78126f",
+    "uy/src/progress.js": "de23513391d4d9b3a42dcbeea21c9876fb64ccd9d360ac342478d53c54953a42",
     "uy/src/rooms/RoomBuilder.js": "ad26898426e48af08c5aeb3547bf4626ef303405316525eceeaf911b2797e592",
     "uy/src/rooms/layout.js": "c57c3b59590d2c4bf3c6657ee4d01de233a2d7870c6b492efd89d290ae967352",
     "uy/src/rooms/layouts/lab-ixcham.json": "2b11c5a7d40e2f6e7c9b99812994e961d84c77de0a1bb54ce09ce64aace75d6e",

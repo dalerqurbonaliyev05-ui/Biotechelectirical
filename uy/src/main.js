@@ -99,11 +99,12 @@ function tashqiOzgarish() {
 }
 
 // ---------- xotira ogohlantirishi (QA-003) ----------
-function saqlashOgohi(h) {
+function saqlashOgohi(h, xabarBer = false) {
   const el = $('uy-saqlash');
   if (!el) return;
   el.hidden = h.doimiy;
   if (!h.doimiy) el.textContent = t(h.sabab === 'toldi' ? 'uy.saqlash_toldi' : 'uy.saqlash_yopiq');
+  if (xabarBer) xabar(h.doimiy ? t('uy.saqlash_tiklandi') : t(h.sabab === 'toldi' ? 'uy.saqlash_toldi' : 'uy.saqlash_yopiq'), h.doimiy ? 'info' : 'ogoh'); // bir marta: holat o‘zgarganda
 }
 
 // ---------- yuqori panel ----------
@@ -471,6 +472,9 @@ async function boshla() {
   progress = new ProgressStore();
   // QA-003: brauzer xotirasi yopiq (Safari private, cookie bloklangan) — progress shu seansdan keyin saqlanmaydi: birinchi ekranda ogohlantiramiz
   saqlashOgohi(progress.saqlashSinovi());
+  // QA-002: ish vaqtida saqlash buzilsa (xotira to‘ldi) — bir marta xabar; har 10 s qayta urinish (progress to‘xtamaydi, xotirada davom etadi)
+  progress.kuzat((h) => saqlashOgohi(h, true));
+  setInterval(() => progress.qaytaYoz(), 10000);
   if (progress.tiklandi) console.warn('uy: progress buzilgan edi — tiklandi');
   // v2: xona id lari sxema id dan lab-N ga o‘zgardi — eski progress yo‘qolmasin
   progress.idKochir(Object.fromEntries(uy.rooms.filter((r) => r.scheme && r.scheme !== r.id && !uy.rooms.some((x) => x.id === r.scheme)).map((r) => [r.scheme, r.id])));

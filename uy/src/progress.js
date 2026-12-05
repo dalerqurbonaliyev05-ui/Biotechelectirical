@@ -141,6 +141,14 @@ export class ProgressStore {
   saqlash() { return this.a.holat ? this.a.holat() : { doimiy: true, sabab: null }; }
   /** Saqlash qobiliyatini sinaydi: { doimiy, sabab }. */
   saqlashSinovi() { return this.a.sinov ? this.a.sinov() : { doimiy: true, sabab: null }; }
+  /** QA-002: saqlash holati o‘zgarganda f({ doimiy, sabab }) — buzilganda bir marta, tiklanganda bir marta. */
+  kuzat(f) { return this.a.kuzat ? this.a.kuzat(f) : () => {}; }
+  /** QA-002: saqlash buzilgan bo‘lsa (xotira to‘la/yopiq) joriy holatni qayta yozishga urinadi. @returns {boolean} saqlash tiklandimi */
+  qaytaYoz() {
+    if (this.saqlash().doimiy) return false;
+    this.set(this.holat);
+    return this.saqlash().doimiy;
+  }
 
   /** QA-004: o‘qib bo‘lmaydigan / boshqa versiyali xom matn bo‘sh holat bilan almashtirilishidan oldin zaxiraga olinadi. */
   _zaxira(xom) {

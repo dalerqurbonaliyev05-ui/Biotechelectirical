@@ -2,7 +2,8 @@
 export const UY_MATNLAR = {
   uz: {
     'uy.saqlash_yopiq': 'Diqqat: brauzer xotirasi yopiq (shaxsiy rejim yoki cookie bloklangan) — progress faqat shu seans davomida saqlanadi. Sahifani yopsangiz, natijalar yo‘qoladi.',
-    'uy.saqlash_toldi': 'Diqqat: brauzer xotirasi to‘lgan — progress hozircha saqlanmayapti va faqat shu seans davomida qoladi. Joy bo‘shatib, qayta urinib ko‘ring.',
+    'uy.saqlash_toldi': 'Diqqat: brauzer xotirasi to‘lgan — progress hozircha saqlanmayapti (shu seansda qoladi). Avtomatik qayta urinamiz; joy bo‘shatsangiz saqlanadi.',
+    'uy.saqlash_tiklandi': 'Progress yana saqlanmoqda.',
     'uy.test_rejim': 'Test rejimi: hamma xona ochiq',
     'uy.v.vazifa': 'VAZIFA', 'uy.v.imtihon': 'IMTIHON', 'uy.v.holat': 'Holat', 'uy.v.tayyor': 'Tizim tayyor', 'uy.v.xato': 'Xato topildi', 'uy.v.togri': 'Bajarildi ✓', 'uy.v.vaqt': 'Vaqt tugadi', 'uy.v.maslahat_yoq': 'Imtihon rejimida maslahat yo‘q',
     'uy.mk.b.bosh': 'Bosh sahifa', 'uy.mk.b.lab': 'Laboratoriyalar', 'uy.mk.b.xarita': 'VR uy (xarita)', 'uy.mk.b.nazariya': 'Nazariya', 'uy.mk.b.natija': 'Natijalar', 'uy.mk.b.sozlama': 'Sozlamalar',
@@ -64,7 +65,8 @@ export const UY_MATNLAR = {
   },
   ru: {
     'uy.saqlash_yopiq': 'Внимание: хранилище браузера закрыто (приватный режим или cookie заблокированы) — прогресс сохраняется только на время этого сеанса. После закрытия страницы результаты пропадут.',
-    'uy.saqlash_toldi': 'Внимание: хранилище браузера переполнено — прогресс пока не сохраняется и остаётся только на время этого сеанса. Освободите место и попробуйте снова.',
+    'uy.saqlash_toldi': 'Внимание: хранилище браузера переполнено — прогресс пока не сохраняется (остаётся в этом сеансе). Пробуем снова автоматически; освободите место — и он сохранится.',
+    'uy.saqlash_tiklandi': 'Прогресс снова сохраняется.',
     'uy.test_rejim': 'Тестовый режим: все комнаты открыты',
     'uy.v.vazifa': 'ЗАДАНИЕ', 'uy.v.imtihon': 'ЭКЗАМЕН', 'uy.v.holat': 'Статус', 'uy.v.tayyor': 'Система готова', 'uy.v.xato': 'Найдена ошибка', 'uy.v.togri': 'Выполнено ✓', 'uy.v.vaqt': 'Время вышло', 'uy.v.maslahat_yoq': 'В режиме экзамена подсказок нет',
     'uy.mk.b.bosh': 'Главная', 'uy.mk.b.lab': 'Лаборатории', 'uy.mk.b.xarita': 'VR дом (карта)', 'uy.mk.b.nazariya': 'Теория', 'uy.mk.b.natija': 'Результаты', 'uy.mk.b.sozlama': 'Настройки',
@@ -126,7 +128,8 @@ export const UY_MATNLAR = {
   },
   en: {
     'uy.saqlash_yopiq': 'Heads up: browser storage is blocked (private mode or cookies disabled) — progress is kept for this session only. Results are lost when you close the page.',
-    'uy.saqlash_toldi': 'Heads up: browser storage is full — progress is not being saved and stays for this session only. Free up space and try again.',
+    'uy.saqlash_toldi': 'Heads up: browser storage is full — progress is not being saved yet (kept for this session). We retry automatically; free up space and it will be saved.',
+    'uy.saqlash_tiklandi': 'Progress is being saved again.',
     'uy.test_rejim': 'Test mode: all rooms are open',
     'uy.v.vazifa': 'TASK', 'uy.v.imtihon': 'EXAM', 'uy.v.holat': 'Status', 'uy.v.tayyor': 'System ready', 'uy.v.xato': 'Mistake found', 'uy.v.togri': 'Done ✓', 'uy.v.vaqt': 'Time is up', 'uy.v.maslahat_yoq': 'No hints in exam mode',
     'uy.mk.b.bosh': 'Home', 'uy.mk.b.lab': 'Labs', 'uy.mk.b.xarita': 'VR house (map)', 'uy.mk.b.nazariya': 'Theory', 'uy.mk.b.natija': 'Results', 'uy.mk.b.sozlama': 'Settings',
