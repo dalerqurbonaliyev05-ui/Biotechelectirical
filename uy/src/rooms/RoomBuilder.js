@@ -313,6 +313,17 @@ export function xonaQur(v, L) {
     for (const y of dinY) g.quti([shX, y, 0.012], [shW - 0.08, 0.035, 0.01], P.metall, { ustRang: '#e6eaee' });
     g.quti([shX, (0.12 + shY0) / 2, 0.035], [0.12, shY0 - 0.12 + 0.02, 0.06], P.oq);
   }
+  // stend (shit yonidagi doska: shitdan tashqaridagi qurilmalar — shit-joylash.js stendJoylash): panel, rom, motor polkalari, kronshteynlar
+  const st = korpus ? v.avto?.uyStend : null;
+  if (st) {
+    const sw = st.x1 - st.x0, sc = (st.x0 + st.x1) / 2, sh = st.y1 - st.y0, sy = (st.y0 + st.y1) / 2;
+    g.quad([st.x0, st.y0, 0.006], [sw, 0, 0], [0, sh, 0], '#b4bcc4', H.shitOrqa);
+    for (const x of [st.x0 - ram / 2, st.x1 + ram / 2]) g.quti([x, sy, KZ / 2], [ram, sh + ram * 2, KZ], P.panel, { ustRang: '#3a444f' });
+    g.quti([sc, st.y1 + ram / 2, KZ / 2], [sw, ram, KZ], P.panel);
+    g.quti([sc, st.y0 - ram / 2, KZ / 2], [sw, ram, KZ], P.panel);
+    for (const y of st.polkalar) g.quti([sc, y - 0.0125, 0.16], [sw, 0.025, 0.32], P.panel, { ustRang: '#3a444f' });
+    for (const [x, y, z] of st.kronshteynlar) g.quti([x, y - 0.01, z / 2 + 0.003], [0.03, 0.02, z], P.metall);
+  }
   // kabel kanali (shit ostidan devor bo‘ylab)
   g.quti([0, 0.12, 0.035], [W - 0.1, 0.07, 0.07], P.oq, { ustRang: '#ffffff' });
   // laboratoriya nomi (shit ustida, LED tasma tepasida)

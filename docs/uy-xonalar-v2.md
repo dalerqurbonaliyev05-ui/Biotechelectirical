@@ -20,7 +20,9 @@
   hujjatidagi sabab). Faqat `uy/src/` dinamik `import('gsap')` qiladi; esbuild `splitting` bilan alohida chunk (`uy/build/`), lab bundle'ga tegmaydi.
 - **RoomBuilder** (`uy/src/rooms/`): `layout` obyektidan protsedura bilan xona (Box/Plane/Cylinder), bitta canvas-atlas, birlashtirilgan
   mesh'lar (vertex rang, 1 material/daraja). Nusxadagi View3D ga `UY-PATCH`: `o.sahna` (lab xonasi o‘rniga RoomBuilder), `o.avtoMoslash`
-  (avto qurilmalar layout shitiga 1.6× va o‘ng devorga), `o.sifat`, `o.kadrOldi` (bitta render sikli), `tur: 'uy'` nishonlar, eshik joylari.
+  (avto qurilmalar layout shitiga 1.6×; shitdan tashqaridagi hamma qurilma — lampa, kalit, rozetka, motor — shit yonidagi
+  **stendga**: tepada yoritish, o‘rtada kalit/rozetka, pastda polkada motorlar; `shit-joylash.js stendJoylash`, RoomBuilder `uyStend` ni chizadi;
+  menyudan tanlanganda kamera qurilmaga yaqinlashadi — `joy.fokus`; nusxada `UY-PATCH`: `view3d-avto.js avtoModel` `j.model`, `view3d.js fokusNuqta` `j.fokus`), `o.sifat`, `o.kadrOldi` (bitta render sikli), `tur: 'uy'` nishonlar, eshik joylari.
 - **Koordinata:** layout X (0…W) → sahna `x = X − W/2`, Z → `z`; shimol devori `z = 0` (lab shiti ham shu tekislikda).
 - **Yurish:** stansiya grafi layoutda; pol halqasiga dwell (mavjud `Dwell`, `tur: 'uy'`) → GSAP glide rig'ni siljitadi, kamera rig pozitsiyasiga
   bog‘lanadi (VR runtime kamerani dunyo koordinatasida ishlatadi — parent qilinmaydi). GSAP `View3D.kadr` ichidan qo‘lda tiklanadi

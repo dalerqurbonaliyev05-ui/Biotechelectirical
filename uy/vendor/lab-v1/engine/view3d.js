@@ -1312,7 +1312,9 @@ export class View3D {
       const el = this.lab.elMap.get(elId);
       nishon = new THREE.Vector3();
       m.obj.getWorldPosition(nishon);
-      if (el.tur === 'lampa_patron') { nishon.y -= 0.08; pos = nishon.clone().add(new THREE.Vector3(0.22, -0.42, 0.42)); }
+      const jf = this.avto?.joy.get(elId)?.fokus; // UY-PATCH: stenddagi qurilma — ko‘rinish joy (avtoMoslash) dan: { nishon: [dx,dy,dz], pos: [dx,dy,dz] }
+      if (jf) { nishon.add(new THREE.Vector3(...jf.nishon)); pos = nishon.clone().add(new THREE.Vector3(...jf.pos)); }
+      else if (el.tur === 'lampa_patron') { nishon.y -= 0.08; pos = nishon.clone().add(new THREE.Vector3(0.22, -0.42, 0.42)); }
       else if (el.tur === 'avtomat_1p') { nishon.x -= 0.07; nishon.z += 0.05; pos = nishon.clone().add(new THREE.Vector3(0.08, 0.04, 0.55)); }
       else if (this.avto?.joy.get(elId)?.tur === 'pol') { nishon.y += 0.16; pos = nishon.clone().add(new THREE.Vector3(0.28, 0.32, 0.72)); }
       else if (this.avto?.joy.get(elId)?.tur === 'shift') { nishon.y -= 0.1; pos = nishon.clone().add(new THREE.Vector3(0.25, -0.6, 0.75)); }
