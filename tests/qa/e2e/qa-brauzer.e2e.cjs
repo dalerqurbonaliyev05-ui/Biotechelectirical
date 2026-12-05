@@ -138,7 +138,8 @@ const url = (port, p) => `http://localhost:${port}${p}`;
   // ── E8: xotira/tween o‘sishi — 12 o‘tish ───────────────────────────────
   if (kerak('E8')) {
     const { ctx, pg, log } = await yangi(b, port);
-    await pg.goto(url(port, '/uy/' + Q)); await tayyor(pg, 'hall');
+    let navigatsiya = 0; pg.on('framenavigated', (f) => { if (f === pg.mainFrame()) navigatsiya++; });
+    await pg.goto(url(port, '/uy/' + Q)); await tayyor(pg, 'hall'); navigatsiya = 0;
     const ketma = ['lab-1', 'hall', 'lab-2', 'hall', 'lab-3', 'hall', 'lab-1', 'hall', 'lab-2', 'hall', 'lab-3', 'hall'];
     const grafik = [];
     const olchov = (id) => pg.evaluate(() => { const r = window.__v3d.renderer.info; return { geom: r.memory.geometries, tex: r.memory.textures, prog: r.programs?.length ?? null, tween: window.__uy.tweenlarSoni?.() ?? null, heap: performance.memory?.usedJSHeapSize ?? null, yaratildi: window.__uy.loader.hisob.yaratildi, tozalandi: window.__uy.loader.hisob.tozalandi }; });
@@ -152,7 +153,8 @@ const url = (port, p) => `http://localhost:${port}${p}`;
     const hallar = grafik.filter((g) => g.id.startsWith('hall'));
     const g0 = hallar[1], gN = hallar[hallar.length - 1];
     const osdi = gN.geom > g0.geom + 5 || gN.tex > g0.tex + 5 || (gN.tween ?? 0) > (g0.tween ?? 0) + 2;
-    yoz('E8 xotira: 12 o‘tish (hall→xona→hall…)', osdi ? 'BUG' : 'OK', `zal geom ${g0.geom}→${gN.geom}, tex ${g0.tex}→${gN.tex}, tween ${g0.tween}→${gN.tween}, yaratildi/tozalandi ${gN.yaratildi}/${gN.tozalandi}, heap ${(g0.heap / 1e6).toFixed(1)}→${(gN.heap / 1e6).toFixed(1)} MB`, { grafik, log });
+    yoz('E8 xotira: 12 o‘tish (hall→xona→hall…)', osdi ? 'BUG' : 'OK', `zal geom ${g0.geom}→${gN.geom}, tex ${g0.tex}→${gN.tex}, tween ${g0.tween}→${gN.tween}, yaratildi/tozalandi ${gN.yaratildi}/${gN.tozalandi}, heap ${(g0.heap / 1e6).toFixed(1)}→${(gN.heap / 1e6).toFixed(1)} MB, 12 o‘tishda sahifa navigatsiyasi ${navigatsiya} marta (kutilgan 0 — bitta uzluksiz sahifa)`, { grafik, log, navigatsiya });
+    if (navigatsiya) yoz('E8b bitta navigatsiya', 'BUG', `framenavigated ${navigatsiya}`);
     fs.writeFileSync(path.join(__dirname, 'natija', 'xotira-grafik.json'), JSON.stringify(grafik, null, 1));
     await ctx.close();
   }
@@ -265,7 +267,7 @@ const url = (port, p) => `http://localhost:${port}${p}`;
     await ctx.close();
   }
 
-  fs.writeFileSync(path.join(__dirname, 'natija', 'brauzer.json'), JSON.stringify(NATIJA, null, 1));
+  fs.writeFileSync(path.join(__dirname, 'natija', tanlangan.length ? 'brauzer-qismiy.json' : 'brauzer.json'), JSON.stringify(NATIJA, null, 1));
   const bug = NATIJA.filter((x) => x.holat === 'BUG').length;
   console.log(`\nJAMI ${NATIJA.length}: BUG ${bug}, OK ${NATIJA.filter((x) => x.holat === 'OK').length}, INFO ${NATIJA.filter((x) => x.holat === 'INFO').length}`);
   await b.close(); s.close();
