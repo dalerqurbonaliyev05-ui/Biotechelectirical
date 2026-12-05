@@ -98,6 +98,43 @@ function tashqiOzgarish() {
   j.markaz?.yangila();
 }
 
+// ---------- WebGL kontekst yo‘qolishi / tiklanishi (QA-031) ----------
+// view3d.js (VR YADRO, o‘zgartirilmaydi) yo‘qolishda preventDefault qiladi, kadrni to‘xtatadi (`kontekstYoq`) va xabar chiqaradi, lekin
+// `webglcontextrestored` ni tinglamaydi — kontekst qaytsa ham sahifa muzlab qolardi. Bu yerda: ~5 s tiklanishni kutamiz, tiklansa chizishni
+// davom ettiramiz va xabarni olib tashlaymiz; tiklanmasa — aniq xabar va «Qayta yuklash» tugmasi.
+const KONTEKST_KUTISH_MS = 5000;
+function kontekstKuzat(v) {
+  let tm = null;
+  const xabarEl = () => v.root.querySelector('.v3d-kontekst');
+  const yoqotildi = () => {
+    if (v.yoqotildi) return; // xona almashtirilganda ataylab yo‘qotish — xato emas
+    const el = xabarEl();
+    if (el) el.textContent = t('uy.kontekst_tiklanmoqda');
+    clearTimeout(tm);
+    tm = setTimeout(() => {
+      if (!v.kontekstYoq || v.yoqotildi) return;
+      let e = xabarEl();
+      if (!e) { e = document.createElement('div'); e.className = 'stage-xabar v3d-kontekst'; v.root.querySelector('.v3d')?.appendChild(e); }
+      e.textContent = `${t('uy.kontekst_yoq')} `;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn yashil'; b.textContent = t('uy.qayta_yuklash');
+      b.addEventListener('click', () => location.reload());
+      e.appendChild(b);
+    }, KONTEKST_KUTISH_MS);
+  };
+  const tiklandi = () => {
+    if (v.yoqotildi) return;
+    clearTimeout(tm);
+    xabarEl()?.remove();
+    v.kontekstYoq = false; // chizish davom etadi (three.js GL holatini o‘zi qayta quradi)
+    v.soyaKerak = true; // statik soya xaritasi yangidan chiziladi
+    v.olcham();
+  };
+  v.canvas.addEventListener('webglcontextlost', yoqotildi);
+  v.canvas.addEventListener('webglcontextrestored', tiklandi);
+  return () => { clearTimeout(tm); v.canvas.removeEventListener('webglcontextlost', yoqotildi); v.canvas.removeEventListener('webglcontextrestored', tiklandi); };
+}
+
 // ---------- xotira ogohlantirishi (QA-003) ----------
 function saqlashOgohi(h, xabarBer = false) {
   const el = $('uy-saqlash');
@@ -286,7 +323,8 @@ async function xonaQur(id, { vrHolat }) {
       if (tr === 'xabar' && d.daraja === 'xato' && !vr.faol) toast(d.matn, 'xato');
     });
   }
-  j.yoqot = () => { v.yoqot(); root.remove(); };
+  const kontekstOchir = kontekstKuzat(v);
+  j.yoqot = () => { kontekstOchir(); v.yoqot(); root.remove(); };
   j.vrChiq = () => (vr.faol ? vr.chiq({ otish: true }) : null);
   window.__v3d = v; window.__vr = vr; window.__lab = lab; // sinovlar va debug uchun
   progress.oxirgiXona(id);

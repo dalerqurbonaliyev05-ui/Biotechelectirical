@@ -4,9 +4,9 @@
   "gsap": "3.15.1",
   "target": "safari14.1",
   "chiqishlar": {
-    "chunk-JVIIVMJ2.js": {
-      "sha256": "ccb448d6e97fd856679ea93c2c5c8ef91ce92a67ae6cbbd0c5fe3175bdd1669c",
-      "kb": 1047.2,
+    "chunk-3GHIBO3W.js": {
+      "sha256": "05124896a30373dc267aec2efed4067dacb3c822a07d5e5583e933abd6696f13",
+      "kb": 1048.4,
       "gsap": false
     },
     "chunk-PDZRZTDV.js": {
@@ -20,24 +20,24 @@
       "gsap": true
     },
     "main.js": {
-      "sha256": "65bfcb4192ce0979d46601983e27994d2a38f48d47f4f8c18d00061378c6e422",
-      "kb": 72.7,
+      "sha256": "b57e1e231b5c5e9c4666ee6887d0d0779000782bd3f1cf413dcec46b728f34fa",
+      "kb": 73.7,
       "gsap": false
     },
     "yurish-testi.js": {
-      "sha256": "d3beeeada1765bda2a9e058078c2a9fcc71ce2e8104620596a2997fe20020b20",
+      "sha256": "6309c20c8f2a128fc7b410ef5cfc3f104b3b9d4646a780fa1fbd86dc0eabadb7",
       "kb": 2.3,
       "gsap": false
     }
   },
   "manbalar": {
     "uy/src/animatsiya.js": "043b87759f148a25e8d9685277918c2440eeec3c21099d4e9c00b56c51bac1a6",
-    "uy/src/main.js": "7ce69d9aa8ce7d64fc366ff1585ec57bdd6eff5811ff25edcaaec1d71260aaac",
+    "uy/src/main.js": "752c17748397498ca3369fab5893d5f5c83a586d6c64a0e5bd919ea7329ef3a3",
     "uy/src/markaz/Markaz.js": "6850eba9ba9aad3ab7c47b5b185b1ece56c1bcd03706523364c5d64034632261",
     "uy/src/markaz/kartalar.js": "65a2033fc96e6e41923f62eecd1c48b9c042ee85a664f08759c5e34bd1f793cb",
     "uy/src/markaz/natijalar.js": "d89b13066b8ee8a66f47fba332c7b6493b4a41c439c4f4ca29068cba2a99a461",
     "uy/src/markaz/spec.js": "41bedce91b29a1857e1c8c2c45000507f6780f5e4f9d0ec4054c5c7fd956dee2",
-    "uy/src/matnlar.js": "75fdcb4836fec541df3852304a9a23484da7699c5cc99b4128500b079ea6334f",
+    "uy/src/matnlar.js": "1f904e4a2ac7a679323100c11c6153a2392d6ba65aea221a95a19741fa25586b",
     "uy/src/ovoz.js": "fb477524d8685ccb084da96780403576a76f8e44dc8eaf29c5b18c775fbae3bb",
     "uy/src/progress.js": "de23513391d4d9b3a42dcbeea21c9876fb64ccd9d360ac342478d53c54953a42",
     "uy/src/rooms/RoomBuilder.js": "ad26898426e48af08c5aeb3547bf4626ef303405316525eceeaf911b2797e592",

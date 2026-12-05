@@ -1,6 +1,9 @@
 // «Uy» bo‘limi matnlari (uz/ru/en) — nusxadagi i18n ga lugatQosh() bilan qo‘shiladi.
 export const UY_MATNLAR = {
   uz: {
+    'uy.kontekst_tiklanmoqda': 'Grafika tiklanmoqda…',
+    'uy.kontekst_yoq': 'Grafika qayta tiklanmadi (qurilmada grafik xotira yetmadi). Sahifani qayta yuklang — progressingiz saqlangan.',
+    'uy.qayta_yuklash': 'Qayta yuklash',
     'uy.saqlash_yopiq': 'Diqqat: brauzer xotirasi yopiq (shaxsiy rejim yoki cookie bloklangan) — progress faqat shu seans davomida saqlanadi. Sahifani yopsangiz, natijalar yo‘qoladi.',
     'uy.saqlash_toldi': 'Diqqat: brauzer xotirasi to‘lgan — progress hozircha saqlanmayapti (shu seansda qoladi). Avtomatik qayta urinamiz; joy bo‘shatsangiz saqlanadi.',
     'uy.saqlash_tiklandi': 'Progress yana saqlanmoqda.',
@@ -64,6 +67,9 @@ export const UY_MATNLAR = {
     'vr.m.keyingi': 'Keyingi xona →', 'vr.m.zalga': 'Zalga qaytish', 'vr.m.qol': 'Shu xonada qolish',
   },
   ru: {
+    'uy.kontekst_tiklanmoqda': 'Графика восстанавливается…',
+    'uy.kontekst_yoq': 'Графика не восстановилась (не хватило графической памяти). Перезагрузите страницу — прогресс сохранён.',
+    'uy.qayta_yuklash': 'Перезагрузить',
     'uy.saqlash_yopiq': 'Внимание: хранилище браузера закрыто (приватный режим или cookie заблокированы) — прогресс сохраняется только на время этого сеанса. После закрытия страницы результаты пропадут.',
     'uy.saqlash_toldi': 'Внимание: хранилище браузера переполнено — прогресс пока не сохраняется (остаётся в этом сеансе). Пробуем снова автоматически; освободите место — и он сохранится.',
     'uy.saqlash_tiklandi': 'Прогресс снова сохраняется.',
@@ -127,6 +133,9 @@ export const UY_MATNLAR = {
     'vr.m.keyingi': 'Следующая →', 'vr.m.zalga': 'В зал', 'vr.m.qol': 'Остаться',
   },
   en: {
+    'uy.kontekst_tiklanmoqda': 'Restoring graphics…',
+    'uy.kontekst_yoq': 'Graphics did not recover (not enough graphics memory). Reload the page — your progress is saved.',
+    'uy.qayta_yuklash': 'Reload',
     'uy.saqlash_yopiq': 'Heads up: browser storage is blocked (private mode or cookies disabled) — progress is kept for this session only. Results are lost when you close the page.',
     'uy.saqlash_toldi': 'Heads up: browser storage is full — progress is not being saved yet (kept for this session). We retry automatically; free up space and it will be saved.',
     'uy.saqlash_tiklandi': 'Progress is being saved again.',
