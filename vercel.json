@@ -226,6 +226,11 @@
       "permanent": false
     },
     {
+      "source": "/rele-yigish",
+      "destination": "/rele-yigish/",
+      "permanent": true
+    },
+    {
       "source": "/hgi-2",
       "destination": "/hgi-2/",
       "permanent": true
