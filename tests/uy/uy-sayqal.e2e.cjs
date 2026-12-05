@@ -50,7 +50,8 @@ const { server, TELEFON, GL } = require('./_server.cjs');
   // 2b) Til almashtirish — 3D yozuvlar (eshik, zal paneli) ham; kompyuterda «Xona tugadi» dialogi → «Keyingi xona»
   {
     const { ctx, pg } = await sahifa();
-    await pg.goto(`${url}?yoriqsiz=1&avtosifat=0`); await tayyor(pg);
+    // ketma-ket ochilish matni («Сначала…») tekshiriladi — test rejimi (unlockAll) vaqtincha o‘chiriladi: ?ochiq=0
+    await pg.goto(`${url}?yoriqsiz=1&avtosifat=0&ochiq=0`); await tayyor(pg);
     await pg.click('.lang-btn[data-lang="ru"]');
     await pg.waitForTimeout(300);
     const ru = await pg.evaluate(() => { const p = window.__uy.loader.joriy.panellar; return { menyu: p.ol('menyu').spec.vidjetlar.find((v) => v.id === 'bolim:bosh').matn, karta: p.ol('old').spec.vidjetlar.find((v) => v.id === 'karta:lab-1').holatMatn, panel: document.getElementById('uy-progress').textContent }; });

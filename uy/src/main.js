@@ -8,7 +8,8 @@ import { t, tx, lugatQosh, i18nBoshlash, tilniKuzat } from '../vendor/lab-v1/eng
 import { UY_MATNLAR } from './matnlar.js';
 import { uyXatolari, xonaOl, eshikHolati, keyingiXona, umumiyProgress } from './uy-reja.js';
 import { XONA_TURLARI } from './xona-turlari.js';
-import { ProgressStore } from './progress.js';
+import { ProgressStore, PROGRESS_KALIT } from './progress.js';
+import { mahalliyXotira, seansXotira } from './xotira.js';
 import { RoomLoader } from './xona-yuklash.js';
 import { eshiklar, panelSatrlari } from './zal.js';
 import { Ovoz } from './ovoz.js';
@@ -88,6 +89,61 @@ function xabar(matn, daraja = 'info') {
   if (vr?.faol) vr.xabar(matn, 5000); else toast(matn, daraja);
 }
 
+// ---------- boshqa tab o‘zgartirdi (QA-001): panel, eshiklar va markaz kartalari qayta chiziladi ----------
+function tashqiOzgarish() {
+  panelYangila();
+  const j = loader?.joriy;
+  if (!j) return;
+  for (const e of eshiklar(uy, j.xona.id, progress.get(), { t, tx })) j.v?.eshikYangila(e.to, { holat: e.holat, izoh: e.izoh, matn: e.matn });
+  j.markaz?.yangila();
+}
+
+// ---------- WebGL kontekst yo‘qolishi / tiklanishi (QA-031) ----------
+// view3d.js (VR YADRO, o‘zgartirilmaydi) yo‘qolishda preventDefault qiladi, kadrni to‘xtatadi (`kontekstYoq`) va xabar chiqaradi, lekin
+// `webglcontextrestored` ni tinglamaydi — kontekst qaytsa ham sahifa muzlab qolardi. Bu yerda: ~5 s tiklanishni kutamiz, tiklansa chizishni
+// davom ettiramiz va xabarni olib tashlaymiz; tiklanmasa — aniq xabar va «Qayta yuklash» tugmasi.
+const KONTEKST_KUTISH_MS = 5000;
+function kontekstKuzat(v) {
+  let tm = null;
+  const xabarEl = () => v.root.querySelector('.v3d-kontekst');
+  const yoqotildi = () => {
+    if (v.yoqotildi) return; // xona almashtirilganda ataylab yo‘qotish — xato emas
+    const el = xabarEl();
+    if (el) el.textContent = t('uy.kontekst_tiklanmoqda');
+    clearTimeout(tm);
+    tm = setTimeout(() => {
+      if (!v.kontekstYoq || v.yoqotildi) return;
+      let e = xabarEl();
+      if (!e) { e = document.createElement('div'); e.className = 'stage-xabar v3d-kontekst'; v.root.querySelector('.v3d')?.appendChild(e); }
+      e.textContent = `${t('uy.kontekst_yoq')} `;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn yashil'; b.textContent = t('uy.qayta_yuklash');
+      b.addEventListener('click', () => location.reload());
+      e.appendChild(b);
+    }, KONTEKST_KUTISH_MS);
+  };
+  const tiklandi = () => {
+    if (v.yoqotildi) return;
+    clearTimeout(tm);
+    xabarEl()?.remove();
+    v.kontekstYoq = false; // chizish davom etadi (three.js GL holatini o‘zi qayta quradi)
+    v.soyaKerak = true; // statik soya xaritasi yangidan chiziladi
+    v.olcham();
+  };
+  v.canvas.addEventListener('webglcontextlost', yoqotildi);
+  v.canvas.addEventListener('webglcontextrestored', tiklandi);
+  return () => { clearTimeout(tm); v.canvas.removeEventListener('webglcontextlost', yoqotildi); v.canvas.removeEventListener('webglcontextrestored', tiklandi); };
+}
+
+// ---------- xotira ogohlantirishi (QA-003) ----------
+function saqlashOgohi(h, xabarBer = false) {
+  const el = $('uy-saqlash');
+  if (!el) return;
+  el.hidden = h.doimiy;
+  if (!h.doimiy) el.textContent = t(h.sabab === 'toldi' ? 'uy.saqlash_toldi' : 'uy.saqlash_yopiq');
+  if (xabarBer) xabar(h.doimiy ? t('uy.saqlash_tiklandi') : t(h.sabab === 'toldi' ? 'uy.saqlash_toldi' : 'uy.saqlash_yopiq'), h.doimiy ? 'info' : 'ogoh'); // bir marta: holat o‘zgarganda
+}
+
 // ---------- yuqori panel ----------
 function panelYangila() {
   const p = progress.get();
@@ -109,14 +165,16 @@ const QS = new URLSearchParams(location.search);
 const SIFAT_KALIT = 'uy:sifat:v1'; // qo‘lda tanlangan daraja (localStorage)
 const SIFAT_AVTO = 'uy:sifat:avto'; // avto pasaytirilgan daraja (sessionStorage — shu seans)
 const PAST_DARAJA = { yuqori: 'orta', orta: 'past' };
+// QA-003: `localStorage` / `sessionStorage` nomiga murojaatning o‘zi istisno tashlashi mumkin — xavfsiz o‘ramlar (uy/src/xotira.js)
+const LS = mahalliyXotira(), SS = seansXotira();
 const oqi = (st, k) => { try { return st.getItem(k); } catch (e) { return null; } };
 const yoz = (st, k, v) => { try { if (v == null) st.removeItem(k); else st.setItem(k, v); } catch (e) { /* e’tiborsiz */ } };
 /** ?quality= bo‘lsa — o‘sha (lab qoidasi); aks holda qo‘lda tanlov → avto pasaytirilgan → qurilma bo‘yicha. */
 function sifatQoy(s) {
   if (QS.has('quality')) return s;
-  const nom = oqi(localStorage, SIFAT_KALIT) || oqi(sessionStorage, SIFAT_AVTO);
+  const nom = oqi(LS, SIFAT_KALIT) || oqi(SS, SIFAT_AVTO);
   if (!SIFAT[nom] || nom === s.nom) return s;
-  return { ...s, ...SIFAT[nom], nom, sabab: oqi(localStorage, SIFAT_KALIT) ? 'qo‘lda (Sozlamalar)' : 'avto: FPS < 24' };
+  return { ...s, ...SIFAT[nom], nom, sabab: oqi(LS, SIFAT_KALIT) ? 'qo‘lda (Sozlamalar)' : 'avto: FPS < 24' };
 }
 const fpsK = { t0: 0, n: 0, boshlandi: 0 };
 const avtoSifat = !QS.has('quality') && QS.get('avtosifat') !== '0';
@@ -129,8 +187,8 @@ function fpsKuzat(now) {
   fpsK.t0 = now; fpsK.n = 0;
   const j = loader?.joriy;
   const keyingi = j && PAST_DARAJA[j.v.sifat.nom];
-  if (fps >= 24 || !keyingi || oqi(localStorage, SIFAT_KALIT)) return; // qo‘lda tanlangan bo‘lsa — tegilmaydi
-  yoz(sessionStorage, SIFAT_AVTO, keyingi);
+  if (fps >= 24 || !keyingi || oqi(LS, SIFAT_KALIT)) return; // qo‘lda tanlangan bo‘lsa — tegilmaydi
+  yoz(SS, SIFAT_AVTO, keyingi);
   fpsK.boshlandi = Infinity;
   xabar(t('uy.sifat_pasaydi', { q: keyingi }));
   loader.yukla(j.id, t('uy.yuklanmoqda')).catch((e) => console.error(e));
@@ -190,7 +248,7 @@ async function xonaQur(id, { vrHolat }) {
   // Nusxa: eshik stansiyalari nomlari VR chiplari uchun ("vr".nomlar) — asl sxema o‘zgarmaydi
   const asl = tur.sxema(xona, { sxemalar });
   // v2: sxema xonasida VR boshlang‘ich nuqtasi — umumiy ko‘rinish (S1, kirish), shitga teleport emas
-  const sxema = { ...asl, vr: { ...(asl.vr || {}), ...(xona.type === 'hall' ? {} : { boshlangich: '' }), nomlar: { ...(asl.vr?.nomlar || {}), ...Object.fromEntries(esh.map((e) => [`eshik:${e.to}`, e.matn])) } } };
+  const sxema = { ...asl, vr: { ...(asl.vr || {}), ...(xona.type === 'hall' ? {} : { boshlangich: '' }), nomlar: { ...(asl.vr?.nomlar || {}), ...(tur.zal ? {} : Object.fromEntries(esh.map((e) => [`eshik:${e.to}`, e.matn]))) } } }; // QA-040: markazda 3D eshik stansiyasi yo‘q — nomlari berilmaydi (konsolda 21 ta «noma’lum stansiya» ogohlantirishi)
   const lab = new Lab(sxema);
   // Tugatilgan xonaga qayta kirish — toza boshlanadi
   if (tur.tugash && p.xonalar[id]?.tugadi && lab.ball.tugadi) lab.qayta();
@@ -265,7 +323,8 @@ async function xonaQur(id, { vrHolat }) {
       if (tr === 'xabar' && d.daraja === 'xato' && !vr.faol) toast(d.matn, 'xato');
     });
   }
-  j.yoqot = () => { v.yoqot(); root.remove(); };
+  const kontekstOchir = kontekstKuzat(v);
+  j.yoqot = () => { kontekstOchir(); v.yoqot(); root.remove(); };
   j.vrChiq = () => (vr.faol ? vr.chiq({ otish: true }) : null);
   window.__v3d = v; window.__vr = vr; window.__lab = lab; // sinovlar va debug uchun
   progress.oxirgiXona(id);
@@ -372,8 +431,8 @@ function tugmalar() {
   $('dlg-qayta').addEventListener('close', () => {
     if ($('dlg-qayta').returnValue !== 'ha') return;
     progress.reset();
-    try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k?.startsWith('uy:qoralama:')) localStorage.removeItem(k); } } catch (e) { /* e’tiborsiz */ }
-    loader.yukla(uy.start, t('uy.yuklanmoqda'));
+    for (const k of LS.kalitlar()) if (k.startsWith('uy:qoralama:')) LS.removeItem(k);
+    loader.yukla(uy.start, t('uy.yuklanmoqda')).catch((e) => { console.error(e); toast(t('uy.xato_yuklash'), 'xato'); }); // QA-063
   });
   $('b-tekshir').addEventListener('click', () => {
     const j = loader.joriy;
@@ -405,7 +464,7 @@ function sozlamaUI() {
   $('b-sozlama').addEventListener('click', () => { qoy(); if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); });
   f.addEventListener('change', async (e) => {
     const el = e.target, nom = el.name;
-    if (nom === 'sifat') { yoz(localStorage, SIFAT_KALIT, el.value); yoz(sessionStorage, SIFAT_AVTO, null); const j = loader.joriy; if (j) loader.yukla(j.id, t('uy.yuklanmoqda')); return; }
+    if (nom === 'sifat') { yoz(LS, SIFAT_KALIT, el.value); yoz(SS, SIFAT_AVTO, null); const j = loader.joriy; if (j) loader.yukla(j.id, t('uy.yuklanmoqda')); return; }
     if (nom === 'joyidaYurish' && el.checked) {
       const r = await Yurish.harakatRuxsati(); // iOS: ruxsat shu bosishda so‘raladi
       if (r !== 'bor') { el.checked = false; toast(t('uy.s.ruxsat_yoq'), 'ogoh'); return; }
@@ -443,18 +502,32 @@ async function boshla() {
   } catch (e) { console.error(e); $('uy-xabar').textContent = t('uy.xato_yuklash'); return; }
   const xatolar = uyXatolari(uy, { sxemaIdlar });
   if (xatolar.length) { console.error('house.json:', xatolar); $('uy-xabar').textContent = `house.json: ${xatolar[0]}`; return; }
+  // Test rejimi: house.json `unlockAll`; ?ochiq=0|1 vaqtincha almashtiradi (saqlanmaydi)
+  const ochiqQ = new URLSearchParams(location.search).get('ochiq');
+  if (ochiqQ === '0' || ochiqQ === '1') uy.unlockAll = ochiqQ === '1';
+  $('uy-test').hidden = uy.unlockAll !== true;
   if (!webglBormi()) { $('uy-xabar').textContent = t('3d.webgl_yoq'); return; }
   progress = new ProgressStore();
+  // QA-003: brauzer xotirasi yopiq (Safari private, cookie bloklangan) — progress shu seansdan keyin saqlanmaydi: birinchi ekranda ogohlantiramiz
+  saqlashOgohi(progress.saqlashSinovi());
+  // QA-002: ish vaqtida saqlash buzilsa (xotira to‘ldi) — bir marta xabar; har 10 s qayta urinish (progress to‘xtamaydi, xotirada davom etadi)
+  progress.kuzat((h) => saqlashOgohi(h, true));
+  setInterval(() => progress.qaytaYoz(), 10000);
   if (progress.tiklandi) console.warn('uy: progress buzilgan edi — tiklandi');
   // v2: xona id lari sxema id dan lab-N ga o‘zgardi — eski progress yo‘qolmasin
   progress.idKochir(Object.fromEntries(uy.rooms.filter((r) => r.scheme && r.scheme !== r.id && !uy.rooms.some((x) => x.id === r.scheme)).map((r) => [r.scheme, r.id])));
-  loader = new RoomLoader({ quruvchi: xonaQur, parda, qorayishMs: 400 }); // v3: fade 0.4 s
+  // QA-030: sxema JSON eski xona yo‘qotilishidan OLDIN yuklanadi — 404 bo‘lsa foydalanuvchi joriy xonada qoladi
+  const tayyorla = async (id) => { const x = xonaOl(uy, id); if (x?.type === 'scheme' && !sxemalar.has(x.scheme)) sxemalar.set(x.scheme, await json(`schemes/${x.scheme}.json`)); };
+  loader = new RoomLoader({ quruvchi: xonaQur, tayyorla, parda, qorayishMs: 400 }); // v3: fade 0.4 s
   sessiya = new SessionManager({
     progress, ovoz, sozlama,
     joriy: () => loader.joriy,
+    xonaBor: (id) => !!xonaOl(uy, id),
     yukla: async (id, f) => { f?.(0.2); if (loader.joriy?.id !== id) await loader.yukla(id, t('uy.yuklanmoqda')); f?.(0.8); await gsapYukla().catch(() => null); },
     markazla: () => markazlaModal(),
-    davomSora: () => { const j = loader.joriy; j?.modal.ochi(davomSpec(t), { davom: () => j.modal.yop() }); },
+    pauza: () => loader.joriy?.top?.pauza('sessiya'),
+    davom: () => loader.joriy?.top?.davom('sessiya'),
+    davomSora: () => { const j = loader.joriy; j?.modal.ochi(davomSpec(t), { davom: () => { j.modal.yop(); j.top?.davom('sessiya'); } }); },
     chiqishSora: () => chiqishModal(),
     tanaffus: () => { const j = loader.joriy; j?.modal.ochi(tanaffusSpec(t), { davom: () => j.modal.yop(), ochir: () => { sozlama.set('tanaffus', false); j.modal.yop(); } }); },
     onChiqdi: (n) => natija2d(n),
@@ -497,9 +570,15 @@ async function boshla() {
     if (document.hidden || !loader.joriy || sessiya.pauzada) return;
     progress.faoliyatQosh(5);
   }, 5000);
+  // QA-001: boshqa tab progressni o‘zgartirsa (yoki «Qaytadan boshlash» bossa) — shu tabning nusxasi yangilanadi, eski nusxa bilan ustiga yozilmaydi
+  window.addEventListener('storage', (e) => {
+    if (e.key !== null && !String(e.key).startsWith(PROGRESS_KALIT)) return;
+    if (progress.sinxron()) tashqiOzgarish();
+  });
   // Keyingi xona sxemasini oldindan yuklab qo‘yish (bo‘sh vaqtda)
   const oldin = () => { const n = keyingiXona(uy, loader.joriy?.id); const x = n && xonaOl(uy, n); if (x?.scheme && !sxemalar.has(x.scheme)) json(`schemes/${x.scheme}.json`).then((s) => sxemalar.set(x.scheme, s)).catch(() => {}); };
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(oldin);
 }
 
-boshla();
+// QA-063: ushlanmagan promise rad etilishi o‘rniga — aniq xabar (foydalanuvchi «Yuklanmoqda…» da qolmaydi)
+boshla().catch((e) => { console.error(e); const el = $('uy-xabar'); if (el) el.textContent = t('uy.xato_yuklash'); });

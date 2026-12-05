@@ -137,7 +137,7 @@ export class Markaz {
     const tv = tavsiya(uy, p);
     const nat = this.natija();
     return {
-      kartalar: k, guruhlar: guruhlar(uy, p, { tx }), natija: nat, sozlama: this.o.sozlama.get(), ovoz: this.o.ovozYoqmi?.() ?? true,
+      testRejim: uy.unlockAll === true, kartalar: k, guruhlar: guruhlar(uy, p, { tx }), natija: nat, sozlama: this.o.sozlama.get(), ovoz: this.o.ovozYoqmi?.() ?? true,
       tavsiyaNom: tv ? k.find((x) => x.id === tv)?.sarlavha : null, umumiy: { tugagan: nat.tugagan, jami: nat.jami },
       tab: this.tab, sahifa: this.sahifa, nazariya: this.o.nazariya ? this.nazariyaTil() : null, ntab: this.ntab, savol: this.savol,
       tanlangan: this.javob[this.savol], togriSoni: Object.entries(this.javob).filter(([i, j]) => this.o.nazariya?.savollar[i]?.togri === j).length,

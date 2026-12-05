@@ -1,6 +1,7 @@
 {
   "_izoh": "Uy rejasi. Yangi xona = rooms ga bitta yozuv (kod emas). Tuzilma: house.schema.json; tekshirish: node scripts/validate-house.mjs. Tartib: qiyinlik (sxema darajasi, keyin simlar soni); lab-1 — eng oddiy (avtomat + kalit + lampa). layout — xona dizayni (uy/src/rooms/layouts). Har xona oldingisi tugaganda ochiladi.",
   "version": 1,
+  "unlockAll": true,
   "start": "hall",
   "rooms": [
     {

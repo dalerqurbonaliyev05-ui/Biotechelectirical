@@ -1,0 +1,12 @@
+{
+  "name": "uy-qa-audit",
+  "private": true,
+  "type": "module",
+  "description": "/uy QA audit: BU TESTLAR ATAYLAB YIQILADI (topilgan nosozliklar). CI ga ulanmagan; uy/tools npm test ga ta'sir qilmaydi.",
+  "scripts": {
+    "qa": "node --test \"./*.test.mjs\"",
+    "qa:lint": "node $(npm root -g)/eslint/bin/eslint.js -c static/eslint.config.mjs ../../uy/src ../../scripts ../../uy/tools/yig.mjs ../../uy/sw.js ../../uy/vendor/lab-v1/engine --no-warn-ignored",
+    "qa:tsc": "tsc -p static/tsconfig.json --noEmit",
+    "qa:e2e": "echo 'Brauzer sinovlari: NODE_PATH=$(npm root -g) node e2e/<nom>.e2e.cjs'"
+  }
+}

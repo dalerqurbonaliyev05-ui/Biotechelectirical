@@ -14,7 +14,7 @@ export const LINZA = Object.freeze({
   k2k1: 1.62,     // k2 = 1.62 · k1 (Cardboard v2)
   rtZaxira: 1.04, // RT yarim o‘lchami zaxirasi: S = R · g(R/f) · 1.04
   byudjet: 0.015, // eng yaqin obyekt disparitet byudjeti — yarim ekran kengligining 1.5% i
-  sMin: 0.1, sMax: 0.5,
+  sMin: 0.04, sMax: 0.5, // UY-PATCH (QA-020): sMin 0.1 → 0.04 — Zmin ≥ 0.2 m da (4.0–7″, IPD ≤ 70.5) byudjet 1.5% dan oshmaydi
 });
 
 export const VR_STANDART = Object.freeze({ center: 'lens', stereo: 'auto', k1: LINZA.k1, mask: true, dark: true, f: LINZA.f, r: LINZA.R, ca: 0, shape: 'pillow', fill: 0.95 });
@@ -42,6 +42,19 @@ export function diagonalTop(ekranW, ekranH, dpr) {
   const t = DIAGONALLAR.find((x) => x.w === k && x.h === K && Math.abs(x.dpr - dpr) < 0.01);
   return t ? t.d : null;
 }
+
+/**
+ * UY-PATCH (QA-021): jadvalda yo‘q telefon (Android va h.k.) — diagonal CSS o‘lchamidan taxmin qilinadi (≈155 CSS px / dyuym;
+ * Android dp va iPhone pt ~150–163). 4.7″ doimiy standart 6–7″ telefonda ~27% xato berardi. Natija [4, 7.5] oralig‘ida, 0.1 ga yaxlit.
+ */
+export const CSS_PX_DYUYM = 155;
+export function diagonalTaxmin(ekranW, ekranH) {
+  const d = Math.hypot(ekranW, ekranH) / CSS_PX_DYUYM;
+  return Number.isFinite(d) && d > 0 ? Math.min(7.5, Math.max(4, Math.round(d * 10) / 10)) : null;
+}
+
+/** Qurilma diagonali: ma’lum telefon → jadval; aks holda taxmin; bo‘lmasa DIAG_STANDART. (UY-PATCH, QA-021) */
+export const diagonalOl = (ekranW, ekranH, dpr) => diagonalTop(ekranW, ekranH, dpr) || diagonalTaxmin(ekranW, ekranH) || DIAG_STANDART;
 
 /** Ekranning fizik o‘lchami (mm, landshaft): Wmm — uzun tomon, Hmm — qisqa. L, S — CSS px (katta/kichik). */
 export function ekranMm(diagDyuym, ekranW, ekranH) {

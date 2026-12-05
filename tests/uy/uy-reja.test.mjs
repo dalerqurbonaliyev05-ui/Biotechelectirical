@@ -7,7 +7,8 @@ import { XONA_TURLARI } from '../../uy/src/xona-turlari.js';
 import { uyniTekshir } from '../../scripts/validate-house.mjs';
 
 const yol = (f) => new URL(`../../uy/${f}`, import.meta.url);
-const UY = JSON.parse(readFileSync(yol('house.json')));
+// ketma-ket ochilish mantig‘i sinaladi — test rejimi (unlockAll) o‘chirilgan; unlockAll bo‘yicha: tests/uy/unlockall.test.mjs
+const UY = { ...JSON.parse(readFileSync(yol('house.json'))), unlockAll: false };
 const SX = JSON.parse(readFileSync(yol('schemes/royxat.json'))).sxemalar;
 const ctx = { sxemaIdlar: SX };
 const nusxa = () => JSON.parse(JSON.stringify(UY));

@@ -9,8 +9,10 @@
 const kut = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class RoomLoader {
-  constructor({ quruvchi, parda = null, qorayishMs = 180 }) {
+  // tayyorla(id) — ixtiyoriy: eski xona yo‘qotilishidan OLDIN yangi xona ma’lumotini yuklaydi (sxema JSON); xato bo‘lsa eski xona qoladi (QA-030)
+  constructor({ quruvchi, tayyorla = null, parda = null, qorayishMs = 180 }) {
     this.quruvchi = quruvchi;
+    this.tayyorla = tayyorla;
     this.parda = parda;
     this.qorayishMs = qorayishMs;
     this.joriy = null;
@@ -24,6 +26,7 @@ export class RoomLoader {
     this.band = true;
     try {
       this.parda?.qora(true);
+      if (this.tayyorla) await this.tayyorla(id); // QA-030: tarmoq/ma’lumot xatosi — eski xona hali joyida
       if (this.joriy && this.qorayishMs) await kut(this.qorayishMs);
       const eski = this.joriy;
       this.joriy = null;
@@ -34,7 +37,15 @@ export class RoomLoader {
         this.hisob.tozalandi++;
       }
       this.parda?.yuklanmoqda(matn);
-      this.joriy = await this.quruvchi(id, { vrHolat });
+      try {
+        this.joriy = await this.quruvchi(id, { vrHolat });
+      } catch (e) {
+        // QA-030: yangi xona qurilmadi — oldingi xona qayta quriladi (bo‘sh ekranda qolmasin), xato yuqoriga uzatiladi
+        if (eski?.id && eski.id !== id) {
+          try { this.joriy = await this.quruvchi(eski.id, { vrHolat }); this.hisob.yaratildi++; } catch (e2) { console.warn('Oldingi xonani tiklab bo‘lmadi', e2); }
+        }
+        throw e;
+      }
       this.hisob.yaratildi++;
       return true;
     } finally {

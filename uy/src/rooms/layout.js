@@ -15,8 +15,8 @@ export const layoutQosh = (L) => { LAYOUTLAR[L.id] = L; };
 /** Preset id yoki inline obyekt → to‘liq layout (inline'da yetishmagan maydonlar lab-standard dan). */
 export function layoutOl(ref) {
   if (ref == null) return LAYOUTLAR['lab-standard'];
-  if (typeof ref === 'string') return LAYOUTLAR[ref] || null;
-  const b = LAYOUTLAR[ref.asos || 'lab-standard'] || labStandard;
+  if (typeof ref === 'string') return Object.hasOwn(LAYOUTLAR, ref) ? LAYOUTLAR[ref] : null; // QA-010: «__proto__» preset emas
+  const b = (Object.hasOwn(LAYOUTLAR, ref.asos || 'lab-standard') && LAYOUTLAR[ref.asos || 'lab-standard']) || labStandard;
   return { ...b, ...ref, olcham: { ...b.olcham, ...ref.olcham }, shit: { ...b.shit, ...ref.shit }, eshik: { ...b.eshik, ...ref.eshik },
     devorlar: { ...b.devorlar, ...ref.devorlar }, stol: { ...b.stol, ...ref.stol }, markazStol: ref.markazStol || b.markazStol, palitra: { ...b.palitra, ...ref.palitra }, stansiyalar: ref.stansiyalar || b.stansiyalar, qoshni: ref.qoshni || b.qoshni };
 }
@@ -37,7 +37,9 @@ export function layoutXatolari(L) {
   if (e.devor !== 'janub') x.push(`eshik.devor: hozircha faqat «janub» (${e.devor})`);
   oraliq(e.x, (e.en || 0.9) / 2 + 0.1, (o.x || 0) - (e.en || 0.9) / 2 - 0.1, 'eshik.x');
   for (const [k, v] of Object.entries(L.devorlar || {})) if (!DEVOR_MODULLARI[k]?.includes(v)) x.push(`devorlar.${k}: noma’lum modul «${v}»`);
-  const st = L.stansiyalar || [];
+  // QA-012: noto‘g‘ri tur (5, [null], …) istisno emas — xato ro‘yxatda qaytadi
+  if (L.stansiyalar !== undefined && (!Array.isArray(L.stansiyalar) || L.stansiyalar.some((a) => !a || typeof a !== 'object'))) x.push('stansiyalar: obyektlar ro‘yxati bo‘lishi kerak');
+  const st = Array.isArray(L.stansiyalar) ? L.stansiyalar.filter((a) => a && typeof a === 'object') : [];
   if (st.length < 2) x.push('stansiyalar: kamida 2 ta');
   const idlar = new Set();
   for (const a of st) {
@@ -45,10 +47,11 @@ export function layoutXatolari(L) {
     idlar.add(a.id);
     if (!(a.x >= 0.3 && a.x <= o.x - 0.3 && a.z >= 0.3 && a.z <= o.z - 0.3)) x.push(`${a.id}: xona ichida emas (${a.x}; ${a.z})`);
   }
-  for (const q of L.qoshni || []) {
+  if (L.qoshni !== undefined && !Array.isArray(L.qoshni)) x.push('qoshni: juftliklar ro‘yxati bo‘lishi kerak');
+  for (const q of Array.isArray(L.qoshni) ? L.qoshni : []) {
     if (!Array.isArray(q) || q.length !== 2 || !idlar.has(q[0]) || !idlar.has(q[1]) || q[0] === q[1]) x.push(`qoshni: noto‘g‘ri juftlik ${JSON.stringify(q)}`);
   }
-  if (st.length && !bogliqmi(L)) x.push('stansiya grafi bog‘liq emas (har stansiyaga yetib borish kerak)');
+  if (st.length && !bogliqmi({ ...L, stansiyalar: st })) x.push('stansiya grafi bog‘liq emas (har stansiyaga yetib borish kerak)');
   if (!idlar.has(L.boshlangich)) x.push(`boshlangich: noma’lum stansiya «${L.boshlangich}»`);
   oraliq(L.koz ?? 1.6, 1.2, 1.9, 'koz');
   if (L.stol) oraliq(L.stol.z, 1.3, (o.z || 0) - 1.3, 'stol.z');
@@ -60,7 +63,7 @@ export function layoutXatolari(L) {
 /** Qo‘shnilar ro‘yxati (yo‘naltirilmagan graf). */
 export function qoshnilar(L, id) {
   const r = [];
-  for (const [a, b] of L.qoshni || []) { if (a === id) r.push(b); else if (b === id) r.push(a); }
+  for (const [a, b] of Array.isArray(L.qoshni) ? L.qoshni.filter(Array.isArray) : []) { if (a === id) r.push(b); else if (b === id) r.push(a); }
   return r;
 }
 

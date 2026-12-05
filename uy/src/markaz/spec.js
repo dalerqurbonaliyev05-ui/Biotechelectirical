@@ -36,6 +36,7 @@ export function oldSpec(t, bolim, d, scale = 1) {
     v.push({ id: 'hero2', tur: 'Text', x: 0.1, y: 0.4, w: 1.1, h: 0.3, matn: t('uy.mk.hero_i'), qatorlar: 4, rang: '#9aa6b2' });
     v.push({ id: 'boshlash', tur: 'Button', x: 0.1, y: 0.78, w: 0.75, h: 0.22, matn: d.tavsiyaNom ? t('uy.mk.boshlash') : t('uy.mk.hammasi'), uslub: 'asosiy', ochiq: !!d.tavsiyaNom });
     v.push({ id: 'tavsiya', tur: 'Text', x: 0.1, y: 1.05, w: 1.1, h: 0.2, matn: d.tavsiyaNom || '', qatorlar: 2, olcham: 0.06, rang: '#FFB020' });
+    if (d.testRejim) v.push({ id: 'test', tur: 'Text', x: 0.1, y: 1.27, w: 1.1, h: 0.11, matn: t('uy.test_rejim'), olcham: 0.06, rang: '#9aa6b2' });
     v.push({ id: 'umumiy', tur: 'ProgressRing', x: 0.9, y: 0.75, w: 0.3, h: 0.3, qiymat: d.umumiy.jami ? d.umumiy.tugagan / d.umumiy.jami : 0, matn: `${d.umumiy.tugagan}/${d.umumiy.jami}` });
     v.push({ id: 'lablar', tur: 'Text', x: 1.32, y: 0.06, w: 2.1, h: 0.1, matn: t('uy.mk.lablar'), qalin: true });
     const k = d.kartalar.filter((x) => x.holat === 'open').concat(d.kartalar.filter((x) => x.holat === 'soon')).slice(0, 4);
