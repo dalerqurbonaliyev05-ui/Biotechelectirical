@@ -7,7 +7,7 @@ import labIxcham from './layouts/lab-ixcham.json' with { type: 'json' };
 export const LAYOUTLAR = { 'lab-standard': labStandard, 'lab-sharq': labSharq, 'lab-ixcham': labIxcham };
 /** Yon devor modullari reestri — yangi modul turi RoomBuilder da va shu ro‘yxatda. */
 export const DEVOR_MODULLARI = { garb: ['asboblar', 'simlar', 'bosh'], sharq: ['asboblar', 'simlar', 'bosh'], markaz: ['stol', 'bosh'] };
-const PALITRA_KALIT = ['grafit', 'panel', 'devor', 'oq', 'metall', 'aksent', 'hud', 'togri', 'xato', 'devorOch'];
+const PALITRA_KALIT = ['grafit', 'panel', 'devor', 'oq', 'metall', 'aksent', 'hud', 'togri', 'xato', 'devorOch', 'pol', 'shift'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export const layoutQosh = (L) => { LAYOUTLAR[L.id] = L; };

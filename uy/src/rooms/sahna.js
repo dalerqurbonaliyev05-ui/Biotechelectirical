@@ -31,7 +31,7 @@ export function layoutOpsiyalar(L, { hudMatn } = {}) {
     klemmaR: klemmaRadius(),
     sahna: (v) => {
       xona = xonaQur(v, L);
-      v.scene.background = new THREE.Color(L.palitra.grafit);
+      v.scene.background = new THREE.Color(L.palitra.devorOch); // och fon (xona tashqarisi deyarli ko‘rinmaydi)
       v.scene.add(xona.qobiq, xona.nur, xona.aksent, xona.hud.mesh);
       for (const m of [xona.qobiq, xona.nur, xona.aksent, xona.hud.mesh]) m.updateMatrix();
       const { hemi, nur } = xona.yorugliklar;

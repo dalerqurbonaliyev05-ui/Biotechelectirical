@@ -19,10 +19,10 @@ function yozuvKanvas(matn, rang) {
   c.width = 256; c.height = 384;
   const x = c.getContext('2d');
   // yuqori 256×128 — yozuv
-  x.fillStyle = 'rgba(16,21,27,0.88)';
+  x.fillStyle = 'rgba(244,247,250,0.94)'; // och mavzu
   x.beginPath(); x.roundRect ? x.roundRect(6, 14, 244, 100, 18) : x.rect(6, 14, 244, 100); x.fill();
   x.strokeStyle = rang; x.lineWidth = 5; x.stroke();
-  x.fillStyle = '#fff'; x.textAlign = 'center';
+  x.fillStyle = '#14181D'; x.textAlign = 'center';
   x.font = 'bold 40px system-ui, sans-serif'; x.fillText(String(matn[0]), 128, 58);
   x.font = '30px system-ui, sans-serif'; x.fillText(String(matn[1]).slice(0, 14), 128, 98);
   // pastki 256×256 — halqa rasmi (markazi shaffof)

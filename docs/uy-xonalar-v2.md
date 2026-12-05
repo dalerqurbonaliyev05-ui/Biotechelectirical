@@ -29,6 +29,10 @@
   (`gsap.ticker` o‘chiriladi, `lagSmoothing(0)`).
 - **Xonalar:** `house.json` ga `layout` (preset yoki inline); 1-xona `lab-1` = eng oddiy sxema (yoritish-02: avtomat + kalit + lampa).
 - **Sifat:** past/orta/yuqori (past — Lambert/Basic, soya yo‘q, atlas 512²), avto pasaytirish (3 s FPS < 24), qo‘lda tugma.
+- **Yorug‘ mavzu** (egasi talabi: «qorong‘u ranglar emas, yorqinroq»): layout `palitra` — devor `#A9B7C4`/`devorOch #EEF1F4`, pol `pol`,
+  shift `shift` (yangi kalitlar), fon = `devorOch`; VR panellar (`ui/PanelRenderer.js RANG`) — och fon, to‘q matn; aksent ranglar matnda
+  to‘qroq soyada (`matnRang`). Zal (markaz) — och devor/pol, och gologramma yorliqlari. DOM — `body.oq` (lab-v1 oq mavzusi);
+  sanoq va parda qora qoladi (telefon qutida — ko‘z qamashmasin). `grafit/aksent/hud` o‘zgarmagan (matn va urg‘u ranglari).
 
 ## Qadamlar (har biri alohida commit)
 

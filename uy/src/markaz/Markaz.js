@@ -6,6 +6,7 @@ import { oldSpec, menyuSpec, natijaPanelSpec, orqaSpec, kirishSpec, MENYU, NATIJ
 import { kartalar, guruhlar, tavsiya, GURUHLAR } from './kartalar.js';
 import { natijalar } from './natijalar.js';
 import { gsapTayyor, tweenlarniOchir } from '../animatsiya.js';
+import { matnRang } from '../ui/PanelRenderer.js';
 
 const D2R = Math.PI / 180;
 import { MARKAZ_XONA, MARKAZ_KOZ as KOZ } from '../xona-turlari.js';
@@ -18,21 +19,21 @@ export function markazSahna(v) {
   const g = new THREE.Group();
   g.name = 'uy-markaz-muhit';
   const R = 4.6, H = MARKAZ_XONA.balandlik;
-  v.scene.background = new THREE.Color(0x0b1016);
+  v.scene.background = new THREE.Color(0xdde5ee);
   // devor: silindr (ichkaridan), pastdan yuqoriga gradient (vertex rang)
   const dg = new THREE.CylinderGeometry(R, R, H, 48, 4, true);
-  const rang = [], c0 = new THREE.Color('#0d141c'), c1 = new THREE.Color('#1a2a3c');
+  const rang = [], c0 = new THREE.Color('#b7c6d4'), c1 = new THREE.Color('#eef3f8'); // och: pastda kulrang-ko‘k, tepada oq
   const p = dg.attributes.position;
   for (let i = 0; i < p.count; i++) { const k = (p.getY(i) + H / 2) / H; const c = c0.clone().lerp(c1, k); rang.push(c.r, c.g, c.b); }
   dg.setAttribute('color', new THREE.Float32BufferAttribute(rang, 3));
   const devor = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }));
   devor.position.set(KOZ.x, H / 2, KOZ.z);
-  // pol: to‘q disk + halqa chiziqlari (bitta kanvas)
+  // pol: och disk + halqa chiziqlari (bitta kanvas)
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const x = c.getContext('2d');
-  x.fillStyle = '#0f151d'; x.fillRect(0, 0, 512, 512);
-  for (let r = 40; r < 256; r += 36) { x.strokeStyle = r < 80 ? 'rgba(53,198,244,0.55)' : 'rgba(80,100,125,0.35)'; x.lineWidth = r < 80 ? 4 : 2; x.beginPath(); x.arc(256, 256, r, 0, Math.PI * 2); x.stroke(); }
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; x.strokeStyle = 'rgba(80,100,125,0.25)'; x.beginPath(); x.moveTo(256 + Math.cos(a) * 80, 256 + Math.sin(a) * 80); x.lineTo(256 + Math.cos(a) * 250, 256 + Math.sin(a) * 250); x.stroke(); }
+  x.fillStyle = '#cdd6df'; x.fillRect(0, 0, 512, 512);
+  for (let r = 40; r < 256; r += 36) { x.strokeStyle = r < 80 ? 'rgba(24,150,205,0.8)' : 'rgba(70,90,112,0.35)'; x.lineWidth = r < 80 ? 4 : 2; x.beginPath(); x.arc(256, 256, r, 0, Math.PI * 2); x.stroke(); }
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; x.strokeStyle = 'rgba(70,90,112,0.25)'; x.beginPath(); x.moveTo(256 + Math.cos(a) * 80, 256 + Math.sin(a) * 80); x.lineTo(256 + Math.cos(a) * 250, 256 + Math.sin(a) * 250); x.stroke(); }
   const ptx = new THREE.CanvasTexture(c); ptx.colorSpace = THREE.SRGBColorSpace;
   const pol = new THREE.Mesh(new THREE.CircleGeometry(R, 48), new THREE.MeshBasicMaterial({ map: ptx }));
   pol.rotation.x = -Math.PI / 2; pol.position.set(KOZ.x, 0.001, KOZ.z);
@@ -40,14 +41,14 @@ export function markazSahna(v) {
   const nur = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.025, 8, 64), new THREE.MeshBasicMaterial({ color: '#FFB020', toneMapped: false }));
   nur.rotation.x = Math.PI / 2; nur.position.set(KOZ.x, H - 0.2, KOZ.z);
   // podium (gologramma ostida)
-  const pod = new THREE.Mesh(new THREE.CylinderGeometry(PODIUM.r, PODIUM.r + 0.06, PODIUM.bal, 32), new THREE.MeshLambertMaterial({ color: '#1f2a36' }));
+  const pod = new THREE.Mesh(new THREE.CylinderGeometry(PODIUM.r, PODIUM.r + 0.06, PODIUM.bal, 32), new THREE.MeshLambertMaterial({ color: '#a9b8c6', emissive: 0x4a5866 }));
   pod.position.set(KOZ.x, PODIUM.bal / 2, KOZ.z - PODIUM.masofa);
   const qir = new THREE.Mesh(new THREE.TorusGeometry(PODIUM.r, 0.012, 6, 48), new THREE.MeshBasicMaterial({ color: '#35C6F4', toneMapped: false }));
   qir.rotation.x = Math.PI / 2; qir.position.set(KOZ.x, PODIUM.bal + 0.002, KOZ.z - PODIUM.masofa);
   g.add(devor, pol, nur, pod, qir);
   for (const m of g.children) { m.userData.uyStatik = true; m.updateMatrix(); }
   v.scene.add(g);
-  v.hemi = new THREE.HemisphereLight(0xdfe9ff, 0x1a2230, 1.1);
+  v.hemi = new THREE.HemisphereLight(0xdfe9ff, 0x8a96a3, 1.1);
   v.ambient = new THREE.AmbientLight(0xffffff, 0);
   v.oldNur = new THREE.DirectionalLight(0xffffff, 1.2);
   v.oldNur.position.set(1.5, 3.2, KOZ.z + 1);
@@ -81,8 +82,8 @@ function gologrammaQur(v, t) {
     // nom yozuvi (blok ustida, ko‘ruvchiga qaraydi)
     const c = document.createElement('canvas'); c.width = 320; c.height = 72;
     const x = c.getContext('2d');
-    x.fillStyle = 'rgba(11,16,22,0.85)'; x.fillRect(0, 0, 320, 72);
-    x.fillStyle = gr.rang; x.font = 'bold 32px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = 'rgba(244,247,250,0.92)'; x.fillRect(0, 0, 320, 72);
+    x.fillStyle = matnRang(gr.rang); x.font = 'bold 32px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
     let f = 32; while (f > 18 && x.measureText(t(`uy.mk.g.${gr.id}`)).width > 304) { f -= 2; x.font = `bold ${f}px system-ui, sans-serif`; }
     x.fillText(t(`uy.mk.g.${gr.id}`), 160, 38);
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
