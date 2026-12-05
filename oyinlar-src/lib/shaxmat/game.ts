@@ -41,7 +41,7 @@ export function findLegal(st: GameState, mv: { from: number; to: number; promo?:
 }
 
 /** Hozirgi tomonning qonuniy yurishi yo'qligi uchun natija. */
-function noMovesResult(st: GameState): GameResult {
+export function noMovesResult(st: GameState): GameResult {
   const me = st.turn;
   if (isInCheck(st)) return { winner: other(me), reason: "mate" };
   if (st.options.powerRules && st.blackout[me] !== null) return { winner: other(me), reason: "blackout-stuck" };

@@ -236,3 +236,51 @@ export function networkEdges(board: number[], color: Color): NetEdge[] {
   for (const e of all) if (e.lep && !included.has(e)) out.push({ a: g.sqs[e.i], b: g.sqs[e.j], lep: true });
   return out;
 }
+
+// ---------- Tez "zaif bo'g'inlar" hisobi (AI baholashi uchun, ajratmasiz) ----------
+const W_SQ = new Int8Array(32);
+const W_ADJ = new Int32Array(32);
+const W_DISC = new Int16Array(32);
+const W_LOW = new Int16Array(32);
+let W_T = 0;
+let W_CUT = 0;
+
+function wdfs(u: number, parent: number, n: number): void {
+  W_DISC[u] = W_LOW[u] = W_T++;
+  let children = 0;
+  let isCut = false;
+  for (let v = 0; v < n; v++) {
+    if (!(W_ADJ[u] & (1 << v)) || v === parent) continue;
+    if (W_DISC[v] >= 0) {
+      if (W_DISC[v] < W_LOW[u]) W_LOW[u] = W_DISC[v];
+    } else {
+      children++;
+      wdfs(v, u, n);
+      if (W_LOW[v] < W_LOW[u]) W_LOW[u] = W_LOW[v];
+      if (parent >= 0 && W_LOW[v] >= W_DISC[u]) isCut = true;
+    }
+  }
+  if (parent < 0 && children > 1) isCut = true;
+  if (isCut) W_CUT++;
+}
+
+/** `weakLinks(buildGraph(...))` bilan bir xil natija, lekin ajratmasiz va tezroq. */
+export function weakLinkCount(board: number[], color: Color): number {
+  let n = 0;
+  for (let s = 0; s < 64; s++) if (isColor(board[s], color)) W_SQ[n++] = s;
+  if (n > 31) return 0;
+  for (let i = 0; i < n; i++) {
+    W_ADJ[i] = 0;
+    W_DISC[i] = -1;
+  }
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++)
+      if (isLinked(board, W_SQ[i], W_SQ[j])) {
+        W_ADJ[i] |= 1 << j;
+        W_ADJ[j] |= 1 << i;
+      }
+  W_T = 0;
+  W_CUT = 0;
+  for (let i = 0; i < n; i++) if (W_DISC[i] < 0) wdfs(i, -1, n);
+  return W_CUT;
+}

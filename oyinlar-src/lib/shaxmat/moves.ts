@@ -37,10 +37,16 @@ import {
 
 const PROMOS: PromoKind[] = [QUEEN, ROOK, BISHOP, KNIGHT];
 
+/** Yurishdan keyin hisoblangan quvvat massivi shu holat obyekti bilan bog'lanadi (qayta hisoblamaslik uchun). */
+const POWER_CACHE = new WeakMap<GameState, Uint8Array>();
+export function cachedPower(st: GameState): Uint8Array {
+  return POWER_CACHE.get(st) ?? computePower(st);
+}
+
 export function isInCheck(st: GameState, pw?: Uint8Array): boolean {
   const k = findKing(st.board, st.turn);
   if (k < 0) return false;
-  return isAttacked(st.board, k, other(st.turn), st.options.powerRules ? (pw ?? computePower(st)) : null);
+  return isAttacked(st.board, k, other(st.turn), st.options.powerRules ? (pw ?? cachedPower(st)) : null);
 }
 
 export interface MoveCtx {
@@ -53,7 +59,7 @@ export interface MoveCtx {
 }
 
 export function prepareCtx(st: GameState): MoveCtx {
-  const pw = computePower(st);
+  const pw = cachedPower(st);
   const overloaded = st.options.powerRules ? economy(st.board).overloaded[st.turn] : false;
   let prot: Uint8Array | null = null;
   if (st.options.extended) {
@@ -74,7 +80,7 @@ export function prepareCtx(st: GameState): MoveCtx {
 }
 
 /** Psevdo-qonuniy yurishlar (Dispetcher xavfsizligi hali tekshirilmagan). */
-function genPseudo(st: GameState, ctx: MoveCtx): Move[] {
+function genPseudo(st: GameState, ctx: MoveCtx, quiet = true): Move[] {
   const { board } = st;
   const me = st.turn;
   const you = other(me);
@@ -103,7 +109,7 @@ function genPseudo(st: GameState, ctx: MoveCtx): Move[] {
       const one = s + 8 * dir;
       if (board[one] === 0) {
         if (RANK[one] === promoRank) for (const pr of PROMOS) out.push({ from: s, to: one, promo: pr });
-        else {
+        else if (quiet) {
           out.push({ from: s, to: one });
           const two = s + 16 * dir;
           if (r === startRank && board[two] === 0 && !(ctx.overloaded && RULES.overload.blockDoublePush))
@@ -125,15 +131,18 @@ function genPseudo(st: GameState, ctx: MoveCtx): Move[] {
       }
     } else if (k === KNIGHT) {
       for (const t of KNIGHT_TO[s]) {
-        if (board[t] === 0) out.push({ from: s, to: t });
+        if (board[t] === 0) {
+          if (quiet) out.push({ from: s, to: t });
+        }
         else if (capturable(t)) out.push({ from: s, to: t, capture: board[t] });
       }
     } else if (k === KING || k === RELAY || k === BATTERY) {
       for (const t of KING_TO[s]) {
-        if (board[t] === 0) out.push({ from: s, to: t });
-        else if (capturable(t)) out.push({ from: s, to: t, capture: board[t] });
+        if (board[t] === 0) {
+          if (quiet) out.push({ from: s, to: t });
+        } else if (capturable(t)) out.push({ from: s, to: t, capture: board[t] });
       }
-      if (k === KING) genCastling(st, ctx, s, out);
+      if (k === KING && quiet) genCastling(st, ctx, s, out);
     } else {
       const from = k === BISHOP ? 4 : 0;
       const to = k === ROOK ? 4 : 8;
@@ -143,7 +152,7 @@ function genPseudo(st: GameState, ctx: MoveCtx): Move[] {
         for (let i = 0; i < len; i++) {
           const t = ray[i];
           if (board[t] === 0) {
-            out.push({ from: s, to: t });
+            if (quiet) out.push({ from: s, to: t });
             continue;
           }
           if (capturable(t)) out.push({ from: s, to: t, capture: board[t] });
@@ -194,9 +203,9 @@ function genCastling(st: GameState, ctx: MoveCtx, ks: number, out: Move[]): void
 }
 
 /** Barcha QONUNIY yurishlar (Dispetcher xavfsizligi quvvat holatini simulyatsiya qilib tekshiriladi). */
-export function legalMoves(st: GameState, ctx: MoveCtx = prepareCtx(st)): Move[] {
+export function legalMoves(st: GameState, ctx: MoveCtx = prepareCtx(st), quiet = true): Move[] {
   if (st.result) return [];
-  const pseudo = genPseudo(st, ctx);
+  const pseudo = genPseudo(st, ctx, quiet);
   const me = st.turn;
   const you = other(me);
   const sg = signOf(me);
@@ -320,6 +329,7 @@ function updateEnergy(st: GameState, mover: Color): void {
   const pw = new Uint8Array(64);
   powerFor(board, "w", st.bess.w, pw);
   powerFor(board, "b", st.bess.b, pw);
+  POWER_CACHE.set(st, pw);
 
   const lost: Record<Color, boolean> = { w: false, b: false };
   let reason: "blackout-timer" | "blackout-generator" = "blackout-timer";
