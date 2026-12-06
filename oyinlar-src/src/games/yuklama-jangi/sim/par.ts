@@ -20,7 +20,8 @@ async function main() {
       const p = spawn("npx", args, { stdio: ["ignore", "pipe", "inherit"] });
       let out = "";
       p.stdout.on("data", (d) => (out += d));
-      p.on("close", () => { const line = out.split("\n").find((l) => l.startsWith("@@")); line ? res(JSON.parse(line.slice(2))) : rej(new Error("no output: " + out)); });
+      p.on("close", () => { const line = out.split("\n").find((l) => l.startsWith("@@")); if (line) res(JSON.parse(line.slice(2)));
+        else rej(new Error("no output: " + out)); });
     }));
   }
   const all = await Promise.all(jobs);

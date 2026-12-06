@@ -243,7 +243,7 @@ export function apply(prev: GameState, a: Action): Applied {
           st.phase = "settle";
           return { ok: true, state: st };
         case "settle": {
-          if (st.round >= st.settings.rounds) { st.phase = "final"; st.turn = null; return { ok: true, state: st }; }
+          if (st.round >= st.settings.rounds || st.settings.tutorial) { st.phase = "final"; st.turn = null; return { ok: true, state: st }; }
           st.round++;
           enterRound(st, false);
           return { ok: true, state: st };

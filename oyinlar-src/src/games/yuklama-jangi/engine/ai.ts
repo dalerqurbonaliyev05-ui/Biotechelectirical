@@ -192,6 +192,14 @@ function candidatesFor(spec: (typeof UNITS)[UnitKind], cur: Window[], budgetAdd:
   return out;
 }
 
+let DEADLINE = Infinity;
+/** AI hisoblashiga vaqt chegarasi (ms). Chegaradan keyin qidiruv to'xtaydi va shu paytgacha topilgan eng yaxshi reja qaytariladi. */
+export function withTimeLimit<T>(ms: number, fn: () => T): T {
+  const prev = DEADLINE;
+  DEADLINE = Date.now() + ms;
+  try { return fn(); } finally { DEADLINE = prev; }
+}
+
 function climb(ctx: EvalCtx, start: Plan, unitIds: string[], evals: number, _r: Rng, firm = ctx.firm): Plan {
   if (evals <= 0 || unitIds.length === 0) return start;
   void _r;
@@ -199,7 +207,7 @@ function climb(ctx: EvalCtx, start: Plan, unitIds: string[], evals: number, _r: 
   let best = start;
   let bestV = profitOf(ctx, best, firm);
   let used = 0;
-  for (let sweep = 0; sweep < 4 && used < evals; sweep++) {
+  for (let sweep = 0; sweep < 4 && used < evals && Date.now() < DEADLINE; sweep++) {
     let improved = false;
     for (const id of unitIds) {
       const spec = UNITS[kinds.get(id)!];
@@ -209,7 +217,7 @@ function climb(ctx: EvalCtx, start: Plan, unitIds: string[], evals: number, _r: 
       let bestC: Window[] | null = null;
       let bestCV = bestV;
       for (const cand of candidatesFor(spec, cur, cur.length < maxW)) {
-        if (used++ >= evals) break;
+        if (used++ >= evals || (used & 7) === 0 && Date.now() > DEADLINE) break;
         const v = profitOf(ctx, { ...best, [id]: cand }, firm);
         if (v > bestCV + 1e-9) { bestCV = v; bestC = cand; }
       }

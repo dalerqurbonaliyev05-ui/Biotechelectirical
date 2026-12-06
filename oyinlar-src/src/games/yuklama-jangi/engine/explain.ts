@@ -1,5 +1,7 @@
 // Tahlil: har soat uchun o'zbekcha izohlar va "keyingi safar nimani o'zgartirsang bo'ladi".
 import { RULES, UNITS } from "./config";
+import { simulateRound } from "./dispatch";
+import { scenarioOf, simUnits } from "./game";
 import type { GameState, RoundResult, Scenario, UnitResult } from "./types";
 
 export type NoteLevel = "info" | "warn" | "bad" | "good";
@@ -134,4 +136,20 @@ function compact(hs: number[]): string {
 
 export function unitResultLine(u: UnitResult): string {
   return `${UNITS[u.kind].short}: ${(u.loadFactor * 100).toFixed(0)}% yuklanish, daromad ${money(u.revenue)}`;
+}
+
+/** "Maslahat": hozirgi reja bo'yicha prognoz yetishmovchilik soatlari (yechimni aytmaydi). */
+export function hintShortHours(st: GameState, onlyFirm?: number): { hours: number[]; text: string } {
+  const sc = scenarioOf(st);
+  let us = simUnits(st);
+  if (onlyFirm !== undefined) us = us.filter((u) => u.owner === onlyFirm);
+  const res = simulateRound(us, sc, st.settings.nFirms, { real: false, seed: st.seed, outages: [], noN1: true });
+  const hours = res.hours.map((h, i) => (h.ens > 0.5 ? i : -1)).filter((i) => i >= 0);
+  if (hours.length === 0) {
+    const surplus = res.hours.map((h, i) => (h.surplus > 0.5 ? i : -1)).filter((i) => i >= 0);
+    if (surplus.length) return { hours: [], text: `Prognoz bo'yicha yetishmovchilik yo'q, lekin ${compact(surplus)} da ortiqcha energiya bor. Majburiy minimumlarni qayta ko'rib chiqing.` };
+    return { hours: [], text: "Prognoz bo'yicha yetishmovchilik ko'rinmayapti. Lekin real talab va avariyalar farq qiladi: zaxira qoldirdingizmi?" };
+  }
+  const worst = hours.reduce((a, h) => (res.hours[h].ens > res.hours[a].ens ? h : a), hours[0]);
+  return { hours, text: `Hozirgi reja bo'yicha ${compact(hours)} da quvvat yetmaydi (eng og'ir soat: ${hh(worst)}, ${mw(res.hours[worst].ens)}). Qaysi birlik shu soatlarda o'chiq turibdi?` };
 }
