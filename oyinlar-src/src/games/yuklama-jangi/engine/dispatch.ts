@@ -250,12 +250,20 @@ export function simulateRound(units: SimUnit[], sc: Scenario, nFirms: number, op
       for (const d of dis) items.push({ id: d.rt.u.id, lo: 0, hi: d.hi, mc: d.rt.spec.mc, idx: d.rt.idx, kind: "d" });
       items.sort((a, b) => a.mc - b.mc || a.idx - b.idx);
       let marg: { id: string; mc: number } | null = null;
-      for (const it of items) {
-        const room = it.hi - it.lo;
-        const inc = Math.min(room, resid);
-        if (inc > EPS) marg = { id: it.id, mc: it.mc };
-        resid -= inc;
-        outBy.set(it.id, it.lo + Math.max(0, inc));
+      // Bir xil MC li birliklar yukni xonalariga mutanosib bo'lishadi (o'rin tartibi ustunlik bermaydi).
+      for (let i = 0; i < items.length; ) {
+        let j = i;
+        while (j < items.length && Math.abs(items[j].mc - items[i].mc) < EPS) j++;
+        const grp = items.slice(i, j);
+        const roomSum = grp.reduce((a, it) => a + (it.hi - it.lo), 0);
+        const incTot = Math.min(roomSum, resid);
+        for (const it of grp) {
+          const inc = roomSum > EPS ? (incTot * (it.hi - it.lo)) / roomSum : 0;
+          outBy.set(it.id, it.lo + Math.max(0, inc));
+        }
+        if (incTot > EPS) marg = { id: grp[grp.length - 1].id, mc: grp[0].mc };
+        resid -= incTot;
+        i = j;
       }
       marginal = marg ? marg.id : null;
       price = ens > EPS ? RULES.priceCap : marg ? marg.mc : 0;

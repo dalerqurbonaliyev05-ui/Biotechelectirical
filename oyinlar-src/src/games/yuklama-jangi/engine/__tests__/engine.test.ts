@@ -33,9 +33,11 @@ describe("merit order va narx", () => {
     expect(r.hours[1].price).toBe(UNITS.gtu.mc);
     expect(r.units.p.out[1]).toBeCloseTo(30, 6);
   });
-  it("tenglikda avval sotib olingan birlik (ro'yxatda oldin) ko'proq yuklanadi", () => {
+  it("bir xil chegaraviy xarajatda yuk xonalarga mutanosib bo'linadi (o'rin tartibi ustunlik bermaydi)", () => {
     const r = sim([U("a", "pgu", 0, [run()]), U("b", "pgu", 1, [run()])], sc({ demandR: flat(40), demandF: flat(40) }));
-    expect(r.units.a.out[3]).toBeGreaterThan(r.units.b.out[3]);
+    expect(r.units.a.out[3]).toBeCloseTo(r.units.b.out[3], 6);
+    const r2 = sim([U("b", "pgu", 1, [run()]), U("a", "pgu", 0, [run()])], sc({ demandR: flat(40), demandF: flat(40) }));
+    expect(r2.units.a.out[3]).toBeCloseTo(r.units.a.out[3], 6);
   });
 });
 

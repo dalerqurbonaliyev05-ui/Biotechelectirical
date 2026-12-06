@@ -64,7 +64,11 @@ export default function PlanView({
 
   const only = closed ? [me] : undefined;
   const res = useMemo(() => previewResult(viewState, only), [viewState, only?.[0]]); // eslint-disable-line react-hooks/exhaustive-deps
-  const data = useMemo(() => fromPreview(viewState, res, showBand), [viewState, res, showBand]);
+  const data = useMemo(() => {
+    const d = fromPreview(viewState, res, showBand);
+    // Yopiq rejimda raqib rejalari noma'lum: yetishmovchilik/ortiqchani ko'rsatish chalg'itadi
+    return closed ? { ...d, ens: d.ens.map(() => 0), surplus: d.surplus.map(() => 0) } : d;
+  }, [viewState, res, showBand, closed]);
   const shortHours = useMemo(() => (closed ? undefined : res.hours.map((h) => h.ens > 0.5)), [closed, res]);
 
   const risk = useMemo(() => {
@@ -205,7 +209,11 @@ export default function PlanView({
         <div className={`${s.card} ${active ? s.cardGlow : ""}`}>
           <h2>{names[me]}</h2>
           <div className={s.stat}><span>Kapital</span><b>{money(st.firms[me].capital)}</b></div>
-          <div className={s.stat}><span>Taxminiy foyda (prognoz)</span><b className={myRes.profit >= 0 ? s.good : s.bad}>{money(myRes.profit)}</b></div>
+          {closed ? (
+            <p className={s.muted} style={{ font: "600 0.8rem/1.4 var(--font)", margin: "6px 0" }}>Raqiblar rejasi yopiq, shuning uchun foyda va narx taxmini hozir ko&apos;rsatilmaydi. Talabni o&apos;zingiz baholang: oq chiziq — prognoz.</p>
+          ) : (
+            <div className={s.stat}><span>Taxminiy foyda (prognoz)</span><b className={myRes.profit >= 0 ? s.good : s.bad}>{money(myRes.profit)}</b></div>
+          )}
           {risk && (
             <div className={s.stat}>
               <span>Yetishmovchilik xavfi</span>
@@ -213,13 +221,13 @@ export default function PlanView({
             </div>
           )}
           {risk && <div className={s.stat}><span>Kutilgan yetishmagan energiya</span><b>{risk.ens.toFixed(0)} MVt·s</b></div>}
-          <div className={s.sparkWrap}>
+          {!closed && <div className={s.sparkWrap}>
             <small className={s.muted}>Prognoz narx egri chizig&apos;i (PB/MVt·s)</small>
             <svg className={s.spark} viewBox="0 0 240 54" preserveAspectRatio="none" role="img" aria-label="Soatlik narx">
               <polyline fill="none" stroke="#ffd23f" strokeWidth="2" points={prices.map((p, h) => `${(h / 23) * 236 + 2},${50 - (p / pMax) * 46}`).join(" ")} />
               <line x1="0" x2="240" y1={50 - (RULES.priceCap / pMax) * 46} y2={50 - (RULES.priceCap / pMax) * 46} stroke="#ff5a6a" strokeDasharray="3 3" strokeWidth="1" />
             </svg>
-          </div>
+          </div>}
           {onToggleBand && (
             <label className={s.muted} style={{ display: "flex", gap: 8, alignItems: "center", font: "600 0.8rem var(--font)", marginTop: 6 }}>
               <input type="checkbox" checked={showBand} onChange={onToggleBand} /> Prognoz noaniqligini (±) ko&apos;rsatish
