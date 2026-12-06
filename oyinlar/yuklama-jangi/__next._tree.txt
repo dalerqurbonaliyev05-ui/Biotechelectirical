@@ -1,0 +1,6 @@
+:HL["/oyinlar/_next/static/chunks/3gkaw47jlypt0.css","style"]
+:HL["/oyinlar/_next/static/chunks/0w03vu6vz-qgu.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"yuklama-jangi","h":96,"c":"$Q2"}]]
+0:{"b":"eS1B949vVqz_STBz37pPu","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

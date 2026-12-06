@@ -150,6 +150,21 @@ describe("zaxira, avariya, N-1, ENS", () => {
     expect(r.hours[19].ens).toBeCloseTo(10, 6);
     expect(r.hours[22].ens).toBeCloseTo(0, 6);
   });
+  it("N-1: quvvati teng birliklar orasida tanlov seed bo'yicha tasodifiy (birinchi firma doim jabr ko'rmaydi)", () => {
+    const s = sc({ n1: true, demandR: flat(40), demandF: flat(40) });
+    const hit = [0, 0];
+    for (let i = 0; i < 60; i++) {
+      const r = simulateRound([U("a", "ies", 0, [run()]), U("b", "ies", 1, [run()])], s, 2, { real: true, seed: `s${i}`, outages: [] });
+      hit[r.units.a.tripped ? 0 : 1]++;
+      expect(Number(!!r.units.a.tripped) + Number(!!r.units.b.tripped)).toBe(1);
+    }
+    expect(hit[0]).toBeGreaterThan(15);
+    expect(hit[1]).toBeGreaterThan(15);
+    // bir xil seed — bir xil natija (deterministik)
+    const x = simulateRound([U("a", "ies", 0, [run()]), U("b", "ies", 1, [run()])], s, 2, { real: true, seed: "s7", outages: [] });
+    const y = simulateRound([U("a", "ies", 0, [run()]), U("b", "ies", 1, [run()])], s, 2, { real: true, seed: "s7", outages: [] });
+    expect(!!x.units.a.tripped).toBe(!!y.units.a.tripped);
+  });
   it("ENS jarimasi barcha ishtirokchilarga teng bo'linadi; avariya tasodifiy tashlanishi seedga bog'liq", () => {
     const r = sim([U("g", "gtu", 0, [run()])], sc({ demandR: flat(30), demandF: flat(30) }), 3);
     expect(r.firms[0].ensShare).toBeCloseTo(r.firms[1].ensShare, 9);

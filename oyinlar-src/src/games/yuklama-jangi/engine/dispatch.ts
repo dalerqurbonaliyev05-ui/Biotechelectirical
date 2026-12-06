@@ -56,17 +56,24 @@ export function rollOutages(seed: string, round: number, units: SimUnit[]): Outa
   return out;
 }
 
-/** N-1: 18:00 da ishlayotgan (oynasi bor) eng katta birlik. */
-export function pickN1(units: SimUnit[]): string | null {
-  let best: SimUnit | null = null;
+/**
+ * N-1: 18:00 da ishlayotgan (oynasi bor) eng katta birlik. Quvvati teng birliklar orasida tanlov
+ * seed + raund bo'yicha deterministik tasodifiy (aks holda har doim birinchi firma jabr ko'rardi).
+ */
+export function pickN1(units: SimUnit[], seed = "", round = 0): string | null {
+  let top: SimUnit[] = [];
+  let topCap = -1;
   for (const u of units) {
     const s = UNITS[u.kind];
     if (s.cls === "renewable") continue;
     const mode = s.cls === "storage" ? "discharge" : "run";
     if (!u.windows.some((w) => w.mode === mode && covers(w, RULES.n1Hour))) continue;
-    if (!best || s.cap > UNITS[best.kind].cap) best = u;
+    if (s.cap > topCap) { topCap = s.cap; top = [u]; } else if (s.cap === topCap) top.push(u);
   }
-  return best ? best.id : null;
+  if (top.length === 0) return null;
+  if (top.length === 1) return top[0].id;
+  const r = streamFor(seed, "n1", round);
+  return top[Math.floor(r() * top.length)].id;
 }
 
 interface RT {
@@ -130,7 +137,7 @@ export function simulateRound(units: SimUnit[], sc: Scenario, nFirms: number, op
     events.push({ hour: o.start, kind: "outage", unit: o.unit, text: `${rt.spec.short} (${o.unit}) avariyadan uzildi: ${o.dur} soat` });
   }
   if (sc.n1 && !opt.noN1) {
-    const id = pickN1(units);
+    const id = pickN1(units, opt.seed, sc.round);
     if (id) {
       const rt = byId.get(id)!;
       for (let h = RULES.n1Hour; h < Math.min(24, RULES.n1Hour + RULES.n1Dur); h++) rt.tripMask[h] = true;

@@ -25,6 +25,9 @@ export const AI_BUDGET: Record<AiLevel, AiBudget> = {
   strong: { climbEvals: 900, samples: 3, opponentRounds: 2 },
 };
 
+/** "Kuchli" daraja raqib foydasini shu koeffitsient bilan ayiradi (nisbiy ustunlikni optimallashtiradi). */
+export const AI_RIVAL_WEIGHT = 0.4;
+
 type Plan = Record<string, Window[]>;
 
 const run = (start: number, dur: number): Window => ({ start, dur, mode: "run" });
@@ -120,6 +123,8 @@ interface EvalCtx {
   scenarios: { sc: Scenario; real: boolean; tag: string }[];
   firmUnitIds: Set<string>;
   nFirms: number;
+  /** Raqiblar foydasining og'irligi: g'olib kapitali eng ko'p bo'lgani uchun "kuchli" daraja raqibga ham qaraydi. */
+  rivalW?: number;
 }
 
 function buildScenarios(st: GameState, level: AiLevel, round = st.round): { sc: Scenario; real: boolean; tag: string }[] {
@@ -144,7 +149,13 @@ function profitOf(ctx: EvalCtx, plan: Plan, firm = ctx.firm): number {
       seed: `${ctx.st.seed}|e${s.tag}`,
       outages: s.real ? undefined : [],
     });
-    sum += res.firms[firm].profit;
+    let v = res.firms[firm].profit;
+    if (ctx.rivalW && firm === ctx.firm && ctx.nFirms > 1) {
+      let others = 0;
+      res.firms.forEach((f, i) => { if (i !== firm) others += f.profit; });
+      v -= (ctx.rivalW * others) / (ctx.nFirms - 1);
+    }
+    sum += v;
   }
   return sum / ctx.scenarios.length;
 }
@@ -279,8 +290,9 @@ export function planFor(st: GameState, firm: number, level: AiLevel): Plan {
     return out;
   }
   const budget = AI_BUDGET[level];
-  const ctx: EvalCtx = { st, firm, all, scenarios: buildScenarios(st, level), firmUnitIds: new Set(mine.map((u) => u.id)), nFirms: st.settings.nFirms };
-  const ids = mine.filter((u) => UNITS[u.kind].cls !== "renewable" || level === "strong").map((u) => u.id);
+  const ctx: EvalCtx = { st, firm, all, scenarios: buildScenarios(st, level), firmUnitIds: new Set(mine.map((u) => u.id)), nFirms: st.settings.nFirms, rivalW: level === "strong" ? AI_RIVAL_WEIGHT : 0 };
+  const ids = mine.filter((u) => UNITS[u.kind].cls !== "renewable").map((u) => u.id);
+  const renewIds = level === "strong" ? mine.filter((u) => UNITS[u.kind].cls === "renewable").map((u) => u.id) : [];
   let plan = heur;
   // Mavjud (qisman qo'yilgan) oynalar bor bo'lsa, ularni ham nomzod sifatida tekshiramiz
   const existing = currentPlan(st);
@@ -290,7 +302,11 @@ export function planFor(st: GameState, firm: number, level: AiLevel): Plan {
     for (const u of mine) if ((existing[u.id] ?? []).length > 0) merged[u.id] = existing[u.id];
     if (profitOf(ctx, merged) >= profitOf(ctx, heur)) plan = merged;
   }
+  // Avval issiqlik/GES/BESS (o'rta daraja bilan bir xil byudjet), "kuchli" daraja esa qolgan byudjetda qirqish oynalarini ham sinaydi.
   plan = climb(ctx, plan, ids, budget.climbEvals, r);
+  if (renewIds.length > 0) plan = climb(ctx, plan, renewIds, Math.floor(budget.climbEvals / 3), r);
+  const basePlan = plan;
+  let lastCtx: EvalCtx | null = null;
   if (level === "strong" && budget.opponentRounds > 0 && st.settings.nFirms > 1) {
     // Raqibning ehtimoliy javobi: raqib ham o'z foydasi uchun tepalikka chiqadi, keyin biz qayta javob beramiz.
     for (let k = 0; k < budget.opponentRounds; k++) {
@@ -306,7 +322,10 @@ export function planFor(st: GameState, firm: number, level: AiLevel): Plan {
       }
       const ctx2: EvalCtx = { ...ctx, all: allNow };
       plan = climb(ctx2, plan, ids, Math.floor(budget.climbEvals / 2), rngFor(st, firm, `resp${k}`));
+      lastCtx = ctx2;
     }
+    // Javob rejasi faqat neytral baholash ham, raqib-javob baholash ham uni afzal ko'rsa tanlanadi (mos kelmasa — asosiy reja).
+    if (lastCtx && profitOf(ctx, plan) + profitOf(lastCtx, plan) < profitOf(ctx, basePlan) + profitOf(lastCtx, basePlan)) plan = basePlan;
   }
   const out: Plan = {};
   for (const u of mine) out[u.id] = plan[u.id] ?? [];
@@ -411,8 +430,10 @@ export function aiDraftAction(st: GameState, firm: number, level: AiLevel): Acti
     if (!best || v > best.v) best = { id: o.id, v };
   }
   const reserve = level === "strong" ? 250 : 400;
+  // Kalibrlash: "kuchli" aniqroq baholaydi, shuning uchun foyda chegarasi pastroq (kamroq o'tkazib yuboradi).
+  const minGain = level === "strong" ? 0.05 : 0.15;
   const o = best && open.find((x) => x.id === best!.id);
-  if (!best || !o || best.v < 0.15 * o.price || f.capital - o.price < reserve) return { t: "pass", firm };
+  if (!best || !o || best.v < minGain * o.price || f.capital - o.price < reserve) return { t: "pass", firm };
   return { t: "buy", firm, offer: o.id };
 }
 

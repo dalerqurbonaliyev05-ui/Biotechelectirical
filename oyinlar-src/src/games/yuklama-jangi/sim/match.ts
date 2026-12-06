@@ -4,7 +4,8 @@ import {
   type AiLevel, type BotKind, type GameState, type PlanCache, type Settings,
 } from "../engine";
 
-export type Controller = AiLevel | BotKind;
+/** "nobuy" — o'rta darajali rejalashtirish, lekin bozorda hech narsa sotib olmaydi (investitsiya foydaliligini o'lchash uchun). */
+export type Controller = AiLevel | BotKind | "nobuy";
 const isBot = (c: Controller): c is BotKind => c === "idle" || c === "withhold" || c === "baseload";
 
 export interface MatchOut {
@@ -31,7 +32,7 @@ export function playMatch(seed: string, ctrls: Controller[], settings?: Partial<
       while (st.turn !== null) {
         const f = st.turn;
         const c = ctrls[f];
-        step(isBot(c) ? { t: "pass", firm: f } : aiDraftAction(st, f, c));
+        step(isBot(c) || c === "nobuy" ? { t: "pass", firm: f } : aiDraftAction(st, f, c));
       }
       step({ t: "advancePhase" });
     } else if (st.phase === "plan") {
@@ -44,7 +45,7 @@ export function playMatch(seed: string, ctrls: Controller[], settings?: Partial<
         if (isBot(c)) {
           if (!botPlans.has(f)) botPlans.set(f, exploitPlan(st, f, c));
           step(nextPlanAction(st, f, botPlans.get(f)!));
-        } else step(aiPlanAction(st, f, c, caches[f]));
+        } else step(aiPlanAction(st, f, c === "nobuy" ? "medium" : c, caches[f]));
       }
       step({ t: "advancePhase", force: true });
       hook?.(st);

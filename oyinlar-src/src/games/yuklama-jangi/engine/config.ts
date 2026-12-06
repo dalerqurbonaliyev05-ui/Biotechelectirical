@@ -1,54 +1,55 @@
 // "Yuklama Jangi" — barcha sozlanadigan raqamlar shu yerda. Boshqa joyda raqam yozilmaydi.
 // Narxlar nisbiy (pul birligi, PB). Kalibrlash natijalari: docs/YUKLAMA_JANGI_RULES.md
+// buyPrice: kalibrlashda −25% (oldin IES 4500, PGU 4000, GTU 2200, GES 3400, Quyosh 3200, Shamol 3500, BESS 3800, AES 14000).
 import type { Round, UnitKind, UnitSpec } from "./types";
 
 export const UNITS: Record<UnitKind, UnitSpec> = {
   ies: {
     kind: "ies", label: "IES (eski bug' turbinali)", short: "IES", cls: "thermal",
     cap: 40, minFrac: 0.6, mc: 6, startCost: 400, minUp: 12, ramp: 10, maxWindows: 1,
-    buyPrice: 4500, fixed: 120,
+    buyPrice: 3400, fixed: 120,
     blurb: "Eski bug' turbinali stansiya: sekin, minimal yuklanishi baland (60%), ishga tushirish qimmat. Bitta uzoq oyna — baza.",
   },
   pgu: {
     kind: "pgu", label: "PGU (zamonaviy parogaz)", short: "PGU", cls: "thermal",
     cap: 30, minFrac: 0.4, mc: 4, startCost: 200, minUp: 6, ramp: 15, maxWindows: 2,
-    buyPrice: 4000, fixed: 80,
+    buyPrice: 3000, fixed: 80,
     blurb: "Zamonaviy parogaz: arzon, tez-tez ishlaydi. Ikki oyna — yarim-pik.",
   },
   gtu: {
     kind: "gtu", label: "GTU (gaz turbina, pik)", short: "GTU", cls: "thermal",
     cap: 20, minFrac: 0.2, mc: 9, startCost: 50, minUp: 1, ramp: 20, maxWindows: 3,
-    buyPrice: 2200, fixed: 30,
+    buyPrice: 1650, fixed: 30,
     blurb: "Tez va moslashuvchan, lekin qimmat yoqilg'i. Pik va zaxira uchun.",
   },
   ges: {
     kind: "ges", label: "GES (gidroelektrostansiya)", short: "GES", cls: "hydro",
     cap: 30, minFrac: 0, mc: 1, startCost: 0, minUp: 1, ramp: 30, maxWindows: 4,
-    buyPrice: 3400, fixed: 40, hydroHours: 8,
+    buyPrice: 2550, fixed: 40, hydroHours: 8,
     blurb: "Arzon va juda tez, lekin kunlik suv zahirasi cheklangan: uni eng kerakli soatlarga sarflang.",
   },
   sun: {
     kind: "sun", label: "Quyosh stansiyasi", short: "Quyosh", cls: "renewable",
     cap: 30, minFrac: 0, mc: 0, startCost: 0, minUp: 1, ramp: 30, maxWindows: 2,
-    buyPrice: 3200, fixed: 40,
+    buyPrice: 2400, fixed: 40,
     blurb: "Yoqilg'isiz, lekin faqat kunduzi va ob-havoga bog'liq. Oyna — ixtiyoriy qirqish (o'chirish) oynasi.",
   },
   wind: {
     kind: "wind", label: "Shamol stansiyasi", short: "Shamol", cls: "renewable",
     cap: 30, minFrac: 0, mc: 0, startCost: 0, minUp: 1, ramp: 30, maxWindows: 2,
-    buyPrice: 3500, fixed: 45,
+    buyPrice: 2630, fixed: 45,
     blurb: "Yoqilg'isiz, tasodifiy profil, prognoz xatosi katta. Oyna — ixtiyoriy qirqish oynasi.",
   },
   bess: {
     kind: "bess", label: "Akkumulyator (BESS)", short: "BESS", cls: "storage",
     cap: 20, minFrac: 0, mc: 2, startCost: 0, minUp: 1, ramp: 20, maxWindows: 2,
-    buyPrice: 3800, fixed: 40, energyMWh: 80,
+    buyPrice: 2850, fixed: 40, energyMWh: 80,
     blurb: "Arzon paytda zaryadlanadi, qimmat paytda beradi. Aylanma samaradorlik 85%. Zaryad va razryad oynalari alohida.",
   },
   aes: {
     kind: "aes", label: "AES (atom stansiya)", short: "AES", cls: "thermal",
     cap: 60, minFrac: 0.8, mc: 1, startCost: 1500, minUp: 24, ramp: 5, maxWindows: 1,
-    buyPrice: 14000, fixed: 400,
+    buyPrice: 10500, fixed: 400,
     blurb: "Juda arzon, lekin bir kunlik uzluksiz ish (24 soat) va yuqori minimum (80%). Faqat katta tizimga mos.",
   },
 };

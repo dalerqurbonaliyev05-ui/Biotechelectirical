@@ -6,6 +6,8 @@ if (process.env.YJ_RULES) Object.assign(RULES, JSON.parse(process.env.YJ_RULES))
 if (process.env.YJ_UNITS) for (const [k, v] of Object.entries(JSON.parse(process.env.YJ_UNITS) as Record<string, object>)) Object.assign((UNITS as Record<string, object>)[k], v);
 
 if (process.env.YJ_EVALS) { AI_BUDGET.medium.climbEvals = AI_BUDGET.strong.climbEvals = Number(process.env.YJ_EVALS); }
+if (process.env.YJ_EVALS_MED) AI_BUDGET.medium.climbEvals = Number(process.env.YJ_EVALS_MED);
+if (process.env.YJ_EVALS_STR) AI_BUDGET.strong.climbEvals = Number(process.env.YJ_EVALS_STR);
 if (process.env.YJ_SAMPLES) AI_BUDGET.strong.samples = Number(process.env.YJ_SAMPLES);
 if (process.env.YJ_OPP) AI_BUDGET.strong.opponentRounds = Number(process.env.YJ_OPP);
 
