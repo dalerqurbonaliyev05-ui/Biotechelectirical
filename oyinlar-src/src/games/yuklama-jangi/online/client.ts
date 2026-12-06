@@ -1,8 +1,8 @@
 // Xona mijozi: Firestore'dagi action jurnali + deterministik dvigatel = hamma qurilmada bir xil holat.
 // Frameworksiz (React'siz) yozilgan, shuning uchun Node'dagi bot-mijozlar sinovida ham ishlatiladi.
 import {
-  collection, doc, getDoc, onSnapshot, orderBy, query, runTransaction, setDoc, updateDoc, where, deleteDoc,
-  increment, type Unsubscribe,
+  collection, doc, getDoc, onSnapshot as fsOnSnapshot, orderBy, query, runTransaction, setDoc as fsSetDoc, updateDoc as fsUpdateDoc, where,
+  deleteDoc as fsDeleteDoc, increment, type Unsubscribe,
 } from "firebase/firestore";
 import { RULES } from "../engine/config";
 import { apply, createGame } from "../engine/game";
@@ -10,6 +10,19 @@ import type { Action, GameState, Window } from "../engine/types";
 import { rolesFor } from "./roles";
 import type { ChatDoc, ClassSettings, LogEntry, MemberDoc, PlanDoc, Proposal, RoleId, RoomDoc } from "./types";
 import type { FbHandle } from "./firebase";
+
+/**
+ * Firestore xarajati hisobi (Spark: kuniga 50k o'qish / 20k yozish). Yozishlar — setDoc/updateDoc/deleteDoc/tranzaksiya,
+ * o'qishlar — tinglovchilarga yetkazilgan hujjat o'zgarishlari. Sinovlar va nosozliklarni tuzatish uchun.
+ */
+export const stats = { reads: 0, writes: 0 };
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const setDoc: typeof fsSetDoc = ((...a: any[]) => { stats.writes++; return (fsSetDoc as any)(...a); }) as any;
+const updateDoc: typeof fsUpdateDoc = ((...a: any[]) => { stats.writes++; return (fsUpdateDoc as any)(...a); }) as any;
+const deleteDoc: typeof fsDeleteDoc = ((...a: any[]) => { stats.writes++; return (fsDeleteDoc as any)(...a); }) as any;
+const onSnapshot = ((ref: any, next: (s: any) => void, err?: (e: unknown) => void) =>
+  (fsOnSnapshot as any)(ref, (s: any) => { stats.reads += typeof s.docChanges === "function" ? s.docChanges().length : 1; next(s); }, err)) as typeof fsOnSnapshot;
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export type ClientMode = "host" | "player" | "spectator";
 
@@ -32,12 +45,18 @@ export const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 class Conflict extends Error {}
 
+/** Onlayn belgisi va «Tayyorman» alohida `presence` hujjatlarida (a'zolik hujjatini har yurak urishida hamma o'qimasligi uchun). */
+interface Presence { ping: number; readyKey: string; team: number | null }
+
 /** `ping` serverTimestamp (Timestamp) yoki son bo'lishi mumkin. */
-function normMember(d: unknown): MemberDoc {
-  const m = d as MemberDoc & { ping: unknown };
+function normPresence(d: unknown): Presence {
+  const m = d as { ping?: unknown; readyKey?: string; team?: number | null };
   const p = m.ping as { toMillis?: () => number } | number | null | undefined;
   const ping = typeof p === "number" ? p : p && typeof p.toMillis === "function" ? p.toMillis() : 0;
-  return { ...m, ping };
+  return { ping, readyKey: m.readyKey ?? "", team: m.team ?? null };
+}
+function normMember(d: unknown): MemberDoc {
+  return { ...(d as MemberDoc), ping: 0, readyKey: "" };
 }
 
 const errText = (e: unknown): string => {
@@ -110,6 +129,10 @@ export class RoomClient {
   private subTeam: number | null | undefined = undefined;
   private pinger: ReturnType<typeof setInterval> | null = null;
   private stopped = false;
+  private rawMembers: MemberDoc[] = [];
+  private presence = new Map<string, Presence>();
+  private myReady = "";
+  private pingN = 0;
 
   constructor(h: FbHandle, code: string, uid: string, mode: ClientMode) {
     this.h = h; this.code = code; this.uid = uid; this.mode = mode;
@@ -148,10 +171,14 @@ export class RoomClient {
       // O'z a'zolik hujjati hammaga ochiq; a'zo bo'lgach butun ro'yxatga obuna bo'lamiz (qoida shuni talab qiladi)
       this.subs.push(onSnapshot(this.memberRef(), (s) => {
         if (s.exists()) {
+          const prevTeam = this.view.me?.team;
           const me = normMember(s.data());
-          this.emit({ me });
+          this.rawMe = me;
+          this.emit({ me: this.withPresence(me) });
           this.attachMembers();
           this.resubTeam();
+          // Jamoa o'zgardi — presence hujjati ham yangi jamoa bilan yangilansin (jamoadoshlar so'rovi shunga tayanadi)
+          if (this.mode === "player" && prevTeam !== undefined && prevTeam !== me.team) void this.ping();
         } else if (this.view.me) {
           this.emit({ me: null, members: [], plans: [], chat: [] });
           this.resubTeam();
@@ -161,6 +188,17 @@ export class RoomClient {
     if (this.mode === "host") this.resubTeam();
   }
 
+  private rawMe: MemberDoc | null = null;
+  private withPresence(m: MemberDoc): MemberDoc {
+    const p = this.presence.get(m.uid);
+    return p ? { ...m, ping: p.ping, readyKey: p.readyKey } : m;
+  }
+  private mergeMembers() {
+    const members = this.rawMembers.map((m) => this.withPresence(m));
+    const base = this.rawMe ?? this.rawMembers.find((m) => m.uid === this.uid) ?? null;
+    this.emit({ members, me: base ? this.withPresence(base) : this.view.me });
+  }
+
   private membersOn = false;
   private attachMembers() {
     if (this.membersOn) return;
@@ -168,10 +206,19 @@ export class RoomClient {
     this.subs.push(onSnapshot(this.col("members"), (s) => {
       const members: MemberDoc[] = [];
       s.forEach((d) => members.push(normMember(d.data())));
-      const me = members.find((m) => m.uid === this.uid) ?? this.view.me;
-      this.emit({ members, me });
+      this.rawMembers = members;
+      this.mergeMembers();
       this.resubTeam();
     }, () => { this.membersOn = false; }));
+  }
+
+  private attachPresence(q: ReturnType<RoomClient["col"]> | ReturnType<typeof query>) {
+    this.teamSubs.push(onSnapshot(q, (s) => {
+      const map = new Map<string, Presence>();
+      s.forEach((d) => map.set(d.id, normPresence(d.data())));
+      this.presence = map;
+      this.mergeMembers();
+    }, () => undefined));
   }
 
   private resubTeam() {
@@ -181,6 +228,7 @@ export class RoomClient {
     for (const u of this.teamSubs) u();
     this.teamSubs = [];
     if (team === null) { this.emit({ plans: [], chat: [] }); return; }
+    this.attachPresence(team === -1 ? this.col("presence") : query(this.col("presence"), where("team", "==", team)));
     const onErr = (e: unknown) => this.emit({ error: errText(e) });
     const plansQ = team === -1 ? this.col("plans") : query(this.col("plans"), where("team", "==", team));
     const chatQ = team === -1 ? this.col("chat") : query(this.col("chat"), where("team", "==", team));
@@ -202,20 +250,35 @@ export class RoomClient {
     for (const u of this.subs) u();
     for (const u of this.teamSubs) u();
     this.subs = []; this.teamSubs = []; this.subTeam = undefined; this.membersOn = false;
+    this.presence = new Map(); this.rawMembers = []; this.rawMe = null;
     if (this.pinger) clearInterval(this.pinger);
     this.pinger = null;
   }
 
   /** Jamoaning o'z a'zolari ko'rinib turishi uchun yurak urishi (onlayn belgisi + soat farqi). */
-  startPing(everyMs = 20000) {
+  startPing(everyMs = 30000) {
     if (this.pinger || this.mode !== "player") return;
     const tick = () => { if (!this.stopped) void this.ping(); };
     tick();
     this.pinger = setInterval(tick, everyMs);
   }
+  /**
+   * Yurak urishi: faqat o'z `presence` hujjatiga yoziladi (o'qituvchi va jamoadoshlar o'qiydi).
+   * Soat farqi birinchi marta va har ~10 urishda serverTimestamp bilan o'lchanadi (qo'shimcha 1 o'qish), qolganlarida son yoziladi.
+   */
   async ping() {
-    try { await getDocPing(this); } catch { /* tarmoq yo'q */ }
+    try {
+      const calibrate = this.pingN++ % 10 === 0;
+      if (calibrate) await getDocPing(this);
+      else await setDoc(this.presenceRef(), { uid: this.uid, team: this.view.me?.team ?? null, readyKey: this.myReady, ping: Date.now() + this.offset });
+    } catch { /* tarmoq yo'q */ }
   }
+  private presenceRef() { return doc(this.h.db, "yjRooms", this.code, "presence", this.uid); }
+  /** `getDocPing` uchun */
+  presenceDoc(extra: Record<string, unknown>) {
+    return setDoc(this.presenceRef(), { uid: this.uid, team: this.view.me?.team ?? null, readyKey: this.myReady, ...extra });
+  }
+  presenceGet() { return getDoc(this.presenceRef()); }
 
   // ---------------------------------------------------------------- holat
   private rebuild() {
@@ -274,6 +337,7 @@ export class RoomClient {
           const ref = doc(this.col("actions"), String(seq));
           const snap = await tx.get(ref);
           if (snap.exists()) throw new Conflict();
+          stats.writes++;
           tx.set(ref, { seq, by: this.uid, at: this.now(), a });
         });
         return null;
@@ -343,10 +407,10 @@ export class RoomClient {
       if (!room.exists()) return "Bunday xona topilmadi";
       const mine = await getDoc(this.memberRef());
       if (mine.exists()) {
-        await updateDoc(this.memberRef(), { name, ping: Date.now() });
+        await updateDoc(this.memberRef(), { name });
         return null;
       }
-      const m: MemberDoc = { uid: this.uid, name, team: null, roles: [], readyKey: "", joinedAt: Date.now(), ping: Date.now() };
+      const m = { uid: this.uid, name, team: null, roles: [] as RoleId[], joinedAt: Date.now() };
       await setDoc(this.memberRef(), m);
       return null;
     } catch (e) {
@@ -357,7 +421,11 @@ export class RoomClient {
 
   async setReady(on: boolean) {
     const key = this.view.room?.phaseKey ?? "";
-    try { await updateDoc(this.memberRef(), { readyKey: on ? key : "" }); } catch { /* */ }
+    this.myReady = on ? key : "";
+    // Mahalliy ko'rinish darhol yangilansin
+    this.presence.set(this.uid, { ping: Date.now() + this.offset, readyKey: this.myReady, team: this.view.me?.team ?? null });
+    this.mergeMembers();
+    try { await this.presenceDoc({ ping: Date.now() + this.offset }); } catch { /* */ }
   }
   async pickTeam(team: number | null): Promise<string | null> {
     try { await updateDoc(this.memberRef(), { team }); return null; } catch (e) { return errText(e); }
@@ -471,13 +539,12 @@ export class RoomClient {
   }
 }
 
-/** Yurak urishi: serverTimestamp bilan yoziladi, soat farqini hisoblash uchun qaytib o'qiladi. */
+/** Soat farqini o'lchash: presence hujjatiga serverTimestamp yoziladi va qaytib o'qiladi. */
 async function getDocPing(c: RoomClient) {
   const { serverTimestamp, Timestamp } = await import("firebase/firestore");
-  const ref = doc(c.h.db, "yjRooms", c.code, "members", c.uid);
   const before = Date.now();
-  await updateDoc(ref, { ping: serverTimestamp() });
-  const s = await getDoc(ref);
+  await c.presenceDoc({ ping: serverTimestamp() });
+  const s = await c.presenceGet();
   const p = s.data()?.ping;
   const ms = p instanceof Timestamp ? p.toMillis() : typeof p === "number" ? p : null;
   if (ms !== null) c.offset = ms - Math.round((before + Date.now()) / 2);

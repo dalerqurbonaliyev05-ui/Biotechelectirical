@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { doc, getDoc, getDocs, collection, query, where, updateDoc, setDoc } from "firebase/firestore";
 import { ensureUser, openFirebase, type FbHandle } from "../firebase";
-import { RoomClient, createRoom, phaseKeyOf } from "../client";
+import { RoomClient, createRoom, phaseKeyOf, stats } from "../client";
 import { HostDriver } from "../driver";
 import { aiClosedPlan, aiDraftAction, nextPlanAction } from "../../engine/ai";
 import { apply, replay, standings } from "../../engine/game";
@@ -141,6 +141,25 @@ describe.skipIf(!on)("Sinf rejimi: Firestore emulyatori", () => {
     await expect(getDocs(collection(victim.h.db, "yjRooms", code, "chat"))).rejects.toThrow();
     await expect(setDoc(doc(victim.h.db, "yjRooms", code, "actions", String(hc.getView().log.length)), { seq: hc.getView().log.length, by: victim.uid, at: 1, a: { t: "advancePhase" } })).rejects.toThrow();
 
+    // presence: boshqa jamoaning onlayn holatini o'qib bo'lmaydi; o'z hujjatiga faqat ruxsat etilgan maydonlar yoziladi
+    await expect(getDocs(collection(victim.h.db, "yjRooms", code, "presence"))).rejects.toThrow();
+    await expect(getDocs(query(collection(victim.h.db, "yjRooms", code, "presence"), where("team", "==", other)))).rejects.toThrow();
+    await expect(getDocs(query(collection(victim.h.db, "yjRooms", code, "presence"), where("team", "==", victim.team)))).resolves.toBeTruthy();
+    const otherBot = bots.find((b) => b.team === other)!;
+    await expect(setDoc(doc(victim.h.db, "yjRooms", code, "presence", otherBot.uid), { uid: otherBot.uid, team: other, readyKey: "", ping: 1 })).rejects.toThrow();
+    await expect(setDoc(doc(victim.h.db, "yjRooms", code, "presence", victim.uid), { uid: victim.uid, team: victim.team, readyKey: "", ping: 1, admin: true })).rejects.toThrow();
+    // a'zolik hujjatida o'quvchi roli/jamoasini (o'yin boshlangach) o'zgartira olmaydi, ommaviy chatga uzun matn yoza olmaydi
+    await expect(updateDoc(doc(victim.h.db, "yjRooms", code, "members", victim.uid), { roles: ["D", "S", "P", "I"] })).rejects.toThrow();
+    await expect(updateDoc(doc(victim.h.db, "yjRooms", code, "members", victim.uid), { team: other })).rejects.toThrow();
+    await expect(setDoc(doc(collection(victim.h.db, "yjRooms", code, "chat")), { team: victim.team, by: victim.uid, name: "x", role: "D", text: "a".repeat(401), kind: "msg", at: 1 })).rejects.toThrow();
+    // o'qituvchi ham xona sozlamalari va urug'ini o'zgartira olmaydi; o'quvchi xonani yangilay olmaydi
+    await expect(updateDoc(doc(host.h.db, "yjRooms", code), { seed: "boshqa" })).rejects.toThrow();
+    await expect(updateDoc(doc(host.h.db, "yjRooms", code), { "settings.rounds": 99 })).rejects.toThrow();
+    await expect(updateDoc(doc(victim.h.db, "yjRooms", code), { paused: true })).rejects.toThrow();
+    // ruxsatsiz yo'llar yopiq
+    await expect(setDoc(doc(victim.h.db, "boshqa", "hujjat"), { x: 1 })).rejects.toThrow();
+    await expect(getDocs(collection(victim.h.db, "yjRooms"))).rejects.toThrow();
+
     // o'yin oxirigacha
     await until(() => hc.getView().room?.status === "finished", 150000, "o'yin tugashi");
     driver.stop();
@@ -175,5 +194,10 @@ describe.skipIf(!on)("Sinf rejimi: Firestore emulyatori", () => {
     // yakunlangan xonaga yangi action yozib bo'lmaydi
     await expect(setDoc(doc(host.h.db, "yjRooms", code, "actions", String(actions.length)), { seq: actions.length, by: host.uid, at: 1, a: { t: "advancePhase" } })).rejects.toThrow();
     hc.stop(); for (const b of bots) b.c.stop();
+    // Spark xarajati: 2 raund, 5 mijoz (o'qituvchi + 4 o'quvchi). Chegara 6 raundga ko'paytirilsa ham kunlik limitdan ancha past.
+    const actionsN = actions.length;
+    console.log(`[${planMode}] Firestore: ${stats.reads} o'qish, ${stats.writes} yozish; jurnal ${actionsN} harakat`);
+    expect(stats.reads).toBeLessThan(6000);
+    expect(stats.writes).toBeLessThan(1500);
   }, 240000);
 });

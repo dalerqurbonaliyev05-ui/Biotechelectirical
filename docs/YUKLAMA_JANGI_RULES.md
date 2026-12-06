@@ -96,29 +96,48 @@ Yordam: «Qoidalar» va «Energetika lug'ati» oynalari har ekranda.
   o'qituvchi klienti `revealPlans` ni jurnalga yozib, fazani o'tkazadi.
 - Anonim autentifikatsiya (Firebase Auth), qoidalar: `oyinlar-src/firestore.rules`.
 
-### Firebase ni ulash (siz bajarasiz)
-Kalitlar **faqat `.env.local` da** — kodga yozilmagan va commit qilinmaydi (`.gitignore` da `.env*.local`).
+### Firebase (loyiha `energyvibe-oyinlar`, faqat shu o'yin uchun)
 
-1. Firebase konsolida loyiha yarating → Build → **Firestore Database** (production mode) → **Authentication → Sign-in method →
-   Anonymous** ni yoqing.
-2. `oyinlar-src/.env.local` yarating:
-   ```
-   NEXT_PUBLIC_FIREBASE_API_KEY=...
-   NEXT_PUBLIC_FIREBASE_PROJECT_ID=...
-   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=...
-   NEXT_PUBLIC_FIREBASE_APP_ID=...
-   ```
-   (ixtiyoriy: `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`).
-3. Qoidalarni joylang: `cd oyinlar-src && npx firebase-tools deploy --only firestore:rules --project <PROJECT_ID>`
-   (fayl: `firestore.rules`, indekslar kerak emas).
-4. Firebase konsolida Authentication → Settings → **Authorized domains** ga `energyvibe.uz` (va preview domenlarni) qo'shing.
-5. `npm run dev` — sinf xonasi ishlaydi. Kalitlar bo'lmasa, «Sinf xonasi» ochilganda «Firebase sozlanmagan» xabari chiqadi, qolgan
-   rejimlar to'liq ishlaydi.
+**Sozlangan:** Firebase loyihasi `energyvibe-oyinlar` (Spark), Authentication → **Anonymous** yoqilgan, Firestore (default,
+production mode, eur3), web ilova ro'yxatdan o'tgan. **Authorized domains:** `energyvibe.uz`, `www.energyvibe.uz`
+(+ `localhost`, `energyvibe-oyinlar.firebaseapp.com` — Firebase o'zi qo'shadi). Boshqa loyihalarning Firebase'lari bilan aralashmagan.
 
-> **Deploy ogohlantirishi.** `npm run deploy` statik build'ni `../oyinlar/` ga yozadi va u repoga commit qilinadi. `NEXT_PUBLIC_*`
-> qiymatlar build'ga **kiritiladi**. Shuning uchun kalitli build'ni commit qilmang: Vercel'da kalitlarni **Environment Variables** ga
-> kiriting va build'ni Vercel'ga qildiring, yoki kalitsiz build'ni commit qiling (klassroom «sozlanmagan» holatida bo'ladi).
-> Web API kaliti sir emas (Firebase uni brauzerga beradi), lekin repoga qo'shmaslik talabiga rioya qilindi.
+**Muhit o'zgaruvchilari** (web config — ochiq kalitlar, brauzerga baribir chiqadi; maxfiy kalit/service-account **yo'q**):
+
+```
+NEXT_PUBLIC_FIREBASE_API_KEY
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=energyvibe-oyinlar.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=energyvibe-oyinlar
+NEXT_PUBLIC_FIREBASE_APP_ID
+```
+
+Lokal: `oyinlar-src/.env.local` (git'ga tushmaydi — `.gitignore` da). **Muhim:** sayt statik — `oyinlar/` papkasi `npm run deploy`
+dan keyin commit qilinadi va Vercel uni shundayligicha tarqatadi, ya'ni `NEXT_PUBLIC_*` qiymatlar **build paytida** `oyinlar/`
+ichiga joylanadi; Vercel'dagi o'zgaruvchilar bu loyihaga ta'sir qilmaydi. Shuning uchun kalitlarni o'zgartirsangiz — `.env.local`
+ni yangilab `cd oyinlar-src && npm run deploy` qiling va `oyinlar/` ni commit qiling. (Web API kalitini Google Cloud Console →
+APIs & Services → Credentials da HTTP referrer bo'yicha `energyvibe.uz/*`, `www.energyvibe.uz/*` ga cheklash tavsiya etiladi.)
+
+**Qoidalarni e'lon qilish** (`oyinlar-src/firestore.rules`, loyiha `.firebaserc` da `energyvibe-oyinlar`):
+
+```bash
+cd oyinlar-src
+npx firebase-tools login          # bir marta, o'zingiz (brauzerda)
+npx firebase-tools deploy --only firestore:rules --project energyvibe-oyinlar
+```
+
+yoki Firebase konsoli → Firestore Database → **Rules** tabiga `firestore.rules` mazmunini joylab **Publish** bosing.
+
+**Qoidalar tuzilmasi:** hamma yo'l yopiq (`match /{document=**}` → false), ruxsatlar faqat `yjRooms/{kod}` va uning ichidagi
+`members`, `presence`, `actions`, `plans`, `chat` uchun; hammasi `request.auth != null` talab qiladi. Maydonlar to'plami
+(`hasOnly`), matn/ro'yxat hajmi, kod formati (`^[A-Z0-9]{5,8}$`), raund/jamoa chegaralari tekshiriladi; xona sozlamalari va `seed`
+yaratilgandan keyin o'zgarmaydi; xona holati faqat oldinga (`lobby → playing → finished`); jurnal tartib bilan yoziladi va
+o'zgartirilmaydi; yopiq reja va chat faqat shu jamoa + o'qituvchiga; boshqa jamoa presence'i o'qilmaydi.
+
+**Spark limiti (kuniga 50k o'qish / 20k yozish):** yurak urishi (30 s) va «Tayyorman» a'zolik hujjatidan alohida `presence`
+hujjatida — uni faqat o'qituvchi va jamoadoshlar tinglaydi (oldin har urish hamma tinglovchini uyg'otardi: 16 o'quvchi × 45 daqiqa
+≈ 100k+ o'qish). Soat farqi har 10-urishda o'lchanadi. O'lchov (emulyator, 2 raund, 5 mijoz): yopiq rejim ≈ 335 o'qish /
+72 yozish, ketma-ket ≈ 415 / 82; 6 raund va 16 o'quvchida ≈ 10–15 ming o'qish — limitdan ancha past. Hisoblagich: `stats` (`online/client.ts`).
+Cheklov: bitta xonada ko'pi bilan 4 jamoa × 4 o'quvchi = 16 nafar.
 
 ### Emulyator testi
 ```bash
