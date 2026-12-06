@@ -3,3 +3,8 @@ node_modules/
 out/
 *.tsbuildinfo
 next-env.d.ts
+
+# Maxfiy/mahalliy sozlamalar (Firebase kalitlari shu yerda)
+.env
+.env.local
+.env.*.local

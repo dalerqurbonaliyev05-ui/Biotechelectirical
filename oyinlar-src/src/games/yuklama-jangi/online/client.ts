@@ -1,0 +1,449 @@
+// Xona mijozi: Firestore'dagi action jurnali + deterministik dvigatel = hamma qurilmada bir xil holat.
+// Frameworksiz (React'siz) yozilgan, shuning uchun Node'dagi bot-mijozlar sinovida ham ishlatiladi.
+import {
+  collection, doc, getDoc, onSnapshot, orderBy, query, runTransaction, setDoc, updateDoc, where, deleteDoc,
+  FieldPath, type Unsubscribe,
+} from "firebase/firestore";
+import { RULES } from "../engine/config";
+import { apply, createGame } from "../engine/game";
+import type { Action, GameState, Window } from "../engine/types";
+import { rolesFor } from "./roles";
+import type { ChatDoc, ClassSettings, LogEntry, MemberDoc, PlanDoc, Proposal, RoleId, RoomDoc } from "./types";
+import type { FbHandle } from "./firebase";
+
+export type ClientMode = "host" | "player" | "spectator";
+
+export interface RoomView {
+  version: number;
+  error: string | null;
+  loaded: boolean;
+  room: RoomDoc | null;
+  members: MemberDoc[];
+  me: MemberDoc | null;
+  log: LogEntry[];
+  plans: PlanDoc[];
+  chat: ChatDoc[];
+  /** Jurnaldan tiklangan umumiy holat (yopiq rejada rejalar ochilgunga qadar bo'sh) */
+  st: GameState | null;
+}
+
+export const phaseKeyOf = (st: GameState) => `${st.round}:${st.phase}`;
+export const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+class Conflict extends Error {}
+
+/** `ping` serverTimestamp (Timestamp) yoki son bo'lishi mumkin. */
+function normMember(d: unknown): MemberDoc {
+  const m = d as MemberDoc & { ping: unknown };
+  const p = m.ping as { toMillis?: () => number } | number | null | undefined;
+  const ping = typeof p === "number" ? p : p && typeof p.toMillis === "function" ? p.toMillis() : 0;
+  return { ...m, ping };
+}
+
+const errText = (e: unknown): string => {
+  const c = (e as { code?: string })?.code ?? "";
+  if (c.includes("permission-denied")) return "Ruxsat yo'q (rolingiz bu amalga mos emas yoki xona yopilgan).";
+  if (c.includes("unavailable") || c.includes("network")) return "Aloqa yo'q. Internetni tekshiring.";
+  return (e as Error)?.message ?? "Noma'lum xatolik";
+};
+
+export function randomCode(len = 5): string {
+  let s = "";
+  for (let i = 0; i < len; i++) s += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
+  return s;
+}
+
+/** Jamoa a'zolariga rollar va jamoalarni tarqatadi (o'qituvchi tomonidan). Qaytadi: uid -> {team, roles}. */
+export function assignTeams(members: MemberDoc[], nTeams: number, mode: "auto" | "manual"): Map<string, { team: number | null; roles: RoleId[] }> {
+  const sorted = [...members].sort((a, b) => a.joinedAt - b.joinedAt || a.uid.localeCompare(b.uid));
+  const teams: MemberDoc[][] = Array.from({ length: nTeams }, () => []);
+  const free: MemberDoc[] = [];
+  for (const m of sorted) {
+    if (mode === "manual" && m.team !== null && m.team < nTeams && teams[m.team].length < 4) teams[m.team].push(m);
+    else free.push(m);
+  }
+  for (const m of free) {
+    let best = -1;
+    for (let t = 0; t < nTeams; t++) if (teams[t].length < 4 && (best < 0 || teams[t].length < teams[best].length)) best = t;
+    if (best >= 0) teams[best].push(m);
+  }
+  const out = new Map<string, { team: number | null; roles: RoleId[] }>();
+  for (const m of members) out.set(m.uid, { team: null, roles: [] });
+  teams.forEach((list, t) => list.forEach((m, i) => out.set(m.uid, { team: t, roles: rolesFor(list.length, i) })));
+  return out;
+}
+
+/** Yangi xona yaratadi (o'qituvchi). Kod to'qnashsa qayta urinadi. */
+export async function createRoom(h: FbHandle, uid: string, settings: ClassSettings, teamNames: string[], seed: string): Promise<{ code: string } | { error: string }> {
+  for (let i = 0; i < 6; i++) {
+    const code = randomCode(5);
+    const ref = doc(h.db, "yjRooms", code);
+    try {
+      if ((await getDoc(ref)).exists()) continue;
+      const room: RoomDoc = {
+        code, hostUid: uid, status: "lobby", seed, settings, teamNames: teamNames.slice(0, settings.nTeams),
+        paused: false, pausedLeft: null, phaseKey: "", phaseDeadline: null, createdAt: Date.now(),
+      };
+      await setDoc(ref, room);
+      return { code };
+    } catch (e) {
+      if (i === 5) return { error: errText(e) };
+    }
+  }
+  return { error: "Xona yaratib bo'lmadi" };
+}
+
+export class RoomClient {
+  readonly h: FbHandle;
+  readonly code: string;
+  readonly uid: string;
+  readonly mode: ClientMode;
+  view: RoomView;
+  /** Server soati bilan farq (ms): server ≈ Date.now() + offset */
+  offset = 0;
+  private subs: Unsubscribe[] = [];
+  private teamSubs: Unsubscribe[] = [];
+  private listeners = new Set<() => void>();
+  private logMap = new Map<number, LogEntry>();
+  private stCache: { key: string; n: number; st: GameState } | null = null;
+  private subTeam: number | null | undefined = undefined;
+  private pinger: ReturnType<typeof setInterval> | null = null;
+  private stopped = false;
+
+  constructor(h: FbHandle, code: string, uid: string, mode: ClientMode) {
+    this.h = h; this.code = code; this.uid = uid; this.mode = mode;
+    this.view = { version: 0, error: null, loaded: false, room: null, members: [], me: null, log: [], plans: [], chat: [], st: null };
+  }
+
+  now = () => Date.now() + this.offset;
+
+  subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
+  getView = () => this.view;
+  private emit(patch: Partial<RoomView>) {
+    this.view = { ...this.view, ...patch, version: this.view.version + 1 };
+    for (const l of this.listeners) l();
+  }
+
+  private col(name: string) { return collection(this.h.db, "yjRooms", this.code, name); }
+  private roomRef() { return doc(this.h.db, "yjRooms", this.code); }
+  private memberRef(uid = this.uid) { return doc(this.h.db, "yjRooms", this.code, "members", uid); }
+
+  // ---------------------------------------------------------------- obuna
+  start() {
+    this.stopped = false;
+    const onErr = (e: unknown) => this.emit({ error: errText(e) });
+    this.subs.push(onSnapshot(this.roomRef(), (s) => {
+      const room = s.exists() ? (s.data() as RoomDoc) : null;
+      this.emit({ room, loaded: true, error: room ? null : "Bunday xona topilmadi" });
+      this.rebuild();
+    }, onErr));
+    this.subs.push(onSnapshot(query(this.col("actions"), orderBy("seq")), (s) => {
+      this.logMap.clear();
+      s.forEach((d) => { const x = d.data() as LogEntry; this.logMap.set(x.seq, x); });
+      this.rebuild();
+    }, onErr));
+    if (this.mode !== "spectator") {
+      this.subs.push(onSnapshot(this.col("members"), (s) => {
+        const members: MemberDoc[] = [];
+        s.forEach((d) => members.push(normMember(d.data())));
+        const me = members.find((m) => m.uid === this.uid) ?? null;
+        this.emit({ members, me });
+        this.resubTeam();
+      }, onErr));
+      this.subs.push(onSnapshot(this.memberRef(), (s) => {
+        if (s.exists()) {
+          const me = normMember(s.data());
+          this.emit({ me });
+          this.resubTeam();
+        }
+      }, () => undefined));
+    }
+    if (this.mode === "host") this.resubTeam();
+  }
+
+  private resubTeam() {
+    const team = this.mode === "host" ? -1 : (this.view.me?.team ?? null);
+    if (team === this.subTeam) return;
+    this.subTeam = team;
+    for (const u of this.teamSubs) u();
+    this.teamSubs = [];
+    if (team === null) { this.emit({ plans: [], chat: [] }); return; }
+    const onErr = (e: unknown) => this.emit({ error: errText(e) });
+    const plansQ = team === -1 ? this.col("plans") : query(this.col("plans"), where("team", "==", team));
+    const chatQ = team === -1 ? this.col("chat") : query(this.col("chat"), where("team", "==", team));
+    this.teamSubs.push(onSnapshot(plansQ, (s) => {
+      const plans: PlanDoc[] = [];
+      s.forEach((d) => plans.push(d.data() as PlanDoc));
+      this.emit({ plans });
+    }, onErr));
+    this.teamSubs.push(onSnapshot(chatQ, (s) => {
+      const chat: ChatDoc[] = [];
+      s.forEach((d) => chat.push({ ...(d.data() as ChatDoc), id: d.id }));
+      chat.sort((a, b) => a.at - b.at);
+      this.emit({ chat });
+    }, onErr));
+  }
+
+  stop() {
+    this.stopped = true;
+    for (const u of this.subs) u();
+    for (const u of this.teamSubs) u();
+    this.subs = []; this.teamSubs = []; this.subTeam = undefined;
+    if (this.pinger) clearInterval(this.pinger);
+    this.pinger = null;
+  }
+
+  /** Jamoaning o'z a'zolari ko'rinib turishi uchun yurak urishi (onlayn belgisi + soat farqi). */
+  startPing(everyMs = 20000) {
+    if (this.pinger || this.mode !== "player") return;
+    const tick = () => { if (!this.stopped) void this.ping(); };
+    tick();
+    this.pinger = setInterval(tick, everyMs);
+  }
+  async ping() {
+    try { await getDocPing(this); } catch { /* tarmoq yo'q */ }
+  }
+
+  // ---------------------------------------------------------------- holat
+  private rebuild() {
+    const room = this.view.room;
+    const log: LogEntry[] = [];
+    for (let i = 0; this.logMap.has(i); i++) log.push(this.logMap.get(i)!);
+    let st: GameState | null = null;
+    if (room && room.status !== "lobby" && room.seed) {
+      const key = `${room.seed}|${JSON.stringify(room.settings)}|${room.teamNames.join("\u0001")}`;
+      let cache = this.stCache && this.stCache.key === key && this.stCache.n <= log.length ? this.stCache : null;
+      if (!cache) {
+        const g = createGame(room.seed, { nFirms: room.settings.nTeams, rounds: room.settings.rounds, planMode: room.settings.planMode }, { names: room.teamNames });
+        cache = { key, n: 0, st: g };
+      }
+      let cur = cache.st;
+      for (let i = cache.n; i < log.length; i++) {
+        const r = apply(cur, log[i].a);
+        if (r.ok) cur = r.state;
+      }
+      this.stCache = { key, n: log.length, st: cur };
+      st = cur;
+    } else this.stCache = null;
+    this.emit({ log, st });
+  }
+
+  /** Yopiq rejada jamoaning yashirin rejasi ustiga qo'yilgan holat (faqat o'z jamoa uchun). */
+  teamState(team: number): GameState | null {
+    const st = this.view.st;
+    if (!st) return null;
+    if (st.phase !== "plan" || st.settings.planMode !== "closed") return st;
+    const plan = this.view.plans.find((p) => p.round === st.round && p.team === team);
+    const out = JSON.parse(JSON.stringify(st)) as GameState;
+    for (const u of out.units) if (u.owner === team) u.windows = (plan?.windows[u.id] ?? []).map((w) => ({ ...w }));
+    out.actionsInPlan[team] = plan?.rev ?? 0;
+    return out;
+  }
+
+  // ---------------------------------------------------------------- amallar
+  private waitForLog(n: number, ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      if (this.view.log.length >= n) return resolve();
+      const t = setTimeout(() => { off(); resolve(); }, ms);
+      const off = this.subscribe(() => { if (this.view.log.length >= n) { clearTimeout(t); off(); resolve(); } });
+    });
+  }
+
+  private async append(a: Action): Promise<string | null> {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const st = this.view.st;
+      if (!st) return "O'yin hali boshlanmagan";
+      const r = apply(st, a);
+      if (!r.ok) return r.error;
+      const seq = this.view.log.length;
+      try {
+        await runTransaction(this.h.db, async (tx) => {
+          const ref = doc(this.col("actions"), String(seq));
+          const snap = await tx.get(ref);
+          if (snap.exists()) throw new Conflict();
+          tx.set(ref, { seq, by: this.uid, at: this.now(), a });
+        });
+        return null;
+      } catch (e) {
+        if (e instanceof Conflict || (e as { code?: string })?.code === "aborted") {
+          await this.waitForLog(seq + 1, 2500);
+          continue;
+        }
+        return errText(e);
+      }
+    }
+    return "Server band, qayta urinib ko'ring";
+  }
+
+  /** O'yinchi/o'qituvchi harakati. Xato bo'lsa matn qaytaradi. */
+  async act(a: Action): Promise<string | null> {
+    const st = this.view.st;
+    if (!st) return "O'yin hali boshlanmagan";
+    const room = this.view.room;
+    if (!room || room.status !== "playing") return "O'yin hozir ketmayapti";
+    if (room.paused && this.mode !== "host") return "O'qituvchi o'yinni to'xtatgan";
+    const closedPlan = st.phase === "plan" && st.settings.planMode === "closed";
+    if (closedPlan && (a.t === "commitWindow" || a.t === "editWindow")) return this.planEdit(a);
+    if (closedPlan && a.t === "submitPlan") {
+      const e = await this.writePlan(a.firm, { submitted: true });
+      if (e) return e;
+    }
+    return this.append(a);
+  }
+
+  private async planEdit(a: Extract<Action, { t: "commitWindow" | "editWindow" }>): Promise<string | null> {
+    const ov = this.teamState(a.firm);
+    if (!ov) return "O'yin hali boshlanmagan";
+    const r = apply(ov, a);
+    if (!r.ok) return r.error;
+    const u = r.state.units.find((x) => x.id === a.unit);
+    if (!u) return "Bunday birlik yo'q";
+    const e = await this.writePlan(a.firm, { unit: u.id, windows: u.windows });
+    if (e) return e;
+    if (r.state.firms[a.firm].submitted) return this.act({ t: "submitPlan", firm: a.firm });
+    return null;
+  }
+
+  private async writePlan(team: number, patch: { unit?: string; windows?: Window[]; submitted?: boolean }): Promise<string | null> {
+    const st = this.view.st;
+    if (!st) return "O'yin hali boshlanmagan";
+    const id = `${st.round}_${team}`;
+    const ref = doc(this.h.db, "yjRooms", this.code, "plans", id);
+    try {
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        const base: PlanDoc = { round: st.round, team, windows: {}, submitted: false, rev: 0, by: this.uid };
+        if (patch.unit) base.windows[patch.unit] = patch.windows ?? [];
+        if (patch.submitted) base.submitted = true;
+        if (patch.unit) base.rev = 1;
+        await setDoc(ref, base);
+      } else {
+        const cur = snap.data() as PlanDoc;
+        if (cur.submitted && !patch.submitted && this.mode !== "host") return "Reja allaqachon topshirilgan";
+        const args: unknown[] = [];
+        if (patch.unit) { args.push(new FieldPath("windows", patch.unit), patch.windows ?? [], "rev", cur.rev + 1); }
+        if (patch.submitted) args.push("submitted", true);
+        args.push("by", this.uid);
+        await (updateDoc as (...x: unknown[]) => Promise<void>)(ref, ...args);
+      }
+      return null;
+    } catch (e) {
+      return errText(e);
+    }
+  }
+
+  // ---------------------------------------------------------------- a'zolik / xona
+  async join(name: string): Promise<string | null> {
+    try {
+      const room = await getDoc(this.roomRef());
+      if (!room.exists()) return "Bunday xona topilmadi";
+      const mine = await getDoc(this.memberRef());
+      if (mine.exists()) {
+        await updateDoc(this.memberRef(), { name, ping: Date.now() });
+        return null;
+      }
+      const m: MemberDoc = { uid: this.uid, name, team: null, roles: [], readyKey: "", joinedAt: Date.now(), ping: Date.now() };
+      await setDoc(this.memberRef(), m);
+      return null;
+    } catch (e) {
+      return errText(e);
+    }
+  }
+  async leave() { try { await deleteDoc(this.memberRef()); } catch { /* */ } }
+
+  async setReady(on: boolean) {
+    const key = this.view.room?.phaseKey ?? "";
+    try { await updateDoc(this.memberRef(), { readyKey: on ? key : "" }); } catch { /* */ }
+  }
+  async pickTeam(team: number | null): Promise<string | null> {
+    try { await updateDoc(this.memberRef(), { team }); return null; } catch (e) { return errText(e); }
+  }
+
+  // ---------------------------------------------------------------- chat
+  async say(text: string, role: string): Promise<string | null> {
+    const me = this.view.me;
+    if (!me || me.team === null) return "Jamoa yo'q";
+    const t = text.trim().slice(0, 400);
+    if (!t) return null;
+    try {
+      await setDoc(doc(this.col("chat")), { team: me.team, by: this.uid, name: me.name, role, text: t, kind: "msg", at: this.now() } satisfies Omit<ChatDoc, "id">);
+      return null;
+    } catch (e) { return errText(e); }
+  }
+  async propose(p: Proposal, text: string, role: string): Promise<string | null> {
+    const me = this.view.me;
+    if (!me || me.team === null) return "Jamoa yo'q";
+    try {
+      await setDoc(doc(this.col("chat")), { team: me.team, by: this.uid, name: me.name, role, text: text.slice(0, 400), kind: "proposal", proposal: p, status: "open", at: this.now() } satisfies Omit<ChatDoc, "id">);
+      return null;
+    } catch (e) { return errText(e); }
+  }
+  async markProposal(id: string, status: "done" | "dismissed") {
+    try { await updateDoc(doc(this.col("chat"), id), { status }); } catch { /* */ }
+  }
+
+  // ---------------------------------------------------------------- o'qituvchi
+  async hostUpdateRoom(patch: Partial<RoomDoc>): Promise<string | null> {
+    try { await updateDoc(this.roomRef(), patch as Record<string, unknown>); return null; } catch (e) { return errText(e); }
+  }
+  async hostUpdateMember(uid: string, patch: Partial<MemberDoc>): Promise<string | null> {
+    try { await updateDoc(this.memberRef(uid), patch as Record<string, unknown>); return null; } catch (e) { return errText(e); }
+  }
+  async hostKick(uid: string) { try { await deleteDoc(this.memberRef(uid)); } catch { /* */ } }
+
+  /** Jamoalarni qayta hisoblab a'zolarga yozadi (lobbi: avtomatik/qo'lda). */
+  async hostAssign(): Promise<string | null> {
+    const room = this.view.room;
+    if (!room) return "Xona yo'q";
+    const map = assignTeams(this.view.members, room.settings.nTeams, room.settings.assign);
+    for (const m of this.view.members) {
+      const x = map.get(m.uid)!;
+      if (x.team !== m.team || x.roles.join() !== m.roles.join()) {
+        const e = await this.hostUpdateMember(m.uid, { team: x.team, roles: x.roles });
+        if (e) return e;
+      }
+    }
+    return null;
+  }
+
+  async hostStart(): Promise<string | null> {
+    const room = this.view.room;
+    if (!room || room.status !== "lobby") return "O'yin allaqachon boshlangan";
+    const e = await this.hostAssign();
+    if (e) return e;
+    const n = room.settings.nTeams;
+    const map = assignTeams(this.view.members, n, room.settings.assign);
+    const sizes = Array.from({ length: n }, (_, t) => [...map.values()].filter((x) => x.team === t).length);
+    if (sizes.some((s) => s === 0)) return "Har bir jamoada kamida 1 o'quvchi bo'lishi kerak.";
+    return this.hostUpdateRoom({ status: "playing", phaseKey: "", phaseDeadline: null, paused: false, pausedLeft: null });
+  }
+
+  /** Yopiq rejalarni ochish: barcha jamoa rejalarini jurnalga yozadi. */
+  async hostReveal(): Promise<string | null> {
+    const st = this.view.st;
+    if (!st || st.phase !== "plan") return null;
+    const plans: Record<string, Window[]> = {};
+    for (const p of this.view.plans) if (p.round === st.round) for (const [u, ws] of Object.entries(p.windows)) plans[u] = ws;
+    const n = this.view.log.length;
+    const e = await this.append({ t: "revealPlans", plans });
+    if (e) return e;
+    await this.waitForLog(n + 1, 3000);
+    return this.append({ t: "advancePhase", force: true });
+  }
+}
+
+/** Yurak urishi: serverTimestamp bilan yoziladi, soat farqini hisoblash uchun qaytib o'qiladi. */
+async function getDocPing(c: RoomClient) {
+  const { serverTimestamp, Timestamp } = await import("firebase/firestore");
+  const ref = doc(c.h.db, "yjRooms", c.code, "members", c.uid);
+  const before = Date.now();
+  await updateDoc(ref, { ping: serverTimestamp() });
+  const s = await getDoc(ref);
+  const p = s.data()?.ping;
+  const ms = p instanceof Timestamp ? p.toMillis() : typeof p === "number" ? p : null;
+  if (ms !== null) c.offset = ms - Math.round((before + Date.now()) / 2);
+  return ms;
+}
+
+export { RULES };
+export type { ClassSettings };

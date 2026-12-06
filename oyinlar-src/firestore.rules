@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// "Yuklama Jangi" — sinf rejimi xavfsizlik qoidalari.
+// Model: xona hujjati + members + actions (ommaviy jurnal) + plans (yopiq reja, faqat jamoa va o'qituvchi) + chat (jamoa ichida).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function roomPath(code) { return /databases/$(database)/documents/yjRooms/$(code); }
+    function memberPath(code, uid) { return /databases/$(database)/documents/yjRooms/$(code)/members/$(uid); }
+    function roomData(code) { return get(roomPath(code)).data; }
+    function isHost(code) { return signedIn() && exists(roomPath(code)) && roomData(code).hostUid == request.auth.uid; }
+    function isMember(code) { return signedIn() && exists(memberPath(code, request.auth.uid)); }
+    function me(code) { return get(memberPath(code, request.auth.uid)).data; }
+    function myTeam(code) { return me(code).team; }
+    function hasRole(code, r) { return isMember(code) && me(code).roles.hasAny([r]); }
+    function inTeam(code, team) { return isMember(code) && myTeam(code) != null && myTeam(code) == team; }
+
+    // Jurnaldagi harakatni a'zo bajara oladimi (qo'pol: rol bo'yicha; birlik darajasidagi cheklov klientda)
+    function memberMayAct(code, a) {
+      return isMember(code) && a.firm is int && a.firm == myTeam(code) && (
+        (a.t == 'buy' && hasRole(code, 'I')) ||
+        (a.t == 'pass' && (hasRole(code, 'I') || hasRole(code, 'D'))) ||
+        (a.t == 'submitPlan' && hasRole(code, 'D')) ||
+        ((a.t == 'commitWindow' || a.t == 'editWindow') && (hasRole(code, 'S') || hasRole(code, 'D')))
+      );
+    }
+
+    match /yjRooms/{code} {
+      // Xona kodini bilgan kishigina ochadi; xonalar ro'yxati yopiq.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && code.matches('^[A-Z0-9]{5,8}$')
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.status == 'lobby'
+        && request.resource.data.settings.nTeams is int
+        && request.resource.data.settings.nTeams >= 2 && request.resource.data.settings.nTeams <= 4;
+      allow update: if signedIn()
+        && resource.data.hostUid == request.auth.uid
+        && request.resource.data.hostUid == resource.data.hostUid;
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow get: if signedIn();
+        allow list: if isMember(code) || isHost(code);
+        allow create: if signedIn() && uid == request.auth.uid
+          && request.resource.data.uid == uid
+          && request.resource.data.team == null
+          && request.resource.data.roles.size() == 0
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 24;
+        allow update: if isHost(code) || (
+          signedIn() && uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ping', 'readyKey', 'name', 'team'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['team']) || (
+            roomData(code).status == 'lobby' && roomData(code).settings.assign == 'manual'
+            && (request.resource.data.team == null || (request.resource.data.team is int
+                && request.resource.data.team >= 0 && request.resource.data.team < roomData(code).settings.nTeams))))
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name']) || (
+            request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 24))
+        );
+        allow delete: if isHost(code) || (signedIn() && uid == request.auth.uid);
+      }
+
+      // Ommaviy action jurnali: hamma o'qiydi (yopiq rejalar bu yerga tushmaydi), faqat tartib bilan yoziladi, o'zgartirib bo'lmaydi.
+      match /actions/{seq} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && seq.matches('^(0|[1-9][0-9]{0,5})$')
+          && request.resource.data.seq == int(seq)
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.a.t is string
+          && (int(seq) == 0 || exists(/databases/$(database)/documents/yjRooms/$(code)/actions/$(string(int(seq) - 1))))
+          && roomData(code).status == 'playing'
+          && (isHost(code) || (!roomData(code).paused && memberMayAct(code, request.resource.data.a)));
+        allow update, delete: if false;
+      }
+
+      // Yopiq faza rejalari: faqat shu jamoa va o'qituvchi o'qiydi/yozadi.
+      match /plans/{pid} {
+        // Mavjud bo'lmagan hujjatni o'qish (resource == null) a'zoga ruxsat: birinchi yozishdan oldingi tekshiruv uchun.
+        allow get: if isHost(code) || (isMember(code) && (resource == null || inTeam(code, resource.data.team)));
+        allow list: if isHost(code) || (isMember(code) && inTeam(code, resource.data.team));
+        allow create: if isHost(code) || (inTeam(code, request.resource.data.team)
+          && (hasRole(code, 'S') || hasRole(code, 'D')) && !roomData(code).paused);
+        allow update: if isHost(code) || (inTeam(code, resource.data.team)
+          && request.resource.data.team == resource.data.team
+          && resource.data.submitted == false
+          && (hasRole(code, 'S') || hasRole(code, 'D')) && !roomData(code).paused);
+        allow delete: if false;
+      }
+
+      // Jamoa chati va takliflar: faqat jamoa ichida (o'qituvchi hammasini ko'radi).
+      match /chat/{id} {
+        allow get, list: if isHost(code) || (isMember(code) && inTeam(code, resource.data.team));
+        allow create: if inTeam(code, request.resource.data.team)
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() <= 400
+          && request.resource.data.kind in ['msg', 'proposal'];
+        allow update: if inTeam(code, resource.data.team)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+        allow delete: if false;
+      }
+    }
+  }
+}
