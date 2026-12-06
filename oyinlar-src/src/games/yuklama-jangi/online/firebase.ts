@@ -58,12 +58,19 @@ export function openFirebase(config: FbConfig, emulator?: EmulatorCfg, name = "y
   return h;
 }
 
-/** Anonim kirish (sahifa yangilansa shu foydalanuvchi qaytadi). */
+const signing = new WeakMap<FbHandle, Promise<User>>();
+
+/** Anonim kirish (sahifa yangilansa shu foydalanuvchi qaytadi). Bir vaqtda bir necha chaqiruv bitta foydalanuvchi yaratadi. */
 export function ensureUser(h: FbHandle): Promise<User> {
-  return new Promise((resolve, reject) => {
-    const off = onAuthStateChanged(h.auth, (u) => {
-      if (u) { off(); resolve(u); }
-    }, reject);
-    if (!h.auth.currentUser) signInAnonymously(h.auth).catch(reject);
-  });
+  let p = signing.get(h);
+  if (!p) {
+    p = new Promise<User>((resolve, reject) => {
+      const off = onAuthStateChanged(h.auth, (u) => {
+        if (u) { off(); resolve(u); }
+      }, reject);
+      if (!h.auth.currentUser) signInAnonymously(h.auth).catch(reject);
+    });
+    signing.set(h, p);
+  }
+  return p;
 }

@@ -950,3 +950,70 @@
   color: var(--muted);
   margin: 6px 0 10px;
 }
+
+/* ---------- Sinf rejimi ---------- */
+.chatBox {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  font: 600 0.85rem/1.4 var(--font);
+}
+.chatMsg {
+  align-self: flex-start;
+  max-width: 92%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.chatMine {
+  align-self: flex-end;
+  background: rgba(59, 155, 255, 0.2);
+}
+.proposal {
+  border: 1px dashed rgba(255, 210, 63, 0.6);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-top: 2px;
+}
+.readyBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.screenRoot {
+  padding: clamp(4px, 1vw, 18px);
+}
+.screenHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.screenGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(280px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.screenMain,
+.screenSide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .screenGrid {
+    grid-template-columns: 1fr;
+  }
+}

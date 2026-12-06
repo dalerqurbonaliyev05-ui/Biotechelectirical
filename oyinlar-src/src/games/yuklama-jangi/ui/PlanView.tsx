@@ -23,7 +23,7 @@ export interface PendingEdit {
 }
 
 export default function PlanView({
-  st, me, act, names, showBand, onToggleBand, canAct, waitingText,
+  st, me, act, names, showBand, onToggleBand, canAct, waitingText, locked, canSubmit = true, extraSide,
 }: {
   st: GameState;
   me: number;
@@ -33,6 +33,11 @@ export default function PlanView({
   onToggleBand?: () => void;
   canAct: boolean;
   waitingText?: string;
+  /** Sinf rejimi: rol bo'yicha qulflangan birliklar */
+  locked?: (unitId: string) => boolean;
+  /** Rejani topshirish/o'tkazish huquqi (faqat dispetcher) */
+  canSubmit?: boolean;
+  extraSide?: React.ReactNode;
 }) {
   const closed = st.settings.planMode === "closed";
   const [pending, setPending] = useState<PendingEdit | null>(null);
@@ -162,6 +167,7 @@ export default function PlanView({
               units={myUnits.map((u) => ({ id: u.id, kind: u.kind, owner: u.owner, windows: u.windows }))}
               others={otherUnits.map((u) => ({ id: u.id, kind: u.kind, owner: u.owner, windows: u.windows }))}
               disabled={!active}
+              locked={locked}
               pendingKey={pendKey}
               selected={sel}
               onSelect={setSel}
@@ -267,8 +273,8 @@ export default function PlanView({
                   Tasdiqlash{pending ? " va navbatni berish" : ""}
                 </button>
               )}
-              <button type="button" className={`${s.tb} ${s.tbPrimary}`} onClick={finish}>
-                {closed ? "Rejani topshirish" : "Tayyorman (o'tkazish)"}
+              <button type="button" className={`${s.tb} ${s.tbPrimary}`} onClick={finish} disabled={!canSubmit} title={canSubmit ? undefined : "Rejani faqat dispetcher topshiradi"}>
+                {closed ? "Rejani topshirish" : "Tayyorman (o'tkazish)"}{canSubmit ? "" : " — dispetcher"}
               </button>
               {pending && <button type="button" className={s.tb} onClick={() => { setPending(null); setErr(null); }}>Bekor qilish</button>}
               <button type="button" className={s.tb} onClick={() => setHint(hintShortHours(viewState, closed ? me : undefined).text)}>Maslahat</button>
@@ -278,6 +284,7 @@ export default function PlanView({
           {hint && <p className={s.hint} style={{ marginTop: 8 }}>{hint}</p>}
         </div>
 
+        {extraSide}
         <div className={s.card}>
           <h2>Kunlik sharoit</h2>
           <p style={{ font: "600 0.85rem/1.45 var(--font)" }}><b>{sc.name}.</b> {sc.info.note}</p>

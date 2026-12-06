@@ -39,11 +39,13 @@ interface Drag {
 }
 
 export default function Gantt({
-  units, others = [], disabled, pendingKey, selected, onSelect, onEdit, shortHours,
+  units, others = [], disabled, locked, pendingKey, selected, onSelect, onEdit, shortHours,
 }: {
   units: GanttUnit[];
   others?: GanttUnit[];
   disabled?: boolean;
+  /** Rol bo'yicha tahrirlab bo'lmaydigan birliklar (sinf rejimi) */
+  locked?: (unitId: string) => boolean;
   /** hali tasdiqlanmagan o'zgarish: shu birlik+indeks punktir chiziq bilan */
   pendingKey?: Sel | null;
   selected: Sel | null;
@@ -87,7 +89,7 @@ export default function Gantt({
     if (disabled) return;
     const p = toSvg(e);
     const l = laneAt(p.y);
-    if (!l || p.x < ML) return;
+    if (!l || p.x < ML || locked?.(l.unit.id)) return;
     const h = hourAt(p.x);
     const hit = winsOf(l).find(({ w }) => h >= w.start && h < w.start + w.dur);
     (e.target as Element).setPointerCapture?.(e.pointerId);
@@ -191,7 +193,7 @@ export default function Gantt({
         <line key={h} x1={colX(h)} x2={colX(h)} y1={0} y2={H} className={h % 6 === 0 ? s.gridStrong : s.grid} />
       ))}
       {lanes.map((l, i) => {
-        const ro = i >= myLaneCount;
+        const ro = i >= myLaneCount || !!locked?.(l.unit.id);
         return (
           <g key={`${l.unit.id}-${l.mode}`}>
             <rect x={ML} y={l.y + 1} width={BW - ML - MR} height={LH - 2} rx={6} className={ro ? s.laneRo : s.lane} pointerEvents="none" />

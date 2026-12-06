@@ -1,5 +1,6 @@
 "use client";
 // "Yuklama Jangi" — ilova ildizi: menyu, mahalliy o'yin (kompyuterga qarshi / bir qurilmada) va tahlil.
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { MAIN_SITE_HREF } from "@/lib/seo";
 import { draftComplete, planComplete, scenarioOf } from "../engine/game";
@@ -16,8 +17,11 @@ import { GlossaryBody, RulesBody } from "./texts";
 import { TutorialResult, TutorialSteps } from "./TutorialCard";
 import { TUTORIAL, tutorialSession } from "./tutorial";
 import { FIRM_COLORS, LogoMark } from "./theme";
+import { goClass, leaveClass, useRoute } from "../online/route";
 import { useLocalGame } from "./useLocalGame";
 import s from "./yuklama.module.css";
+
+const ClassroomApp = dynamic(() => import("../online/ui/ClassroomApp"), { ssr: false, loading: () => <p className={s.hint}>Sinf rejimi yuklanmoqda…</p> });
 
 type Dlg = null | "rules" | "gloss" | "ai" | "hot" | "quit";
 
@@ -30,6 +34,7 @@ const PHASES: { id: GameState["phase"]; label: string }[] = [
 
 export default function YuklamaJangi() {
   const g = useLocalGame();
+  const route = useRoute();
   const [dlg, setDlg] = useState<Dlg>(null);
   const [inMenu, setInMenu] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -51,6 +56,8 @@ export default function YuklamaJangi() {
   const sess = g.session;
   const showMenu = !st || !sess || inMenu;
 
+  if (route.screen) return <div className={s.root}><ClassroomApp /></div>;
+
   return (
     <div className={s.root}>
       <div className={s.inner}>
@@ -66,17 +73,21 @@ export default function YuklamaJangi() {
           <div className={s.toolbar}>
             <button type="button" className={s.tb} onClick={() => setDlg("rules")}>Qoidalar</button>
             <button type="button" className={s.tb} onClick={() => setDlg("gloss")}>Energetika lug&apos;ati</button>
-            {!showMenu && <button type="button" className={s.tb} onClick={() => setInMenu(true)}>Menyu</button>}
+            {route.inClass ? <button type="button" className={s.tb} onClick={leaveClass}>Menyu</button>
+              : !showMenu && <button type="button" className={s.tb} onClick={() => setInMenu(true)}>Menyu</button>}
           </div>
         </header>
 
-        {showMenu ? (
+        {route.inClass ? (
+          <ClassroomApp />
+        ) : showMenu ? (
           <Menu
             canContinue={!!st && !!sess}
             onContinue={() => setInMenu(false)}
             onNew={(m) => setDlg(m)}
             onTutorial={(lv) => { g.start(tutorialSession(TUTORIAL[lv])); setInMenu(false); }}
             onQuit={() => { g.quit(); setInMenu(false); }}
+            onClass={() => goClass()}
           />
         ) : (
           <Game g={g as Required<typeof g> & { state: GameState; session: NonNullable<typeof g.session> }} act={act} showBand={showBand} onToggleBand={() => setShowBand((b) => !b)} onMenu={() => setInMenu(true)} onError={setToast} />
@@ -101,7 +112,7 @@ export default function YuklamaJangi() {
   );
 }
 
-function Menu({ canContinue, onContinue, onNew, onTutorial, onQuit }: { canContinue: boolean; onContinue: () => void; onNew: (m: NewMode) => void; onTutorial: (i: number) => void; onQuit: () => void }) {
+function Menu({ canContinue, onContinue, onNew, onTutorial, onQuit, onClass }: { canContinue: boolean; onContinue: () => void; onNew: (m: NewMode) => void; onTutorial: (i: number) => void; onQuit: () => void; onClass: () => void }) {
   return (
     <div>
       <div className={s.hero}>
@@ -139,6 +150,11 @@ function Menu({ canContinue, onContinue, onNew, onTutorial, onQuit }: { canConti
           <span className={s.menuTag}>2–4 odam</span>
           <h3>Bir qurilmada</h3>
           <span>Navbatma-navbat yoki yopiq rejim: qurilmani uzatib o&apos;ynang.</span>
+        </button>
+        <button type="button" className={s.menuCard} onClick={onClass}>
+          <span className={s.menuTag}>sinf · onlayn</span>
+          <h3>Sinf xonasi</h3>
+          <span>O&apos;qituvchi xona ochadi, 2–4 jamoa (har birida 1–4 o&apos;quvchi) rollar bilan o&apos;ynaydi: Dispetcher, Stansiya, Prognoz, Iqtisodchi.</span>
         </button>
       </div>
     </div>

@@ -2,7 +2,7 @@
 // Frameworksiz (React'siz) yozilgan, shuning uchun Node'dagi bot-mijozlar sinovida ham ishlatiladi.
 import {
   collection, doc, getDoc, onSnapshot, orderBy, query, runTransaction, setDoc, updateDoc, where, deleteDoc,
-  FieldPath, type Unsubscribe,
+  increment, type Unsubscribe,
 } from "firebase/firestore";
 import { RULES } from "../engine/config";
 import { apply, createGame } from "../engine/game";
@@ -54,12 +54,13 @@ export function randomCode(len = 5): string {
 }
 
 /** Jamoa a'zolariga rollar va jamoalarni tarqatadi (o'qituvchi tomonidan). Qaytadi: uid -> {team, roles}. */
-export function assignTeams(members: MemberDoc[], nTeams: number, mode: "auto" | "manual"): Map<string, { team: number | null; roles: RoleId[] }> {
+export function assignTeams(members: MemberDoc[], nTeams: number): Map<string, { team: number | null; roles: RoleId[] }> {
   const sorted = [...members].sort((a, b) => a.joinedAt - b.joinedAt || a.uid.localeCompare(b.uid));
   const teams: MemberDoc[][] = Array.from({ length: nTeams }, () => []);
   const free: MemberDoc[] = [];
   for (const m of sorted) {
-    if (mode === "manual" && m.team !== null && m.team < nTeams && teams[m.team].length < 4) teams[m.team].push(m);
+    // Allaqachon jamoasi bor (o'quvchi tanlagan yoki o'qituvchi belgilagan) a'zolar joyida qoladi
+    if (m.team !== null && m.team < nTeams && teams[m.team].length < 4) teams[m.team].push(m);
     else free.push(m);
   }
   for (const m of free) {
@@ -142,23 +143,35 @@ export class RoomClient {
       s.forEach((d) => { const x = d.data() as LogEntry; this.logMap.set(x.seq, x); });
       this.rebuild();
     }, onErr));
+    if (this.mode === "host") this.attachMembers();
     if (this.mode !== "spectator") {
-      this.subs.push(onSnapshot(this.col("members"), (s) => {
-        const members: MemberDoc[] = [];
-        s.forEach((d) => members.push(normMember(d.data())));
-        const me = members.find((m) => m.uid === this.uid) ?? null;
-        this.emit({ members, me });
-        this.resubTeam();
-      }, onErr));
+      // O'z a'zolik hujjati hammaga ochiq; a'zo bo'lgach butun ro'yxatga obuna bo'lamiz (qoida shuni talab qiladi)
       this.subs.push(onSnapshot(this.memberRef(), (s) => {
         if (s.exists()) {
           const me = normMember(s.data());
           this.emit({ me });
+          this.attachMembers();
+          this.resubTeam();
+        } else if (this.view.me) {
+          this.emit({ me: null, members: [], plans: [], chat: [] });
           this.resubTeam();
         }
       }, () => undefined));
     }
     if (this.mode === "host") this.resubTeam();
+  }
+
+  private membersOn = false;
+  private attachMembers() {
+    if (this.membersOn) return;
+    this.membersOn = true;
+    this.subs.push(onSnapshot(this.col("members"), (s) => {
+      const members: MemberDoc[] = [];
+      s.forEach((d) => members.push(normMember(d.data())));
+      const me = members.find((m) => m.uid === this.uid) ?? this.view.me;
+      this.emit({ members, me });
+      this.resubTeam();
+    }, () => { this.membersOn = false; }));
   }
 
   private resubTeam() {
@@ -188,7 +201,7 @@ export class RoomClient {
     this.stopped = true;
     for (const u of this.subs) u();
     for (const u of this.teamSubs) u();
-    this.subs = []; this.teamSubs = []; this.subTeam = undefined;
+    this.subs = []; this.teamSubs = []; this.subTeam = undefined; this.membersOn = false;
     if (this.pinger) clearInterval(this.pinger);
     this.pinger = null;
   }
@@ -307,25 +320,16 @@ export class RoomClient {
   private async writePlan(team: number, patch: { unit?: string; windows?: Window[]; submitted?: boolean }): Promise<string | null> {
     const st = this.view.st;
     if (!st) return "O'yin hali boshlanmagan";
-    const id = `${st.round}_${team}`;
-    const ref = doc(this.h.db, "yjRooms", this.code, "plans", id);
+    const cur = this.view.plans.find((p) => p.round === st.round && p.team === team);
+    if (cur?.submitted && !patch.submitted && this.mode !== "host") return "Reja allaqachon topshirilgan";
+    const ref = doc(this.h.db, "yjRooms", this.code, "plans", `${st.round}_${team}`);
+    const data: Record<string, unknown> = { round: st.round, team, by: this.uid };
+    if (patch.unit) { data.windows = { [patch.unit]: patch.windows ?? [] }; data.rev = increment(1); }
+    else if (!cur) data.windows = {};
+    data.submitted = patch.submitted ? true : (cur?.submitted ?? false);
+    if (!cur && data.rev === undefined) data.rev = 0;
     try {
-      const snap = await getDoc(ref);
-      if (!snap.exists()) {
-        const base: PlanDoc = { round: st.round, team, windows: {}, submitted: false, rev: 0, by: this.uid };
-        if (patch.unit) base.windows[patch.unit] = patch.windows ?? [];
-        if (patch.submitted) base.submitted = true;
-        if (patch.unit) base.rev = 1;
-        await setDoc(ref, base);
-      } else {
-        const cur = snap.data() as PlanDoc;
-        if (cur.submitted && !patch.submitted && this.mode !== "host") return "Reja allaqachon topshirilgan";
-        const args: unknown[] = [];
-        if (patch.unit) { args.push(new FieldPath("windows", patch.unit), patch.windows ?? [], "rev", cur.rev + 1); }
-        if (patch.submitted) args.push("submitted", true);
-        args.push("by", this.uid);
-        await (updateDoc as (...x: unknown[]) => Promise<void>)(ref, ...args);
-      }
+      await setDoc(ref, data, { merge: true });
       return null;
     } catch (e) {
       return errText(e);
@@ -395,7 +399,7 @@ export class RoomClient {
   async hostAssign(): Promise<string | null> {
     const room = this.view.room;
     if (!room) return "Xona yo'q";
-    const map = assignTeams(this.view.members, room.settings.nTeams, room.settings.assign);
+    const map = assignTeams(this.view.members, room.settings.nTeams);
     for (const m of this.view.members) {
       const x = map.get(m.uid)!;
       if (x.team !== m.team || x.roles.join() !== m.roles.join()) {
@@ -406,13 +410,48 @@ export class RoomClient {
     return null;
   }
 
+  /** O'quvchini boshqa jamoaga o'tkazadi (yoki jamoadan chiqaradi) va rollarni qayta hisoblaydi. */
+  async hostMove(uid: string, team: number | null): Promise<string | null> {
+    const e = await this.hostUpdateMember(uid, { team, roles: [] });
+    if (e) return e;
+    this.view = { ...this.view, members: this.view.members.map((m) => (m.uid === uid ? { ...m, team } : m)) };
+    return this.hostAssign();
+  }
+
+  /** Hamma o'quvchini qaytadan aralashtirib taqsimlaydi. */
+  async hostReshuffle(): Promise<string | null> {
+    for (const m of this.view.members) {
+      if (m.team !== null) { const e = await this.hostUpdateMember(m.uid, { team: null, roles: [] }); if (e) return e; }
+    }
+    this.view = { ...this.view, members: this.view.members.map((m) => ({ ...m, team: null })) };
+    return this.hostAssign();
+  }
+
+  async hostPause(on: boolean): Promise<string | null> {
+    const room = this.view.room;
+    if (!room) return "Xona yo'q";
+    if (on) {
+      const left = room.phaseDeadline === null ? null : Math.max(0, room.phaseDeadline - this.now());
+      return this.hostUpdateRoom({ paused: true, pausedLeft: left });
+    }
+    return this.hostUpdateRoom({ paused: false, phaseDeadline: room.pausedLeft === null ? null : this.now() + room.pausedLeft, pausedLeft: null });
+  }
+
+  /** Joriy fazani majburan tugatadi (yopiq rejada avval rejalar ochiladi). */
+  async hostSkipPhase(): Promise<string | null> {
+    const st = this.view.st;
+    if (!st) return "O'yin hali boshlanmagan";
+    if (st.phase === "plan" && st.settings.planMode === "closed") return this.hostReveal();
+    return this.append({ t: "advancePhase", force: true });
+  }
+
   async hostStart(): Promise<string | null> {
     const room = this.view.room;
     if (!room || room.status !== "lobby") return "O'yin allaqachon boshlangan";
     const e = await this.hostAssign();
     if (e) return e;
     const n = room.settings.nTeams;
-    const map = assignTeams(this.view.members, n, room.settings.assign);
+    const map = assignTeams(this.view.members, n);
     const sizes = Array.from({ length: n }, (_, t) => [...map.values()].filter((x) => x.team === t).length);
     if (sizes.some((s) => s === 0)) return "Har bir jamoada kamida 1 o'quvchi bo'lishi kerak.";
     return this.hostUpdateRoom({ status: "playing", phaseKey: "", phaseDeadline: null, paused: false, pausedLeft: null });

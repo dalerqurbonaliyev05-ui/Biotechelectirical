@@ -23,15 +23,15 @@ describe("rollar", () => {
   });
   it("avtomatik taqsimlash: muvozanatli, ko'pi bilan 4 kishi, ortig'i kuzatuvchi", () => {
     const ms = Array.from({ length: 7 }, (_, i) => member(i));
-    const m = assignTeams(ms, 2, "auto");
+    const m = assignTeams(ms, 2);
     const sizes = [0, 1].map((t) => [...m.values()].filter((x) => x.team === t).length);
     expect(sizes).toEqual([4, 3]);
-    const big = assignTeams(Array.from({ length: 10 }, (_, i) => member(i)), 2, "auto");
+    const big = assignTeams(Array.from({ length: 10 }, (_, i) => member(i)), 2);
     expect([...big.values()].filter((x) => x.team === null)).toHaveLength(2);
   });
   it("qo'lda rejim: tanlangan jamoa saqlanadi", () => {
     const ms = [member(0, 1), member(1, 1), member(2, null)];
-    const m = assignTeams(ms, 2, "manual");
+    const m = assignTeams(ms, 2);
     expect(m.get("u0")!.team).toBe(1);
     expect(m.get("u2")!.team).toBe(0);
   });
@@ -57,7 +57,7 @@ describe("hostStep", () => {
   });
   it("yopiq reja: hamma topshirgach ochadi", () => {
     let st = st0;
-    for (const f of [0, 1]) st = (apply(st, { t: "pass", firm: st.turn! }) as { state: typeof st }).state;
+    for (let i = 0; i < 2; i++) st = (apply(st, { t: "pass", firm: st.turn! }) as { state: typeof st }).state;
     // bozor tugadi → rejalashtirish
     let p = (apply(st, { t: "advancePhase", force: true }) as { state: typeof st }).state;
     expect(p.phase).toBe("plan");
