@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FILE, RANK, colorOf, kindOf, sq, sqName } from "@/lib/shaxmat/board";
 import { networkEdges } from "@/lib/shaxmat/power";
 import { PIECE_CHESS, PIECE_SHORT } from "@/lib/shaxmat/explain";
@@ -185,7 +185,17 @@ export default function Board({
   for (let i = 0; i < 64; i++) if (ids[i] >= 0 && state.board[i] !== 0) pieces.push({ id: ids[i], sq: i, code: state.board[i] });
   pieces.sort((a, b) => a.id - b.id);
 
-  const edges = power && showNetwork ? [...networkEdges(state.board, "w").map((x) => ({ ...x, c: "w" as Color })), ...networkEdges(state.board, "b").map((x) => ({ ...x, c: "b" as Color }))] : [];
+  // Sudrash paytida (har pointermove) qayta hisoblanmasin
+  const edges = useMemo(
+    () =>
+      power && showNetwork
+        ? [
+            ...networkEdges(state.board, "w").map((x) => ({ ...x, c: "w" as Color })),
+            ...networkEdges(state.board, "b").map((x) => ({ ...x, c: "b" as Color })),
+          ]
+        : [],
+    [power, showNetwork, state.board],
+  );
 
   const squares: React.ReactNode[] = [];
   for (let row = 0; row < 8; row++) {
@@ -252,6 +262,21 @@ export default function Board({
               const B = pos(ed.b, flipped);
               return (
                 <line
+                  key={`h${ed.c}${ed.a}-${ed.b}`}
+                  x1={A.col + 0.5}
+                  y1={A.row + 0.5}
+                  x2={B.col + 0.5}
+                  y2={B.row + 0.5}
+                  className={`${s.halo} ${ed.c === "w" ? s.edgeW : s.edgeB}`}
+                  vectorEffect="non-scaling-stroke"
+                />
+              );
+            })}
+            {edges.map((ed) => {
+              const A = pos(ed.a, flipped);
+              const B = pos(ed.b, flipped);
+              return (
+                <line
                   key={`${ed.c}${ed.a}-${ed.b}`}
                   x1={A.col + 0.5}
                   y1={A.row + 0.5}
@@ -262,6 +287,10 @@ export default function Board({
                 />
               );
             })}
+          </svg>
+        )}
+        {power && showNetwork && cuts.length > 0 && (
+          <svg key={`cuts${ply}`} className={s.cuts} viewBox="0 0 8 8" preserveAspectRatio="none" aria-hidden="true">
             {cuts.map((c) => {
               const A = pos(c.a, flipped);
               const B = pos(c.b, flipped);

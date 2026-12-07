@@ -15,11 +15,21 @@ interface Props {
   /** "Siz", "Kompyuter" kabi belgi */
   tag?: string;
   thinking?: boolean;
+  /** Onlayn soat: qolgan vaqt (ms) va hozir yuryaptimi */
+  clock?: { ms: number; running: boolean };
+}
+
+/** 4:59, 0:07.3 (10 soniyadan kam qolganda o'ndan bir soniya bilan) */
+export function formatClock(ms: number): string {
+  const t = Math.max(0, ms);
+  if (t < 10_000) return `0:0${Math.floor(t / 1000)}.${Math.floor((t % 1000) / 100)}`;
+  const sec = Math.ceil(t / 1000);
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 }
 
 const ORDER = [5, 4, 3, 2, 1, 7, 8];
 
-export default function SidePanel({ color, state, analysis, captured, tag, thinking }: Props) {
+export default function SidePanel({ color, state, analysis, captured, tag, thinking, clock }: Props) {
   const power = state.options.powerRules;
   const turn = state.turn === color && !state.result;
   const eco = analysis.economy;
@@ -40,6 +50,15 @@ export default function SidePanel({ color, state, analysis, captured, tag, think
         <strong>{SIDE_NAME[color]}</strong>
         {tag && <span className={s.sideTag}>{tag}</span>}
         {turn && <span className={s.turnPill}>{thinking ? "o'ylayapti…" : "navbat"}</span>}
+        {clock && (
+          <span
+            className={`${s.clock} ${clock.running ? s.clockOn : ""} ${clock.ms < 20_000 ? s.clockLow : ""}`}
+            role="timer"
+            aria-label={`${SIDE_NAME[color]} soati: ${formatClock(clock.ms)}`}
+          >
+            {formatClock(clock.ms)}
+          </span>
+        )}
         <span className={s.captured} aria-label="Olingan figuralar">
           {sorted.map((p, i) => (
             <PieceIcon key={i} kind={kindOf(p)} color={p > 0 ? "w" : "b"} className={s.capIcon} />

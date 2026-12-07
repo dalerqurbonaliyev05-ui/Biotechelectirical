@@ -2,20 +2,37 @@
 // server uni bot tokeni bilan tekshiradi. fetch inyeksiya qilinadi — sinov uchun.
 import type { Color } from "../types";
 import type { Room, RoomError } from "./room";
+import type { PlayerStats } from "./bot";
+
+export type { PlayerStats };
 
 export type ApiError = RoomError | "unauthorized" | "conflict" | "network" | "server-error" | "server-not-configured" | "no-code";
 
 export type Reply<T> = ({ ok: true } & T) | { ok: false; error: ApiError };
-export type RoomReply = Reply<{ room: Room; me: Color | null }>;
+export type RoomReply = Reply<{
+  room: Room;
+  me: Color | null;
+  /** Server vaqti (ms) — soatni to'g'ri ko'rsatish uchun */
+  now?: number;
+  /** Har tomon oxirgi marta qancha vaqt oldin ko'ringan (ms; null — hech qachon) */
+  seenAgo?: { w: number | null; b: number | null };
+}>;
 export type MineReply = Reply<{ rooms: (Room & { me: Color | null })[] }>;
+export type ProfileReply = Reply<{ player: PlayerStats; rank: number | null }>;
+export type LeaderboardReply = Reply<{ top: PlayerStats[]; me: PlayerStats | null; rank: number | null }>;
 
 export interface ChessApi {
-  create(options: { powerRules: boolean; extended: boolean }, color?: Color): Promise<RoomReply>;
+  create(options: { powerRules: boolean; extended: boolean }, color?: Color, time?: number): Promise<RoomReply>;
   join(code: string): Promise<RoomReply>;
   get(code: string): Promise<RoomReply>;
   move(code: string, mv: { from: number; to: number; promo?: number }): Promise<RoomReply>;
   resign(code: string): Promise<RoomReply>;
+  offerDraw(code: string): Promise<RoomReply>;
+  acceptDraw(code: string): Promise<RoomReply>;
+  declineDraw(code: string): Promise<RoomReply>;
   mine(): Promise<MineReply>;
+  profile(): Promise<ProfileReply>;
+  leaderboard(): Promise<LeaderboardReply>;
 }
 
 export function createApi(cfg: { url: string; initData: () => string; fetch?: typeof fetch }): ChessApi {
@@ -35,12 +52,17 @@ export function createApi(cfg: { url: string; initData: () => string; fetch?: ty
     }
   }
   return {
-    create: (options, color) => call("create", { options, ...(color ? { color } : {}) }),
+    create: (options, color, time) => call("create", { options, ...(color ? { color } : {}), ...(time ? { time } : {}) }),
     join: (code) => call("join", { code }),
     get: (code) => call("get", { code }),
     move: (code, move) => call("move", { code, move }),
     resign: (code) => call("resign", { code }),
+    offerDraw: (code) => call("offer-draw", { code }),
+    acceptDraw: (code) => call("accept-draw", { code }),
+    declineDraw: (code) => call("decline-draw", { code }),
     mine: () => call("mine"),
+    profile: () => call("profile"),
+    leaderboard: () => call("leaderboard"),
   };
 }
 
@@ -52,6 +74,8 @@ const MESSAGES: Record<ApiError, string> = {
   finished: "O'yin tugagan.",
   "not-your-turn": "Hozir sizning navbatingiz emas.",
   "illegal-move": "Bu yurish qoidaga to'g'ri kelmaydi.",
+  "draw-not-allowed": "Durang taklifi allaqachon yuborilgan. Keyingi taklif — yurishdan keyin.",
+  "no-draw-offer": "Raqib durang taklif qilmagan (yoki taklif bekor bo'lgan).",
   "bad-request": "So'rov noto'g'ri.",
   unauthorized: "Telegram orqali tasdiqlanmadi. Mini App'ni qayta oching.",
   conflict: "Server band, qayta urinib ko'ring.",

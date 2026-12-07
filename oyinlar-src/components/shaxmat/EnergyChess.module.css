@@ -896,3 +896,110 @@
 .dotOff {
   background: #ff5a6a;
 }
+
+/* ---------- Onlayn: soat, reyting, durang ---------- */
+.timeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+  font: 700 0.85rem var(--font);
+}
+.timeChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  font: 700 0.82rem var(--font);
+}
+.timeChip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.timeChipOn {
+  background: var(--warn);
+  border-color: var(--warn);
+  color: #2a1c00;
+}
+.timeChip:has(input:focus-visible) {
+  outline: 2px solid var(--warn);
+  outline-offset: 2px;
+}
+.clock {
+  order: 2;
+  margin-left: 4px;
+  min-width: 62px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  font: 800 1rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.clockOn {
+  background: #f4f6ff;
+  color: #0b1230;
+  border-color: #f4f6ff;
+}
+.clockLow {
+  background: #ff5d5d;
+  border-color: #ff5d5d;
+  color: #fff;
+}
+.ratingLine {
+  margin-top: 6px;
+  font: 700 0.85rem var(--font);
+}
+.up {
+  color: var(--good);
+}
+.down {
+  color: var(--bad);
+}
+.drawAsk {
+  padding: 12px 14px;
+  border-color: var(--warn);
+  background: #2a2a1a;
+  font: 700 0.92rem var(--font);
+}
+.drawAsk p {
+  margin-bottom: 8px;
+}
+.board50 {
+  width: 100%;
+  border-collapse: collapse;
+  font: 600 0.88rem var(--font);
+}
+.board50 th,
+.board50 td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.board50 td:last-child,
+.board50 th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.board50 tr.meRow td {
+  color: var(--warn);
+}
+.boardScroll {
+  max-height: min(60vh, 520px);
+  overflow: auto;
+}
+@media (max-width: 600px) {
+  .clock {
+    order: 0;
+    margin-left: auto;
+    min-width: 54px;
+    padding: 2px 8px;
+    font-size: 0.9rem;
+  }
+}

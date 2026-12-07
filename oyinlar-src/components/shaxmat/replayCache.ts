@@ -49,7 +49,7 @@ function samePrefix(a: GameRecord["moves"], b: GameRecord["moves"], n: number): 
   return true;
 }
 
-/** Yozuvdan o'yinni tiklaydi. `resigned` bo'lsa, oxirgi holatga taslim natijasi qo'yiladi. */
+/** Yozuvdan o'yinni tiklaydi. `resigned`/`final` bo'lsa, oxirgi holatga shu natija qo'yiladi. */
 export function playRecord(rec: GameRecord): Played {
   let base: Played;
   let from = 0;
@@ -80,11 +80,16 @@ export function playRecord(rec: GameRecord): Played {
     st = next;
   }
   // Keshga taslimsiz holat yoziladi
-  last = { rec: { ...rec, resigned: undefined }, played: base };
+  last = { rec: { ...rec, resigned: undefined, final: undefined }, played: base };
 
   if (rec.resigned && !st.result) {
     const states = base.states.slice();
     states[states.length - 1] = resign(st, rec.resigned);
+    return { ...base, states };
+  }
+  if (rec.final && !st.result) {
+    const states = base.states.slice();
+    states[states.length - 1] = { ...st, result: rec.final };
     return { ...base, states };
   }
   return base;

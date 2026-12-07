@@ -781,6 +781,9 @@ function replay(rec) {
   if (rec.resigned && !st.result) {
     st = resign(st, rec.resigned);
     out.states[out.states.length - 1] = st;
+  } else if (rec.final && !st.result) {
+    st = { ...st, result: rec.final };
+    out.states[out.states.length - 1] = st;
   }
   return out;
 }
@@ -805,7 +808,14 @@ function sanitizeOptions(o) {
   const powerRules = x.powerRules !== false;
   return { powerRules, extended: powerRules && x.extended === true };
 }
-function createRoom(code, options, creator, color) {
+var AWAY_MS = 45e3;
+var other2 = (c) => c === "w" ? "b" : "w";
+var turnOf = (room) => room.moves.length % 2 === 0 ? "w" : "b";
+function newDraw() {
+  return { offer: null, lastPly: { w: -1, b: -1 } };
+}
+function createRoom(code, options, creator, color, timeMin) {
+  const limitMs = timeMin ? timeMin * 6e4 : 0;
   return {
     code,
     options,
@@ -815,7 +825,36 @@ function createRoom(code, options, creator, color) {
     black: color === "b" ? creator : null,
     status: "waiting",
     result: null,
-    version: 0
+    version: 0,
+    clock: limitMs ? { limitMs, w: limitMs, b: limitMs, since: null } : null,
+    draw: newDraw(),
+    abandoned: null,
+    rated: false,
+    ratingChange: null
+  };
+}
+function stopClock(room, now) {
+  const c = room.clock;
+  if (!c || c.since === null) return c;
+  const t = turnOf(room);
+  return { ...c, [t]: Math.max(0, c[t] - (now - c.since)), since: null };
+}
+function settleClock(room, now, seen) {
+  const c = room.clock;
+  if (room.status !== "playing" || !c || c.since === null) return room;
+  const t = turnOf(room);
+  const flagAt = c.since + c[t];
+  if (now < flagAt) return room;
+  const last = seen[t];
+  const away = last === null || flagAt - last > AWAY_MS;
+  return {
+    ...room,
+    status: "finished",
+    result: { winner: other2(t), reason: "timeout" },
+    clock: { ...c, [t]: 0, since: null },
+    draw: { ...room.draw, offer: null },
+    abandoned: away ? t : null,
+    version: room.version + 1
   };
 }
 function colorOfUser(room, userId) {
@@ -823,15 +862,20 @@ function colorOfUser(room, userId) {
   if (room.black?.id === userId) return "b";
   return null;
 }
-function joinRoom(room, user) {
+function joinRoom(room, user, opts = {}) {
   if (colorOfUser(room, user.id)) return { ok: true, room };
   if (room.white && room.black) return { ok: false, error: "full" };
   if (room.status === "finished") return { ok: false, error: "finished" };
-  const next = { ...room, version: room.version + 1 };
+  const next = { ...room, version: room.version + 1, rated: opts.rated ?? false };
   if (!room.white) next.white = user;
   else next.black = user;
   next.status = "playing";
+  if (next.clock) next.clock = { ...next.clock, since: opts.now ?? Date.now() };
   return { ok: true, room: next };
+}
+function withRatings(room, ratings) {
+  const put = (p) => p && ratings[p.id] !== void 0 ? { ...p, rating: ratings[p.id] } : p;
+  return { ...room, white: put(room.white), black: put(room.black) };
 }
 function toRecord(room) {
   const rec = emptyRecord(room.options);
@@ -843,7 +887,7 @@ function lastState(room) {
   const r = replay(toRecord(room));
   return r.states[r.states.length - 1];
 }
-function makeMove(room, userId, mv) {
+function makeMove(room, userId, mv, now = Date.now()) {
   const color = colorOfUser(room, userId);
   if (!color) return { ok: false, error: "not-a-player" };
   if (room.status === "waiting") return { ok: false, error: "waiting" };
@@ -857,6 +901,12 @@ function makeMove(room, userId, mv) {
   if (!legal) return { ok: false, error: "illegal-move" };
   const after = applyMove(st, legal);
   const entry = legal.promo ? { from: legal.from, to: legal.to, promo: legal.promo } : { from: legal.from, to: legal.to };
+  let clock = room.clock;
+  if (clock && clock.since !== null) {
+    const spent = now - clock.since;
+    clock = { ...clock, [color]: Math.max(0, clock[color] - spent), since: after.result ? null : now };
+  }
+  const draw = room.draw.offer && room.draw.offer !== color ? { ...room.draw, offer: null } : room.draw;
   return {
     ok: true,
     room: {
@@ -864,11 +914,13 @@ function makeMove(room, userId, mv) {
       moves: [...room.moves, entry],
       status: after.result ? "finished" : "playing",
       result: after.result,
+      clock,
+      draw: after.result ? { ...draw, offer: null } : draw,
       version: room.version + 1
     }
   };
 }
-function resignRoom(room, userId) {
+function resignRoom(room, userId, now = Date.now()) {
   const color = colorOfUser(room, userId);
   if (!color) return { ok: false, error: "not-a-player" };
   if (room.status !== "playing") return { ok: false, error: room.status === "finished" ? "finished" : "waiting" };
@@ -878,18 +930,107 @@ function resignRoom(room, userId) {
       ...room,
       resigned: color,
       status: "finished",
-      result: { winner: color === "w" ? "b" : "w", reason: "resign" },
+      result: { winner: other2(color), reason: "resign" },
+      clock: stopClock(room, now),
+      draw: { ...room.draw, offer: null },
       version: room.version + 1
     }
   };
+}
+function playingColor(room, userId) {
+  const color = colorOfUser(room, userId);
+  if (!color) return { ok: false, error: "not-a-player" };
+  if (room.status !== "playing") return { ok: false, error: room.status === "finished" ? "finished" : "waiting" };
+  return { ok: true, color };
+}
+function offerDraw(room, userId, now = Date.now()) {
+  const p = playingColor(room, userId);
+  if (!p.ok) return p;
+  if (room.draw.offer === other2(p.color)) return acceptDraw(room, userId, now);
+  if (room.draw.offer === p.color || room.draw.lastPly[p.color] >= room.moves.length) return { ok: false, error: "draw-not-allowed" };
+  return {
+    ok: true,
+    room: {
+      ...room,
+      draw: { offer: p.color, lastPly: { ...room.draw.lastPly, [p.color]: room.moves.length } },
+      version: room.version + 1
+    }
+  };
+}
+function acceptDraw(room, userId, now = Date.now()) {
+  const p = playingColor(room, userId);
+  if (!p.ok) return p;
+  if (room.draw.offer !== other2(p.color)) return { ok: false, error: "no-draw-offer" };
+  return {
+    ok: true,
+    room: {
+      ...room,
+      status: "finished",
+      result: { winner: null, reason: "agreement" },
+      clock: stopClock(room, now),
+      version: room.version + 1
+    }
+  };
+}
+function declineDraw(room, userId) {
+  const p = playingColor(room, userId);
+  if (!p.ok) return p;
+  if (room.draw.offer !== other2(p.color)) return { ok: false, error: "no-draw-offer" };
+  return { ok: true, room: { ...room, draw: { ...room.draw, offer: null }, version: room.version + 1 } };
 }
 function roomView(room) {
   return room;
 }
 
+// lib/shaxmat/online/rating.ts
+var RATING = {
+  /** Yangi o'yinchi */
+  start: 100,
+  min: 100,
+  max: 4e3,
+  /** Shu reytingdan boshlab (shu jumladan) yuqori jadval ishlaydi */
+  highFrom: 1e3,
+  win: { low: 8, high: 12 },
+  loss: { low: 7, high: 15 },
+  /** Durang taklif qilgan (taklifi qabul qilingan) o'yinchidan */
+  drawOfferPenalty: 1,
+  /** Ilovadan chiqib ketib, vaqti tugagan o'yinchidan (mag'lubiyatga qo'shimcha) */
+  leftPenalty: 1,
+  /** Taslim, vaqt tugashi yoki kelishilgan durang shu yurishlardan (ikkala tomon jami) kam bo'lsa — reytingsiz */
+  minPlies: 4,
+  /** Bir juftlik 24 soatda ko'pi bilan shuncha reytingli o'yin o'ynaydi */
+  pairDailyLimit: 5
+};
+var TIME_CONTROLS = [5, 10, 15];
+var DEFAULT_TIME = 10;
+function sanitizeTime(v) {
+  return TIME_CONTROLS.includes(v) ? v : DEFAULT_TIME;
+}
+var EARLY_REASONS = /* @__PURE__ */ new Set(["resign", "timeout", "agreement"]);
+function ratingEvents(room) {
+  if (room.status !== "finished" || !room.result || !room.white || !room.black) return { skip: "not-finished" };
+  if (!room.rated) return { skip: "unrated" };
+  if (EARLY_REASONS.has(room.result.reason) && room.moves.length < RATING.minPlies) return { skip: "early" };
+  const { winner, reason } = room.result;
+  const events = ["w", "b"].map((c) => {
+    const p = c === "w" ? room.white : room.black;
+    const result = winner === null ? "draw" : winner === c ? "win" : "loss";
+    let penalty = 0;
+    if (reason === "agreement" && room.draw.offer === c) penalty += RATING.drawOfferPenalty;
+    if (reason === "timeout" && room.abandoned === c && winner !== c) penalty += RATING.leftPenalty;
+    return { color: c, id: p.id, name: p.name, result, penalty };
+  });
+  return events.sort((a, b) => a.id - b.id);
+}
+var SKIP_TEXT = {
+  unrated: `Reytingsiz o'yin: bu juftlik 24 soatda ${RATING.pairDailyLimit} ta reytingli o'yin o'ynab bo'ldi.`,
+  early: `O'yin ${RATING.minPlies} yurishdan oldin tugadi \u2014 reyting o'zgarmadi.`
+};
+
 // lib/shaxmat/online/bot.ts
 var RULES_TEXT = "\u26A1 Energetika shaxmati \u2014 klassik shaxmat, lekin figuralar energetika tarmog'ida.\n\n\u2022 Figura faqat generatorga (IES/AES, Quyosh/Shamol) ulangan bo'lsagina yuradi.\n\u2022 Raqib Dispetcherini o'chiring (Blackout) yoki 40 yurishdan keyin ko'proq iste'molchini ta'minlang.\n\nTo'liq qoidalar o'yin ichidagi \xABQoidalar\xBB tugmasida.";
-var HELP_TEXT = "Buyruqlar:\n/new \u2014 do'st bilan onlayn o'yin (xona yaratiladi)\n/oyin \u2014 o'yinni ochish\n/qoidalar \u2014 qisqa qoidalar";
+var HELP_TEXT = "Buyruqlar:\n/new \u2014 do'st bilan onlayn o'yin (xona yaratiladi)\n/oyin \u2014 o'yinni ochish\n/reyting \u2014 reytingingiz va eng kuchli o'yinchilar\n/qoidalar \u2014 qisqa qoidalar";
+var RATING_RULES = `Reyting ${RATING.start} dan boshlanadi (${RATING.min}\u2013${RATING.max}). Onlayn g'alaba +${RATING.win.low}, mag'lubiyat \u2212${RATING.loss.low}; ${RATING.highFrom} va undan yuqorida: +${RATING.win.high} / \u2212${RATING.loss.high}. Durang taklif qilgan \u2212${RATING.drawOfferPenalty}, o'yindan chiqib ketib vaqti tugagan \u2014 mag'lubiyat va yana \u2212${RATING.leftPenalty}.`;
 var webAppButton = (text, url) => ({ text, web_app: { url } });
 function appLink(env, code) {
   return code ? `${env.appUrl}?room=${encodeURIComponent(code)}` : env.appUrl;
@@ -944,7 +1085,8 @@ ${HELP_TEXT}`, [
         newRoomCode(rand),
         sanitizeOptions({ powerRules: true, extended: false }),
         { id: msg.from.id, name: displayName(msg.from) },
-        color
+        color,
+        DEFAULT_TIME
       );
       if (await io.saveRoom(candidate)) room = candidate;
     }
@@ -953,7 +1095,7 @@ ${HELP_TEXT}`, [
     const side = color === "w" ? "Janub (birinchi yuradi)" : "Shimol";
     return [
       reply(
-        `Xona ${room.code} tayyor. Siz \u2014 ${side} tarmog'i.
+        `Xona ${room.code} tayyor. Siz \u2014 ${side} tarmog'i, soat ${DEFAULT_TIME} daqiqa.
 
 Do'stingizga havolani yuboring: ${link}`,
         [
@@ -971,20 +1113,53 @@ Do'stingizga havolani yuboring: ${link}`,
   if (cmd === "oyin" || cmd === "play") {
     return [reply("O'yinni ochish:", [[webAppButton("\u26A1 Energetika shaxmati", appLink(env))]])];
   }
-  if (cmd === "qoidalar" || cmd === "rules") return [reply(RULES_TEXT)];
+  if (cmd === "qoidalar" || cmd === "rules") return [reply(`${RULES_TEXT}
+
+\u{1F3C6} ${RATING_RULES}`)];
+  if (cmd === "reyting" || cmd === "rating" || cmd === "top") {
+    if (!io.player || !io.top) return [reply("Reyting hozircha mavjud emas.")];
+    const [me, top] = await Promise.all([io.player(msg.from.id), io.top(10)]);
+    const lines = top.map((p, i) => `${i + 1}. ${p.name} \u2014 ${p.rating}`);
+    let mine;
+    if (me && me.games > 0) {
+      const place = io.rank ? await io.rank(me.rating) : null;
+      mine = `Sizning reytingingiz: ${me.rating}${place ? ` (${place}-o'rin)` : ""}
+O'yinlar: ${me.games} \xB7 g'alaba ${me.wins} \xB7 mag'lubiyat ${me.losses} \xB7 durang ${me.draws}`;
+    } else mine = `Sizning reytingingiz: ${RATING.start} (hali reytingli o'yin yo'q)`;
+    return [
+      reply(`\u{1F3C6} ${mine}
+
+${lines.length ? `Eng kuchli o'yinchilar:
+${lines.join("\n")}` : "Hali reytingli o'yinlar yo'q."}
+
+${RATING_RULES}`, [
+        [webAppButton("\u26A1 O'ynash", appLink(env))]
+      ])
+    ];
+  }
   return [reply(HELP_TEXT)];
 }
 export {
+  DEFAULT_TIME,
+  RATING,
+  acceptDraw,
   colorOfUser,
   createRoom,
+  declineDraw,
   displayName,
   handleUpdate,
   joinRoom,
   makeMove,
+  newDraw,
   newRoomCode,
   normalizeCode,
+  offerDraw,
+  ratingEvents,
   resignRoom,
   roomView,
   sanitizeOptions,
-  validateInitData
+  sanitizeTime,
+  settleClock,
+  validateInitData,
+  withRatings
 };

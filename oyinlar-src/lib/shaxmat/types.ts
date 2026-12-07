@@ -41,7 +41,9 @@ export type EndReason =
   | "fifty-move"
   | "insufficient"
   | "mutual-blackout"
-  | "resign";
+  | "resign"
+  | "timeout" // onlayn: vaqt tugadi
+  | "agreement"; // onlayn: durang taklifi qabul qilindi
 
 export interface GameResult {
   /** null = durang */
@@ -88,4 +90,6 @@ export interface GameRecord {
   options: Options;
   moves: { from: number; to: number; promo?: PromoKind }[];
   resigned?: Color;
+  /** Yurishlardan tashqari yakun (onlayn: vaqt tugashi, kelishilgan durang) */
+  final?: GameResult;
 }

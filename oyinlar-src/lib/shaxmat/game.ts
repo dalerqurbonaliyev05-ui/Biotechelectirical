@@ -194,6 +194,9 @@ export function replay(rec: GameRecord): Replayed {
   if (rec.resigned && !st.result) {
     st = resign(st, rec.resigned);
     out.states[out.states.length - 1] = st;
+  } else if (rec.final && !st.result) {
+    st = { ...st, result: rec.final };
+    out.states[out.states.length - 1] = st;
   }
   return out;
 }

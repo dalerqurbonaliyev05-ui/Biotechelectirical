@@ -42,5 +42,9 @@ export function resultText(res: GameResult): { title: string; detail: string } {
       return { title: "Durang", detail: "Ikkala tomon ham bir vaqtda to'liq o'chdi." };
     case "resign":
       return { title, detail: `${loser} taslim bo'ldi.` };
+    case "timeout":
+      return { title, detail: `${loser}ning vaqti tugadi.` };
+    case "agreement":
+      return { title: "Durang", detail: "Durang taklifi qabul qilindi." };
   }
 }

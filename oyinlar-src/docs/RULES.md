@@ -145,4 +145,22 @@ Ikki o'yinchi turli qurilmalarda Telegram orqali o'ynaydi.
 - **Sinxronlash.** Mijoz xonani davriy so'raydi (raqib yurishini kutganda ~1.5 s, o'z navbatida ~4 s, sahifa yashirin bo'lsa ~15 s,
   o'yin tugagach to'xtaydi). Server har o'zgarishda Realtime Broadcast ham yuboradi (kelajakda polling o'rniga ulanadi).
 - **Cheklovlar.** Onlayn rejimda «Ortga» yo'q; «Taslim» serverga boradi. Faqat Telegram ichida ishlaydi (tashqarida
-  «faqat Telegram ichida» xabari). Bir xonada aynan ikki o'yinchi. Soat (vaqt nazorati) yo'q. Server sozlash: `shaxmat-server/README.md`.
+  «faqat Telegram ichida» xabari). Bir xonada aynan ikki o'yinchi. Server sozlash: `shaxmat-server/README.md`.
+
+### 6.1 Soat, durang taklifi va reyting
+
+- **Soat.** Xona ochishda 5, 10 yoki 15 daqiqa (har o'yinchiga, qo'shimcha vaqtsiz; botdagi `/new` — 10 daqiqa).
+  Raqib qo'shilishi bilan Janub soati yuradi. Vaqtni server hisoblaydi (har so'rovda tekshiradi); vaqti tugagan tomon yutqazadi.
+- **Chiqib ketish.** Vaqti tugagan paytda o'yinchi 45 soniyadan beri ilovada ko'rinmagan bo'lsa — «chiqib ketgan»:
+  oddiy mag'lubiyat va yana **−1**. Raqib ekranida «Raqib ilovada ko'rinmayapti» yozuvi chiqadi.
+- **Durang taklifi.** «½ Durang» tugmasi. Raqib qabul qilsa — durang: **taklif qilgandan −1**, qabul qilganniki o'zgarmaydi.
+  Rad etsa yoki javob o'rniga yursa — o'yin davom etadi. Bir yurishda bir martadan ortiq taklif yo'q.
+- **Reyting** (`lib/shaxmat/online/rating.ts`, bazada `chess_rating_delta` — bir xil bo'lishi shart):
+  yangi o'yinchi **100**, chegara **100–4000**. Reyting **1000 dan past**: g'alaba **+8**, mag'lubiyat **−7**;
+  **1000 va undan yuqori**: **+12 / −15**. Jadval o'yin tugagan paytdagi reytingga qarab tanlanadi. Mat, pat va boshqa
+  avtomatik duranglar — ikkalasiga 0.
+- **Reytingsiz holatlar.** Taslim, vaqt tugashi yoki kelishilgan durang **4 yurishdan** (ikkala tomon jami) oldin bo'lsa;
+  bir juftlik **24 soatda 5 tadan** ortiq o'ynasa (6-o'yindan boshlab — qo'shilish paytida aniqlanadi).
+- **Bir marta qo'llash.** Reyting bazadagi `chess_apply_rating` funksiyasida xona qatorini bloklab, bir marta yoziladi
+  (qayta chaqirilsa avvalgi natija qaytadi). Ikkala o'yinchi ham chiqib ketsa, natija ulardan biri ilovani ochganda yoziladi.
+- **Jadval.** «🏆 Reyting» tugmasi — top 50 va sizning o'rningiz; botda `/reyting` — reyting va top 10.
