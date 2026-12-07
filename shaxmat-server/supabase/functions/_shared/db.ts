@@ -112,10 +112,11 @@ export async function pairRatedCount(a: number, b: number, exceptCode: string): 
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();
   const q =
     `or=(and(white_id.eq.${a},black_id.eq.${b}),and(white_id.eq.${b},black_id.eq.${a}))` +
-    `&rated=is.true&created_at=gte.${since}&code=neq.${exceptCode}&select=code&limit=50`;
+    `&rated=is.true&created_at=gte.${since}&code=neq.${exceptCode}&select=code,status,rating_change&limit=100`;
   const res = await fetch(`${BASE}/rest/v1/chess_rooms?${q}`, { headers: H });
   if (!res.ok) throw new Error(`pairRatedCount ${res.status}`);
-  return ((await res.json()) as Row[]).length;
+  // Tugagan, lekin reyting yozilmagan (4 yurishdan oldin tugagan) o'yinlar limitga kirmaydi
+  return ((await res.json()) as Row[]).filter((r) => r.status !== "finished" || r.rating_change !== null).length;
 }
 
 const PLAYER_COLS = "id,name,rating,games,wins,losses,draws";

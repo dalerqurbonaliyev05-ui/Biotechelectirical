@@ -24,7 +24,8 @@ export type LeaderboardReply = Reply<{ top: PlayerStats[]; me: PlayerStats | nul
 export interface ChessApi {
   create(options: { powerRules: boolean; extended: boolean }, color?: Color, time?: number): Promise<RoomReply>;
   join(code: string): Promise<RoomReply>;
-  get(code: string): Promise<RoomReply>;
+  /** visible=false — ilova yashirin: server o'yinchini «ilovada» deb belgilamaydi */
+  get(code: string, visible?: boolean): Promise<RoomReply>;
   move(code: string, mv: { from: number; to: number; promo?: number }): Promise<RoomReply>;
   resign(code: string): Promise<RoomReply>;
   offerDraw(code: string): Promise<RoomReply>;
@@ -54,7 +55,7 @@ export function createApi(cfg: { url: string; initData: () => string; fetch?: ty
   return {
     create: (options, color, time) => call("create", { options, ...(color ? { color } : {}), ...(time ? { time } : {}) }),
     join: (code) => call("join", { code }),
-    get: (code) => call("get", { code }),
+    get: (code, visible = true) => call("get", visible ? { code } : { code, visible: false }),
     move: (code, move) => call("move", { code, move }),
     resign: (code) => call("resign", { code }),
     offerDraw: (code) => call("offer-draw", { code }),

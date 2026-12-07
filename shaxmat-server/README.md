@@ -6,6 +6,7 @@ Supabase loyihasi: `fpwzxmkgcmkhcnowpehz` (https://fpwzxmkgcmkhcnowpehz.supabase
 |---|---|---|
 | Jadval `chess_rooms` | `supabase/migrations/0001_chess_rooms.sql` | Xonalar. RLS yoqilgan, siyosat yo'q — faqat Edge Function'lar (service role) o'qiydi/yozadi |
 | Reyting, soat, durang | `supabase/migrations/0002_chess_rating.sql` | `chess_players` jadvali; xonaga `clock`, `draw`, `abandoned`, `rated`, `rating_change`, `seen_w/b`; `chess_apply_rating` (reytingni bir marta yozadi) |
+| Xavfsizlik tuzatishi | `supabase/migrations/0003_chess_rating_search_path.sql` | `chess_rating_delta` uchun qat'iy `search_path` |
 | `chess-api` | `supabase/functions/chess-api` | Mini App uchun API: create / join / get / move / resign / offer-draw / accept-draw / decline-draw / mine / profile / leaderboard. `initData` tekshiriladi, har yurish dvigatel bilan tekshiriladi, soat har so'rovda hisoblanadi |
 | `chess-bot` | `supabase/functions/chess-bot` | Telegram webhook: `/start KOD`, `/new`, `/oyin`, `/reyting`, `/qoidalar` |
 | Umumiy kod | `supabase/functions/_shared/shaxmat-core.js` | Dvigatel + xona + bot mantig'i. **Avtomatik yig'iladi:** `cd oyinlar-src && npm run build:server` |
@@ -57,5 +58,5 @@ funksiyasini birga yangilang (yangi migratsiya bilan).
 - Xona kodi 6 belgi (≈10⁹ variant) — taxmin qilib bo'lmaydigan, lekin kod bilingan har qanday Telegram foydalanuvchisi bo'sh o'rinni egallay oladi.
 - Mijoz hozircha **polling** ishlatadi (1.5–4 s); server Realtime Broadcast yuboradi (`chess-<KOD>` kanali, `room` hodisasi), uni mijozga ulash — kelgusi yaxshilash.
 - Soat serverda hisoblanadi: vaqt tugashi xonaga keyingi so'rov kelganda yoziladi (raqib so'rab turadi; ikkalasi ham chiqib ketsa —
-  ulardan biri ilovani ochganda `profile` so'rovi yakunlaydi). «Chiqib ketgan» = vaqt tugaganda 45 s dan beri so'rov yubormagan.
+  ulardan biri ilovani ochganda `profile` so'rovi yakunlaydi). «Chiqib ketgan» = vaqt tugaganda 45 s dan beri ilova ochiq (ko'rinadigan) holda so'rov yubormagan; yig'ilgan (yashirin) ilova va `profile` so'rovi «ilovada» belgisini qo'ymaydi. Juftlik limitiga 4 yurishdan oldin tugagan (reytingsiz) o'yinlar kirmaydi.
 - Server CPU: har yurishda o'yin boshidan qayta o'ynaladi (40 yurishli o'yinda ~millisekundlar). Juda uzun o'yinlarda kuzating.

@@ -119,7 +119,8 @@ async function mutate(code: string, change: (room: Room) => Outcome): Promise<Ou
 }
 
 /** O'qish: ko'ringanlikni belgilaydi, vaqt tugaganini saqlaydi, kerak bo'lsa reytingni qo'llaydi. */
-async function readRoom(code: string, userId: number): Promise<{ room: Room; seen: Seen } | null> {
+// touch=false: faqat soatni hisoblaydi, «ilovada» belgisini qo'ymaydi (ilova yashirin yoki profil so'rovi)
+async function readRoom(code: string, userId: number, touch = true): Promise<{ room: Room; seen: Seen } | null> {
   for (let i = 0; i < 3; i++) {
     const got = await getRoom(code);
     if (!got) return null;
@@ -131,7 +132,7 @@ async function readRoom(code: string, userId: number): Promise<{ room: Room; see
       await broadcast(settled);
     }
     const color = colorOfUser(settled, userId);
-    if (color && settled.status !== "finished" && (got.seen[color] === null || now - got.seen[color]! > SEEN_EVERY_MS)) {
+    if (touch && color && settled.status !== "finished" && (got.seen[color] === null || now - got.seen[color]! > SEEN_EVERY_MS)) {
       await touchSeen(code, color);
       got.seen = { ...got.seen, [color]: now };
     }
@@ -177,7 +178,7 @@ Deno.serve(async (req) => {
     if (action === "profile") {
       // Tashlab ketilgan o'yinlarni yakunlaymiz (vaqt tugagan bo'lsa) va qolib ketgan reytingni qo'llaymiz
       for (const { room } of await listMine(me.id)) {
-        if (room.status === "playing" && room.clock) await readRoom(room.code, me.id);
+        if (room.status === "playing" && room.clock) await readRoom(room.code, me.id, false);
         else if (room.status === "finished" && room.rated && !room.ratingChange) await settleRating(room);
       }
       const player = (await getPlayer(me.id)) ?? emptyStats(me);
@@ -211,7 +212,7 @@ Deno.serve(async (req) => {
     if (!code) return fail(req, "bad-request");
 
     if (action === "get") {
-      const got = await readRoom(code, me.id);
+      const got = await readRoom(code, me.id, body.visible !== false);
       if (!got) return fail(req, "no-room");
       const now = Date.now();
       return json(req, 200, {

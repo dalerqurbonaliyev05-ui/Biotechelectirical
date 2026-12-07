@@ -170,7 +170,7 @@ export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) 
     };
     const tick = async (): Promise<void> => {
       if (stop) return;
-      const r = await api.get(code);
+      const r = await api.get(code, typeof document === "undefined" || !document.hidden);
       if (stop) return;
       if (r.ok) {
         setConnected(true);
