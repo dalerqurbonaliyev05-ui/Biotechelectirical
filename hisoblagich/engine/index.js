@@ -96,7 +96,8 @@ export function evaluate(extraction, { now = extraction.lastMs, registry = null,
       const { risk, parts } = anomalyRisk({ deviations: bad, daysActive, ageYears: info?.ageYears }, config);
       const alert = {
         deviceId: id, deviceKind: kind, kind: entry.alertKind, category: 'device', risk,
-        confidence: entry.facts.some((f) => f.confidence === 'documented') ? 'documented' : 'heuristic',
+        // Birinchi fakt — qurilmaning asosiy nosozlik belgisi; signal ishonchliligi shunga teng.
+        confidence: entry.facts[0].confidence,
         reason: {
           rule: 'baselineDeviation',
           features: bad.sort((a, b) => b.change / b.minRel - a.change / a.minRel).map(featureReason),

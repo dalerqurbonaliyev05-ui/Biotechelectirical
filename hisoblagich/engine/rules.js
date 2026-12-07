@@ -66,7 +66,7 @@ export function shortCyclingRule(deviceId, kind, cycles, until, activeSinceMs, c
   return {
     deviceId, deviceKind: kind, kind: 'short_cycling', category: 'device',
     risk: severe ? config.risk.red + 5 : config.rules.shortCycleRisk,
-    confidence: 'documented',
+    confidence: CATALOG[kind].facts[0].confidence,
     reason: {
       rule: 'maxStartsPerHour',
       startsLastHour: lastHour.length,
@@ -87,7 +87,7 @@ export function dryRunRule(deviceId, kind, cycles, until, config = CONFIG) {
   if (!hit) return null;
   return {
     deviceId, deviceKind: kind, kind: 'dry_run', category: 'safety',
-    risk: r.dryRunRisk, confidence: 'documented',
+    risk: r.dryRunRisk, confidence: CATALOG[kind].facts[0].confidence,
     reason: {
       rule: 'loadDrop',
       dropPct: Math.round(hit.loadDropRel * 100),

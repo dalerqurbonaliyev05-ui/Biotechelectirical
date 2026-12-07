@@ -69,6 +69,7 @@ test('nasos quruq ishlashi: yuk kamayishi aniqlanadi', () => {
   assert.ok(alert && hoursAfter(alert) <= 8);
   assert.equal(alert.level, 'red');
   assert.ok(alert.reason.dropPct >= 25);
+  assert.equal(alert.confidence, 'heuristic'); // manbasi soha maqolasi/forum
 });
 
 test('dazmol unutildi: 80 % da ehtiyot, chegarada qizil', () => {
