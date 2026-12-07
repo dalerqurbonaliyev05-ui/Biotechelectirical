@@ -3,8 +3,8 @@
 // yurish/taslim API chaqiruvlari. Holat serverda; mijoz faqat ko'rsatadi va yurishni optimistik qo'yadi.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API_URL, BOT_USERNAME, POLL_MS } from "@/lib/shaxmat/online/config";
-import { createApi, errorText, type ApiError, type ChessApi, type RoomReply } from "@/lib/shaxmat/online/api";
-import type { Room } from "@/lib/shaxmat/online/room";
+import { createApi, errorText, type ApiError, type ChessApi, type PlayerStats, type RoomReply } from "@/lib/shaxmat/online/api";
+import { timeLeft, type Room } from "@/lib/shaxmat/online/room";
 import { loadTelegram, roomFromLaunch, type TgWebApp } from "@/lib/shaxmat/online/tg";
 import type { Color } from "@/lib/shaxmat/types";
 
@@ -26,10 +26,19 @@ export interface OnlineApi {
   busy: boolean;
   error: string | null;
   pending: PendingMove | null;
-  create(options: { powerRules: boolean; extended: boolean }, color?: Color): Promise<string | null>;
+  /** Server vaqti − mahalliy vaqt (ms): soatni to'g'ri ko'rsatish uchun */
+  offset: number;
+  /** Raqib so'nggi marta qancha vaqt oldin ilovada ko'ringan (ms) */
+  oppSeenAgo: number | null;
+  /** Mening reytingim (Telegram ichida) */
+  profile: { player: PlayerStats; rank: number | null } | null;
+  create(options: { powerRules: boolean; extended: boolean }, color?: Color, time?: number): Promise<string | null>;
   join(code: string): Promise<boolean>;
   move(mv: PendingMove): Promise<void>;
   resign(): Promise<void>;
+  offerDraw(): Promise<void>;
+  answerDraw(accept: boolean): Promise<void>;
+  leaderboard(): ReturnType<ChessApi["leaderboard"]>;
   dismissError(): void;
 }
 
@@ -37,6 +46,7 @@ interface Snapshot {
   code: string;
   room: Room;
   me: Color | null;
+  seenAgo?: { w: number | null; b: number | null };
 }
 
 export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) => void): OnlineApi {
@@ -47,6 +57,8 @@ export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingMove | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [profile, setProfile] = useState<OnlineApi["profile"]>(null);
 
   const launchCb = useRef(onLaunchCode);
   useEffect(() => {
@@ -74,9 +86,16 @@ export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) 
 
   const accept = useCallback((c: string, r: RoomReply): boolean => {
     if (!r.ok) return false;
-    setSnap((cur) => (cur && cur.code === c && cur.room.version > r.room.version ? cur : { code: c, room: r.room, me: r.me }));
+    if (typeof r.now === "number") setOffset(r.now - Date.now());
+    setSnap((cur) => {
+      if (cur && cur.code === c && cur.room.version > r.room.version) return cur;
+      // reyting bazada keyinroq yozilishi mumkin — bir xil versiyada ham yangi ma'lumotni olamiz
+      return { code: c, room: r.room, me: r.me, seenAgo: r.seenAgo ?? (cur?.code === c ? cur.seenAgo : undefined) };
+    });
     return true;
   }, []);
+
+
 
   const fail = useCallback((e: ApiError): void => {
     setConnected(e !== "network");
@@ -107,24 +126,47 @@ export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) 
 
   const room = snap && snap.code === code ? snap.room : null;
   const me = snap && snap.code === code ? snap.me : null;
+  const oppSeenAgo = snap && snap.code === code && me && snap.seenAgo ? snap.seenAgo[me === "w" ? "b" : "w"] : null;
+
+  const ratingKey = room?.status === "finished" ? `${room.code}:${room.ratingChange ? 1 : 0}` : "";
+  // Reytingim: Telegram ichida ochilganda va har o'yin tugagach (reyting yozilgach)
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+    void api.profile().then((r) => {
+      if (alive && r.ok) setProfile({ player: r.player, rank: r.rank });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [api, ratingKey]);
   const roomRef = useRef<{ room: Room | null; me: Color | null }>({ room: null, me: null });
   useEffect(() => {
     roomRef.current = { room, me };
   });
 
-  // Davriy yangilanish: o'yin tugamaguncha
-  const finished = room?.status === "finished";
+  // Davriy yangilanish: o'yin tugamaguncha (tugagach — reyting yozilguncha qisqa muddat)
+  const finished = room?.status === "finished" && (room.ratingChange !== null || !room.rated);
   const have = room !== null;
+  const offsetRef = useRef(0);
+  useEffect(() => {
+    offsetRef.current = offset;
+  });
   useEffect(() => {
     if (!api || !code || !have || finished) return;
+    let extra = 0;
     let stop = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const delay = (): number => {
       if (typeof document !== "undefined" && document.hidden) return POLL_MS.hidden;
       const { room: r, me: m } = roomRef.current;
       if (!r || r.status === "waiting") return POLL_MS.waiting;
+      if (r.status === "finished") return 1500 * ++extra; // reyting natijasini kutamiz
       const turn: Color = r.moves.length % 2 === 0 ? "w" : "b";
-      return turn === m ? POLL_MS.myTurn : POLL_MS.theirTurn;
+      const base = turn === m ? POLL_MS.myTurn : POLL_MS.theirTurn;
+      // vaqt tugaydigan paytda darhol so'raymiz — server o'yinni yakunlaydi
+      const left = timeLeft(r, turn, Date.now() + offsetRef.current);
+      return left === null ? base : Math.min(base, left + 400);
     };
     const tick = async (): Promise<void> => {
       if (stop) return;
@@ -136,6 +178,7 @@ export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) 
       } else if (r.error === "network") {
         setConnected(false);
       }
+      if (extra > 4) return; // reyting yozilmadi — keyingi profil so'rovida yoziladi
       timer = setTimeout(() => void tick(), delay());
     };
     timer = setTimeout(() => void tick(), delay());
@@ -154,17 +197,18 @@ export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) 
   }, [api, code, have, finished, accept]);
 
   const create: OnlineApi["create"] = useCallback(
-    async (options, color) => {
+    async (options, color, time) => {
       if (!api) return null;
       setBusy(true);
       setError(null);
-      const r = await api.create(options, color);
+      const r = await api.create(options, color, time);
       setBusy(false);
       if (!r.ok) {
         fail(r.error);
         return null;
       }
       setConnected(true);
+      if (typeof r.now === "number") setOffset(r.now - Date.now());
       setSnap({ code: r.room.code, room: r.room, me: r.me });
       joinedFor.current = r.room.code;
       return r.room.code;
@@ -184,6 +228,7 @@ export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) 
         return false;
       }
       setConnected(true);
+      if (typeof r.now === "number") setOffset(r.now - Date.now());
       setSnap({ code: r.room.code, room: r.room, me: r.me });
       joinedFor.current = r.room.code;
       return true;
@@ -211,14 +256,32 @@ export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) 
     [api, code, accept, fail],
   );
 
-  const resign: OnlineApi["resign"] = useCallback(async () => {
-    if (!api || !code) return;
-    setBusy(true);
-    const r = await api.resign(code);
-    setBusy(false);
-    if (r.ok) accept(code, r);
-    else fail(r.error);
-  }, [api, code, accept, fail]);
+  const simple = useCallback(
+    async (run: (a: ChessApi, c: string) => Promise<RoomReply>): Promise<void> => {
+      if (!api || !code) return;
+      setBusy(true);
+      setError(null);
+      const r = await run(api, code);
+      setBusy(false);
+      if (r.ok) accept(code, r);
+      else {
+        fail(r.error);
+        accept(code, await api.get(code));
+      }
+    },
+    [api, code, accept, fail],
+  );
+
+  const resign: OnlineApi["resign"] = useCallback(() => simple((a, c) => a.resign(c)), [simple]);
+  const offerDraw: OnlineApi["offerDraw"] = useCallback(() => simple((a, c) => a.offerDraw(c)), [simple]);
+  const answerDraw: OnlineApi["answerDraw"] = useCallback(
+    (yes) => simple((a, c) => (yes ? a.acceptDraw(c) : a.declineDraw(c))),
+    [simple],
+  );
+  const leaderboard: OnlineApi["leaderboard"] = useCallback(
+    async () => (api ? api.leaderboard() : { ok: false, error: "unauthorized" }),
+    [api],
+  );
 
   return {
     tg,
@@ -229,10 +292,16 @@ export function useOnlineRoom(code: string | null, onLaunchCode: (code: string) 
     busy,
     error,
     pending,
+    offset,
+    oppSeenAgo,
+    profile,
     create,
     join,
     move,
     resign,
+    offerDraw,
+    answerDraw,
+    leaderboard,
     dismissError: () => setError(null),
   };
 }

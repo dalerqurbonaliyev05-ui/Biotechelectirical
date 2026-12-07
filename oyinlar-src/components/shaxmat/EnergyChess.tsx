@@ -16,6 +16,9 @@ import OnlinePanel from "./OnlinePanel";
 import { useOnlineRoom } from "./useOnlineRoom";
 import { BOT_USERNAME } from "@/lib/shaxmat/online/config";
 import { setClosingConfirmation } from "@/lib/shaxmat/online/tg";
+import { AWAY_MS, timeLeft } from "@/lib/shaxmat/online/room";
+import { changeText, ratingEvents, SKIP_TEXT } from "@/lib/shaxmat/online/rating";
+import LeaderboardDialog from "./LeaderboardDialog";
 import { MAIN_SITE_HREF } from "@/lib/seo";
 import RulesDialog from "./RulesDialog";
 import SidePanel from "./SidePanel";
@@ -57,7 +60,14 @@ export default function EnergyChess() {
     if (!onlineRoom) return EMPTY;
     const moves = [...onlineRoom.moves] as GameRecord["moves"];
     if (online.pending) moves.push(online.pending as GameRecord["moves"][number]);
-    return { v: 1, options: onlineRoom.options, moves, ...(onlineRoom.resigned ? { resigned: onlineRoom.resigned } : {}) };
+    const external = onlineRoom.result && (onlineRoom.result.reason === "timeout" || onlineRoom.result.reason === "agreement");
+    return {
+      v: 1,
+      options: onlineRoom.options,
+      moves,
+      ...(onlineRoom.resigned ? { resigned: onlineRoom.resigned } : {}),
+      ...(external && onlineRoom.result ? { final: onlineRoom.result } : {}),
+    };
   }, [isOnline, localRecord, onlineRoom, online.pending]);
 
   const played = useMemo(() => playRecord(record), [record]);
@@ -66,7 +76,7 @@ export default function EnergyChess() {
   const [view, setView] = useState<number | null>(null);
   const [flip, setFlip] = useState(false);
   const [network, setNetwork] = useState(false);
-  const [dlg, setDlg] = useState<null | "new" | "rules" | "resign">(null);
+  const [dlg, setDlg] = useState<null | "new" | "rules" | "resign" | "draw" | "top">(null);
 
   const idx = view !== null && view <= last ? view : last;
   const live = idx === last;
@@ -159,6 +169,22 @@ export default function EnergyChess() {
     return () => setClosingConfirmation(false);
   }, [onlineActive]);
 
+  // ----- onlayn soat -----
+  const clockRunning = onlineActive && !!onlineRoom?.clock && onlineRoom.clock.since !== null;
+  const [clockNow, setClockNow] = useState(0);
+  useEffect(() => {
+    if (!clockRunning) return;
+    const id = setInterval(() => setClockNow(Date.now()), 100);
+    return () => clearInterval(id);
+  }, [clockRunning]);
+  const clockFor = (c: Color): { ms: number; running: boolean } | undefined => {
+    if (!isOnline || !onlineRoom?.clock) return undefined;
+    const running = clockRunning && liveState.turn === c;
+    // soat to'xtagan bo'lsa (yoki birinchi taktgacha) — serverdagi qiymat
+    const ms = clockRunning && clockNow > 0 ? (timeLeft(onlineRoom, c, clockNow + online.offset) ?? 0) : onlineRoom.clock[c];
+    return { ms, running };
+  };
+
   // ----- tovush -----
   const prevPlies = useRef(plies);
   useEffect(() => {
@@ -222,6 +248,10 @@ export default function EnergyChess() {
     if (cfg.mode === "ai") while (moves.length > 0 && turnAfter(moves.length) !== cfg.human) moves.pop();
     writeJSON<GameRecord>(GAME_KEY, { ...record, moves });
   };
+  const offerDrawNow = (): void => {
+    void online.offerDraw();
+    setDlg(null);
+  };
   const resignNow = (): void => {
     if (isOnline) {
       void online.resign();
@@ -235,7 +265,10 @@ export default function EnergyChess() {
   const startNew = (next: Cfg, opts: { powerRules: boolean; extended: boolean }, intent?: OnlineIntent): void => {
     if (next.mode === "online") {
       if (!intent) return;
-      const go = intent.kind === "create" ? online.create(opts, intent.color) : online.join(intent.code).then((ok) => (ok ? intent.code : null));
+      const go =
+        intent.kind === "create"
+          ? online.create(opts, intent.color, intent.time)
+          : online.join(intent.code).then((ok) => (ok ? intent.code : null));
       void go.then((code) => {
         if (!code) return;
         writeJSON<string | null>(ROOM_KEY, code);
@@ -273,13 +306,40 @@ export default function EnergyChess() {
 
   const res = state.result;
   const rt = res ? resultText(res) : null;
+
+  // Onlayn: reyting natijasi, durang taklifi, raqib ilovada emasmi
+  let ratingLine: React.ReactNode = null;
+  if (isOnline && onlineRoom?.status === "finished" && myColor && live) {
+    const ch = onlineRoom.ratingChange?.[myColor];
+    const ev = ratingEvents(onlineRoom);
+    if (ch) {
+      const d = ch.after - ch.before;
+      ratingLine = (
+        <div className={`${s.ratingLine} ${d > 0 ? s.up : d < 0 ? s.down : ""}`}>Reyting: {changeText(ch)}</div>
+      );
+    } else if (!Array.isArray(ev) && ev.skip !== "not-finished") {
+      ratingLine = <div className={s.ratingLine}>{SKIP_TEXT[ev.skip]}</div>;
+    } else if (Array.isArray(ev)) {
+      ratingLine = <div className={s.ratingLine}>Reyting hisoblanmoqda…</div>;
+    }
+  }
+  const oppColor: Color | null = myColor ? (myColor === "w" ? "b" : "w") : null;
+  const playingOnline = isOnline && onlineRoom?.status === "playing";
+  const drawFromOpp = playingOnline && oppColor !== null && onlineRoom?.draw.offer === oppColor;
+  const drawFromMe = playingOnline && myColor !== null && onlineRoom?.draw.offer === myColor;
+  const canOfferDraw =
+    playingOnline && !!myColor && !onlineRoom?.draw.offer && (onlineRoom?.draw.lastPly[myColor] ?? -1) < (onlineRoom?.moves.length ?? 0);
+  const oppAway = playingOnline && online.oppSeenAgo !== null && online.oppSeenAgo > AWAY_MS;
   const inCheck = !res && analysis.check;
   const toMove = state.turn;
   const tagFor = (c: Color): string | undefined => {
     if (cfg.mode === "ai") return c === cfg.human ? "siz" : `kompyuter · ${LEVEL_NAME[cfg.level]}`;
     if (isOnline && onlineRoom) {
-      if (c === myColor) return "siz";
-      return (c === "w" ? onlineRoom.white : onlineRoom.black)?.name ?? "raqib kutilmoqda";
+      const p = c === "w" ? onlineRoom.white : onlineRoom.black;
+      const rating = c === myColor && online.profile ? online.profile.player.rating : p?.rating;
+      const r = rating !== undefined ? ` · ${rating}` : "";
+      if (c === myColor) return `siz${r}`;
+      return p ? `${p.name}${r}` : "raqib kutilmoqda";
     }
     return undefined;
   };
@@ -326,6 +386,18 @@ export default function EnergyChess() {
             >
               ⚡<span className={s.tbText}> Tarmoq ko&apos;rinishi</span>
             </button>
+            {isOnline && (
+              <button
+                type="button"
+                className={s.tb}
+                onClick={() => setDlg("draw")}
+                disabled={!canOfferDraw || online.busy}
+                title="Raqibga durang taklif qilish"
+                aria-label="Durang taklif qilish"
+              >
+                ½<span className={s.tbText}> Durang</span>
+              </button>
+            )}
             <button
               type="button"
               className={`${s.tb} ${s.tbDanger}`}
@@ -334,6 +406,11 @@ export default function EnergyChess() {
             >
               Taslim
             </button>
+            {online.tg === "inside" && (
+              <button type="button" className={s.tb} onClick={() => setDlg("top")} aria-label="Reyting jadvali" title="Reyting jadvali">
+                🏆<span className={s.tbText}> Reyting{online.profile ? ` ${online.profile.player.rating}` : ""}</span>
+              </button>
+            )}
             <button type="button" className={s.tb} onClick={() => setDlg("rules")}>
               Qoidalar
             </button>
@@ -343,6 +420,24 @@ export default function EnergyChess() {
         <div className={s.layout}>
           <div className={s.boardCol}>
             {panelOnTop && onlinePanel}
+            {drawFromOpp && (
+              <div className={`${s.card} ${s.drawAsk}`} role="alert">
+                <p>Raqib durang taklif qilmoqda. Qabul qilsangiz, sizning reytingingiz o&apos;zgarmaydi.</p>
+                <div className={s.onlineActions}>
+                  <button
+                    type="button"
+                    className={`${s.tb} ${s.tbPrimary}`}
+                    disabled={online.busy}
+                    onClick={() => void online.answerDraw(true)}
+                  >
+                    Qabul qilish
+                  </button>
+                  <button type="button" className={s.tb} disabled={online.busy} onClick={() => void online.answerDraw(false)}>
+                    Rad etish
+                  </button>
+                </div>
+              </div>
+            )}
             <SidePanel
               color={top}
               state={state}
@@ -350,6 +445,7 @@ export default function EnergyChess() {
               captured={capturedBy[top]}
               tag={tagFor(top)}
               thinking={aiTurn && toMove === top}
+              clock={clockFor(top)}
             />
             <Board
               state={state}
@@ -370,6 +466,7 @@ export default function EnergyChess() {
               captured={capturedBy[bottom]}
               tag={tagFor(bottom)}
               thinking={aiTurn && toMove === bottom}
+              clock={clockFor(bottom)}
             />
           </div>
 
@@ -394,6 +491,7 @@ export default function EnergyChess() {
                   <>
                     <div className={s.endTitle}>{rt.title}</div>
                     <small>{rt.detail}</small>
+                    {ratingLine}
                     <div style={{ marginTop: 10 }}>
                       <button type="button" className={`${s.tb} ${s.tbPrimary}`} onClick={() => setDlg("new")}>
                         Yangi o&apos;yin
@@ -420,6 +518,10 @@ export default function EnergyChess() {
                             ? `Siz — ${SIDE_NAME[cfg.human]}. Figurani bosing yoki sudrab yuring.`
                             : "Ikki o'yinchi bitta qurilmada. Figurani bosing yoki sudrab yuring."}
                     </small>
+                    {oppAway && live && (
+                      <small className={s.down}>Raqib ilovada ko&apos;rinmayapti. Uning vaqti tugasa, siz yutasiz.</small>
+                    )}
+                    {drawFromMe && <small>Durang taklifingiz yuborildi — raqib javobini kutyapmiz.</small>}
                   </>
                 )}
               </div>
@@ -478,8 +580,24 @@ export default function EnergyChess() {
           botUsername: BOT_USERNAME,
           busy: online.busy,
           error: online.error,
+          rating: online.profile?.player.rating,
         }}
       />
+      <LeaderboardDialog open={dlg === "top"} onClose={() => setDlg(null)} load={online.leaderboard} />
+      <Modal open={dlg === "draw"} onClose={() => setDlg(null)} title="Durang taklif qilasizmi?">
+        <p className={s.hint} style={{ marginBottom: 14 }}>
+          Raqib qabul qilsa, o&apos;yin durang bilan tugaydi va <b>sizning reytingingizdan 1 ayriladi</b> (raqibniki o&apos;zgarmaydi). Rad
+          etsa yoki javob o&apos;rniga yursa, o&apos;yin davom etadi.
+        </p>
+        <div className={s.formFoot}>
+          <button type="button" className={s.tb} onClick={() => setDlg(null)}>
+            Bekor qilish
+          </button>
+          <button type="button" className={`${s.tb} ${s.tbPrimary}`} onClick={offerDrawNow}>
+            Taklif qilish
+          </button>
+        </div>
+      </Modal>
       <RulesDialog open={dlg === "rules"} onClose={() => setDlg(null)} />
       <Modal open={dlg === "resign"} onClose={() => setDlg(null)} title="Taslim bo'lasizmi?">
         <p className={s.hint} style={{ marginBottom: 14 }}>

@@ -5,8 +5,9 @@ Supabase loyihasi: `fpwzxmkgcmkhcnowpehz` (https://fpwzxmkgcmkhcnowpehz.supabase
 | Qism | Qayerda | Vazifa |
 |---|---|---|
 | Jadval `chess_rooms` | `supabase/migrations/0001_chess_rooms.sql` | Xonalar. RLS yoqilgan, siyosat yo'q — faqat Edge Function'lar (service role) o'qiydi/yozadi |
-| `chess-api` | `supabase/functions/chess-api` | Mini App uchun API: create / join / get / move / resign / mine. `initData` tekshiriladi, har yurish dvigatel bilan tekshiriladi |
-| `chess-bot` | `supabase/functions/chess-bot` | Telegram webhook: `/start KOD`, `/new`, `/oyin`, `/qoidalar` |
+| Reyting, soat, durang | `supabase/migrations/0002_chess_rating.sql` | `chess_players` jadvali; xonaga `clock`, `draw`, `abandoned`, `rated`, `rating_change`, `seen_w/b`; `chess_apply_rating` (reytingni bir marta yozadi) |
+| `chess-api` | `supabase/functions/chess-api` | Mini App uchun API: create / join / get / move / resign / offer-draw / accept-draw / decline-draw / mine / profile / leaderboard. `initData` tekshiriladi, har yurish dvigatel bilan tekshiriladi, soat har so'rovda hisoblanadi |
+| `chess-bot` | `supabase/functions/chess-bot` | Telegram webhook: `/start KOD`, `/new`, `/oyin`, `/reyting`, `/qoidalar` |
 | Umumiy kod | `supabase/functions/_shared/shaxmat-core.js` | Dvigatel + xona + bot mantig'i. **Avtomatik yig'iladi:** `cd oyinlar-src && npm run build:server` |
 
 Ikkala funksiya ham joylangan (`verify_jwt: false` — ular o'z autentifikatsiyasini qiladi: `initData` HMAC va webhook `secret_token`).
@@ -35,7 +36,8 @@ Ikkala funksiya ham joylangan (`verify_jwt: false` — ular o'z autentifikatsiya
    ```
 4. **Saytga bot nomini bering.** `oyinlar-src` ni quriganda `NEXT_PUBLIC_TG_BOT=<username>` o'rnatiladi
    (yoki `oyinlar-src/lib/shaxmat/online/config.ts` dagi qiymat o'zgartiriladi), so'ng `npm run deploy`.
-5. *(Ixtiyoriy)* BotFather → `/setmenubutton` → botni tanlang → URL: `APP_URL`, nom: «O'ynash». Yoki `/newapp` bilan Mini App yarating.
+5. *(Ixtiyoriy)* BotFather → `/setcommands` → `new - Do'st bilan o'yin`, `reyting - Reyting va top-10`, `oyin - O'yinni ochish`,
+   `qoidalar - Qisqa qoidalar`. BotFather → `/setmenubutton` → botni tanlang → URL: `APP_URL`, nom: «O'ynash». Yoki `/newapp` bilan Mini App yarating.
 6. Sinash: botga `/start` yozing → «O'yinni ochish» → «Yangi o'yin → Onlayn → Yangi xona ochish» → havolani do'stingizga yuboring.
 
 ## Qayta joylash (kod o'zgarsa)
@@ -45,10 +47,15 @@ cd oyinlar-src && npm run build:server        # _shared/shaxmat-core.js ni yangi
 supabase functions deploy chess-api chess-bot --no-verify-jwt --project-ref fpwzxmkgcmkhcnowpehz
 ```
 
+Reyting qoidasini o'zgartirsangiz — `oyinlar-src/lib/shaxmat/online/rating.ts` (`RATING`) va bazadagi `chess_rating_delta`
+funksiyasini birga yangilang (yangi migratsiya bilan).
+
 ## Eslatmalar va cheklovlar
 
 - Eski xonalarni tozalash: `select chess_cleanup_rooms();` (SQL) — davriy ishga tushirish uchun `pg_cron` ulash mumkin.
 - Tezlik cheklovi (rate limit) yo'q: `initData` bilan tasdiqlangan foydalanuvchi ko'p so'rov yuborishi mumkin. Jiddiy yuklama bo'lsa, `chess-api` ga so'rov sanagich qo'shing.
 - Xona kodi 6 belgi (≈10⁹ variant) — taxmin qilib bo'lmaydigan, lekin kod bilingan har qanday Telegram foydalanuvchisi bo'sh o'rinni egallay oladi.
 - Mijoz hozircha **polling** ishlatadi (1.5–4 s); server Realtime Broadcast yuboradi (`chess-<KOD>` kanali, `room` hodisasi), uni mijozga ulash — kelgusi yaxshilash.
+- Soat serverda hisoblanadi: vaqt tugashi xonaga keyingi so'rov kelganda yoziladi (raqib so'rab turadi; ikkalasi ham chiqib ketsa —
+  ulardan biri ilovani ochganda `profile` so'rovi yakunlaydi). «Chiqib ketgan» = vaqt tugaganda 45 s dan beri so'rov yubormagan.
 - Server CPU: har yurishda o'yin boshidan qayta o'ynaladi (40 yurishli o'yinda ~millisekundlar). Juda uzun o'yinlarda kuzating.

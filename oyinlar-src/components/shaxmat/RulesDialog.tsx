@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { RULES } from "@/lib/shaxmat/rules.config";
+import { RATING, TIME_CONTROLS } from "@/lib/shaxmat/online/rating";
 import { totalConsumerMw } from "@/lib/shaxmat/scoring";
 import { PIECE_NAME } from "@/lib/shaxmat/explain";
 import Modal from "./Modal";
@@ -155,6 +156,14 @@ export default function RulesDialog({ open, onClose }: { open: boolean; onClose:
           <p>
             <b>Rele himoyasi</b> o&apos;zi quvvatli bo&apos;lsa, yonidagi figurani (Dispetcherdan boshqa) tutib olib bo&apos;lmaydi.{" "}
             <b>Akkumulyator</b> generator uzilgandan keyin ham {RULES.bessBuffer} yurish davomida o&apos;z komponentini quvvatli saqlaydi.
+          </p>
+          <h3>7. Onlayn: soat va reyting</h3>
+          <p>
+            Soat — {TIME_CONTROLS.join(", ")} daqiqa (har o&apos;yinchiga); vaqti tugagan yutqazadi. Reyting {RATING.start} dan boshlanadi
+            ({RATING.min}–{RATING.max}): g&apos;alaba +{RATING.win.low}, mag&apos;lubiyat −{RATING.loss.low}; {RATING.highFrom} va undan yuqori
+            — +{RATING.win.high} / −{RATING.loss.high}. Durang taklif qilgan (taklifi qabul qilingan) −{RATING.drawOfferPenalty}. O&apos;yindan
+            chiqib ketib vaqti tugagan — mag&apos;lubiyat va yana −{RATING.leftPenalty}. {RATING.minPlies} yurishdan oldin tugagan o&apos;yin va
+            bir juftlikning 24 soatdagi {RATING.pairDailyLimit} tadan ortiq o&apos;yini reytingga ta&apos;sir qilmaydi.
           </p>
         </div>
       )}

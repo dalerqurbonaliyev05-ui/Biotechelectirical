@@ -20,6 +20,21 @@ describe("online api client", () => {
     expect(calls[1].body).toMatchObject({ action: "move", code: "ABCDEF", move: { from: 12, to: 28 }, initData: "auth=1" });
   });
 
+  it("soat, durang va reyting so'rovlari", async () => {
+    const { f, calls } = fakeFetch({ ok: true });
+    const api = createApi({ url: "https://x/api", initData: () => "a", fetch: f });
+    await api.create({ powerRules: true, extended: false }, "b", 5);
+    await api.offerDraw("ABCDEF");
+    await api.acceptDraw("ABCDEF");
+    await api.declineDraw("ABCDEF");
+    await api.profile();
+    await api.leaderboard();
+    expect(calls.map((c) => c.body.action)).toEqual(["create", "offer-draw", "accept-draw", "decline-draw", "profile", "leaderboard"]);
+    expect(calls[0].body).toMatchObject({ color: "b", time: 5 });
+    expect(calls[1].body).toMatchObject({ code: "ABCDEF" });
+    expect(errorText("draw-not-allowed").length).toBeGreaterThan(5);
+  });
+
   it("tarmoq xatosi {ok:false,error:'network'} bo'ladi", async () => {
     const f = (async () => {
       throw new TypeError("offline");

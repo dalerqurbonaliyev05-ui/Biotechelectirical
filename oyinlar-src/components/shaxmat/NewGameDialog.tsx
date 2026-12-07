@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { AiLevel } from "@/lib/shaxmat/rules.config";
+import { DEFAULT_TIME, RATING, TIME_CONTROLS } from "@/lib/shaxmat/online/rating";
 import type { Color, Options } from "@/lib/shaxmat/types";
 import Modal from "./Modal";
 import s from "./EnergyChess.module.css";
@@ -15,7 +16,7 @@ export interface Cfg {
 type SideChoice = Color | "random";
 
 /** Onlayn rejimda nima qilinadi: yangi xona ochish yoki kod bilan qo'shilish */
-export type OnlineIntent = { kind: "create"; color?: Color } | { kind: "join"; code: string };
+export type OnlineIntent = { kind: "create"; color?: Color; time: number } | { kind: "join"; code: string };
 
 export interface OnlineInfo {
   tg: "checking" | "inside" | "outside";
@@ -23,6 +24,8 @@ export interface OnlineInfo {
   botUsername: string;
   busy: boolean;
   error: string | null;
+  /** Mening reytingim (ma'lum bo'lsa) */
+  rating?: number;
 }
 
 const CODE_RE = /^[2-9A-HJ-NP-Z]{6}$/;
@@ -45,6 +48,7 @@ function Form({
   const [power, setPower] = useState(initial.options.powerRules);
   const [onlineKind, setOnlineKind] = useState<"create" | "join">("create");
   const [codeText, setCodeText] = useState("");
+  const [time, setTime] = useState<number>(DEFAULT_TIME);
   const code = codeText.trim().toUpperCase();
   const joining = mode === "online" && onlineKind === "join";
   const onlineReady = online.tg === "inside" && !online.busy;
@@ -61,7 +65,7 @@ function Form({
         if (codeOk) onStart({ mode, level, human }, opts, { kind: "join", code });
         return;
       }
-      onStart({ mode, level, human }, opts, { kind: "create", color: side === "random" ? undefined : side });
+      onStart({ mode, level, human }, opts, { kind: "create", color: side === "random" ? undefined : side, time });
       return;
     }
     onStart({ mode, level, human }, opts);
@@ -128,7 +132,25 @@ function Form({
               {codeText.length === 6 && !codeOk && <p className={s.hint}>Kod noto&apos;g&apos;ri: faqat harf va raqamlar (0, 1, O, I yo&apos;q).</p>}
             </>
           )}
-          {!joining && <p className={s.hint}>Xona yaratilgach do&apos;stingizga havola yuborasiz. Raqib qo&apos;shilishi bilan o&apos;yin boshlanadi.</p>}
+          {!joining && (
+            <>
+              <div className={s.timeRow} role="radiogroup" aria-label="Soat (har o'yinchiga)">
+                <span>Soat:</span>
+                {TIME_CONTROLS.map((t) => (
+                  <label key={t} className={`${s.timeChip} ${time === t ? s.timeChipOn : ""}`}>
+                    <input type="radio" name="time" checked={time === t} onChange={() => setTime(t)} />
+                    {t} daqiqa
+                  </label>
+                ))}
+              </div>
+              <p className={s.hint}>Xona yaratilgach do&apos;stingizga havola yuborasiz. Raqib qo&apos;shilishi bilan o&apos;yin va Janub soati boshlanadi.</p>
+            </>
+          )}
+          <p className={s.hint}>
+            🏆 Reytingli o&apos;yin{online.rating !== undefined ? <> · sizning reytingingiz <b>{online.rating}</b></> : null}. G&apos;alaba +
+            {RATING.win.low}, mag&apos;lubiyat −{RATING.loss.low} ({RATING.highFrom} dan: +{RATING.win.high} / −{RATING.loss.high}). Durang
+            taklif qilgan −{RATING.drawOfferPenalty}; chiqib ketib vaqti tugagan — mag&apos;lubiyat va yana −{RATING.leftPenalty}.
+          </p>
           {online.error && (
             <p className={s.hint} role="alert">
               {online.error}

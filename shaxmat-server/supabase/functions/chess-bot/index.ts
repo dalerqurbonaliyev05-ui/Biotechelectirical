@@ -1,6 +1,6 @@
 // Telegram bot webhook. Telegram setWebhook'da `secret_token` yuboradi — sarlavhada tekshiriladi.
 import { handleUpdate, type TgUpdate } from "../_shared/shaxmat-core.js";
-import { insertRoom } from "../_shared/db.ts";
+import { getPlayer, insertRoom, rankOf, topPlayers } from "../_shared/db.ts";
 
 const TOKEN = Deno.env.get("TG_BOT_TOKEN") ?? "";
 const SECRET = Deno.env.get("TG_WEBHOOK_SECRET") ?? "";
@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const calls = await handleUpdate(update, { botUsername: BOT_USERNAME, appUrl: APP_URL }, { saveRoom: insertRoom });
+    const calls = await handleUpdate(update, { botUsername: BOT_USERNAME, appUrl: APP_URL }, { saveRoom: insertRoom, player: getPlayer, top: topPlayers, rank: rankOf });
     for (const c of calls) {
       const res = await fetch(`https://api.telegram.org/bot${TOKEN}/${c.method}`, {
         method: "POST",
