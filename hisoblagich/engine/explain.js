@@ -67,7 +67,9 @@ export function explain(alert, label) {
       return {
         ...base,
         title: `Tarmoq sifati: ${what.toLowerCase()} me’yordan chiqdi`,
-        observed: `${what} ${r.extreme} ${r.unit} gacha ${alert.kind.endsWith('low') ? 'pasaydi' : 'ko‘tarildi'} va ${r.currentMin} daqiqadan beri me’yordan tashqarida.`,
+        observed: `${what} ${r.extreme} ${r.unit} gacha ${alert.kind.endsWith('low') ? 'pasaydi' : 'ko‘tarildi'} ${r.ongoing === false
+          ? `va ${r.currentMin} daqiqa me’yordan tashqarida bo‘ldi (hozir tiklangan).`
+          : `va ${r.currentMin} daqiqadan beri me’yordan tashqarida.`}`,
         why: 'Bu qurilma aybi emas, lekin motorli va sezgir qurilmalarga zarar yetkazishi mumkin.',
         advice: 'Sezgir qurilmalarni vaqtincha o‘chiring va hududiy elektr tarmog‘i korxonasiga murojaat qiling.',
       };

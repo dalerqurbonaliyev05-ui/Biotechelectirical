@@ -103,6 +103,14 @@ export const CONFIG = {
     oldAgeYears: 8,
   },
 
+  notify: {
+    cooldownH: { yellow: 24, red: 6 }, // shu muddatda faqat daraja OSHSA qayta yuboriladi
+    falseStep: 5,              // "noto'g'ri signal" bosilganda shu turdagi prag shuncha ko'tariladi
+    falseMax: 20,
+    electricianQuietH: 72,     // "usta chaqirdim" — shuncha vaqt eslatma yuborilmaydi
+    muteH: 8,
+  },
+
   rules: {
     warnAtFraction: 0.8,       // uzluksiz ishlash chegarasining 80 % ida "ehtiyot"
     runWarnRisk: 55,

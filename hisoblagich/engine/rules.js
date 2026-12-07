@@ -102,7 +102,7 @@ export function gridRules(extraction, until, config = CONFIG) {
   const g = config.grid;
   const out = [];
   const check = (events, kind, unit) => {
-    const event = events.findLast((e) => e.startMs <= until);
+    const event = [...events].reverse().find((e) => e.startMs <= until); // findLast iOS 15 da yo'q
     if (!event) return;
     const end = Math.min(event.endMs, until);
     const lasted = minutes(end - event.startMs);
@@ -115,6 +115,7 @@ export function gridRules(extraction, until, config = CONFIG) {
       reason: {
         rule: 'gridLimits', extreme: round(event.extreme, 1), unit,
         currentMin: Math.round(lasted), sinceTs: iso(event.startMs),
+        ongoing: until - end <= extraction.gapS * 1000,
       },
     });
   };
