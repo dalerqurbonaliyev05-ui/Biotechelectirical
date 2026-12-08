@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hisoblagich kabineti — ulash va Telegram ogohlantirishlari | EnergyVibe</title>
+    <meta name="description" content="Hisoblagichingizni ro'yxatdan o'tkazing, API kalit oling va ogohlantirishlarni Telegramga ulang.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#6d4aff">
+    <link rel="icon" href="/rasmlar1/rasm5/rasm4.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500;600&display=swap">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/hisoblagich/page.css">
+    <link rel="stylesheet" href="/hisoblagich/kabinet/kabinet.css">
+</head>
+<body class="hm">
+    <a class="skip-link" href="#main">Asosiy mazmunga o‘tish</a>
+
+    <header class="navbar" id="navbar">
+        <div class="nav-pill">
+            <a class="nav-logo" href="/" aria-label="EnergyVibe">
+                <svg class="logo-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.8h-5.6L13.5 2Z" fill="currentColor"/></svg>
+                <span>ENERGY<b>VIBE</b></span>
+            </a>
+            <nav class="nav-menu" id="nav-menu" aria-label="Asosiy menyu">
+                <a href="/#tools" class="active">Vositalar</a>
+                <a href="/hisoblagich/">Hisoblagich demosi</a>
+            </nav>
+            <div class="nav-right">
+                <button type="button" class="hamburger" id="hamburger" aria-label="Menyu" aria-expanded="false" aria-controls="nav-menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="container hm-main kb-main">
+        <section class="hm-head">
+            <p class="hm-tag">Vositalar · hisoblagich</p>
+            <h1>Hisoblagich kabineti</h1>
+            <p class="hm-lead">Hisoblagichingizni qo‘shing, qurilmalaringizni belgilang va ogohlantirishlarni Telegramga ulang. Avval <a href="/hisoblagich/">demo sahifada</a> tizim nima ko‘rsatishini ko‘rishingiz mumkin.</p>
+            <p class="hm-warn" role="note"><span aria-hidden="true">⚠️</span> Bu tashxis emas, ehtiyot choralari uchun signal. Qurilmani malakali usta ko‘rishi kerak.</p>
+        </section>
+
+        <noscript><p class="hm-card">Bu sahifa ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</p></noscript>
+
+        <p class="kb-message" id="message" role="status" hidden></p>
+        <div id="view"><p class="hm-card">Yuklanmoqda…</p></div>
+    </main>
+
+    <script type="module" src="/hisoblagich/kabinet/kabinet.js"></script>
+</body>
+</html>
