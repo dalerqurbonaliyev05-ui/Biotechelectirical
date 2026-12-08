@@ -10,6 +10,8 @@ import { TelegramNotifier } from '../../api/_hm/telegram.mjs';
 import { normalizePhone, maskPhone, sha256 } from '../../api/_hm/util.mjs';
 import { simulate } from '../../hisoblagich/sim/simulator.js';
 import { SAMPLE_HOUSE } from '../../hisoblagich/sim/house.js';
+import { csvReplay } from '../../hisoblagich/adapters/csv-replay.js';
+import { pushReadings } from '../../hisoblagich/adapters/http-push.js';
 import { START, HOUR, MIN } from './_yordam.mjs';
 
 const DEVICES = SAMPLE_HOUSE.devices.map((d) => ({ kind: d.kind, nominalW: d.nominalW }));
@@ -335,4 +337,41 @@ test('server tahlili: sog‘lom kunlarda jim, muzlatgich yeyilishi 24 soatda sar
   assert.ok(state);
   const [{ baseline_json: baseline }] = await w.rows("select baseline_json from hm_devices where device_key = 'fridge'");
   assert.ok(baseline, 'muzlatgich bazasi saqlangan');
+});
+
+test('CSV → server: adapterlar haqiqiy ingest bilan, takror yuborish zarar qilmaydi', async () => {
+  const w = await world();
+  const { key } = await w.owner();
+  const csv = ['ts,p_w,v_v', ...Array.from({ length: 800 }, (_, i) => `${new Date(START + i * 10000).toISOString()},120,221`), `${new Date(START).toISOString()},-1,221`].join('\n');
+  const source = csvReplay(csv);
+  const send = (url, options) => handleIngest(post('/api/ingest', options.body, { authorization: options.headers.Authorization }), { ...w.deps, now: START + 800 * 10000 });
+  const options = { url: '/api/ingest', apiKey: key, fetch: send };
+  const first = await pushReadings(source.batches(), options);
+  assert.equal(first.inserted, 800);
+  assert.equal(source.errors.length, 1, 'yaroqsiz qator yuborilmaydi');
+  const second = await pushReadings(source.batches(), options);
+  assert.equal(second.inserted, 0);
+  assert.equal(second.duplicates, 800);
+});
+
+test('server tahlili: oflayn bo‘lib to‘plab yuborilgan soatlar ham sikllarga ajratiladi', async () => {
+  const w = await world({ evalGapS: 0 });
+  const { key } = await w.owner();
+  const readings = feed({ from: START + 6 * HOUR, to: START + 16 * HOUR, intervalS: 10 });
+  const upTo = (hour) => readings.findIndex((r) => Date.parse(r.ts) >= START + hour * HOUR);
+  // Bir portsiya to'plami: tahlil faqat oxirgi so'rovdan keyin ishlaydi (serverdagi oraliq cheklovi kabi).
+  const send = async (batch) => {
+    for (let i = 0; i < batch.length; i += 500) {
+      const last = i + 500 >= batch.length;
+      await w.pg.exec(`update hm_meters set last_eval_at = ${last ? 'null' : "now() + interval '1 hour'"}`);
+      assert.equal((await w.ingest(key, batch.slice(i, i + 500), Date.parse(batch.at(-1).ts))).status, 200);
+    }
+  };
+  await send(readings.slice(0, upTo(8)));       // jonli
+  // Ochiq qolgan sikl oynani o'zi kengaytirmasin — aynan uzilish holati tekshirilsin.
+  await w.pg.exec("update hm_events set ts_off = ts_on + interval '1 minute' where ts_off is null");
+  await send(readings.slice(upTo(8)));          // 8 soatlik to'plam
+  const [{ n }] = await w.rows("select count(*)::int as n from hm_events where ts_on >= $1 and ts_on < $2",
+    [new Date(START + 9 * HOUR).toISOString(), new Date(START + 13 * HOUR).toISOString()]);
+  assert.ok(n >= 5, `9:00–13:00 oralig‘idagi sikllar: ${n}`);
 });

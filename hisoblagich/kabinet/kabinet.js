@@ -1,6 +1,6 @@
 // Kabinet sahifasi: faqat /api/hm bilan gaplashadi (bazaga to'g'ridan ulanmaydi).
 import { h, $, stamp } from '/hisoblagich/ui/dom.js';
-import { CATALOG } from '/hisoblagich/engine/catalog.js';
+import { deviceFields, readDevices } from '/hisoblagich/ui/device-fields.js';
 
 const TOKEN = 'hm_token'; // faqat shu varaqda (sessionStorage), brauzer yopilsa o'chadi
 const ICON = { yellow: '🟡', red: '🔴' };
@@ -100,21 +100,6 @@ function authView() {
 
 /* ---------- Hisoblagichlar ---------- */
 
-function deviceFields(selected = []) {
-  const rows = Object.entries(CATALOG).map(([kind, info]) => {
-    const current = selected.find((d) => d.kind === kind);
-    return h('div', { class: 'kb-device' },
-      h('label', { class: 'kb-check' }, h('input', { type: 'checkbox', name: 'kind', value: kind, checked: Boolean(current) }), info.label),
-      h('input', { type: 'number', name: `w-${kind}`, min: 1, max: 20000, value: current?.nominal_w ?? info.nominalW, 'aria-label': `${info.label}: quvvati, Vt` }));
-  });
-  return h('fieldset', { class: 'kb-devices' }, h('legend', { text: 'Uyingizdagi qurilmalar va quvvati (Vt)' }), rows);
-}
-
-const readDevices = (el) => [...el.querySelectorAll('input[name="kind"]:checked')].map((box) => ({
-  kind: box.value,
-  nominalW: el.elements[`w-${box.value}`].value,
-}));
-
 function keyBox(key) {
   const example = [
     `curl -X POST ${location.origin}/api/ingest \\`,
@@ -142,6 +127,7 @@ function meterCard(meter) {
   return card(meter.label,
     h('p', { class: 'hm-sub', text: `ID: ${meter.id}` }),
     h('p', { text: status }),
+    meter.snapshot?.quality.explain && h('p', { class: 'hm-sub', text: meter.snapshot.quality.explain }),
     meter.snapshot && (alerts.length
       ? h('ul', { class: 'hm-alerts' }, alerts.map((a) => h('li', { class: `hm-alert is-${a.level}` },
         h('b', { text: `${ICON[a.level]} ${a.text.title}` }), h('p', { text: a.text.advice }))))

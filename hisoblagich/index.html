@@ -45,13 +45,19 @@
         <section class="hm-head">
             <p class="hm-tag">Vositalar · demo</p>
             <h1>Hisoblagich anomaliyalari</h1>
-            <p class="hm-lead">Uy hisoblagichidagi quvvat va kuchlanishdan qurilmalarning odatdagi ishini o‘rganadi va undan og‘ishni erta ko‘rsatadi. Hozircha ma’lumot — simulyatsiya; real hisoblagich keyingi bosqichlarda ulanadi.</p>
+            <p class="hm-lead">Uy hisoblagichidagi quvvat va kuchlanishdan qurilmalarning odatdagi ishini o‘rganadi va undan og‘ishni erta ko‘rsatadi. Demo oynasidagi ma’lumot — simulyatsiya; o‘z ma’lumotingiz uchun “Real hisoblagich ulash” oynasini oching.</p>
             <p class="hm-lead"><a href="/hisoblagich/kabinet/">Kabinet: o‘z hisoblagichingiz va Telegram ogohlantirishlari →</a></p>
             <p class="hm-warn" role="note"><span aria-hidden="true">⚠️</span> Bu tashxis emas, ehtiyot choralari uchun signal. Qurilmani malakali usta ko‘rishi kerak.</p>
         </section>
 
         <noscript><p class="hm-card">Bu sahifa ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</p></noscript>
 
+        <div class="hm-tabs" role="tablist" aria-label="Bo‘limlar">
+            <button type="button" role="tab" id="tabbtn-demo" aria-controls="tab-demo" aria-selected="true">Demo</button>
+            <button type="button" role="tab" id="tabbtn-real" aria-controls="tab-real" aria-selected="false">Real hisoblagich ulash</button>
+        </div>
+
+        <div id="tab-demo" role="tabpanel" aria-labelledby="tabbtn-demo">
         <section class="hm-card hm-setup" aria-label="Sozlamalar">
             <label>Uy / hisoblagich
                 <select id="house">
@@ -63,7 +69,7 @@
                 <select id="source">
                     <option value="aggregate">Simulyatsiya: umumiy hisoblagich</option>
                     <option value="submeter">Simulyatsiya: aqlli rozetkalar</option>
-                    <option value="real" disabled>Real hisoblagich (keyingi bosqich)</option>
+                    <option value="real">Real hisoblagich ulash →</option>
                 </select>
             </label>
             <label>O‘qish oralig‘i
@@ -182,6 +188,10 @@
                 <button type="button" class="hm-btn" id="report-btn">🖨 Elektrik uchun hisobot (PDF)</button>
             </aside>
         </div>
+
+        </div>
+
+        <div id="tab-real" class="hm-real" role="tabpanel" aria-labelledby="tabbtn-real" hidden></div>
 
         <section class="hm-card hm-sources" aria-labelledby="sources-title">
             <h2 id="sources-title">Manbalar va cheklovlar</h2>

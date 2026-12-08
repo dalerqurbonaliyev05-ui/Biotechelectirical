@@ -87,7 +87,7 @@ export function assemble({ ctx, data, windowFrom, registry }) {
 function snapshotOf(result, alerts, reading, at) {
   return {
     at_ms: at,
-    quality: { tier: result.quality.tier, label: result.quality.label },
+    quality: { tier: result.quality.tier, label: result.quality.label, explain: result.quality.explain },
     learning: result.learning,
     reading,
     devices: result.quality.nilm ? result.devices.map((d) => {
@@ -133,7 +133,9 @@ export async function runEvaluation(meter, { db, notifier, now = Date.now(), gap
   // Sekin hisoblagichda intervalni aniqlash uchun kamida 30 ta o'qish kerak.
   const base = Math.max(WINDOW_MIN_MS, 30000 * (ctx.interval_s ?? 0));
   const openFor = ctx.open_since_ms ? at - ctx.open_since_ms + 10 * MIN : 0;
-  const windowFrom = at - Math.min(WINDOW_MAX_MS, Math.max(base, openFor));
+  // Qurilma oflayn bo'lib, keyin to'plab yuborsa, oyna oxirgi tahlildan beri hammasini qamraydi (13 soatgacha).
+  const unseen = ctx.engine_state.until ? at - ctx.engine_state.until + 20 * MIN : 0;
+  const windowFrom = at - Math.min(WINDOW_MAX_MS, Math.max(base, openFor, unseen));
   const data = await db.rpc('hm_load', { p_meter: meter, p_window_ms: windowFrom, p_history_ms: at - 15 * 24 * HOUR });
 
   const registry = registryOf(ctx.devices);
@@ -156,7 +158,7 @@ export async function runEvaluation(meter, { db, notifier, now = Date.now(), gap
     p_cut_ms: cut,
     p_events: fresh,
     p_closed: closed,
-    p_engine_state: { active: result.state.active, rBaseline: result.state.rBaseline },
+    p_engine_state: { active: result.state.active, rBaseline: result.state.rBaseline, until: at },
     p_baselines: result.state.baselines,
     p_snapshot: snapshotOf(result, alerts, reading, at),
     p_alerts: alerts,

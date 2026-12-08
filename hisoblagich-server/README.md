@@ -54,6 +54,14 @@ Authorization: Bearer <API kalit>
 - Takroriy `ts` zarar qilmaydi; kechikkan va tartibsiz o‘qishlar qabul qilinadi.
 - Yaroqsiz o‘qishlar javobdagi `rejected` ro‘yxatida sababi bilan qaytadi.
 
+CSV fayldan yuborish (kalit `HM_API_KEY` muhit o‘zgaruvchisidan):
+
+```
+node hisoblagich-server/tools/csv-yubor.mjs fayl.csv --url https://energyvibe.uz/api/ingest
+```
+
+Umumiy tavsif, ma’lumot formati va keyingi qadamlar: [docs/ANOMALIYA.md](../docs/ANOMALIYA.md).
+
 ## Sinov
 
 ```

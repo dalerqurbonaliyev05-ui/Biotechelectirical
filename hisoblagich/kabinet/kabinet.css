@@ -2,21 +2,10 @@
 .kb-main { max-width: 760px; }
 .kb-main #view { display: flex; flex-direction: column; gap: 18px; }
 .kb-main #view > * { margin: 0; }
-.hm input[type="password"], .hm input[type="tel"], .hm input[type="number"] { width: 100%; font: 600 .9rem var(--font); color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; }
 .kb-form { display: flex; flex-direction: column; gap: 14px; }
 .kb-form .hm-btn { align-self: flex-start; }
-.hm .kb-check { flex-direction: row; align-items: center; gap: 10px; min-height: 36px; font-weight: 600; }
-.kb-check input { width: 20px; height: 20px; flex: none; accent-color: var(--violet); }
-.kb-devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; border: 0; padding: 0; margin: 0; }
-.kb-devices legend { font-weight: 700; font-size: .82rem; padding: 0; margin-bottom: 6px; }
-.kb-device { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; align-items: center; }
-.kb-device input[type="number"] { padding: 6px 8px; min-height: 36px; }
-.kb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .kb-message { margin: 0 0 18px; padding: 12px 16px; border-radius: 14px; font-weight: 700; background: var(--ok-bg); color: var(--ok); }
 .kb-message.is-error { background: var(--bad-bg); color: var(--bad); }
 .kb-key { background: var(--warn-bg); border-radius: 14px; padding: 14px; margin-top: 12px; }
-.kb-code { display: block; font: 500 .78rem/1.6 var(--mono); background: var(--ink); color: #fff; border-radius: 12px; padding: 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
-a.hm-btn { display: inline-flex; align-items: center; text-decoration: none; }
-a.hm-btn-primary { color: #fff; }
 .kb-danger { color: var(--bad); }
 .kb-main details summary { cursor: pointer; font-weight: 700; padding: 8px 0; }

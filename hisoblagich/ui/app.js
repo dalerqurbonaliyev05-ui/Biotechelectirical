@@ -182,7 +182,17 @@ function setPlaying(value) {
 }
 
 $('house').addEventListener('change', start);
-$('source').addEventListener('change', start);
+let simSource = $('source').value;
+$('source').addEventListener('change', () => {
+  if ($('source').value === 'real') {
+    $('source').value = simSource; // simulyatsiya tanlovi o'zgarmaydi
+    showTab('real');
+    $('tabbtn-real').focus();
+  } else {
+    simSource = $('source').value;
+    start();
+  }
+});
 $('interval').addEventListener('change', start);
 $('retry').addEventListener('click', start);
 $('play').addEventListener('click', () => setPlaying(!playing));
@@ -533,6 +543,35 @@ $('sources').replaceChildren(
   ...Object.values(SOURCES).map((x) => h('li', {}, h('span', { class: 'hm-conf', text: TYPE[x.type] }), ' ', sourceLink(x.url))),
   ...[...HOUSE_FACTS.voltage, ...HOUSE_FACTS.looseContact, ...HOUSE_FACTS.dataQuality].map(factItem),
 );
+
+/* ---------- Bo'limlar: demo / real ulanish (#real havolasi bilan ham ochiladi) ---------- */
+
+let realLoaded = false;
+function showTab(name) {
+  for (const id of ['demo', 'real']) {
+    $(`tab-${id}`).hidden = id !== name;
+    $(`tabbtn-${id}`).setAttribute('aria-selected', String(id === name));
+    $(`tabbtn-${id}`).tabIndex = id === name ? 0 : -1;
+  }
+  history.replaceState(null, '', name === 'real' ? '#real' : location.pathname);
+  if (name === 'real' && !realLoaded) {
+    realLoaded = true;
+    import('./real.js').then((m) => m.render($('tab-real'))).catch(() => {
+      realLoaded = false;
+      $('tab-real').replaceChildren(h('p', { class: 'hm-card', text: 'Bo‘lim yuklanmadi. Internetni tekshirib, qayta bosing.' }));
+    });
+  }
+}
+for (const id of ['demo', 'real']) {
+  $(`tabbtn-${id}`).addEventListener('click', () => showTab(id));
+  $(`tabbtn-${id}`).addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const other = id === 'demo' ? 'real' : 'demo';
+    showTab(other);
+    $(`tabbtn-${other}`).focus();
+  });
+}
+if (location.hash === '#real') showTab('real');
 
 const hamburger = $('hamburger');
 const menu = $('nav-menu');

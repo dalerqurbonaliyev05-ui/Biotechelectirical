@@ -182,3 +182,29 @@
     .hm-report h2 { font-size: 14px; margin-top: 16px; }
     .hm-report .hm-alert, .hm-report table { break-inside: avoid; }
 }
+
+/* Forma elementlari: kabinet va "Real hisoblagich" oynasi uchun umumiy. */
+.hm input[type="password"], .hm input[type="tel"], .hm input[type="number"] { width: 100%; font: 600 .9rem var(--font); color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; }
+.hm .kb-check { flex-direction: row; align-items: center; gap: 10px; min-height: 36px; font-weight: 600; }
+.kb-check input { width: 20px; height: 20px; flex: none; accent-color: var(--violet); }
+.kb-devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; border: 0; padding: 0; margin: 0; }
+.kb-devices legend { font-weight: 700; font-size: .82rem; padding: 0; margin-bottom: 6px; }
+.kb-device { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; align-items: center; }
+.kb-device input[type="number"] { padding: 6px 8px; min-height: 36px; }
+.kb-code { display: block; font: 500 .78rem/1.6 var(--mono); background: var(--ink); color: #fff; border-radius: 12px; padding: 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+a.hm-btn { display: inline-flex; align-items: center; text-decoration: none; }
+a.hm-btn-primary { color: #fff; }
+
+.hm-tabs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 4px; margin: 0 0 18px; width: fit-content; max-width: 100%; }
+.hm-tabs button { font: 700 .86rem var(--font); color: var(--ink-2); background: transparent; border: 0; border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer; }
+.hm-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.hm-real { display: flex; flex-direction: column; gap: 18px; }
+.hm-real > * { margin: 0; min-width: 0; }
+.hm-real ol { padding-left: 20px; margin: 0 0 12px; }
+.hm-real li { margin-bottom: 6px; }
+.hm-csv { display: flex; flex-direction: column; gap: 14px; }
+.hm-csv input[type="file"] { font: 600 .86rem var(--font); min-height: 44px; max-width: 100%; }
+.hm-csv summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.hm-result:not(:empty) { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+.hm-adapters { list-style: none; padding: 0; }
+.kb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
