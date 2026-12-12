@@ -1,4 +1,10 @@
-# Laboratoriya muzlatildi — `lab-v1`
+# Laboratoriya muzlatildi — `lab-v1` → muzlatishdan chiqarildi (`lab-v2`)
+
+> **2026-12-13, sayt egasining qarori:** laboratoriya muzlatishdan chiqarildi (`lab-v2`) — telefon, to‘liq ekran va sxema
+> yig‘ish qulayligi tuzatishlari uchun. `scripts/check-lab-frozen.mjs` endi faqat eski trenajorlarni («Vositalar») tekshiradi.
+> «Uy» bo‘limi avvalgidek `lab-v1` nusxasida ishlaydi (`uy/vendor/lab-v1`, `uy/schemes`): laboratoriyadagi o‘zgarishlar unga
+> avtomatik o‘tmaydi. Quyidagi matn tarixiy (lab-v1 davri).
+
 
 | | |
 |---|---|

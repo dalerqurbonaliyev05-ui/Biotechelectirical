@@ -7,13 +7,10 @@ import { execFileSync } from 'node:child_process';
 
 export const LAB_V1_TEG = 'lab-v1';
 export const LAB_V1_COMMIT = '113313467adf3db91b2d3fc07000e50014eb1f75';
+// lab-v2 (2026-12-13, egasining qarori): laboratoriya (`laboratoriya/`, `tests/laboratoriya/`, `laboratoriya.html`, `laborat/`,
+// `vr-test.html`, lab hujjatlari) muzlatishdan chiqarildi — qulaylik tuzatishlari. «Uy» bo‘limi baribir lab-v1 nusxasida ishlaydi
+// (uy/vendor/lab-v1, tests/uy/nusxa.test.mjs — lab-v1 commit'iga qarab tekshiradi). Eski trenajorlar muzlatilgan holda qoladi.
 export const MUZLATILGAN = [
-  'laboratoriya/',           // laboratoriya: kod, sxemalar, vendor, tools, sahifalar
-  'laboratoriya.html', 'laborat/',
-  'vr-test.html',
-  'tests/laboratoriya/',
-  'docs/vr-audit.md', 'docs/vr-pult-spec.md', 'docs/vr-reja.md', 'docs/vr-unumdorlik-byudjeti.md',
-  'docs/vr-barcha-sxemalar-audit.md', 'docs/vr-barcha-sxemalar-hisobot.md',
   // eski trenajorlar («Vositalar»)
   'shit-montaji/', 'avtomat-yigish/', 'chastota-yigish/', 'reversiv-yuritma/', 'uy-elektr-shiti/', 'podstansiya-simulyatori/', 'transformator-yigish/',
 ];
@@ -36,7 +33,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const r = tekshir();
   if (r.xato) { console.error(`check-lab-frozen: XATO — ${r.xato}`); process.exit(1); }
   if (r.ozgargan.length) {
-    console.error(`check-lab-frozen: XATO — muzlatilgan laboratoriya fayllari ${r.manba === 'commit' ? LAB_V1_COMMIT.slice(0, 7) : LAB_V1_TEG} ga nisbatan o‘zgargan:`);
+    console.error(`check-lab-frozen: XATO — muzlatilgan fayllar (eski trenajorlar) ${r.manba === 'commit' ? LAB_V1_COMMIT.slice(0, 7) : LAB_V1_TEG} ga nisbatan o‘zgargan:`);
     for (const f of r.ozgargan) console.error(`  ${f}`);
     console.error('Qoida: docs/LAB_FROZEN.md — lab-v1 dan keyin laboratoriya fayllariga o‘zgartirish kiritilmaydi.');
     process.exit(1);

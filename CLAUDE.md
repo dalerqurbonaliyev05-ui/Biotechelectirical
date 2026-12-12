@@ -51,10 +51,11 @@ bo‘linadi (`view3d.js shitZonalarHisob`). Sinovlar: `node --test` (`vr-runtime
 `NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-sxemalar.e2e.cjs [--quality=past] [id …]` (har sxema: VR, stansiyalar, draw call,
 nazar bilan sim, to‘g‘ri javob, qisqa tutashuv), `katalog-vr.e2e.cjs` (katalogdagi VR tugmasi).
 
-### Laboratoriya muzlatilgan — `lab-v1`
+### Laboratoriya: `lab-v1` muzlatishi olib tashlandi — `lab-v2`
 
-`lab-v1` (commit `1133134`) dan keyin laboratoriya fayllari (`laboratoriya/`, `vr-test.html`, `tests/laboratoriya/`, lab
-hujjatlari) va eski trenajorlar o‘zgartirilmaydi: `docs/LAB_FROZEN.md`, tekshiruv `node scripts/check-lab-frozen.mjs`.
+2026-12-13 egasi laboratoriyani muzlatishdan chiqardi (qulaylik tuzatishlari, `docs/LAB_FROZEN.md`). `node scripts/check-lab-frozen.mjs`
+endi faqat eski trenajorlarni tekshiradi. «Uy» bo‘limi `lab-v1` nusxasida qoladi (laboratoriyadan import qilmaydi).
+Mashq sahifasi qulayligi (telefon/to‘liq ekran): `docs/lab-qulaylik.md`.
 
 ## «Uy» bo‘limi (`/uy/`)
 
