@@ -2,6 +2,8 @@
 //   POST /api/ingest   — hisoblagich o'qishlari (API kalit bilan)
 //   POST /api/hm       — kabinet: ro'yxatdan o'tish, kirish, hisoblagichlar, Telegramga ulash
 //   POST /api/telegram — Telegram bot webhooki
+//   POST /api/dokon    — do'kon: mahsulotlar, buyurtma (→ Google Sheets), admin amallari
+//   GET  /api/dokon/rasm/<id> — mahsulot rasmi
 //   Cron (har kuni)    — eski ma'lumotni tozalash
 // Mantiq src/hm/ da (avval Vercel api/_hm/ edi, o'zgarishsiz ko'chirildi); baza — D1 (src/d1-store.js).
 import { handleIngest } from './hm/ingest.mjs';
@@ -10,6 +12,7 @@ import { handleWebhook } from './hm/webhook.mjs';
 import { createTelegram, TelegramNotifier } from './hm/telegram.mjs';
 import { MockNotifier } from '../../hisoblagich/alerts/mock-notifier.js';
 import { createD1Store } from './d1-store.js';
+import { createShopStore, handleShop } from './dokon.js';
 
 const number = (value, fallback) => (Number(value) > 0 ? Number(value) : fallback);
 
@@ -23,6 +26,11 @@ export function loadConfig(env) {
     maxMeters: number(env.HM_MAX_METERS, 5),
     maxPerOwner: number(env.HM_MAX_METERS_PER_OWNER, 1),
     evalGapS: number(env.HM_EVAL_GAP_S, 300),
+    // Admin panelga kira oladigan kabinet loginlari (vergul bilan), masalan "daler".
+    admins: String(env.HM_ADMINS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+    // Google Apps Script veb-ilova manzili va umumiy sir — ikkalasi ham `wrangler secret put` bilan.
+    sheetsUrl: env.SHEETS_WEBHOOK_URL,
+    sheetsSecret: env.SHEETS_SECRET,
   };
 }
 
@@ -32,16 +40,19 @@ export function createDeps(env, overrides = {}) {
   const api = config.botToken ? createTelegram({ token: config.botToken }) : null;
   // Token bo'lmasa ham ishlaydi: xabar yuborilmaydi, logga faqat sarlavha yoziladi.
   const notifier = api ? new TelegramNotifier(api) : new MockNotifier((line) => console.log(line.split('\n')[1]));
-  return { config, db, auth, api, notifier, ...overrides };
+  const shop = createShopStore(env.DB);
+  return { config, db, auth, api, notifier, shop, ...overrides };
 }
 
 const ROUTES = {
   '/api/ingest': handleIngest,
   '/api/hm': handleAccount,
   '/api/telegram': handleWebhook,
+  '/api/dokon': handleShop,
 };
 // Brauzerdan chaqiriladigan manzillar (Telegram webhooki brauzerdan chaqirilmaydi).
-const BROWSER = new Set(['/api/ingest', '/api/hm']);
+const BROWSER = new Set(['/api/ingest', '/api/hm', '/api/dokon']);
+const route = (pathname) => (pathname.startsWith('/api/dokon/rasm/') ? '/api/dokon' : pathname);
 
 function allowedOrigin(request, env) {
   const origin = request.headers.get('origin');
@@ -63,7 +74,7 @@ const json = (body, status) => Response.json(body, { status, headers: { 'Cache-C
 export default {
   /** `overrides` — faqat sinovlar uchun (soxta Telegram va h.k.). */
   async fetch(request, env, ctx, overrides = {}) {
-    const { pathname } = new URL(request.url);
+    const pathname = route(new URL(request.url).pathname);
     const handler = ROUTES[pathname];
     const fromBrowser = BROWSER.has(pathname) && request.headers.has('origin');
     const origin = fromBrowser ? allowedOrigin(request, env) : null;
@@ -93,11 +104,14 @@ export default {
     const body = request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer();
     const inner = new Request(request.url, { method: request.method, headers, body });
 
-    const response = await handler(inner, createDeps(env, overrides));
+    // waitUntil: Sheets'ga yuborish javobni kutdirmaydi (sinovda ctx bo'sh — oxirigacha kutiladi).
+    const waitUntil = ctx?.waitUntil ? (p) => ctx.waitUntil(p) : undefined;
+    const response = await handler(inner, { waitUntil, ...createDeps(env, overrides) });
     return withCors(response, origin);
   },
 
   async scheduled(event, env) {
     await createD1Store(env.DB).db.rpc('hm_cleanup', {});
+    await createShopStore(env.DB).cleanup();
   },
 };

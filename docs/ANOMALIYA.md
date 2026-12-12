@@ -76,6 +76,13 @@ Adapter `batches()` usulida `Reading` massivlarini beradi, `pushReadings()` ular
 
 `Notifier`: `channel` nomi va `send(recipient, message)` → `{status: 'sent' | 'failed', error?}`; xato tashlamaydi. Namunalar: `hisoblagich-worker/src/hm/telegram.mjs`, `hisoblagich/alerts/mock-notifier.js`.
 
+## Do‘kon
+
+`/hisoblagich/dokon/` — mahsulotlar va buyurtma formasi; `/hisoblagich/dokon/admin/` — mahsulot tahriri (xususiyatlar, rasm)
+va buyurtmalar. Server: `hisoblagich-worker/src/dokon.js` (`/api/dokon`), jadvallar `migrations/0002_dokon.sql`.
+Buyurtma Google Sheets’ga Apps Script orqali (`hisoblagich-worker/tools/google-sheets.gs`); sozlash — Worker README.
+Saytda hech qanday kalit yo‘q: Sheets manzili va siri faqat Worker’da (`wrangler secret`).
+
 ## Cheklovlar
 
 - Natijalar faqat o‘z simulyatorimizda sinalgan, **real uyda kalibrlanmagan**.
