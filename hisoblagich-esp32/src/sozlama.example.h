@@ -16,6 +16,9 @@
 // 3 fazali kirish (korxona yoki 380 V uy): 3 ta PZEM, manzillari 0x01 (L1), 0x02 (L2), 0x03 (L3).
 // Bitta hisoblagich, bitta HM_API_KALIT. HM_KANALLAR bilan birga yozilmaydi.
 // #define HM_UCH_FAZA 1
+// Korxona: 3 fazaga qo'shimcha muhim motor oldidagi 4-PZEM (manzil 0x04). Kabinetda alohida hisoblagich, o'z kaliti.
+// Faqat HM_UCH_FAZA bilan. Jami 4 PZEM: internetsiz zaxira 7,5 daqiqa.
+// #define HM_QOSHIMCHA {0x04, "Kompressor", "..."}
 
 // Bir martalik: liniyada FAQAT bitta PZEM ulangan holda unga manzil berish. Berilgach o'chiring.
 // #define PZEM_YANGI_MANZIL 0x02
