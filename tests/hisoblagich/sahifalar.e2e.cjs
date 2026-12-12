@@ -27,8 +27,8 @@ function staticServer() {
     if (url === '/hisoblagich/sozlama.js') {
       // Server manzili sinov uchun: haqiqiy fayl o'zgartirilmaydi.
       const text = fs.readFileSync(file, 'utf8')
-        .replace("export const HM_API = '';", `export const HM_API = '${API}';`)
-        .replace("export const HM_BOT = '';", "export const HM_BOT = 'sinov_bot';");
+        .replace(/^export const HM_API = '[^']*';/m, `export const HM_API = '${API}';`)
+        .replace(/^export const HM_BOT = '[^']*';/m, "export const HM_BOT = 'sinov_bot';");
       res.writeHead(200, { 'content-type': TYPES['.js'], ...headersFor(url) });
       return res.end(text);
     }

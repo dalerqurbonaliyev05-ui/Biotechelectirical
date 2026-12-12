@@ -10,7 +10,7 @@ compatibility_flags = ["nodejs_compat"]
 binding = "DB"
 database_name = "hisoblagich"
 # `npx wrangler d1 create hisoblagich` bergan id shu yerga yoziladi (bu maxfiy emas).
-database_id = "BU_YERGA_D1_ID"
+database_id = "16899b17-bca7-4fe0-be00-6ea28b096d68"
 migrations_dir = "migrations"
 
 [vars]
