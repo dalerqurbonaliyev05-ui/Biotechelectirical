@@ -1,85 +1,43 @@
-// Server testlari uchun baza: haqiqiy migratsiyalar PGlite (Postgres, WASM) ga qo'llanadi,
-// `db.rpc` esa PostgREST kabi nomlangan parametrlar bilan funksiyani chaqiradi.
-// Supabase'ning o'zi emas: faqat rollar va auth.users o'rnini bosuvchi minimal qism yaratiladi.
-import { readFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
-import { PGlite } from '@electric-sql/pglite';
+// Server testlari uchun baza: haqiqiy D1 migratsiyasi Node'ning SQLite'iga (D1 ham SQLite) qo'llanadi,
+// `db`/`auth` esa Worker'dagi bilan aynan bir xil qatlam (hisoblagich-worker/src/d1-store.js).
+import { readFileSync, readdirSync } from 'node:fs';
+import { createD1 } from './_d1.mjs';
+import { createD1Store } from '../../hisoblagich-worker/src/d1-store.js';
 
-const MIGRATIONS = new URL('../../hisoblagich-server/supabase/migrations/', import.meta.url);
+const MIGRATIONS = new URL('../../hisoblagich-worker/migrations/', import.meta.url);
 
-export async function createBase() {
-  const pg = new PGlite();
-  await pg.exec(`
-    create role anon; create role authenticated; create role service_role;
-    grant usage on schema public to anon, authenticated, service_role;
-    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-    create schema auth;
-    create table auth.users (id uuid primary key);
-  `);
-  // 0003 pg_cron talab qiladi — lokal bazada yo'q.
-  for (const file of ['0001_hm_schema.sql', '0002_hm_functions.sql']) {
-    await pg.exec(readFileSync(new URL(file, MIGRATIONS), 'utf8'));
+// Faqat sinovlarda: paketlangan jadvallarni oddiy qatorlar ko'rinishida o'qish uchun.
+const VIEWS = `
+  CREATE VIEW hm_readings AS
+    SELECT c.meter_id, j.value ->> 0 AS ts, c.device_key, j.value ->> 1 AS p_w
+    FROM hm_chunks c, json_each(c.data) j;
+  CREATE VIEW hm_readings_hourly AS
+    SELECT d.meter_id, CAST(h.key AS INTEGER) AS hour, x.key AS device_key, x.value ->> 0 AS n
+    FROM hm_hourly_days d, json_each(d.data) h, json_each(h.value) x;
+  CREATE VIEW hm_events AS
+    SELECT d.meter_id, j.value ->> 0 AS ts_on, j.value ->> 1 AS ts_off, j.value ->> 2 AS device_key
+    FROM hm_event_days d, json_each(d.data) j;
+`;
+const JSON_COLUMNS = new Set(['snapshot', 'engine_state', 'alert_state', 'baseline_json', 'reason_json', 'text_json']);
+
+export async function createBase({ iterations = 1000 } = {}) {
+  const d1 = createD1();
+  for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
+    d1.sqlite.exec(readFileSync(new URL(file, MIGRATIONS), 'utf8'));
   }
+  d1.sqlite.exec(VIEWS);
+  // Sinovda parol xeshi tezroq (Worker'da 100 000 iteratsiya).
+  const { db, auth } = createD1Store(d1, { iterations });
 
-  const signatures = new Map();
-  async function signature(name) {
-    if (!signatures.has(name)) {
-      const { rows } = await pg.query(
-        `select p.proargnames as names,
-                array(select format_type(t, null) from unnest(p.proargtypes::oid[]) with ordinality u(t, i) order by i) as types,
-                format_type(p.prorettype, null) as returns
-         from pg_proc p where p.proname = $1 and p.pronamespace = 'public'::regnamespace`, [name]);
-      if (rows.length !== 1) throw new Error(`funksiya topilmadi: ${name}`);
-      signatures.set(name, rows[0]);
-    }
-    return signatures.get(name);
+  /** PostgreSQL uslubidagi $1 parametrlari ham qabul qilinadi; JSON ustunlar obyektga aylanadi. */
+  async function rows(sql, params = []) {
+    const { results } = await d1.prepare(sql.replace(/\$(\d+)/g, '?$1')).bind(...params).all();
+    return results.map((row) => Object.fromEntries(Object.entries(row)
+      .map(([k, v]) => [k, JSON_COLUMNS.has(k) && typeof v === 'string' ? JSON.parse(v) : v])));
   }
+  const exec = (sql, params = []) => d1.prepare(sql).bind(...params).run();
 
-  const db = {
-    async rpc(name, args) {
-      const { names, types, returns } = await signature(name);
-      const given = Object.keys(args).sort();
-      if (given.join() !== [...(names ?? [])].sort().join()) throw new Error(`${name}: parametrlar mos emas (${given})`);
-      const values = names.map((key, i) => {
-        const value = args[key];
-        if (value == null) return null;
-        return types[i] === 'jsonb' ? JSON.stringify(value) : value;
-      });
-      const call = names.map((key, i) => `${key} => $${i + 1}::${types[i]}`).join(', ');
-      const { rows } = await pg.query(`select public.${name}(${call}) as r`, values);
-      return returns === 'void' ? null : rows[0].r;
-    },
-  };
-
-  const users = new Map(); // email → {id, password}
-  const tokens = new Map();
-  const auth = {
-    async createUser(email, password) {
-      if (users.has(email)) return null;
-      const id = randomUUID();
-      await pg.query('insert into auth.users (id) values ($1)', [id]);
-      users.set(email, { id, password });
-      return id;
-    },
-    async signIn(email, password) {
-      const user = users.get(email);
-      if (!user || user.password !== password) return null;
-      const token = randomUUID();
-      tokens.set(token, user.id);
-      return { token, expiresIn: 3600, userId: user.id };
-    },
-    async getUserId(token) {
-      return tokens.get(token) ?? null;
-    },
-    async deleteUser(id) {
-      await pg.query('delete from auth.users where id = $1', [id]);
-      for (const [email, user] of users) if (user.id === id) users.delete(email);
-      for (const [token, userId] of tokens) if (userId === id) tokens.delete(token);
-    },
-  };
-
-  const rows = async (sql, params) => (await pg.query(sql, params)).rows;
-  return { pg, db, auth, rows };
+  return { d1, db, auth, rows, exec };
 }
 
 /** Telegram o'rniga: chaqiruvlarni yig'adi. */

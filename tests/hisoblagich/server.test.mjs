@@ -1,13 +1,13 @@
-// Server qismi haqiqiy SQL migratsiyalari bilan sinaladi (_baza.mjs). Oldin: npm install (shu papkada).
+// Server qismi haqiqiy D1 migratsiyasi va Worker'dagi baza qatlami bilan sinaladi (_baza.mjs, node:sqlite).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBase, fakeTelegram, CONFIG, post } from './_baza.mjs';
-import { handleAccount } from '../../api/_hm/account.mjs';
-import { handleIngest } from '../../api/_hm/ingest.mjs';
-import { handleUpdate } from '../../api/_hm/bot.mjs';
-import { handleWebhook } from '../../api/_hm/webhook.mjs';
-import { TelegramNotifier } from '../../api/_hm/telegram.mjs';
-import { normalizePhone, maskPhone, sha256 } from '../../api/_hm/util.mjs';
+import { handleAccount } from '../../hisoblagich-worker/src/hm/account.mjs';
+import { handleIngest } from '../../hisoblagich-worker/src/hm/ingest.mjs';
+import { handleUpdate } from '../../hisoblagich-worker/src/hm/bot.mjs';
+import { handleWebhook } from '../../hisoblagich-worker/src/hm/webhook.mjs';
+import { TelegramNotifier } from '../../hisoblagich-worker/src/hm/telegram.mjs';
+import { normalizePhone, maskPhone, sha256 } from '../../hisoblagich-worker/src/hm/util.mjs';
 import { simulate } from '../../hisoblagich/sim/simulator.js';
 import { SAMPLE_HOUSE } from '../../hisoblagich/sim/house.js';
 import { csvReplay } from '../../hisoblagich/adapters/csv-replay.js';
@@ -46,7 +46,7 @@ async function world(config = {}) {
     message: { chat: { id: chat, type: 'private' }, from: { id: chat }, contact: { user_id: userId, phone_number: phone } },
   }, deps);
   const linkCode = async (token) => new URL((await call({ action: 'link' }, token)).url).searchParams.get('start');
-  const linked = async (chat) => (await base.rows('select 1 from hm_owners where telegram_chat_id = $1 and consent_at is not null', [chat])).length === 1;
+  const linked = async (chat) => (await base.rows('select 1 from hm_owners where telegram_chat_id = $1 and consent_ms is not null', [chat])).length === 1;
 
   async function link(token, chat = 777, phone = '998901234512') {
     await say(chat, `/start ${await linkCode(token)}`);
@@ -128,16 +128,6 @@ test('hisob: yopiq ro‘yxat va parol taxmin qilishga cheklov', async () => {
   assert.equal(statuses.at(-1), 429);
 });
 
-test('baza: brauzer rollari jadval va funksiyalarga kira olmaydi', async () => {
-  const w = await world();
-  await w.owner();
-  for (const role of ['anon', 'authenticated']) {
-    await w.pg.exec(`set role ${role}`);
-    await assert.rejects(w.pg.query('select * from public.hm_owners'), /permission denied/);
-    await assert.rejects(w.pg.query("select public.hm_meter_auth('x')"), /permission denied/);
-    await w.pg.exec('reset role');
-  }
-});
 
 test('ingest: kalit, tekshiruv sabablari, takroriy va tartibsiz o‘qishlar', async () => {
   const w = await world();
@@ -164,7 +154,7 @@ test('ingest: kalit, tekshiruv sabablari, takroriy va tartibsiz o‘qishlar', as
   const again = await w.ingest(key, [reading(now - 10000), reading(now - 30000, { meterId: meter })], now);
   assert.equal(again.inserted, 0);
   assert.equal(again.duplicates, 2);
-  const [{ n }] = await w.rows('select sum(n)::int as n from hm_readings_hourly');
+  const [{ n }] = await w.rows('select sum(n) as n from hm_readings_hourly');
   assert.equal(n, 2, 'takror soatlik agregatni oshirmaydi');
   assert.equal((await w.ingest(key, [reading(now, { p_w: -1 })], now)).status, 422);
 });
@@ -215,7 +205,7 @@ test('ulash: muddati o‘tgan yoki boshqa chat ochgan kod ishlamaydi', async () 
   assert.ok(!await w.linked(888));
 
   const expired = await w.linkCode(token);
-  await w.pg.exec("update hm_link_codes set expires_at = now() - interval '1 second'");
+  await w.exec('update hm_link_codes set expires_ms = ?', [Date.now() - 1000]);
   await w.say(777, `/start ${expired}`);
   assert.match(w.tg.texts().at(-1), /eskirgan/);
 });
@@ -315,9 +305,9 @@ test('server tahlili: sog‘lom kunlarda jim, muzlatgich yeyilishi 24 soatda sar
   for (let end = START + HOUR; index < readings.length; end += HOUR) {
     const batch = [];
     while (index < readings.length && Date.parse(readings[index].ts) < end) batch.push(readings[index++]);
-    await w.pg.exec('delete from hm_rate'); // 8 kun bir daqiqada yuborilyapti: tezlik cheklovi bu testga tegishli emas
+    await w.exec('update hm_meters set rate_n = 0'); // 8 kun bir daqiqada yuborilyapti: tezlik cheklovi bu testga tegishli emas
     assert.equal((await w.ingest(key, batch, Date.parse(batch.at(-1).ts))).status, 200);
-    for (const a of await w.rows('select key, device_key, level from hm_alerts where resolved_at is null')) {
+    for (const a of await w.rows('select key, device_key, level from hm_alerts where resolved_ms is null')) {
       const id = `${a.level}:${a.device_key}:${a.key}`;
       if (!seen.has(id)) seen.set(id, end);
     }
@@ -363,15 +353,16 @@ test('server tahlili: oflayn bo‘lib to‘plab yuborilgan soatlar ham sikllarga
   const send = async (batch) => {
     for (let i = 0; i < batch.length; i += 500) {
       const last = i + 500 >= batch.length;
-      await w.pg.exec(`update hm_meters set last_eval_at = ${last ? 'null' : "now() + interval '1 hour'"}`);
+      await w.exec('update hm_meters set last_eval_ms = ?', [last ? null : Date.now() + HOUR]);
       assert.equal((await w.ingest(key, batch.slice(i, i + 500), Date.parse(batch.at(-1).ts))).status, 200);
     }
   };
   await send(readings.slice(0, upTo(8)));       // jonli
   // Ochiq qolgan sikl oynani o'zi kengaytirmasin — aynan uzilish holati tekshirilsin.
-  await w.pg.exec("update hm_events set ts_off = ts_on + interval '1 minute' where ts_off is null");
+  await w.exec(`update hm_event_days set data = (select json_group_array(json_array(j.value ->> 0, coalesce(j.value ->> 1, (j.value ->> 0) + 60000),
+    j.value ->> 2, json(j.value -> 3))) from json_each(hm_event_days.data) j)`);
   await send(readings.slice(upTo(8)));          // 8 soatlik to'plam
-  const [{ n }] = await w.rows("select count(*)::int as n from hm_events where ts_on >= $1 and ts_on < $2",
-    [new Date(START + 9 * HOUR).toISOString(), new Date(START + 13 * HOUR).toISOString()]);
+  const [{ n }] = await w.rows("select count(*) as n from hm_events where ts_on >= $1 and ts_on < $2",
+    [START + 9 * HOUR, START + 13 * HOUR]);
   assert.ok(n >= 5, `9:00–13:00 oralig‘idagi sikllar: ${n}`);
 });

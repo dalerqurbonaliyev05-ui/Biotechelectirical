@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loyiha haqida: anomaliyani aniqlaydigan hisoblagich qanday ishlaydi | EnergyVibe</title>
+    <meta name="description" content="Anomaliyani aniqlaydigan hisoblagich qanday ishlaydi: o'lchash (C++), dvigatel (Rust), server va Telegram ogohlantirish. O'zbekistondagi ASKUE hisoblagichlari bilan farqi.">
+    <meta name="theme-color" content="#6d4aff">
+    <link rel="icon" href="/rasmlar1/rasm5/rasm4.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500;600&display=swap">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/hisoblagich/page.css">
+    <link rel="stylesheet" href="/hisoblagich/loyiha/loyiha.css">
+</head>
+<body class="hm">
+    <a class="skip-link" href="#main">Asosiy mazmunga o‘tish</a>
+
+    <header class="navbar" id="navbar">
+        <div class="nav-pill">
+            <a class="nav-logo" href="/" aria-label="EnergyVibe">
+                <svg class="logo-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.8h-5.6L13.5 2Z" fill="currentColor"/></svg>
+                <span>ENERGY<b>VIBE</b></span>
+            </a>
+            <nav class="nav-menu" id="nav-menu" aria-label="Asosiy menyu">
+                <a href="/#tools" class="active">Vositalar</a>
+                <a href="/hisoblagich/">Hisoblagich demosi</a>
+                <a href="/hisoblagich/loyiha/">Qanday ishlaydi</a>
+                <a href="/hisoblagich/simulyatsiya/">Simulyatsiya</a>
+                <a href="/hisoblagich/dokon/">Do‘kon</a>
+            </nav>
+            <div class="nav-right">
+                <button type="button" class="hamburger" id="hamburger" aria-label="Menyu" aria-expanded="false" aria-controls="nav-menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="container hm-main lo-main">
+        <section class="hm-head">
+            <p class="hm-tag">Hisoblagich · loyiha haqida</p>
+            <h1>Anomaliyani aniqlaydigan hisoblagich qanday ishlaydi</h1>
+            <p class="hm-lead">Elektr shchitiga qo‘shimcha o‘lchagich o‘rnatiladi. U har 5 soniyada quvvat va kuchlanishni o‘lchaydi, server qurilmalarning odatdagi ishini o‘rganadi va g‘ayrioddiy holatni ko‘rsa, egasiga Telegram orqali xabar beradi. Quyida har bir qadam va shu qadamni bajaradigan kodning parchasi.</p>
+            <p class="hm-warn" role="note"><span aria-hidden="true">⚠️</span> Bu rasmiy hisoblagich o‘rnini bosmaydi va tashxis emas: ehtiyot choralari uchun signal. Qurilmani malakali elektrik ko‘rishi kerak.</p>
+            <nav class="lo-toc" aria-label="Sahifa bo‘limlari">
+                <a href="#farq">Hozirgi hisoblagichlardan farqi</a>
+                <a href="#qadamlar">Qadamma-qadam</a>
+                <a href="#uy-korxona">Uy va korxona</a>
+                <a href="#royxat">Ro‘yxatdan o‘tish</a>
+                <a href="#xavfsizlik">Ma’lumot xavfsizligi</a>
+            </nav>
+        </section>
+
+        <section class="hm-card lo-section" id="farq" aria-labelledby="farq-h">
+            <h2 id="farq-h">O‘zbekistonda hozir o‘rnatilgan hisoblagichlar</h2>
+            <p>Xonadonlarga «aqlli» hisoblagichlar (ASKUE / EHOAT tizimi) o‘rnatilgan. Ochiq manbalardagi ma’lumotlar:</p>
+            <ul>
+                <li>2020-yil dekabrida 5,3 mln abonentda (72%) aqlli hisoblagich bor edi; tizim «Hududiy elektr tarmoqlari» AJ tomonidan joriy etiladi. <a href="https://www.uzdaily.uz/en/ministry-of-energy-askue-system-will-start-full-operation-after-100-coverage-of-subscribers/" rel="noopener">UzDaily</a></li>
+                <li>Osiyo taraqqiyot banki loyihasi bo‘yicha Samarqand, Buxoro va Jizzaxda taxminan 1,4 mln hisoblagich o‘rnatilgan (loyiha 2012–2021, 200 mln dollar). Maqsadi — barcha iste’molni aniq hisobga olish, yo‘qotish va o‘g‘irlikni kamaytirish. <a href="https://www.adb.org/projects/41340-013/main" rel="noopener">ADB</a></li>
+                <li>Hisoblagichlar transformator punktidagi konsentratorga ma’lumot yuboradi, u billingga o‘tadi; qarz bo‘lsa elektr masofadan o‘chiriladi, to‘lovdan keyin yoqiladi. Yetkazib beruvchilar: Kaifa, «Elektron hisoblagich», «Toshelektroapparat». <a href="https://kun.uz/news/2021/09/10/aqlli-elektr-hisoblagichlar-qanday-ishlaydi" rel="noopener">Kun.uz</a></li>
+                <li>Iste’molchi «HET Billing» ilovasida kunlik va oylik iste’mol, to‘lovlar va ijtimoiy normani ko‘radi. <a href="https://www.spot.uz/oz/2024/08/15/het-billing/" rel="noopener">Spot.uz</a></li>
+            </ul>
+            <p>Ya’ni hozirgi tizim <strong>hisob-kitob uchun</strong> qurilgan: qancha ishlatildi, qancha to‘lash kerak. Uyingizdagi konditsioner, nasos yoki muzlatkich odatdagidan boshqacha ishlayotganini u aytmaydi.</p>
+            <div class="hm-scroll">
+            <table class="lo-table">
+                <caption>Hozirgi ASKUE hisoblagichi va EnergyVibe qo‘shimcha o‘lchagichi</caption>
+                <thead><tr><th scope="col"></th><th scope="col">ASKUE hisoblagichi</th><th scope="col">EnergyVibe o‘lchagichi</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Maqsadi</th><td>Hisob-kitob, to‘lov, yo‘qotishni kamaytirish</td><td>Nosozlikni erta sezish, xavfsizlik</td></tr>
+                    <tr><th scope="row">Ma’lumot kimda</th><td>Ta’minotchida; iste’molchi ilovada ko‘radi</td><td>Egasida (kabinet va Telegram)</td></tr>
+                    <tr><th scope="row">Iste’molchi ko‘radigan tafsilot</th><td>Kunlik va oylik kVt·soat</td><td>Har 5 soniyalik quvvat va kuchlanish</td></tr>
+                    <tr><th scope="row">Qurilmalar bo‘yicha</th><td>Yo‘q, faqat umumiy</td><td>Ha: har qurilmaning yoqilish «izi» bo‘yicha</td></tr>
+                    <tr><th scope="row">Ogohlantirish</th><td>Qarz va to‘lov haqida</td><td>«Konditsioner odatdagidan 25% ko‘p tortyapti — elektrikka ko‘rsating»</td></tr>
+                    <tr><th scope="row">Kim o‘rnatadi</th><td>Hududiy elektr tarmoqlari (bepul)</td><td>Egasining elektrigi, rasmiy hisoblagichdan keyin, shchitda</td></tr>
+                </tbody>
+            </table>
+            </div>
+            <p class="hm-sub">EnergyVibe o‘lchagichi rasmiy hisoblagichga ulanmaydi va uning ko‘rsatkichini o‘zgartirmaydi: u o‘z tok transformatori bilan alohida o‘lchaydi.</p>
+        </section>
+
+        <section class="lo-section" id="qadamlar" aria-labelledby="qadam-h">
+            <h2 id="qadam-h" class="lo-h">Qadamma-qadam: o‘lchashdan Telegram xabarigacha</h2>
+            <ol class="lo-steps">
+                <li class="hm-card">
+                    <h3>1. O‘lchash — ESP32 va PZEM-004T (C++)</h3>
+                    <p>Shchitdagi kichik plata (ESP32) PZEM-004T o‘lchagichidan Modbus orqali kuchlanish, tok, quvvat, chastota va quvvat koeffitsientini o‘qiydi. Javobning nazorat yig‘indisi (CRC) to‘g‘ri kelmasa, o‘qish tashlab yuboriladi.</p>
+                    <figure class="lo-code">
+                    <figcaption><span class="lo-lang">C++</span> <code>hisoblagich-esp32/lib/hisob/pzem.cpp</code> — PZEM-004T javobini tekshirish va o‘qish</figcaption>
+                    <pre data-src="hisoblagich-esp32/lib/hisob/pzem.cpp"><code>bool parseResponse(const uint8_t* buf, size_t len, uint8_t address, Olchov&amp; out) {
+  if (len != 25 || buf[0] != address || buf[1] != 0x04 || buf[2] != 20) return false;
+  const uint16_t crc = crc16(buf, 23);
+  if (buf[23] != (crc &amp; 0xFF) || buf[24] != (crc &gt;&gt; 8)) return false;
+  out.voltV = reg(buf, 0) / 10.0f;      // 0.1 V
+  out.currentA = reg32(buf, 1) / 1000.0f; // 0.001 A
+  out.powerW = reg32(buf, 3) / 10.0f;    // 0.1 Vt
+  out.energyWh = reg32(buf, 5);          // 1 Vt·soat
+  out.freqHz = reg(buf, 7) / 10.0f;      // 0.1 Hz
+  out.pf = reg(buf, 8) / 100.0f;         // 0.01
+  return true;
+}</code></pre>
+                </figure>
+                </li>
+                <li class="hm-card">
+                    <h3>2. Yig‘ish va yuborish (C++)</h3>
+                    <p>O‘qishlar xotirada navbatda turadi va har daqiqada bitta paket bo‘lib HTTPS orqali serverga ketadi. Internet uzilsa, navbat saqlanadi va aloqa tiklanganda yuboriladi.</p>
+                    <figure class="lo-code">
+                    <figcaption><span class="lo-lang">C++</span> <code>hisoblagich-esp32/src/main.cpp</code> — har 5 soniyada o‘lchash, har daqiqada yuborish</figcaption>
+                    <pre data-src="hisoblagich-esp32/src/main.cpp"><code>void loop() {
+  const uint32_t now = millis();
+  if (now - oxirgiOlchash &gt;= OLCHASH_S * 1000UL) {
+    oxirgiOlchash = now;
+    hisob::Olchov o;
+    if (vaqtTayyor() &amp;&amp; pzemOqi(o)) bufer.push({int64_t(time(nullptr)), o});
+  }
+  if (now - oxirgiYuborish &gt;= YUBORISH_S * 1000UL) {
+    oxirgiYuborish = now;
+    yubor();
+  }
+  delay(10);
+}</code></pre>
+                </figure>
+                </li>
+                <li class="hm-card">
+                    <h3>3. Qabul qilish — Cloudflare Worker (JavaScript)</h3>
+                    <p>Server hisoblagichning API kalitini tekshiradi (bazada kalitning o‘zi emas, faqat xeshi saqlanadi), juda tez-tez yuborishni cheklaydi va noto‘g‘ri qatorlarni rad etadi.</p>
+                    <figure class="lo-code">
+                    <figcaption><span class="lo-lang">JavaScript</span> <code>hisoblagich-worker/src/hm/ingest.mjs</code> — kalitni tekshirish va tezlik cheklovi</figcaption>
+                    <pre data-src="hisoblagich-worker/src/hm/ingest.mjs"><code>export async function handleIngest(request, { db, notifier, config, now = Date.now(), log = console.error }) {
+  try {
+    if (request.method !== 'POST') throw new HttpError(405, 'Faqat POST');
+    const key = request.headers.get('x-api-key') ?? request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+    if (!key) throw new HttpError(401, 'API kalit yo‘q');
+    const meter = await db.rpc('hm_meter_auth', { p_key_hash: sha256(key) });
+    if (!meter) throw new HttpError(401, 'API kalit noto‘g‘ri');
+    if (!await db.rpc('hm_rate_hit', { p_bucket: `ingest:${meter.meter}`, p_limit: 60, p_window_s: 60 })) {
+      throw new HttpError(429, 'So‘rovlar juda tez-tez. O‘qishlarni to‘plab yuboring.');
+    }
+
+    const batch = await readJson(request, MAX_BYTES);</code></pre>
+                </figure>
+                </li>
+                <li class="hm-card">
+                    <h3>4. Qurilmalarni ajratish — dvigatel (Rust → WebAssembly)</h3>
+                    <p>Umumiy quvvatdagi keskin sakrash — biror qurilma yoqilgan yoki o‘chgan payt. Sakrash kattaligi, ishga tushish cho‘qqisi va kuchlanish pasayishi bo‘yicha u qaysi qurilmaga tegishli ekani topiladi. Shovqinga chidamli bo‘lishi uchun o‘rtacha emas, mediana ishlatiladi.</p>
+                    <figure class="lo-code">
+                    <figcaption><span class="lo-lang">Rust</span> <code>hisoblagich-rust/src/stat.rs</code> — robust statistika: median va MAD</figcaption>
+                    <pre data-src="hisoblagich-rust/src/stat.rs"><code>/// Median. Bo'sh massiv uchun `None`.
+pub fn median(values: &amp;[f64]) -&gt; Option&lt;f64&gt; {
+    if values.is_empty() {
+        return None;
+    }
+    let mut s = values.to_vec();
+    s.sort_by(|a, b| a.total_cmp(b));
+    let m = s.len() / 2;
+    Some(if s.len() % 2 == 1 { s[m] } else { (s[m - 1] + s[m]) / 2.0 })
+}
+
+/// Median absolute deviation (markaz — median).
+pub fn mad(values: &amp;[f64]) -&gt; Option&lt;f64&gt; {
+    let center = median(values)?;
+    let dev: Vec&lt;f64&gt; = values.iter().map(|v| (v - center).abs()).collect();
+    median(&amp;dev)
+}</code></pre>
+                </figure>
+                </li>
+                <li class="hm-card">
+                    <h3>5. Odatdagi holatni o‘rganish va xavf bali (Rust)</h3>
+                    <p>Birinchi kunlarda har qurilmaning odatdagi quvvati, ishga tushish toki va ish vaqti o‘rganiladi. Keyin har yangi ish shu me’yor bilan solishtiriladi: og‘ish qanchalik katta, necha kundan beri davom etyapti, sekin yomonlashyaptimi — shulardan 0–100 ball chiqadi.</p>
+                    <figure class="lo-code">
+                    <figcaption><span class="lo-lang">Rust</span> <code>hisoblagich-rust/src/risk.rs</code> — xavf bali → yashil / sariq / qizil</figcaption>
+                    <pre data-src="hisoblagich-rust/src/risk.rs"><code>pub fn level_of(risk: f64, c: &amp;RiskConfig) -&gt; Level {
+    if risk &gt;= c.red {
+        Level::Red
+    } else if risk &gt;= c.yellow {
+        Level::Yellow
+    } else {
+        Level::Green
+    }
+}</code></pre>
+                </figure>
+                </li>
+                <li class="hm-card">
+                    <h3>6. Telegram xabari (JavaScript)</h3>
+                    <p>Sariq yoki qizil holatda egasiga qisqa xabar boradi: qaysi qurilma, nima kuzatildi, nima uchun xavotirli va nima qilish kerak. Bir xil signal qayta-qayta yuborilmaydi.</p>
+                    <figure class="lo-code">
+                    <figcaption><span class="lo-lang">JavaScript</span> <code>hisoblagich/alerts/message.js</code> — Telegram xabari matni</figcaption>
+                    <pre data-src="hisoblagich/alerts/message.js"><code>export function toPlainText(message) {
+  return [
+    `${message.icon} ${message.title}`,
+    message.observed,
+    message.why,
+    `Tavsiya: ${message.advice}`,
+    message.disclaimer,
+  ].join('\n');
+}</code></pre>
+                </figure>
+                    <div class="lo-tg" aria-label="Xabar namunasi">
+                        <p><strong>🟡 Konditsioner: quvvat odatdagidan yuqori</strong></p>
+                        <p>Oxirgi 3 kunda ishlaganda o‘rtacha 1 450 Vt tortyapti, odatda 1 150 Vt edi (+26%).</p>
+                        <p>Bunday o‘sish ko‘pincha filtr ifloslangani yoki freon kamayganidan bo‘ladi.</p>
+                        <p>Tavsiya: elektrik yoki konditsioner ustasiga ko‘rsating.</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+
+        <section class="hm-card lo-section" id="uy-korxona" aria-labelledby="uk-h">
+            <h2 id="uk-h">Uy va kichik korxona uchun farqi</h2>
+            <div class="lo-two">
+                <div>
+                    <h3>🏠 Uy</h3>
+                    <ul>
+                        <li>Bitta faza, bitta o‘lchagich shchitda.</li>
+                        <li>Kuzatiladigan qurilmalar: konditsioner, muzlatkich, suv isitgich, nasos, kir yuvish mashinasi.</li>
+                        <li>Xabar uy egasiga boradi; tavsiya — elektrikni chaqirish.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>🏭 Kichik korxona</h3>
+                    <ul>
+                        <li>Uch faza: har faza alohida o‘lchanadi, fazalar orasidagi nomutanosiblik ham kuzatiladi.</li>
+                        <li>Bir nechta liniya (sex, kompressor, sovutish kamerasi) — har biriga o‘z o‘lchagichi.</li>
+                        <li>Xabar bosh muhandisga (yoki mas’ul guruhga) boradi; qizil signal navbatchi elektrikka ham.</li>
+                    </ul>
+                    <p class="hm-sub">Korxona varianti hali ishlab chiqilmoqda: hozirgi dastur bir fazali o‘lchagich uchun.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="hm-card lo-section lo-reg" id="royxat" aria-labelledby="reg-h">
+            <h2 id="reg-h">Hisoblagichingizni ro‘yxatdan o‘tkazing</h2>
+            <p>O‘lchagich o‘rnatilgach, uni saytda yoki Telegram botda ro‘yxatdan o‘tkazasiz va API kalit olasiz. Kalit o‘lchagich sozlamasiga yoziladi.</p>
+            <div class="kb-actions">
+                <a class="hm-btn hm-btn-primary" href="/hisoblagich/kabinet/">Saytda ro‘yxatdan o‘tish</a>
+                <a class="hm-btn" href="/hisoblagich/simulyatsiya/">Simulyatsiyani ochish</a>
+                <a class="hm-btn" href="/hisoblagich/dokon/">O‘lchagich to‘plamini buyurtma qilish</a>
+                <a class="hm-btn" href="/hisoblagich/">Demoni ko‘rish</a>
+            </div>
+        </section>
+
+        <section class="hm-card lo-section" id="xavfsizlik" aria-labelledby="sec-h">
+            <h2 id="sec-h">Ma’lumot xavfsizligi</h2>
+            <ul>
+                <li>Bu sahifadagi kod — dastur mantig‘i. Unda parol, kalit yoki baza manzili yo‘q: ular faqat serverda (Cloudflare maxfiy sozlamalari) saqlanadi.</li>
+                <li>Hisoblagich API kaliti va kabinet paroli bazada faqat xesh ko‘rinishida turadi.</li>
+                <li>Har kim faqat o‘z hisoblagichini ko‘radi; boshqa saytdan serverga brauzer so‘rovi yuborib bo‘lmaydi.</li>
+                <li>Telefon raqamingiz kabinetda yashirilgan holda ko‘rsatiladi va hech kimga berilmaydi.</li>
+            </ul>
+        </section>
+    </main>
+    <script type="module" src="/hisoblagich/ui/menyu.js"></script>
+</body>
+</html>

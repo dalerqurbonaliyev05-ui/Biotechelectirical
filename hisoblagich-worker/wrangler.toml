@@ -1,0 +1,34 @@
+# Hisoblagich anomaliyalari — Cloudflare Worker (bepul tarif).
+# O'rnatish tartibi: README.md. Maxfiy kalitlar bu faylga YOZILMAYDI — `wrangler secret put` bilan.
+name = "hisoblagich-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+# api/_hm/util.mjs `node:crypto` dan foydalanadi.
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hisoblagich"
+# `npx wrangler d1 create hisoblagich` bergan id shu yerga yoziladi (bu maxfiy emas).
+database_id = "BU_YERGA_D1_ID"
+migrations_dir = "migrations"
+
+[vars]
+# Kabinet sahifasi shu saytlardan chaqiradi (brauzer CORS).
+HM_ALLOWED_ORIGINS = "https://energyvibe.uz,https://www.energyvibe.uz"
+# Ro'yxatdan o'tish ochiq bo'lsin desangiz "open".
+HM_REGISTRATION = "open"
+HM_SITE_URL = "https://energyvibe.uz"
+HM_MAX_METERS = "50"
+HM_MAX_METERS_PER_OWNER = "1"
+HM_EVAL_GAP_S = "300"
+TELEGRAM_BOT_USERNAME = ""
+# Do'kon admin paneliga kira oladigan kabinet loginlari (vergul bilan), masalan "daler".
+HM_ADMINS = ""
+
+# Har kuni 02:15 UTC (07:15 Toshkent) — eski ma'lumotni tozalash.
+[triggers]
+crons = ["15 2 * * *"]
+
+[observability]
+enabled = true

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do‘kon — aqlli hisoblagich to‘plamlari | EnergyVibe</title>
+    <meta name="description" content="Uy va kichik korxona uchun aqlli hisoblagich to'plamlari: anomaliyalarni aniqlash va Telegram ogohlantirishlari. Buyurtma bering.">
+    <meta name="theme-color" content="#6d4aff">
+    <link rel="icon" href="/rasmlar1/rasm5/rasm4.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500;600&display=swap">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/hisoblagich/page.css">
+    <link rel="stylesheet" href="/hisoblagich/kabinet/kabinet.css">
+    <link rel="stylesheet" href="/hisoblagich/dokon/dokon.css">
+</head>
+<body class="hm">
+    <a class="skip-link" href="#main">Asosiy mazmunga o‘tish</a>
+
+    <header class="navbar" id="navbar">
+        <div class="nav-pill">
+            <a class="nav-logo" href="/" aria-label="EnergyVibe">
+                <svg class="logo-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.8h-5.6L13.5 2Z" fill="currentColor"/></svg>
+                <span>ENERGY<b>VIBE</b></span>
+            </a>
+            <nav class="nav-menu" id="nav-menu" aria-label="Asosiy menyu">
+                <a href="/#tools" class="active">Vositalar</a>
+                <a href="/hisoblagich/">Hisoblagich demosi</a>
+                <a href="/hisoblagich/loyiha/">Qanday ishlaydi</a>
+                <a href="/hisoblagich/simulyatsiya/">Simulyatsiya</a>
+                <a href="/hisoblagich/dokon/">Do‘kon</a>
+            </nav>
+            <div class="nav-right">
+                <button type="button" class="hamburger" id="hamburger" aria-label="Menyu" aria-expanded="false" aria-controls="nav-menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="container hm-main dk-main">
+        <section class="hm-head">
+            <p class="hm-tag">Hisoblagich · do‘kon</p>
+            <h1>Aqlli hisoblagich to‘plamlari</h1>
+            <p class="hm-lead">Uy va kichik korxona uchun o‘lchagich, Wi-Fi modul va Telegram ogohlantirishlari. Mahsulotni tanlang va «Buyurtma berish» tugmasini bosing — biz siz bilan telefon orqali bog‘lanamiz. Onlayn to‘lov yo‘q. <a href="/hisoblagich/loyiha/">Tizim qanday ishlaydi →</a></p>
+        </section>
+
+        <noscript><p class="hm-card">Bu sahifa ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</p></noscript>
+        <p class="kb-message" id="message" role="status" hidden></p>
+        <div id="products" class="dk-grid" aria-live="polite"><p class="hm-card">Yuklanmoqda…</p></div>
+
+        <dialog id="order" class="dk-dialog" aria-labelledby="order-title">
+            <form method="dialog" class="kb-form" id="order-form" novalidate>
+                <h2 id="order-title">Buyurtma berish</h2>
+                <p class="dk-product" id="order-product"></p>
+                <label>Ismingiz <input type="text" name="name" autocomplete="name" maxlength="80" required></label>
+                <label>Telefon raqami <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+998 90 123 45 67" required></label>
+                <label>Telegram username <span class="hm-sub">(ixtiyoriy)</span> <input type="text" name="telegram" placeholder="@username" maxlength="33" autocapitalize="off"></label>
+                <label>Email <span class="hm-sub">(ixtiyoriy)</span> <input type="email" name="email" autocomplete="email" maxlength="120"></label>
+                <label>Soni <input type="number" name="qty" min="1" max="100" value="1" required></label>
+                <label>Izoh <span class="hm-sub">(ixtiyoriy)</span> <textarea name="note" rows="2" maxlength="500"></textarea></label>
+                <!-- Botlar uchun tuzoq: odam ko'rmaydi va to'ldirmaydi. -->
+                <label class="dk-trap" aria-hidden="true">Veb-sayt <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                <p class="hm-sub dk-consent">Ma’lumotlaringiz faqat buyurtma bo‘yicha bog‘lanish uchun ishlatiladi.</p>
+                <p class="kb-message" id="order-message" role="status" hidden></p>
+                <div class="kb-actions">
+                    <button type="submit" class="hm-btn hm-btn-primary" id="order-send" value="send">Yuborish</button>
+                    <button type="button" class="hm-btn" id="order-close">Bekor qilish</button>
+                </div>
+            </form>
+        </dialog>
+    </main>
+
+    <script type="module" src="/hisoblagich/dokon/dokon.js"></script>
+    <script type="module" src="/hisoblagich/ui/menyu.js"></script>
+</body>
+</html>

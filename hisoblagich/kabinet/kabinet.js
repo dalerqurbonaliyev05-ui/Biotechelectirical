@@ -1,5 +1,7 @@
-// Kabinet sahifasi: faqat /api/hm bilan gaplashadi (bazaga to'g'ridan ulanmaydi).
+// Kabinet sahifasi: faqat server /api/hm bilan gaplashadi (bazaga to'g'ridan ulanmaydi).
+// Server — Cloudflare Worker, manzili hisoblagich/sozlama.js da.
 import { h, $, stamp } from '/hisoblagich/ui/dom.js';
+import { apiUrl, serverReady } from '/hisoblagich/sozlama.js';
 import { deviceFields, readDevices } from '/hisoblagich/ui/device-fields.js';
 
 const TOKEN = 'hm_token'; // faqat shu varaqda (sessionStorage), brauzer yopilsa o'chadi
@@ -11,9 +13,10 @@ let shownKey = null; // {meter, key} — server kalitni faqat bir marta beradi
 
 async function api(action, body = {}) {
   const token = sessionStorage.getItem(TOKEN);
+  if (!serverReady()) throw new Error('Server hali ulanmagan.');
   let response;
   try {
-    response = await fetch('/api/hm', {
+    response = await fetch(apiUrl('/api/hm'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
       body: JSON.stringify({ action, ...body }),
@@ -95,14 +98,18 @@ function authView() {
     consent: el.elements.consent.checked,
   }))) : h('p', { class: 'hm-card', text: 'Yangi hisob ochish hozircha yopiq.' });
 
-  return [login, register];
+  const viaTelegram = settings.registration && settings.bot ? card('Yoki Telegram orqali',
+    h('p', { text: 'Login va parolsiz: botda rozilik berasiz, raqamingizni ulashasiz — hisob, hisoblagich va API kalit shu zahoti tayyor. Kabinetga keyin botdagi /kabinet havolasi bilan kirasiz.' }),
+    h('a', { class: 'hm-btn hm-btn-primary', href: `https://t.me/${settings.bot}?start=royxat`, target: '_blank', rel: 'noopener', text: 'Telegramda ro‘yxatdan o‘tish →' })) : null;
+
+  return [login, register, viaTelegram];
 }
 
 /* ---------- Hisoblagichlar ---------- */
 
 function keyBox(key) {
   const example = [
-    `curl -X POST ${location.origin}/api/ingest \\`,
+    `curl -X POST ${apiUrl('/api/ingest')} \\`,
     `  -H "Authorization: Bearer ${key}" \\`,
     '  -H "Content-Type: application/json" \\',
     `  -d '[{"ts":"${new Date().toISOString()}","p_w":350,"v_v":221}]'`,
@@ -229,9 +236,23 @@ async function show() {
   $('view').replaceChildren(...(account ? accountView(account) : authView()).filter(Boolean));
 }
 
+// Botdagi /kabinet havolasi: #kod=... (hash serverga va boshqa saytlarga yuborilmaydi). Darhol manzildan o'chiriladi.
+async function codeLogin() {
+  const code = new URLSearchParams(location.hash.slice(1)).get('kod');
+  if (!code) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const { token } = await api('codeLogin', { code });
+    sessionStorage.setItem(TOKEN, token);
+  } catch (error) {
+    say(error.message, true);
+  }
+}
+
 async function start() {
   try {
     settings = await api('config');
+    await codeLogin();
     await show();
   } catch (error) {
     $('view').replaceChildren(card('Kabinet hozircha ishlamayapti', h('p', { text: error.message }),

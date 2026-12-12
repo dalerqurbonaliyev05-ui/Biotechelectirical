@@ -16,8 +16,10 @@
 /hgi-2-src
 # Laboratoriya yig‘ish vositasi (esbuild) — saytga joylanmaydi; natijasi laboratoriya/engine/uch.min.js commit qilinadi
 /laboratoriya/tools
-# Hisoblagich anomaliyalari: baza migratsiyalari va testlar — saytga joylanmaydi (server kodi api/ da)
-/hisoblagich-server
+# Hisoblagich anomaliyalari: server (Cloudflare Worker) va testlar — saytga joylanmaydi
+/hisoblagich-worker
 /hisoblagich-rust
 /hisoblagich-esp32
 /tests/hisoblagich
+# Claude Code skillari — saytga joylanmaydi
+/.claude
