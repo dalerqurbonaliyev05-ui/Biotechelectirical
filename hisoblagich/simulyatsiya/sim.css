@@ -1,0 +1,53 @@
+/* Simulyatsiya sahifasi. Asos: /hisoblagich/page.css. */
+.sm-controls { margin-bottom: 16px; gap: 12px; }
+.sm-controls .hm-tabs { margin: 0; }
+.sm-speed { flex-direction: row !important; align-items: center; }
+.sm-speed select { width: auto; }
+.sm-clock { font: 600 .8rem var(--mono); color: var(--ink-2); }
+.sm-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+.sm-left { display: flex; flex-direction: column; gap: 18px; }
+.sm-right { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 96px; }
+.sm-chain { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sm-node, .sm-dev { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 8px 10px; min-width: 96px; font-size: .74rem; }
+.sm-node b, .sm-dev b { font-size: .78rem; }
+.sm-node small, .sm-dev small { color: var(--ink-2); }
+.sm-ico { font-size: 1.4rem; line-height: 1; }
+.sm-ev { border-color: var(--violet); background: #f0ecff; }
+.sm-wire { flex: 1 1 16px; min-width: 16px; height: 3px; background: var(--line); border-radius: 2px; }
+.sm-down { width: 3px; min-width: 3px; height: 16px; margin: 6px 0 6px auto; margin-right: 18%; }
+.sm-devs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.sm-dev { transition: background .3s, border-color .3s; }
+.sm-dev.is-on { background: #fff8d6; }
+.sm-dev.is-on .sm-state { color: var(--warn); font-weight: 700; }
+.sm-dev.is-yellow { border-color: #e0a000; }
+.sm-dev.is-red { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-bg); }
+.sm-phases { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: .8rem; }
+.sm-phase { display: grid; grid-template-columns: 28px 1fr 56px; gap: 8px; align-items: center; }
+.sm-bar { height: 10px; background: var(--paper); border-radius: 6px; overflow: hidden; }
+.sm-bar span { display: block; height: 100%; background: var(--violet); transition: width .3s; }
+.sm-chart { width: 100%; height: 160px; background: var(--paper); border-radius: 12px; display: block; }
+.sm-line { fill: none; stroke: var(--violet); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.sm-axis { font: 600 11px var(--mono); fill: var(--ink-2); }
+.sm-mark { stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 4 3; }
+.sm-mark.is-yellow { stroke: #e0a000; }
+.sm-mark.is-red { stroke: var(--bad); }
+.sm-note { font-size: .78rem; margin: 8px 0 0; }
+.sm-faults { display: flex; flex-direction: column; gap: 8px; }
+.sm-faults .kb-check { flex-direction: row; align-items: center; font-weight: 600; }
+.sm-phone { height: 460px; min-height: 0; }
+.sm-chat { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.sm-msg.is-red { border-left: 4px solid var(--bad); }
+.sm-msg.is-yellow { border-left: 4px solid #e0a000; }
+.sm-empty { text-align: center; margin: auto 0; font-size: .8rem; }
+.sm-explain { margin-top: 18px; }
+.sm-explain ol { padding-left: 1.2em; }
+.sm-explain li { margin-bottom: 6px; }
+@media (max-width: 860px) {
+    .sm-layout { grid-template-columns: 1fr; }
+    .sm-right { position: static; }
+    .sm-phone { height: 360px; }
+}
+@media (prefers-reduced-motion: reduce) { .sm-dev, .sm-bar span { transition: none; } }
+.sm-wait { display: none; color: var(--ink-2); font-weight: 500; }
+.is-wait { opacity: .6; }
+.is-wait .sm-wait { display: inline; }
