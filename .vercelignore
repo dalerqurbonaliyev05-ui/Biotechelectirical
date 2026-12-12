@@ -19,3 +19,5 @@
 # Hisoblagich anomaliyalari: baza migratsiyalari va testlar — saytga joylanmaydi (server kodi api/ da)
 /hisoblagich-server
 /tests/hisoblagich
+# Claude Code skillari — saytga joylanmaydi
+/.claude
