@@ -1,5 +1,5 @@
 // POST /api/ingest — hisoblagich (yoki shlyuz) o'qishlarni yuboradi.
-import { validateReading } from '../../hisoblagich/engine/clean.js';
+import { validateReading } from '../../../hisoblagich/engine/clean.js';
 import { runEvaluation } from './evaluate.mjs';
 import { HttpError, json, readJson, sha256, failure } from './util.mjs';
 
