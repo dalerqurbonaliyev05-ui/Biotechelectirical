@@ -13,6 +13,10 @@
 // yozilsa, HM_API_KALIT ishlatilmaydi.
 // #define HM_KANALLAR {0x01, "Umumiy", "..."}, {0x02, "Konditsioner", "..."}, {0x03, "Oshxona", "..."}
 
+// 3 fazali kirish (korxona yoki 380 V uy): 3 ta PZEM, manzillari 0x01 (L1), 0x02 (L2), 0x03 (L3).
+// Bitta hisoblagich, bitta HM_API_KALIT. HM_KANALLAR bilan birga yozilmaydi.
+// #define HM_UCH_FAZA 1
+
 // Bir martalik: liniyada FAQAT bitta PZEM ulangan holda unga manzil berish. Berilgach o'chiring.
 // #define PZEM_YANGI_MANZIL 0x02
 // Server: Cloudflare Worker manzili + /api/ingest
@@ -26,7 +30,8 @@ static const char* HM_ROOT_CA = R"PEM(
 -----END CERTIFICATE-----
 )PEM";
 
-// O'lchash har necha soniyada (server 1–2 s dan 1 daqiqagacha qabul qiladi; 5 s — yaxshi muvozanat).
-#define OLCHASH_S 5
+// O'lchash har necha soniyada. 1 s — qurilmalarni tanish uchun (ishga tushish cho'qqisi ko'rinadi).
+// Server 1 s dan 1 daqiqagacha qabul qiladi.
+#define OLCHASH_S 1
 // Serverga har necha soniyada yuboriladi. Bepul tarifni tejash uchun 300 (5 daqiqa) qo'yish mumkin.
 #define YUBORISH_S 60

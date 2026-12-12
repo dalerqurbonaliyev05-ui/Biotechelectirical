@@ -60,7 +60,11 @@ int main() {
   size_t n = 0;
   std::string json = jsonPaket(b, 2, n);
   CHECK(n == 2);
-  CHECK(json.rfind("[{\"ts\":\"2026-12-10T09:00:10Z\",\"p_w\":350.1,\"v_v\":230.4,\"i_a\":1.582,\"f_hz\":50.0}", 0) == 0);
+  CHECK(json.rfind("[{\"ts\":\"2026-12-10T09:00:10Z\",\"p_w\":350.1,\"v_v\":230.4,\"i_a\":1.582,\"f_hz\":50.0,\"pf\":0.96}", 0) == 0);
+  // 3 faza: har o'qishga faza nomi
+  size_t n3 = 0;
+  std::string j3 = jsonPaket(b, 1, n3, "L2");
+  CHECK(j3 == "[{\"ts\":\"2026-12-10T09:00:10Z\",\"p_w\":350.1,\"v_v\":230.4,\"i_a\":1.582,\"f_hz\":50.0,\"pf\":0.96,\"deviceId\":\"L2\"}]");
   b.pop(n);
   CHECK(b.size() == 1 && b.at(0).unixS == 1796893220);
 

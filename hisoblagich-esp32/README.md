@@ -10,7 +10,7 @@ PZEM-004T (V, A, Vt, Hz)  →  ESP32 (vaqt belgisi, bufer)  →  HTTPS  →  Clo
 
 | Fayl | Vazifa |
 |---|---|
-| `src/main.cpp` | Wi-Fi, NTP, har 5 s o'lchash, har 60 s yuborish (Arduino) |
+| `src/main.cpp` | Wi-Fi, NTP, har 1 s o'lchash (V, A, Vt, Hz, PF), har 60 s yuborish (Arduino) |
 | `lib/hisob/pzem.*` | Modbus kadrlari va CRC16, javobni tekshirish, manzil berish |
 | `lib/hisob/paket.*` | Halqa bufer (1 soat zaxira), ISO vaqt, JSON paket |
 | `src/sozlama.example.h` | Wi-Fi, API kalit, server manzili namunasi |
@@ -43,7 +43,19 @@ Har biriga o'z Modbus manzili kerak (zavoddan hammasi 0xF8 ni tushunadi, shuning
    Serverda bir egaga ruxsat etilgan hisoblagich soni `HM_MAX_METERS_PER_OWNER` (hozir 1) — ko'paytirish kerak.
 3. `sozlama.h`: `#define HM_KANALLAR {0x01, "Umumiy", "kalit1"}, {0x02, "Konditsioner", "kalit2"}` va hammasini ulang.
 
-ESP32 har 5 s da kanallarni navbat bilan o'qiydi, har kanalning o'z buferi bor va o'z kaliti bilan yuboriladi.
+ESP32 har soniyada kanallarni navbat bilan o'qiydi, har kanalning o'z buferi bor va o'z kaliti bilan yuboriladi.
+Xotirada jami 1800 o'qish saqlanadi: 1 kanalda 30 daqiqa, 3 kanalda 10 daqiqa internetsiz zaxira.
+
+## 3 fazali kirish (korxona, 380 V uy)
+
+Bitta PZEM faqat bitta fazani ko'radi, shuning uchun har fazaga bittadan: CT lar kirish avtomatidan keyin
+L1, L2, L3 simlariga, har PZEM kuchlanishi **o'z fazasi va N** orasidan (220 V). **Ikki faza orasiga (380 V)
+ulanmaydi — PZEM kuyadi.**
+
+1. Uchala PZEM'ga yuqoridagi tartibda `0x01` (L1), `0x02` (L2), `0x03` (L3) manzillarini bering.
+2. Kabinetda bitta hisoblagich qo'shing (turi: 3 faza), `sozlama.h`: `HM_API_KALIT` va `#define HM_UCH_FAZA 1`.
+3. O'qishlar `deviceId: "L1"/"L2"/"L3"` bilan bitta hisoblagichga boradi. Server fazalar muvozanati,
+   faza yo'qolishi va 3 fazali motor yoqilishini (uchala fazada bir vaqtda bir xil sakrash) kuzatadi.
 
 ## Sinov
 

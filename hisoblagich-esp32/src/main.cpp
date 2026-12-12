@@ -1,8 +1,9 @@
 // EnergyVibe hisoblagich qo'shimchasi: ESP32 + PZEM-004T v3.0.
 //
 // Nima qiladi:
-//   1. Har OLCHASH_S soniyada PZEM dan kuchlanish, tok, quvvat, chastotani o'qiydi.
-//   2. O'qishni vaqt belgisi (NTP, UTC) bilan xotiradagi buferga qo'yadi (1 soatlik zaxira).
+//   1. Har OLCHASH_S soniyada (standart 1 s) PZEM dan kuchlanish, tok, quvvat, chastota va PF ni o'qiydi.
+//      1 soniyada server qurilma yoqilgandagi ishga tushish cho'qqisini ham ko'radi (qurilmani tanish).
+//   2. O'qishni vaqt belgisi (NTP, UTC) bilan xotiradagi buferga qo'yadi (BUFER_YOZUV ta, kanallarga bo'linadi).
 //   3. Har YUBORISH_S soniyada buferni HTTPS orqali serverning /api/ingest manziliga paket qilib yuboradi.
 //      Internet uzilsa, o'qishlar yo'qolmaydi: bufer to'lguncha saqlanadi va keyin yuboriladi.
 // Anomaliyani qurilmaning o'zi hisoblamaydi: tahlil serverda (Rust/JS dvigateli) bajariladi.
@@ -14,6 +15,10 @@
 // Hammasi bitta UART'da parallel turadi (TX lar birga, RX lar birga, 5V, GND), har biriga o'z Modbus
 // manzili beriladi (README: "Bir nechta PZEM"). Har kanal serverda alohida hisoblagich: o'z API kaliti,
 // o'z buferi. Kanallar sozlama.h dagi HM_KANALLAR da; u bo'lmasa — bitta PZEM, HM_API_KALIT bilan.
+//
+// 3 faza (HM_UCH_FAZA): har fazaga bitta PZEM (manzillar 0x01, 0x02, 0x03), CT lar L1, L2, L3 ga,
+// kuchlanish har fazaning o'zi va N orasidan (220 V; 380 V ga ULANMAYDI). Uchalasi bitta hisoblagich:
+// bitta API kalit, o'qishlarda deviceId "L1"/"L2"/"L3". Server fazalar muvozanati va faza yo'qolishini kuzatadi.
 #include <Arduino.h>
 #include <HTTPClient.h>
 #include <WiFi.h>
@@ -27,12 +32,20 @@
 namespace {
 
 struct Kanal {
-  uint8_t manzil;       // PZEM Modbus manzili: bitta PZEM bo'lsa 0xF8, ko'p bo'lsa 0x01, 0x02, ...
-  const char* nomi;     // jurnal uchun: "Umumiy", "Konditsioner" ...
-  const char* apiKalit; // kabinetda shu hisoblagich uchun berilgan kalit
+  uint8_t manzil;                // PZEM Modbus manzili: bitta PZEM bo'lsa 0xF8, ko'p bo'lsa 0x01, 0x02, ...
+  const char* nomi;              // jurnal uchun: "Umumiy", "Konditsioner" ...
+  const char* apiKalit;          // kabinetda shu hisoblagich uchun berilgan kalit
+  const char* deviceId;          // 3 fazada "L1"/"L2"/"L3" (bitta hisoblagich ichidagi faza), boshqa holda nullptr
 };
 
-#ifdef HM_KANALLAR
+#if defined(HM_UCH_FAZA) && defined(HM_KANALLAR)
+#error "HM_UCH_FAZA va HM_KANALLAR dan bittasini tanlang"
+#endif
+
+#if defined(HM_UCH_FAZA)
+const Kanal KANALLAR[] = {
+    {0x01, "L1", HM_API_KALIT, "L1"}, {0x02, "L2", HM_API_KALIT, "L2"}, {0x03, "L3", HM_API_KALIT, "L3"}};
+#elif defined(HM_KANALLAR)
 const Kanal KANALLAR[] = {HM_KANALLAR};
 #else
 const Kanal KANALLAR[] = {{hisob::UMUMIY_MANZIL, "Umumiy", HM_API_KALIT}};
@@ -42,7 +55,10 @@ static_assert(KANAL_SONI >= 1 && KANAL_SONI <= 4, "1 dan 4 tagacha PZEM (xotira:
 
 constexpr int PZEM_RX = 16, PZEM_TX = 17;
 constexpr size_t PAKET_MAX = 500;  // server bitta so'rovda 500 tagacha qabul qiladi
-hisob::Bufer<3600 / OLCHASH_S> buferlar[KANAL_SONI];  // har kanalga 1 soatlik zaxira (~23 KB)
+// Xotira: jami 1800 yozuv (~58 KB), kanallarga teng bo'linadi. 1 s va 1 kanalda 30 daqiqa,
+// 3 kanalda 10 daqiqa internetsiz zaxira. Undan uzoq uzilsa eng eski o'qishlar o'chadi.
+constexpr size_t BUFER_YOZUV = 1800 / KANAL_SONI;
+hisob::Bufer<BUFER_YOZUV> buferlar[KANAL_SONI];
 
 uint32_t oxirgiOlchash = 0, oxirgiYuborish = 0;
 
@@ -90,7 +106,7 @@ void yubor(const Kanal& k, hisob::Bufer<N>& bufer) {
   if (WiFi.status() != WL_CONNECTED) return;
 
   size_t soni = 0;
-  const std::string body = hisob::jsonPaket(bufer, PAKET_MAX, soni);
+  const std::string body = hisob::jsonPaket(bufer, PAKET_MAX, soni, k.deviceId);
   WiFiClientSecure tls;
   tls.setCACert(HM_ROOT_CA);
   HTTPClient http;
@@ -138,7 +154,7 @@ void loop() {
       hisob::Olchov o;
       if (pzemOqi(KANALLAR[i].manzil, o)) buferlar[i].push({int64_t(time(nullptr)), o});
       else Serial.printf("%s (0x%02X): PZEM javob bermadi\n", KANALLAR[i].nomi, KANALLAR[i].manzil);
-      delay(20);  // liniyada keyingi so'rovdan oldin pauza
+      if (KANAL_SONI > 1) delay(20);  // liniyada keyingi so'rovdan oldin pauza
     }
   }
   if (now - oxirgiYuborish >= YUBORISH_S * 1000UL) {

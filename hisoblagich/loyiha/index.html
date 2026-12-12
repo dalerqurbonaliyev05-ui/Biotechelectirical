@@ -42,7 +42,7 @@
         <section class="hm-head">
             <p class="hm-tag">Hisoblagich · loyiha haqida</p>
             <h1>Anomaliyani aniqlaydigan hisoblagich qanday ishlaydi</h1>
-            <p class="hm-lead">Elektr shchitiga qo‘shimcha o‘lchagich o‘rnatiladi. U har 5 soniyada quvvat va kuchlanishni o‘lchaydi, server qurilmalarning odatdagi ishini o‘rganadi va g‘ayrioddiy holatni ko‘rsa, egasiga Telegram orqali xabar beradi. Quyida har bir qadam va shu qadamni bajaradigan kodning parchasi.</p>
+            <p class="hm-lead">Elektr shchitiga qo‘shimcha o‘lchagich o‘rnatiladi. U har soniyada quvvat, kuchlanish va quvvat koeffitsientini o‘lchaydi, server qurilmalarning odatdagi ishini o‘rganadi va g‘ayrioddiy holatni ko‘rsa, egasiga Telegram orqali xabar beradi. Quyida har bir qadam va shu qadamni bajaradigan kodning parchasi.</p>
             <p class="hm-warn" role="note"><span aria-hidden="true">⚠️</span> Bu rasmiy hisoblagich o‘rnini bosmaydi va tashxis emas: ehtiyot choralari uchun signal. Qurilmani malakali elektrik ko‘rishi kerak.</p>
             <nav class="lo-toc" aria-label="Sahifa bo‘limlari">
                 <a href="#farq">Hozirgi hisoblagichlardan farqi</a>
@@ -70,7 +70,7 @@
                 <tbody>
                     <tr><th scope="row">Maqsadi</th><td>Hisob-kitob, to‘lov, yo‘qotishni kamaytirish</td><td>Nosozlikni erta sezish, xavfsizlik</td></tr>
                     <tr><th scope="row">Ma’lumot kimda</th><td>Ta’minotchida; iste’molchi ilovada ko‘radi</td><td>Egasida (kabinet va Telegram)</td></tr>
-                    <tr><th scope="row">Iste’molchi ko‘radigan tafsilot</th><td>Kunlik va oylik kVt·soat</td><td>Har 5 soniyalik quvvat va kuchlanish</td></tr>
+                    <tr><th scope="row">Iste’molchi ko‘radigan tafsilot</th><td>Kunlik va oylik kVt·soat</td><td>Har soniyalik quvvat va kuchlanish</td></tr>
                     <tr><th scope="row">Qurilmalar bo‘yicha</th><td>Yo‘q, faqat umumiy</td><td>Ha: har qurilmaning yoqilish «izi» bo‘yicha</td></tr>
                     <tr><th scope="row">Ogohlantirish</th><td>Qarz va to‘lov haqida</td><td>«Konditsioner odatdagidan 25% ko‘p tortyapti — elektrikka ko‘rsating»</td></tr>
                     <tr><th scope="row">Kim o‘rnatadi</th><td>Hududiy elektr tarmoqlari (bepul)</td><td>Egasining elektrigi, rasmiy hisoblagichdan keyin, shchitda</td></tr>
@@ -106,7 +106,7 @@
                     <h3>2. Yig‘ish va yuborish (C++)</h3>
                     <p>O‘qishlar xotirada navbatda turadi va har daqiqada bitta paket bo‘lib HTTPS orqali serverga ketadi. Internet uzilsa, navbat saqlanadi va aloqa tiklanganda yuboriladi.</p>
                     <figure class="lo-code">
-                    <figcaption><span class="lo-lang">C++</span> <code>hisoblagich-esp32/src/main.cpp</code> — har 5 soniyada har PZEM kanalini o‘lchash, har daqiqada yuborish</figcaption>
+                    <figcaption><span class="lo-lang">C++</span> <code>hisoblagich-esp32/src/main.cpp</code> — har soniyada har PZEM kanalini o‘lchash, har daqiqada yuborish</figcaption>
                     <pre data-src="hisoblagich-esp32/src/main.cpp"><code>void loop() {
 #ifdef PZEM_YANGI_MANZIL
   delay(1000);
@@ -119,7 +119,7 @@
       hisob::Olchov o;
       if (pzemOqi(KANALLAR[i].manzil, o)) buferlar[i].push({int64_t(time(nullptr)), o});
       else Serial.printf("%s (0x%02X): PZEM javob bermadi\n", KANALLAR[i].nomi, KANALLAR[i].manzil);
-      delay(20);  // liniyada keyingi so'rovdan oldin pauza
+      if (KANAL_SONI &gt; 1) delay(20);  // liniyada keyingi so'rovdan oldin pauza
     }
   }
   if (now - oxirgiYuborish &gt;= YUBORISH_S * 1000UL) {
