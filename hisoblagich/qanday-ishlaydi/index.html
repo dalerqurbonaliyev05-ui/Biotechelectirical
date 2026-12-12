@@ -380,7 +380,7 @@ footer{color:var(--sub);font-size:14px}
  <div class="grid3" style="margin-top:22px">
   <div class="part"><h3>Kirishdagi 3 PZEM</h3><p>Butun korxona yuklamasi har fazada alohida. Server faza yo'qolishini (motor ikki fazada qolib kuyishidan oldin), fazalar nosimmetriyasini va 3 fazali motor yoqilishini (uchala fazada bir vaqtda bir xil sakrash) ko'radi. Kabinetda bitta hisoblagich, «3 faza (avtomatik aniqlandi)».</p></div>
   <div class="part"><h3>Muhim motor oldida 4-PZEM</h3><p>To'xtasa ish to'xtaydigan kompressor yoki nasos. Halqa motor avtomati va kontaktordan keyingi L1 simiga. Shu motorning soatiga yoqilish soni, qisqa sikllar va tokning sekin o'sishi alohida kuzatiladi. Sariq signal bosh muhandisga, qizil signal navbatchi elektrikka ham boradi.</p></div>
-  <div class="part"><h3>Sozlash</h3><p>Kabinetda ikkita hisoblagich: «Kirish (3 faza)» va «Kompressor». <code>sozlama.h</code>: <code>#define HM_UCH_FAZA 1</code>, kirish kaliti <code>HM_API_KALIT</code> ga, va <code>#define HM_QOSHIMCHA {0x04, "Kompressor", "kalit"}</code>. PZEM manzillari 0x01–0x04 oldindan bittadan beriladi.</p></div>
+  <div class="part"><h3>Sozlash</h3><p>Dasturda <code>#define HM_UCH_FAZA 1</code> va <code>#define HM_QOSHIMCHA {0x04, "Kompressor"}</code>. Sozlash sahifasida bitta kod kiritiladi, server ikkita hisoblagich ochadi: «Kirish · 3 faza» va «Kompressor». PZEM manzillari 0x01–0x04 oldindan bittadan beriladi.</p></div>
  </div>
  <div class="note"><b>PZEM-004T 100 A gacha o'lchaydi.</b> Kirish avtomati 100 A dan katta bo'lsa, halqa kirishga sig'maydi va o'lchov noto'g'ri bo'ladi. Unday korxonada to'plam kirishga emas, motor va guruh liniyalariga qo'yiladi. Har PZEM kuchlanishi o'z fazasi va N orasidan olinadi, ikki faza orasiga (380 V) ulansa PZEM kuyadi.</div>
  <h3 style="margin-top:26px">Korxona uchun simlar jadvali</h3>
@@ -420,9 +420,10 @@ footer{color:var(--sub);font-size:14px}
   </ul></div>
  <div><h2>Sozlash</h2>
   <ul class="rules">
-   <li>Botda <b>/kalit</b> yozib hisoblagich kalitini oling.</li>
-   <li>Kalit va Wi-Fi nomi/parolini <code>sozlama.h</code> ga yozing.</li>
-   <li>Dasturni ESP32 ga yuklang. Har soniyada o'lchaydi, har daqiqada yuboradi.</li>
+   <li>Botda <b>/royxat</b> yoki <b>/hisoblagich</b>: 6 xonali kod (15 daqiqa amal qiladi).</li>
+   <li>Telefonda «EnergyVibe-XXXX» Wi-Fi tarmog'iga ulaning (parol qurilmadagi yorliqda). Sozlash sahifasi o'zi ochiladi.</li>
+   <li>Uy Wi-Fi'ini tanlang, parolini va kodni yozing. Ulanganda botga xabar keladi. Har soniyada o'lchaydi, har daqiqada yuboradi.</li>
+   <li>Wi-Fi o'zgarsa: qurilmadagi tugmani 5 soniya bosib turing, sahifa qaytadan ochiladi.</li>
    <li>Internet uzilsa, o'qishlar xotirada saqlanib (1 PZEM da 30 daqiqa, 4 tasida 7,5 daqiqa), keyin yuboriladi.</li>
   </ul></div>
 </div></section>

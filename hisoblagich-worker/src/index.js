@@ -2,6 +2,7 @@
 //   POST /api/ingest   — hisoblagich o'qishlari (API kalit bilan)
 //   POST /api/hm       — kabinet: ro'yxatdan o'tish, kirish, hisoblagichlar, Telegramga ulash
 //   POST /api/telegram — Telegram bot webhooki
+//   POST /api/ulash    — ESP32 sozlash sahifasi: botdagi 6 xonali kod → doimiy API kalit
 //   POST /api/dokon    — do'kon: mahsulotlar, buyurtma (→ Google Sheets), admin amallari
 //   GET  /api/dokon/rasm/<id> — mahsulot rasmi
 //   Cron (har kuni)    — eski ma'lumotni tozalash
@@ -9,6 +10,7 @@
 import { handleIngest } from './hm/ingest.mjs';
 import { handleAccount } from './hm/account.mjs';
 import { handleWebhook } from './hm/webhook.mjs';
+import { handlePair } from './hm/ulash.mjs';
 import { createTelegram, TelegramNotifier } from './hm/telegram.mjs';
 import { MockNotifier } from '../../hisoblagich/alerts/mock-notifier.js';
 import { createD1Store } from './d1-store.js';
@@ -49,6 +51,7 @@ const ROUTES = {
   '/api/hm': handleAccount,
   '/api/telegram': handleWebhook,
   '/api/dokon': handleShop,
+  '/api/ulash': handlePair,
 };
 // Brauzerdan chaqiriladigan manzillar (Telegram webhooki brauzerdan chaqirilmaydi).
 const BROWSER = new Set(['/api/ingest', '/api/hm', '/api/dokon']);
