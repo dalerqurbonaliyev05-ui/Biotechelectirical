@@ -185,15 +185,15 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
       return one('SELECT id AS meter, public_id FROM hm_meters WHERE api_key_hash = ?', p_key_hash);
     },
 
-    /** p_rows: [[ms, qurilma, p_w, v_v, i_a, f_hz], ...]. Takroriy (ms, qurilma) e'tiborsiz qoldiriladi. */
+    /** p_rows: [[ms, qurilma, p_w, v_v, i_a, f_hz, pf], ...] (pf ixtiyoriy). Takroriy (ms, qurilma) e'tiborsiz qoldiriladi. */
     async hm_ingest({ p_meter, p_rows, p_interval }) {
-      const incoming = new Map(); // "start|qurilma" → [[ms, p, v, i, f], ...]
+      const incoming = new Map(); // "start|qurilma" → [[ms, p, v, i, f, pf], ...]
       const hours = new Set();
       let maxMs = -Infinity;
-      for (const [ms, device, p, v, i, f] of p_rows) {
+      for (const [ms, device, p, v, i, f, pf] of p_rows) {
         const key = `${Math.floor(ms / CHUNK_MS) * CHUNK_MS}|${device}`;
         if (!incoming.has(key)) incoming.set(key, []);
-        incoming.get(key).push([ms, p, v ?? null, i ?? null, f ?? null]);
+        incoming.get(key).push([ms, p, v ?? null, i ?? null, f ?? null, pf ?? null]);
         hours.add(Math.floor(ms / HOUR) * HOUR);
         maxMs = Math.max(maxMs, ms);
       }
@@ -325,7 +325,7 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
 
       const readings = [];
       for (const r of chunkRows) {
-        for (const [ms, p, v, , f] of parse(r.data)) if (ms >= p_window_ms) readings.push([ms, r.device_key, p, v, f]);
+        for (const [ms, p, v, , f, pf] of parse(r.data)) if (ms >= p_window_ms) readings.push([ms, r.device_key, p, v, f, pf ?? null]);
       }
       readings.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
 

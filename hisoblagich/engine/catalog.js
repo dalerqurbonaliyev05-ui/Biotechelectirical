@@ -168,6 +168,42 @@ export const CATALOG = {
     advice: 'Plitani o‘chiring va ustida nazoratsiz narsa qolmaganini tekshiring.',
     facts: [fact('Uzoq ishlash bo‘yicha xavfsizlik qoidasi (taxmin).')],
   },
+  hairdryer: {
+    label: 'Fen (soch quritgich)', load: 'resistive', typicalW: [800, 2400], nominalW: 1800,
+    match: { powerW: [800, 2400], onS: 300 },
+    limits: { maxContinuousRunMin: 30, sessionGapS: 120 },
+    alertKind: 'load_up',
+    monitors: [],
+    why: 'Uzoq to‘xtovsiz ishlash fen ichidagi spiral va motorni qizdiradi.',
+    advice: 'Fenni o‘chiring, rozetkadan sug‘uring va havo kirish to‘rini changdan tozalang.',
+    facts: [fact('Uzoq ishlash bo‘yicha xavfsizlik qoidasi (taxmin).')],
+  },
+  karcher: {
+    label: 'Yuqori bosimli yuvgich (karcher)', load: 'motor', typicalW: [1300, 3000], nominalW: 1800,
+    match: { powerW: [1300, 3000], onS: 60 },
+    limits: { maxContinuousRunMin: 45, sessionGapS: 300 },
+    alertKind: 'power_up',
+    monitors: [{ feature: 'powerW', dir: 1, minRel: 0.18 }],
+    why: 'Odatdagidan ko‘p quvvat nasos yoki motor zo‘riqishi (masalan, suv yetmasligi) belgisi bo‘lishi mumkin.',
+    advice: 'Suv kirishi va filtrni tekshiring; davom etsa, apparatni ustaga ko‘rsating.',
+    facts: [fact('Tepki qo‘yib yuborilganda motor to‘xtaydi, shuning uchun tez-tez yoqilish odatiy (taxmin).')],
+  },
+  motor3: {
+    label: 'Uch fazali motor', load: 'motor', threePhase: true, typicalW: [750, 30000], nominalW: 4000,
+    match: { powerW: [750, 30000], onS: 1800 },
+    limits: { maxStartsPerHour: 10, shortOnS: 60, sessionGapS: 0 },
+    alertKind: 'load_up',
+    monitors: [
+      { feature: 'powerW', dir: 1, minRel: 0.15 },
+      { feature: 'startS', dir: 1, minRel: 0.8 },
+    ],
+    why: 'Quvvat yoki ishga tushish vaqtining oshishi mexanik zo‘riqish, podshipnik yoki faza muammosi belgisi bo‘lishi mumkin.',
+    advice: 'Motorni elektrikka ko‘rsating: fazalar toki, klemmalar va podshipnikni tekshirtiring.',
+    facts: [
+      fact('Motorni soatiga ko‘p marta ishga tushirish uni qizdiradi; ruxsat etilgan son quvvatga bog‘liq (taxmin, pasportdan aniqlash kerak).'),
+      fact('Bitta faza yo‘qolganda motor ikki fazada ishlab qiziydi va kuyishi mumkin (taxmin).'),
+    ],
+  },
   tv: {
     label: 'Televizor va elektronika', load: 'electronic', typicalW: [3, 150], nominalW: 90,
     match: { powerW: [30, 150], onS: 10800 },
@@ -183,6 +219,7 @@ export const CATALOG = {
 /** Uy darajasidagi (qurilmaga bog'liq bo'lmagan) qoidalar. */
 export const HOUSE_FACTS = {
   voltage: [fact('220 V tarmoqda me’yor ±10 % (198–242 V).', 'voltageNorm')],
+  phase: [fact('Faza yo‘qolishi yoki kuchli nosimmetriya uch fazali motorlarni qizdiradi (taxmin).')],
   looseContact: [
     fact('GIPOTEZA: yuk ulanganda kuchlanish pasayishining vaqt o‘tishi bilan o‘sishi bo‘sh kontaktga ishora qilishi mumkin; tarmoq impedansidan farqlash qiyin.', 'looseContact', 'loosePatent'),
   ],

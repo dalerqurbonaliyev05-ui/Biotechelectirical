@@ -15,6 +15,11 @@ export const CONFIG = {
     freqMaxHz: 50.5,
     sustainedMin: 5,           // [heuristic] shuncha davom etsa signal (qisqa sakrashlar e'tiborsiz)
     severeAfterMin: 60,        // [heuristic] shuncha davom etsa qizil
+    // 3 fazali kirish (deviceId L1/L2/L3). EN 50160: kuchlanish nosimmetriyasi odatda ≤ 2 %.
+    phaseImbalancePct: 2,
+    phaseImbalanceSeverePct: 4, // [heuristic]
+    phaseLossV: 100,            // shundan past faza "yo'q" hisoblanadi
+    phaseLossMin: 1,            // shuncha davom etsa signal
   },
 
   input: {
@@ -66,6 +71,17 @@ export const CONFIG = {
     trackRate: 0.15,
     trackMaxJump: 0.2,         // bir siklda bundan katta farq siljitmaydi
     trackLimit: 0.4,           // ro'yxatdagi qiymatdan eng ko'p og'ish
+    // Sakrashning quvvat koeffitsienti (PF) bo'lsa: yuk turi bo'yicha kutilgan qiymat va kenglik.
+    // [heuristic] qizdirgich ≈ 1, asinxron motor ≈ 0,7–0,85, impuls blokli elektronika keng tarqaladi.
+    pfByLoad: { resistive: [0.99, 0.05], motor: [0.8, 0.12], electronic: [0.85, 0.2] },
+    sigmaPfRegistry: 0.06,     // ro'yxatda pasport PF bo'lsa
+    pfFloor: 0.2,              // PF mos kelmasa ham butunlay chiqarib tashlanmaydi
+    pfMinStepW: 100,           // shundan kichik sakrashda PF hisoblanmaydi (shovqin)
+    // 3 fazali sakrash: har uchala fazada bir vaqtda (±s) va har biri umumiyning ulushi.
+    threePhaseWindowS: 3,
+    threePhaseShare: [0.15, 0.6],
+    threePhaseMinW: 500,
+    singleOnThreePhase: 0.3,   // uch fazali sakrash bir fazali qurilma bo'lish bahosi ko'paytuvchisi
   },
 
   baseline: {

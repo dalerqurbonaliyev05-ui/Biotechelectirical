@@ -45,8 +45,9 @@ function hourlyOf(rows, intervalS) {
 /** Oyna sikllari + bazadagi eski sikllar → dvigatel kutadigan "extraction". */
 export function assemble({ ctx, data, windowFrom, registry }) {
   const meterId = ctx.public_id;
-  const readings = data.readings.map(([ms, key, p, v, f]) => ({
-    meterId, ts: new Date(ms).toISOString(), p_w: p, v_v: v ?? undefined, f_hz: f ?? undefined, deviceId: key || undefined,
+  const readings = data.readings.map(([ms, key, p, v, f, pf]) => ({
+    meterId, ts: new Date(ms).toISOString(), p_w: p, v_v: v ?? undefined, f_hz: f ?? undefined, pf: pf ?? undefined,
+    deviceId: key || undefined,
   }));
   const recent = extract(readings, { registry, meterId });
   const intervalS = recent.intervalS ?? ctx.interval_s ?? 60;

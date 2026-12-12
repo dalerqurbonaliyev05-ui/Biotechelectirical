@@ -27,7 +27,7 @@ export function prepare(batch, publicId, now) {
       reason = 'deviceId noto‘g‘ri';
     }
     if (reason) rejected.push({ index, reason });
-    else rows.push([Date.parse(reading.ts), reading.deviceId ?? '', reading.p_w, reading.v_v ?? null, reading.i_a ?? null, reading.f_hz ?? null]);
+    else rows.push([Date.parse(reading.ts), reading.deviceId ?? '', reading.p_w, reading.v_v ?? null, reading.i_a ?? null, reading.f_hz ?? null, reading.pf ?? null]);
   });
   return { rows, rejected };
 }

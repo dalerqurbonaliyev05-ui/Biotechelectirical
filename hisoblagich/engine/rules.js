@@ -116,11 +116,42 @@ export function gridRules(extraction, until, config = CONFIG) {
         rule: 'gridLimits', extreme: round(event.extreme, 1), unit,
         currentMin: Math.round(lasted), sinceTs: iso(event.startMs),
         ongoing: until - end <= extraction.gapS * 1000,
+        ...(event.phase ? { phase: event.phase } : {}),
       },
     });
   };
   check(extraction.voltageEvents, 'voltage', 'V');
   check(extraction.freqEvents, 'frequency', 'Hz');
+  return out;
+}
+
+/** Uch fazali kirish: faza yo'qolishi va kuchlanish nosimmetriyasi (uch fazali motorlar uchun xavfli). */
+export function phaseRules(extraction, until, config = CONFIG) {
+  const g = config.grid;
+  const out = [];
+  const check = (events, kind, minMin, severe) => {
+    const event = [...(events ?? [])].reverse().find((e) => e.startMs <= until);
+    if (!event) return;
+    const end = Math.min(event.endMs, until);
+    const lasted = minutes(end - event.startMs);
+    if (lasted < minMin || until - end > 15 * 60000) return;
+    out.push({
+      deviceId: 'grid', deviceKind: 'grid', kind, category: 'grid',
+      risk: severe(event, lasted) ? config.rules.gridSevereRisk : config.rules.gridRisk,
+      confidence: 'heuristic',
+      reason: {
+        rule: 'phaseLimits', unit: kind === 'phase_loss' ? 'V' : '%',
+        ...(event.phase ? { phase: event.phase } : {}),
+        ...(event.extreme != null ? { extreme: round(event.extreme, 1) } : {}),
+        currentMin: Math.round(lasted), sinceTs: iso(event.startMs),
+        ongoing: until - end <= extraction.gapS * 1000,
+      },
+    });
+  };
+  // Faza yo'qolishi har doim jiddiy: motor ikki fazada qiziydi.
+  check(extraction.phaseLossEvents, 'phase_loss', g.phaseLossMin, () => true);
+  check(extraction.phaseImbalanceEvents, 'phase_imbalance', g.sustainedMin,
+    (e, lasted) => (e.severeFromMs != null && e.severeFromMs <= until) || lasted >= g.severeAfterMin);
   return out;
 }
 
