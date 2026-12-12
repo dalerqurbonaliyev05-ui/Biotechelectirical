@@ -39,7 +39,7 @@ function productCard(p) {
     p.test && h('span', { class: 'dk-test', text: 'Sinov mahsuloti' }),
     h('h2', { text: p.name }),
     h('p', { class: 'dk-price', text: som(p.price) }),
-    p.summary && h('p', { class: 'hm-muted', text: p.summary }),
+    p.summary && h('p', { class: 'hm-sub', text: p.summary }),
     p.specs.length > 0 && h('dl', { class: 'dk-specs' }, p.specs.map(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
     order);
 }
