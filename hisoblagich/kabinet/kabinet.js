@@ -120,6 +120,12 @@ function keyBox(key) {
     h('details', null, h('summary', { text: 'Yuborish namunasi' }), h('code', { class: 'kb-code', text: example })));
 }
 
+function supplyText(supply) {
+  return supply.phases >= 2
+    ? `Ulanish: ${supply.phases} faza (avtomatik aniqlandi${supply.list?.length ? `: ${supply.list.join(', ')}` : ''})`
+    : 'Ulanish: 1 faza';
+}
+
 function meterCard(meter) {
   const alerts = meter.snapshot?.alerts ?? [];
   const status = !meter.last_reading_ms
@@ -134,6 +140,7 @@ function meterCard(meter) {
   return card(meter.label,
     h('p', { class: 'hm-sub', text: `ID: ${meter.id}` }),
     h('p', { text: status }),
+    meter.snapshot?.supply && h('p', { class: 'hm-sub', text: supplyText(meter.snapshot.supply) }),
     meter.snapshot?.quality.explain && h('p', { class: 'hm-sub', text: meter.snapshot.quality.explain }),
     meter.snapshot && (alerts.length
       ? h('ul', { class: 'hm-alerts' }, alerts.map((a) => h('li', { class: `hm-alert is-${a.level}` },

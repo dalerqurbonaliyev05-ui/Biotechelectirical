@@ -115,3 +115,10 @@ cd hisoblagich-worker && npm install && npm run check  # wrangler dry-run: yig�
 - Haqiqiy Cloudflare, Telegram va hisoblagich bilan hali sinalmagan.
 - Tahlil o‘qish kelganda ishlaydi (kamida `HM_EVAL_GAP_S` oraliq bilan); ma’lumot to‘xtasa tahlil ham to‘xtaydi.
 - Parolni tiklash, kunlik hisobot xabari va QR kod yo‘q.
+
+## Yangilash: qurilma pasporti (`0003_pasport.sql`)
+
+`hm_devices` ga `model` va `rated_pf` ustunlari qo‘shildi (kabinetdagi «Pasport (ixtiyoriy)»). Yangi Worker kodidan **oldin**
+migratsiyani qo‘llang: `npx wrangler d1 migrations apply hisoblagich --remote` yoki D1 Console’da fayldagi ikki
+`ALTER TABLE` qatorini bajaring. Ulanish turi (1 / 3 faza) sozlanmaydi: L1–L3 o‘qishlaridan avtomatik aniqlanib,
+kabinetda ko‘rsatiladi.

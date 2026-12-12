@@ -162,7 +162,7 @@ function csvCard() {
     const [chosen] = file.files;
     if (!chosen) return say('Avval CSV faylni tanlang.');
     if (chosen.size > MAX_BYTES) return say('Fayl 20 MB dan katta. Davrni qisqartirib saqlang.');
-    const registry = readDevices(form).map((d) => ({ id: d.kind, kind: d.kind, nominalW: Number(d.nominalW) || undefined }));
+    const registry = readDevices(form).map((d) => ({ id: d.kind, kind: d.kind, nominalW: Number(d.nominalW) || undefined, ratedPf: Number(d.ratedPf) || undefined }));
     return analyze(await chosen.text(), registry);
   });
 
