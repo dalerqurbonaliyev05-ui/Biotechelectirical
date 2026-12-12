@@ -1,6 +1,8 @@
 // 2D ish maydoni (SVG): qora nuqtali to‘r, qurilmalar old ko‘rinishda, to‘g‘ri burchakli simlar.
 // Boshqaruv: g‘ildirak / ikki barmoq — masshtab, bo‘sh joyni surish — siljitish, elementni surish — joyini o‘zgartirish,
 // klemmani bosish — sim tortish, simni bosish — tanlash (yana bosish — o‘chirish).
+// Sensorli ekran: barmoq ostidagi eng yaqin klemma tanlanadi; klemmalar zich/mayda bo‘lsa avval «lupa» (vaqtincha
+// yaqinlashtirish), klemma tanlangach ko‘rinish qaytadi. Tanlangan klemma nomi ustida pufakcha (.kl-puf) chiqadi.
 import { RANGLAR } from './ranglar.js';
 import { klemmaTuri, KLEMMA_RANG } from './elements/_umumiy.js';
 
@@ -22,8 +24,12 @@ export class View2D {
         <g class="g-el"></g><g class="g-sim"></g><g class="g-oqim"></g><g class="g-kl"></g>
         <path class="g-preview" d=""/>
         <g class="g-fx"></g>
-      </svg>`;
+      </svg>
+      <div class="kl-puf" hidden></div>`;
     this.svg = root.querySelector('svg');
+    this.puf = root.querySelector('.kl-puf');
+    this.qolda = false; // foydalanuvchi o‘zi masshtab/siljitish qilgan — o‘lcham o‘zgarsa avtomatik sig‘dirilmaydi
+    this.lupa = null;   // { v, qolda } — lupa oldingi ko‘rinishi
     this.g = {
       el: root.querySelector('.g-el'), sim: root.querySelector('.g-sim'), oqim: root.querySelector('.g-oqim'),
       kl: root.querySelector('.g-kl'), fx: root.querySelector('.g-fx'), preview: root.querySelector('.g-preview'),
@@ -36,7 +42,7 @@ export class View2D {
       if (tur === 'ozgardi') this.chiz();
       if (tur === 'qisqa') this.uchqun(d.el);
     });
-    this.ro = new ResizeObserver(() => { if (!this.sozlangan) this.sigdir(); else this.korinishniQoy(); });
+    this.ro = new ResizeObserver(() => { if (!this.qolda) this.sigdir(); else this.korinishniQoy(); });
     this.ro.observe(root);
     this.chiz();
     this.faol = true;
@@ -52,6 +58,42 @@ export class View2D {
   korinishniQoy() {
     const { w, h } = this.olcham();
     this.svg.setAttribute('viewBox', `${this.v.x} ${this.v.y} ${w / this.v.k} ${h / this.v.k}`);
+    this.pufakcha();
+  }
+
+  // Tanlangan klemma nomi — klemma ustida (ekran koordinatalarida)
+  pufakcha() {
+    const full = this.lab.tanlangan;
+    if (!full || !this.puf) { if (this.puf) this.puf.hidden = true; return; }
+    const [x, y] = this.pos(full);
+    const sx = (x - this.v.x) * this.v.k, sy = (y - this.v.y) * this.v.k;
+    const { w, h } = this.olcham();
+    if (sx < 0 || sy < 0 || sx > w || sy > h) { this.puf.hidden = true; return; }
+    const matn = this.lab.klemmaNomi(full);
+    if (this.puf.textContent !== matn) this.puf.textContent = matn;
+    this.puf.hidden = false;
+    this.puf.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy - 14 - 7 * this.v.k)}px) translate(-50%, -100%)`;
+  }
+
+  // Ko‘rinishni silliq o‘zgartirish (lupa uchun)
+  otish(maqsad, ms = 220) {
+    cancelAnimationFrame(this._otRaf);
+    const bosh = { ...this.v }, t0 = performance.now();
+    const qadam = (ts) => {
+      const q = Math.min(1, (ts - t0) / ms), e = 1 - (1 - q) ** 3;
+      this.v = { k: bosh.k + (maqsad.k - bosh.k) * e, x: bosh.x + (maqsad.x - bosh.x) * e, y: bosh.y + (maqsad.y - bosh.y) * e };
+      this.korinishniQoy();
+      if (q < 1) this._otRaf = requestAnimationFrame(qadam); else this.chiz();
+    };
+    this._otRaf = requestAnimationFrame(qadam);
+  }
+
+  lupaQaytar() {
+    if (!this.lupa) return;
+    const l = this.lupa;
+    this.lupa = null;
+    this.qolda = l.qolda;
+    this.otish(l.v);
   }
 
   sigdir() {
@@ -59,8 +101,11 @@ export class View2D {
     if (w < 10 || h < 10) return;
     const [x, y, bw, bh] = this.chegara();
     const k = Math.min(w / bw, h / bh) * 0.92;
+    cancelAnimationFrame(this._otRaf);
     this.v = { k, x: x + bw / 2 - w / k / 2, y: y + bh / 2 - h / k / 2 };
     this.sozlangan = true;
+    this.qolda = false;
+    this.lupa = null;
     this.korinishniQoy();
     this.chiz();
   }
@@ -79,6 +124,8 @@ export class View2D {
     const { w, h } = this.olcham();
     if (cx == null) { cx = w / 2; cy = h / 2; }
     const k2 = Math.min(6, Math.max(0.15, this.v.k * f));
+    this.qolda = true;
+    this.lupa = null;
     const wx = this.v.x + cx / this.v.k, wy = this.v.y + cy / this.v.k;
     this.v.k = k2;
     this.v.x = wx - cx / k2;
@@ -93,6 +140,8 @@ export class View2D {
     const { w, h } = this.olcham();
     const k = Math.max(this.v.k, Math.min(2.2, Math.min(w, h) / 360));
     this.v = { k, x: x - w / k / 2, y: y - h / k / 2 };
+    this.qolda = true;
+    this.lupa = null;
     this.korinishniQoy();
     this.chiz();
   }
@@ -168,9 +217,11 @@ export class View2D {
     }).join('');
     const quvvat = lab.quvvatBormi() || sim.qisqa;
     const hitR = Math.max(15, 16 / this.v.k);
+    this.klJoy = [];
     this.g.kl.innerHTML = lab.els.map((el) => el.klemmalar.map((k) => {
       const full = `${el.id}.${k.id}`;
       const [x, y] = this.pos(full);
+      this.klJoy.push({ full, x, y });
       const n = lab.simlarSoni(full);
       const cls = ['kl', el.def.passiv ? 'kl-port' : '', n ? 'band' : '', lab.tanlangan === full ? 'tanlangan' : '',
         lab.belgilangan.klemmalar.has(full) ? 'belgi' : '', quvvat && sim.fazaBor(full) ? 'faza' : ''].join(' ');
@@ -195,6 +246,21 @@ export class View2D {
       this.oqimlar.push({ yol: p, len, yonalish: o.yonalish, nuqtalar });
     }
     if (!lab.tanlangan) this.g.preview.classList.remove('on');
+    this.pufakcha();
+  }
+
+  // Sensorli bosish: barmoq ostidagi eng yaqin klemma (ekranda ≤ R px) va uning atrofi qanchalik zichligi
+  yaqinKlemma(e, R = 26) {
+    const w = this.dunyo(e), k = this.v.k;
+    let eng = null, d0 = Infinity;
+    for (const q of this.klJoy || []) {
+      const d = Math.hypot(q.x - w.x, q.y - w.y) * k;
+      if (d < d0) { d0 = d; eng = q; }
+    }
+    if (!eng || d0 > R) return null;
+    let qoshni = Infinity; // eng yaqin qo‘shni klemmagacha masofa (dunyo birligida)
+    for (const q of this.klJoy) if (q !== eng) qoshni = Math.min(qoshni, Math.hypot(q.x - eng.x, q.y - eng.y));
+    return { full: eng.full, x: eng.x, y: eng.y, qoshni };
   }
 
   animatsiya(ts) {
@@ -223,6 +289,8 @@ export class View2D {
       p.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (p.size === 2) {
         const [a, b] = [...p.values()];
+        cancelAnimationFrame(this._otRaf);
+        this.lupa = null;
         pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: this.v.k };
         tutish = null;
         return;
@@ -242,7 +310,17 @@ export class View2D {
       }
       const w = this.dunyo(e);
       tutish = { sx: e.clientX, sy: e.clientY, wx: w.x, wy: w.y, siljidi: false };
-      if (kl) Object.assign(tutish, { tur: 'kl', id: kl.dataset.k });
+      // Sensorli ekran (barmoq/qalam): boshqaruv organi bosilmagan bo‘lsa — eng yaqin klemma; zich bo‘lsa lupa
+      const sensor = e.pointerType && e.pointerType !== 'mouse';
+      const yq = sensor && !am ? this.yaqinKlemma(e) : null;
+      if (yq) {
+        const k = this.v.k;
+        const zich = yq.qoshni * k < 30 || 14 * k < 10;
+        if (zich && k < 5.7) {
+          const k2 = Math.min(6, Math.max(k * 1.6, 44 / Math.max(yq.qoshni, 1), 1.2));
+          Object.assign(tutish, { tur: 'lupa', x: yq.x, y: yq.y, k2 });
+        } else Object.assign(tutish, { tur: 'kl', id: yq.full, surSensor: true });
+      } else if (kl) Object.assign(tutish, { tur: 'kl', id: kl.dataset.k });
       else if (am && el) {
         const e2 = this.lab.elMap.get(el.dataset.el);
         const amal = am.dataset.amal;
@@ -269,7 +347,12 @@ export class View2D {
         if (!tutish.siljidi && Math.hypot(dx, dy) > 5) tutish.siljidi = true;
         if (tutish.siljidi) {
           if (tutish.tur === 'el') this.lab.elementniSur(tutish.id, tutish.ox + dx / this.v.k, tutish.oy + dy / this.v.k);
-          else if (tutish.tur === 'fon') { this.v.x = tutish.vx - dx / this.v.k; this.v.y = tutish.vy - dy / this.v.k; this.korinishniQoy(); }
+          else if (tutish.tur === 'fon' || tutish.tur === 'lupa' || tutish.surSensor) {
+            if (tutish.vx == null) { tutish.vx = this.v.x; tutish.vy = this.v.y; tutish.sx = e.clientX; tutish.sy = e.clientY; tutish.tur = 'fon'; }
+            this.v.x = tutish.vx - (e.clientX - tutish.sx) / this.v.k; this.v.y = tutish.vy - (e.clientY - tutish.sy) / this.v.k;
+            this.qolda = true; this.lupa = null;
+            this.korinishniQoy();
+          }
         }
       }
       this.oldindanKorish(e);
@@ -287,7 +370,19 @@ export class View2D {
         return;
       }
       if (t.siljidi) { if (t.tur === 'el') this.lab.qoralamaniSaqla(); return; }
-      if (t.tur === 'kl') this.lab.klemmaBosish(t.id);
+      if (t.tur === 'lupa') {
+        // Zich joy: tanlamasdan yaqinlashtiramiz — keyingi bosishda aniq klemma tanlanadi
+        if (!this.lupa) this.lupa = { v: { ...this.v }, qolda: this.qolda };
+        this.qolda = true;
+        const { w, h } = this.olcham();
+        this.otish({ k: t.k2, x: t.x - w / t.k2 / 2, y: t.y - h / t.k2 / 2 });
+        return;
+      }
+      if (t.tur === 'kl') {
+        this.lab.klemmaBosish(t.id);
+        if (this.lupa) this.lupaQaytar(); // klemma tanlandi / sim ulandi — umumiy ko‘rinishga qaytamiz
+        return;
+      }
       else if (t.tur === 'sim') this.lab.simBosish(t.id);
       else if (t.tur === 'el') { if (this.lab.elMap.get(t.id).def.bosiladi) this.lab.elementBosish(t.id); else this.lab.bosh(); }
       else this.lab.bosh();

@@ -10,7 +10,7 @@ const L = {
     'lab.eyebrow': 'Elektr sxemalari trenajori',
     'lab.lead': 'Elektr sxemalarini 2D va 3D ko‘rinishda o‘zing yig‘, tekshir va o‘rgan',
     'lab.meta': 'Elektr sxemalarini 2D va 3D ko‘rinishda yig‘ish, tekshirish va o‘rganish uchun trenajor.',
-    'filtr.yonalish': 'Yo‘nalish', 'filtr.daraja': 'Daraja', 'filtr.rejim': 'Rejim', 'filtr.hammasi': 'Hammasi',
+    'filtr.sarlavha': 'Filtr', 'filtr.yonalish': 'Yo‘nalish', 'filtr.daraja': 'Daraja', 'filtr.rejim': 'Rejim', 'filtr.hammasi': 'Hammasi',
     'yon.yoritish': 'Yoritish', 'yon.uy_shiti': 'Uy shiti', 'yon.motorlar': 'Motorlar', 'yon.rele': 'Rele himoyasi',
     'yon.podstansiya': 'Podstansiya', 'yon.olchash': 'O‘lchash', 'yon.yerga_ulash': 'Yerga ulash',
     'katalog.bosh': 'Bu bo‘limda hozircha sxema yo‘q',
@@ -128,7 +128,7 @@ const L = {
     'lab.eyebrow': 'Тренажёр электрических схем',
     'lab.lead': 'Собирай, проверяй и изучай электрические схемы в 2D и 3D',
     'lab.meta': 'Тренажёр для сборки, проверки и изучения электрических схем в 2D и 3D.',
-    'filtr.yonalish': 'Направление', 'filtr.daraja': 'Уровень', 'filtr.rejim': 'Режим', 'filtr.hammasi': 'Все',
+    'filtr.sarlavha': 'Фильтр', 'filtr.yonalish': 'Направление', 'filtr.daraja': 'Уровень', 'filtr.rejim': 'Режим', 'filtr.hammasi': 'Все',
     'yon.yoritish': 'Освещение', 'yon.uy_shiti': 'Домашний щит', 'yon.motorlar': 'Двигатели', 'yon.rele': 'Релейная защита',
     'yon.podstansiya': 'Подстанция', 'yon.olchash': 'Измерения', 'yon.yerga_ulash': 'Заземление',
     'katalog.bosh': 'В этом разделе пока нет схем',
@@ -246,7 +246,7 @@ const L = {
     'lab.eyebrow': 'Electrical circuit trainer',
     'lab.lead': 'Build, check and learn electrical circuits in 2D and 3D yourself',
     'lab.meta': 'A trainer for building, checking and learning electrical circuits in 2D and 3D.',
-    'filtr.yonalish': 'Topic', 'filtr.daraja': 'Level', 'filtr.rejim': 'Mode', 'filtr.hammasi': 'All',
+    'filtr.sarlavha': 'Filter', 'filtr.yonalish': 'Topic', 'filtr.daraja': 'Level', 'filtr.rejim': 'Mode', 'filtr.hammasi': 'All',
     'yon.yoritish': 'Lighting', 'yon.uy_shiti': 'Home panel', 'yon.motorlar': 'Motors', 'yon.rele': 'Relay protection',
     'yon.podstansiya': 'Substation', 'yon.olchash': 'Measurement', 'yon.yerga_ulash': 'Earthing',
     'katalog.bosh': 'There are no circuits in this section yet',
@@ -375,6 +375,11 @@ Object.assign(L.uz, {
   'y.4': 'G‘ildirak yoki ikki barmoq — masshtab; bo‘sh joyni surish — siljitish.',
   'y.5': 'Ctrl+Z — ortga, Ctrl+Y — qayta bajarish, F — ekranga sig‘dirish, Esc — tanlovni bekor qilish.',
   'y.6': '«Tok berish» bilan sxemani sinang, «Tekshirish» bilan baholang.',
+  'y.1t': 'Klemmaga teging, so‘ng ikkinchisiga — sim tortiladi. Klemmalar zich bo‘lsa, birinchi teginish yaqinlashtiradi (lupa).',
+  'y.4t': 'Ikki barmoq — masshtab; bo‘sh joyni surish — siljitish; ⤢ tugmasi — ekranga sig‘dirish.',
+  'y.5t': '↶ / ↷ — ortga va qayta bajarish; tanlangan simni yana bosing — o‘chadi.',
+  'h.fs_ios': 'iPhone’da to‘liq ekran: Safari’da «Ulashish» → «Bosh ekranga qo‘shish», so‘ng laboratoriyani ikonkadan oching.',
+  'tb.kop': 'Yana', 'tb.orqaga': 'Simulyatorga qaytish', 'tb.panel_yop': 'Yopish',
   'k.nav_cta': 'Boshlash', 'k.h1a': 'Elektr sxemalarini', 'k.h1b': 'brauzerda yig‘ing.',
   'k.lead': 'Klemmadan klemmaga sim torting, tokni bering va natijani ko‘ring: lampa yonadi, qisqa tutashuvda avtomat o‘chadi, xatolar aniq ko‘rsatiladi. Kompyuter va telefonda ishlaydi.',
   'k.cta1': 'Mashqni boshlash →', 'k.cta2': 'Sxemalar',
@@ -401,6 +406,11 @@ Object.assign(L.ru, {
   'y.4': 'Колесо или два пальца — масштаб; перетаскивание пустого места — сдвиг.',
   'y.5': 'Ctrl+Z — отменить, Ctrl+Y — повторить, F — вписать в экран, Esc — снять выделение.',
   'y.6': 'Проверьте схему кнопкой «Подать ток», оцените — «Проверить».',
+  'y.1t': 'Коснитесь клеммы, затем второй — будет проложен провод. Если клеммы мелкие, первое касание приближает (лупа).',
+  'y.4t': 'Два пальца — масштаб; перетаскивание пустого места — сдвиг; кнопка ⤢ — вписать в экран.',
+  'y.5t': '↶ / ↷ — отменить и повторить; повторное касание выбранного провода удаляет его.',
+  'h.fs_ios': 'Полный экран на iPhone: в Safari «Поделиться» → «На экран „Домой“», затем откройте лабораторию с иконки.',
+  'tb.kop': 'Ещё', 'tb.orqaga': 'Вернуться в симулятор', 'tb.panel_yop': 'Закрыть',
   'k.nav_cta': 'Начать', 'k.h1a': 'Собирайте электросхемы', 'k.h1b': 'прямо в браузере.',
   'k.lead': 'Прокладывайте провода от клеммы к клемме, подавайте ток и смотрите результат: лампа загорается, при КЗ срабатывает автомат, ошибки объясняются. Работает на компьютере и телефоне.',
   'k.cta1': 'Начать упражнение →', 'k.cta2': 'Схемы',
@@ -427,6 +437,11 @@ Object.assign(L.en, {
   'y.4': 'Wheel or two fingers — zoom; drag empty space — pan.',
   'y.5': 'Ctrl+Z — undo, Ctrl+Y — redo, F — fit to screen, Esc — clear selection.',
   'y.6': 'Try the circuit with “Simulate”, grade it with “Check”.',
+  'y.1t': 'Tap a terminal, then a second one to run a wire. If terminals are tiny, the first tap zooms in (magnifier).',
+  'y.4t': 'Two fingers — zoom; drag empty space — pan; ⤢ button — fit to screen.',
+  'y.5t': '↶ / ↷ — undo and redo; tap a selected wire again to delete it.',
+  'h.fs_ios': 'Full screen on iPhone: in Safari tap Share → “Add to Home Screen”, then open the lab from the icon.',
+  'tb.kop': 'More', 'tb.orqaga': 'Back to simulator', 'tb.panel_yop': 'Close',
   'k.nav_cta': 'Start', 'k.h1a': 'Wire electrical circuits', 'k.h1b': 'in the browser.',
   'k.lead': 'Run wires terminal to terminal, apply power and watch what happens: the lamp lights, a short trips the breaker, mistakes are explained. Works on desktop and mobile.',
   'k.cta1': 'Start practising →', 'k.cta2': 'Circuits',
@@ -544,7 +559,9 @@ export function tilniOrnat(lang) {
   if (!L[lang]) lang = 'uz';
   joriy = lang;
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  // data-i18n-t — sensorli ekran (barmoq) uchun muqobil matn
+  const sensor = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(sensor && el.dataset.i18nT ? el.dataset.i18nT : el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   document.querySelectorAll('[data-i18n-title]').forEach((el) => { const v = t(el.dataset.i18nTitle); el.setAttribute('title', v); el.setAttribute('aria-label', v); });
   document.querySelectorAll('.lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));

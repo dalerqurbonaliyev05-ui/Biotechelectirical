@@ -67,18 +67,14 @@
 </header>
 
 <div class="toolbar" role="toolbar">
-  <div class="tb-grp">
-    <button type="button" class="ikon" id="tb-zoomout" data-i18n-title="tb.zoomout"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21M8 11h6"/></svg></button>
-    <button type="button" class="ikon" id="tb-zoomin" data-i18n-title="tb.zoomin"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21M8 11h6M11 8v6"/></svg></button>
-    <button type="button" class="ikon" id="tb-fit" data-i18n-title="tb.fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.2"/></svg></button>
-  </div>
-  <div class="tb-grp">
+  <a class="ikon tb-orqaga" href="/laboratoriya/simulyator/" data-i18n-title="tb.orqaga"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></a>
+  <div class="tb-grp tb-tahrir">
     <button type="button" class="ikon" id="tb-del" data-i18n-title="tb.del"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
     <button type="button" class="ikon" id="tb-undo" data-i18n-title="tb.undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button type="button" class="ikon" id="tb-redo" data-i18n-title="tb.redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-    <button type="button" class="ikon" id="tb-joy" data-i18n-title="tb.joy"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
+    <button type="button" class="ikon tb-qoshimcha" id="tb-joy" data-i18n-title="tb.joy"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
   </div>
-  <div class="tb-grp">
+  <div class="tb-grp tb-rejim">
     <div class="seg" id="rejim" role="group" aria-label="2D / 3D / VR">
       <button type="button" data-rejim="2d" aria-pressed="true">2D</button>
       <button type="button" data-rejim="3d" aria-pressed="false">3D</button>
@@ -86,16 +82,17 @@
     </div>
   </div>
   <div class="tb-bo"></div>
-  <div class="tb-grp">
+  <div class="tb-grp tb-stat tb-qoshimcha">
     <div class="stat"><b id="st-ball">100</b><span data-i18n="stat.ball">Ball</span></div>
     <div class="stat"><b id="st-vaqt">0:00</b><span data-i18n="stat.vaqt">Vaqt</span></div>
     <div class="stat"><b id="st-xato">0</b><span data-i18n="stat.xato">Xatolar</span></div>
   </div>
-  <div class="tb-grp">
-    <button type="button" class="ikon chegara" id="tb-yordam" data-i18n-title="tb.yordam">?</button>
+  <div class="tb-grp tb-amal">
+    <button type="button" class="ikon chegara tb-qoshimcha" id="tb-yordam" data-i18n-title="tb.yordam">?</button>
     <button type="button" class="btn urgu" id="b-topshiriq" aria-pressed="false" data-i18n="btn.topshiriq">Topshiriq</button>
     <button type="button" class="btn oq" id="b-tekshir" data-i18n="btn.tekshir">Tekshirish</button>
     <button type="button" class="btn yashil" id="b-quvvat" aria-pressed="false">▶ <span data-i18n="btn.sim_on">Tok berish</span></button>
+    <button type="button" class="ikon tb-kop" id="tb-kop" aria-expanded="false" data-i18n-title="tb.kop"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
     <button type="button" class="ikon" id="tb-full" aria-pressed="false" data-i18n-title="tb.full"><svg class="ic-kir" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="ic-chiq" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button>
   </div>
 </div>
@@ -104,17 +101,24 @@
   <div class="stage" id="stage-2d"></div>
   <div class="stage" id="stage-3d" hidden></div>
 
+  <div class="zoom-suz" id="zoom-suz" role="group">
+    <button type="button" class="ikon" id="tb-zoomin" data-i18n-title="tb.zoomin"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button type="button" class="ikon" id="tb-zoomout" data-i18n-title="tb.zoomout"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button type="button" class="ikon" id="tb-fit" data-i18n-title="tb.fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+  </div>
+
   <div class="toast" id="m-bar" data-daraja="info" role="status" aria-live="polite"><span class="m-dot"></span><p id="holat"></p></div>
 
   <div class="help-pop" id="help" hidden>
     <h3 data-i18n="yordam.sarlavha">Boshqaruv</h3>
     <ul>
-      <li data-i18n="y.1"></li><li data-i18n="y.2"></li><li data-i18n="y.3"></li>
-      <li data-i18n="y.4"></li><li data-i18n="y.5"></li><li data-i18n="y.6"></li>
+      <li data-i18n="y.1" data-i18n-t="y.1t"></li><li data-i18n="y.2"></li><li data-i18n="y.3"></li>
+      <li data-i18n="y.4" data-i18n-t="y.4t"></li><li data-i18n="y.5" data-i18n-t="y.5t"></li><li data-i18n="y.6"></li>
     </ul>
   </div>
 
   <aside class="side" id="side" aria-label="Topshiriq">
+    <button type="button" class="side-yop" id="side-yop" data-i18n-title="tb.panel_yop">×</button>
     <section class="side-blok">
       <span class="eyebrow acc">// <span data-i18n="mashq.topshiriq">Topshiriq</span></span>
       <h2 id="m-sarlavha">…</h2>

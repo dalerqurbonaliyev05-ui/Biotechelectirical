@@ -69,6 +69,18 @@ function filtrlarniChiz() {
   document.getElementById('f-yonalish').innerHTML = chip('yonalish', null, t('filtr.hammasi')) + yonlar.map((y) => chip('yonalish', y, t(`yon.${y}`))).join('');
   document.getElementById('f-daraja').innerHTML = chip('daraja', null, t('filtr.hammasi')) + DARAJALAR.map((d) => chip('daraja', d, String(d))).join('');
   document.getElementById('f-rejim').innerHTML = chip('rejim', null, t('filtr.hammasi')) + REJIMLAR.map((r) => chip('rejim', r, r.toUpperCase())).join('');
+  const soni = Object.values(filtr).filter((v) => v != null).length;
+  const sb = document.getElementById('f-soni');
+  if (sb) { sb.hidden = !soni; sb.textContent = String(soni); }
+}
+
+// Telefonda filtrlar yig‘ilgan holda (sarlavha «Filtr» bosilganda ochiladi) — kartalar birinchi ekranda ko‘rinadi
+const filtrQuti = document.getElementById('filtr-quti');
+if (filtrQuti && window.matchMedia) {
+  const tor = window.matchMedia('(max-width: 640px)');
+  const moslash = () => { filtrQuti.open = !tor.matches; };
+  moslash();
+  tor.addEventListener?.('change', moslash);
 }
 
 function lentaniChiz() {

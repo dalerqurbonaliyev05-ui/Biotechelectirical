@@ -350,19 +350,68 @@ dialog.dlg-zaxira { display: block; position: fixed; top: 50%; left: 50%; transf
 body.fs #tb-full .ic-kir { display: none; }
 body.fs #tb-full .ic-chiq { display: block; }
 body.fs #tb-full { color: var(--ink); border-color: var(--line-2); }
-body.fs { grid-template-rows: auto 1fr auto; }
-body.fs .app-head, body.fs #el-chips { display: none; }
-body.fs .toolbar { flex-wrap: nowrap; overflow-x: auto; row-gap: 0; margin-top: 6px; }
-body.fs .toolbar > :last-child { order: -2; }  /* Topshiriq / Tekshirish / Tok berish / chiqish — birinchi */
-body.fs .toolbar > :nth-child(5) { order: -1; } /* Ball / vaqt / xatolar */
-body.fs .bottombar { margin-bottom: 6px; padding: 6px 8px; }
-body.fs .ws { margin-top: 6px; }
-/* Landshaft telefon: pastki panel (sim rangi) maydon ustida suzadi — 3D uchun maksimal balandlik */
+/* Immersive joylashuv: to‘liq ekran (body.fs) yoki yotiq telefon (body.ixcham, balandlik ≤ 520 px) — faqat sxema yig‘ish */
+:is(body.fs, body.ixcham) { grid-template-rows: auto 1fr auto; }
+:is(body.fs, body.ixcham) .app-head, :is(body.fs, body.ixcham) #el-chips { display: none; }
+:is(body.fs, body.ixcham) .toolbar { flex-wrap: nowrap; overflow-x: auto; row-gap: 0; margin-top: 6px; }
+:is(body.fs, body.ixcham) .bottombar { margin-bottom: 6px; padding: 6px 8px; }
+:is(body.fs, body.ixcham) .ws { margin-top: 6px; }
+body.kop-ochiq .toolbar { flex-wrap: wrap; row-gap: 6px; }
+/* Landshaft telefon: pastki panel (sim rangi) maydon ustida, chap pastda suzadi — sxema uchun maksimal balandlik */
 @media (orientation: landscape) and (max-height: 520px) {
-  body.fs { grid-template-rows: auto 1fr; }
-  body.fs .bottombar { position: fixed; left: 8px; right: 8px; bottom: 6px; margin: 0; z-index: 20; }
-  body.fs .ws { margin-bottom: 6px; }
-  body.fs .toast { bottom: 64px; }
+  :is(body.fs, body.ixcham) { grid-template-rows: auto 1fr; }
+  :is(body.fs, body.ixcham) .bottombar { position: fixed; left: 8px; right: auto; max-width: calc(100% - 16px); bottom: 6px; margin: 0; z-index: 20; }
+  :is(body.fs, body.ixcham) .ws { margin-bottom: 6px; }
+  :is(body.fs, body.ixcham) .toast { bottom: 58px; }
+  :is(body.fs, body.ixcham) .toolbar { margin: 6px 8px 0; padding: 4px 6px; }
+  :is(body.fs, body.ixcham) .toolbar .btn, :is(body.fs, body.ixcham) .ikon, :is(body.fs, body.ixcham) .seg button { height: 32px; }
+  :is(body.fs, body.ixcham) .ikon { width: 32px; }
+  :is(body.fs, body.ixcham) .ws { margin-left: 8px; margin-right: 8px; }
+  .zoom-suz .ikon { width: 34px; height: 34px; }
+}
+
+/* ---------- Qulaylik (lab-v2, docs/lab-qulaylik.md) ---------- */
+/* Tanlangan klemma nomi (engine/view2d.js pufakcha) */
+.kl-puf { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; background: #fff; color: #09090b; font: 700 11px var(--mono); letter-spacing: .04em; padding: 4px 8px; white-space: nowrap; box-shadow: 0 6px 18px #0009; }
+.kl-puf::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.kl-puf[hidden] { display: none; }
+/* Holat xabari vaqt o‘tib yashirinadi (mashq.js holatXabari), bosilsa — darhol */
+.toast { transition: opacity .25s, transform .25s; cursor: pointer; }
+.toast.yashir { opacity: 0; transform: translateY(10px); pointer-events: none; }
+/* Masshtab tugmalari — ish maydoni ustida (faqat 2D) */
+.zoom-suz { position: absolute; right: 10px; top: 10px; z-index: 5; display: flex; flex-direction: column; gap: 2px; padding: 3px; background: #0b0b0dd9; border: 1px solid var(--line-2); }
+.zoom-suz[hidden] { display: none; }
+.zoom-suz .ikon { width: 38px; height: 38px; color: var(--ink); }
+.help-pop { right: 62px; }
+@media (min-width: 1101px) {
+  .ws.yon-ochiq .zoom-suz { right: 350px; }
+  .ws.yon-ochiq .help-pop { right: 402px; }
+}
+/* Orqaga (faqat immersive rejimda; sarlavha yashirin bo‘lganda) */
+.tb-orqaga { display: none; color: var(--ink); text-decoration: none; }
+:is(body.fs, body.ixcham) .tb-orqaga { display: inline-grid; }
+body.embed .tb-orqaga { display: none !important; }
+/* «Yana» (⋯): kam ishlatiladigan tugmalar (ball, yordam, joyni tiklash) tor ekran va to‘liq ekranda shu ortida */
+.tb-kop { display: none; }
+.tb-kop[aria-expanded="true"] { color: var(--ink); border-color: var(--line-2); }
+:is(body.fs, body.ixcham) .tb-kop { display: inline-grid; }
+:is(body.fs, body.ixcham):not(.kop-ochiq) .tb-qoshimcha { display: none; }
+:is(body.fs, body.ixcham) .tb-bo { display: none; }
+:is(body.fs, body.ixcham) .rang-nom, :is(body.fs, body.ixcham) .bb-lbl { display: none; }
+:is(body.fs, body.ixcham) .rang-btn { padding: 0 9px; }
+/* Yon panelni yopish */
+.side-yop { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; margin: 8px 8px -46px auto; background: var(--bg-2); border: 1px solid var(--line-2); color: var(--ink); font: 400 22px/1 var(--font); cursor: pointer; }
+.side-yop:hover { background: var(--bg-3); }
+@media (max-width: 700px) {
+  .tb-kop { display: inline-grid; }
+  body:not(.kop-ochiq) .tb-qoshimcha { display: none; }
+  .rang-nom { display: none; }
+  .rang-btn { padding: 0 10px; }
+  #ranglar .bb-lbl { display: none; }
+  /* Yon panel — pastdan chiquvchi varaq: sxemaning yuqori qismi ko‘rinib turadi */
+  .side { top: auto; left: 0; right: 0; width: 100%; height: 62%; border-left: 0; border-top: 1px solid var(--line-2); transform: translateY(100%); box-shadow: 0 -24px 50px #000b; }
+  .side.open { transform: none; }
+  .zoom-suz { right: 8px; top: 8px; }
 }
 /* ---------- VR rejimi (engine/vr.js) ---------- */
 .vr-kirish[hidden], .vr-qatlam[hidden] { display: none; }
@@ -475,7 +524,6 @@ body.oq {
 .oq .daraja i { background: #d9dce2; }
 .oq .daraja i.on { background: var(--accent); }
 .oq .site-foot a:hover { color: var(--ink); }
-.oq .hamburger span { background: #09090b; }
 
 /* iyuu.uz darsiga joylashtirilganda (?embed=iyuu): sayt sarlavhasi va "orqaga" havolasi kerak emas */
 body.embed .app-head { display: none; }
@@ -561,3 +609,27 @@ body.vr-faol .v3d-dbg > div { white-space: pre-wrap !important; font-size: 9px !
   color: #fff; background: var(--accent); padding: 7px 10px; min-height: 32px; display: inline-flex; align-items: center; }
 .karta-vr:hover, .karta-vr:focus-visible { filter: brightness(1.1); outline: 2px solid var(--accent); outline-offset: 2px; }
 .tag.vr { color: var(--accent); border-color: #ff7a3d88; font-weight: 700; }
+
+/* Katalog filtrlari: telefonda yig‘iladi (katalog.js), kompyuterda doim ochiq */
+.filtr-sum { display: none; }
+@media (max-width: 640px) {
+  .filtr-sum { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; padding: 12px 14px; border: 1px solid var(--line); background: var(--bg-2);
+    font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+  .oq .filtr-sum { background: #fff; }
+  .filtr-sum::-webkit-details-marker { display: none; }
+  .filtr-sum::after { content: '+'; margin-left: auto; font-size: 16px; }
+  .filtr-quti[open] > .filtr-sum::after { content: '−'; }
+  .filtr-quti[open] > .filtr-sum { border-bottom: 0; }
+  .filtr-soni { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; background: var(--accent); color: #fff; font-size: 10px; border-radius: 9px; }
+  .filtr-soni[hidden] { display: none; }
+}
+/* Oq mavzu: yangi qulaylik elementlari */
+.oq .zoom-suz { background: #ffffffeb; border-color: var(--line); box-shadow: 0 6px 20px #00000014; }
+.oq .kl-puf { background: #111318; color: #fff; box-shadow: 0 6px 18px #0003; }
+.oq .kl-puf::after { border-top-color: #111318; }
+.oq .side-yop { background: #fff; }
+.oq .side-yop:hover { background: #f1f3f6; }
+/* Tor ekranda to‘liq ekranda ham asboblar paneli ikki qatorga o‘tadi — «Tekshirish», «Tok berish» doim ko‘rinadi */
+@media (max-width: 700px) {
+  :is(body.fs, body.ixcham) .toolbar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+}
