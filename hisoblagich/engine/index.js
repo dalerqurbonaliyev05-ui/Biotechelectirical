@@ -14,7 +14,7 @@ import { buildBaseline, measureDeviation } from './baseline.js';
 import { anomalyRisk, quietRisk, levelOf } from './risk.js';
 import {
   runDurationRule, unknownLongRunRule, shortCyclingRule, dryRunRule,
-  gridRules, looseContactRule, profileRules,
+  gridRules, phaseRules, looseContactRule, profileRules,
 } from './rules.js';
 import { DAY, HOUR, iso, round } from './util.js';
 
@@ -140,6 +140,7 @@ export function evaluate(extraction, { now = extraction.lastMs, registry = null,
     const unknown = unknownLongRunRule(groups.get('unknown') ?? [], until, config);
     if (unknown) found.push(unknown);
     found.push(...gridRules(extraction, until, config));
+    found.push(...phaseRules(extraction, until, config));
     const loose = looseContactRule(extraction, now, state.rBaseline, config);
     next.rBaseline = loose.baseline;
     if (loose.alert) found.push(loose.alert);

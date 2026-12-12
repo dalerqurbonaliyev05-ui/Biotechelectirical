@@ -8,6 +8,7 @@ const OPTIONAL = [
   ['f_hz', (c) => c.input.minFreqHz, (c) => c.input.maxFreqHz],
   ['e_kwh', 0, () => Number.MAX_SAFE_INTEGER],
   ['q_var', (c) => -c.input.maxPowerW, (c) => c.input.maxPowerW],
+  ['pf', 0, () => 1],
 ];
 
 /** Bitta o'qishni tekshiradi. Xato bo'lsa sababini (o'zbekcha) qaytaradi, aks holda null. */
@@ -50,7 +51,7 @@ export function cleanReadings(readings, options = {}) {
     const key = `${r.meterId}|${r.deviceId ?? ''}|${ms}`;
     const sample = {
       meterId: r.meterId, deviceId: r.deviceId ?? null, ms,
-      p: r.p_w, v: r.v_v ?? null, f: r.f_hz ?? null,
+      p: r.p_w, v: r.v_v ?? null, f: r.f_hz ?? null, pf: r.pf ?? null,
     };
     const prev = seen.get(key);
     if (prev) {

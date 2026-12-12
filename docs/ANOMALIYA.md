@@ -54,12 +54,24 @@ Serverda o‘rnatish: [hisoblagich-worker/README.md](../hisoblagich-worker/READM
 | `ts` | ha | ISO 8601, vaqt zonasi bilan |
 | `p_w` | ha | Vt (aktiv quvvat) |
 | `v_v`, `i_a`, `f_hz` | yo‘q | V, A, Hz |
-| `deviceId` | yo‘q | aqlli rozetka rejimi |
+| `pf` | yo‘q | quvvat koeffitsienti 0…1 (PZEM beradi) |
+| `deviceId` | yo‘q | aqlli rozetka rejimi; `L1`/`L2`/`L3` — uch fazali kirish |
 | `meterId` | yo‘q | serverda API kalitdan aniqlanadi |
 
 **CSV:** birinchi qatorda ustun nomlari (`ts` va `p_w` majburiy). Ajratuvchi vergul, nuqtali vergul yoki tab. Vaqt zonasi yozilmagan bo‘lsa, Toshkent vaqti deb olinadi (`2026-12-09 10:00:00` yoki `09.12.2026 10:00:00`).
 
 **`POST /api/ingest`:** JSON massiv, 500 tagacha, `Authorization: Bearer <kalit>`. `(hisoblagich, vaqt, qurilma)` bo‘yicha takror qo‘shilmaydi. Javob: `{accepted, inserted, duplicates, rejected:[{index, reason}]}`.
+
+**Uch fazali kirish.** Faqat `L1`, `L2`, `L3` (kamida ikkitasi) kelsa, rejim `three_phase`: fazalar bitta umumiy
+qatorga yig‘iladi (P yig‘indi, V o‘rtacha, PF = ΣP/ΣS) va NILM shu qatorda ishlaydi. Uchala fazada bir vaqtda (±3 s),
+har birida umumiyning 15–60 % i bo‘lgan sakrash — uch fazali yuk (`motor3` faqat shunday sakrashdan taniladi).
+Qo‘shimcha signallar: `phase_loss` (faza javob bermaydi yoki < 100 V, qolganlari ishlayapti — doim qizil) va
+`phase_imbalance` (fazalar kuchlanishi o‘rtachadan > 2 %, > 4 % — qizil). Bir fazali kuchlanish signalida faza nomi bor.
+
+**PF.** Sakrashning o‘z PF i oldingi va keyingi barqaror holat farqidan hisoblanadi (ΔP, ΔQ; Q = P·tan(arccos PF)),
+umumiy PF emas. Klassifikatsiyada: qizdirgich ≈ 1, motor ≈ 0,8, elektronika keng — bir xil quvvatdagi qizdirgich va
+motorni (masalan, fen va karcher) ajratishga yordam beradi. Bir xil turdagi qizdirgichlarni PF ajratmaydi —
+buning uchun qurilmani o‘rgatish (Telegram) kerak.
 
 ## Ma’lumot sifati
 

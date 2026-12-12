@@ -24,7 +24,7 @@ export function loadConfig(env) {
     registrationOpen: env.HM_REGISTRATION === 'open',
     siteUrl: env.HM_SITE_URL || 'https://energyvibe.uz',
     maxMeters: number(env.HM_MAX_METERS, 5),
-    maxPerOwner: number(env.HM_MAX_METERS_PER_OWNER, 1),
+    maxPerOwner: number(env.HM_MAX_METERS_PER_OWNER, 4),
     evalGapS: number(env.HM_EVAL_GAP_S, 300),
     // Admin panelga kira oladigan kabinet loginlari (vergul bilan), masalan "daler".
     admins: String(env.HM_ADMINS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),

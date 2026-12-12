@@ -63,7 +63,7 @@ export function explain(alert, label) {
     case 'voltage_high':
     case 'frequency_low':
     case 'frequency_high': {
-      const what = alert.kind.startsWith('voltage') ? 'Kuchlanish' : 'Chastota';
+      const what = (alert.kind.startsWith('voltage') ? 'Kuchlanish' : 'Chastota') + (r.phase ? ` (${r.phase} faza)` : '');
       return {
         ...base,
         title: `Tarmoq sifati: ${what.toLowerCase()} me’yordan chiqdi`,
@@ -74,6 +74,26 @@ export function explain(alert, label) {
         advice: 'Sezgir qurilmalarni vaqtincha o‘chiring va hududiy elektr tarmog‘i korxonasiga murojaat qiling.',
       };
     }
+    case 'phase_loss':
+      return {
+        ...base,
+        title: `${r.phase ?? 'Bir'} faza yo‘qoldi`,
+        observed: r.ongoing === false
+          ? `${r.phase ?? 'Bir'} fazada kuchlanish ${r.currentMin} daqiqa bo‘lmadi (hozir tiklangan).`
+          : `${r.phase ?? 'Bir'} fazada ${r.currentMin} daqiqadan beri kuchlanish yo‘q, qolgan fazalar ishlayapti.`,
+        why: 'Uch fazali motor ikki fazada ishlasa tez qiziydi va kuyishi mumkin.',
+        advice: 'Uch fazali motorlarni darhol o‘chiring va elektrikka kirish avtomati, saqlagichlar va klemmalarni tekshirtiring.',
+      };
+    case 'phase_imbalance':
+      return {
+        ...base,
+        title: 'Fazalar kuchlanishi teng emas',
+        observed: `Fazalar orasidagi farq ${r.extreme} % gacha yetdi${r.ongoing === false
+          ? ` va ${r.currentMin} daqiqa davom etdi (hozir tiklangan).`
+          : `, ${r.currentMin} daqiqadan beri davom etmoqda.`}`,
+        why: 'Nosimmetriya uch fazali motorlarda qo‘shimcha qizish beradi; sabab — fazalarga yuk notekis taqsimlangani yoki tarmoq.',
+        advice: 'Bir fazali kuchli yuklarni fazalarga tengroq taqsimlang; davom etsa, elektr tarmog‘i korxonasiga murojaat qiling.',
+      };
     case 'loose_contact':
       return {
         ...base,

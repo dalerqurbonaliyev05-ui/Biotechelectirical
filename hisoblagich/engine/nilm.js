@@ -31,6 +31,9 @@ export function pairSteps(steps, config = CONFIG) {
         loadDropRel: null,
         loadDropMs: null,
         closedBy: null,
+        // extract.js qo'shadigan ixtiyoriy belgilar (sakrash PF'i, uch fazali sakrash).
+        pf: step.pf ?? null,
+        threePhase: Boolean(step.threePhase),
       });
     } else {
       const drop = -step.delta;
@@ -93,9 +96,11 @@ const gauss = (x, sigma) => Math.exp(-0.5 * (x / sigma) ** 2);
 
 function candidates(registry) {
   if (registry?.length) {
-    return registry.map((d) => ({ id: d.id, kind: d.kind, nominalW: d.nominalW ?? CATALOG[d.kind]?.nominalW }));
+    return registry.map((d) => ({
+      id: d.id, kind: d.kind, nominalW: d.nominalW ?? CATALOG[d.kind]?.nominalW, ratedPf: d.ratedPf ?? null,
+    }));
   }
-  return Object.keys(CATALOG).map((kind) => ({ id: kind, kind, nominalW: null }));
+  return Object.keys(CATALOG).map((kind) => ({ id: kind, kind, nominalW: null, ratedPf: null }));
 }
 
 /** Rezistiv yuk quvvatini nominal kuchlanishga keltirish. */
@@ -116,6 +121,8 @@ export function classify(cycle, registry = null, config = CONFIG, hasNeighbour =
   const scored = candidates(registry).map((c) => {
     const entry = CATALOG[c.kind];
     if (!entry) return { ...c, score: 0 };
+    // Uch fazali motor faqat uchala fazada bir vaqtdagi sakrashdan taniladi.
+    if (entry.threePhase && !cycle.threePhase) return { ...c, score: 0 };
     const power = normalizedPower(cycle, entry.load, config);
     let score;
     if (c.nominalW) {
@@ -134,6 +141,12 @@ export function classify(cycle, registry = null, config = CONFIG, hasNeighbour =
       // Faqat ro'yxatdagi qurilmaga (quvvati aniq ma'lum) qo'llanadi.
       score *= c.nominalW && ratio > 0 ? Math.max(fit, n.longRunFloor) : fit;
     }
+    if (cycle.pf != null) {
+      // Pasportdagi PF bo'lsa — unga, bo'lmasa yuk turiga xos qiymatga solishtiriladi.
+      const [center, sigma] = c.ratedPf ? [c.ratedPf, n.sigmaPfRegistry] : n.pfByLoad[entry.load] ?? [0.9, 0.2];
+      score *= Math.max(gauss(cycle.pf - center, sigma), n.pfFloor);
+    }
+    if (cycle.threePhase && !entry.threePhase) score *= n.singleOnThreePhase;
     // Termostatli qurilma (dazmol, isitgich) impulslar seriyasi bilan ishlaydi; yakka impuls — boshqa narsa.
     if (durationS != null && entry.pulsed && hasNeighbour && !hasNeighbour(cycle, entry.limits.sessionGapS)) {
       score *= n.loneP;
