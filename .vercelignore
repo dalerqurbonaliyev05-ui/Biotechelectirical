@@ -18,4 +18,6 @@
 /laboratoriya/tools
 # Hisoblagich anomaliyalari: baza migratsiyalari va testlar — saytga joylanmaydi (server kodi api/ da)
 /hisoblagich-server
+/hisoblagich-rust
+/hisoblagich-esp32
 /tests/hisoblagich
