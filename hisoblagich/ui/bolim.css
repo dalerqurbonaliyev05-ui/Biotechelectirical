@@ -1,0 +1,91 @@
+/* Hisoblagich bo'limining dizayni. /style.css va /hisoblagich/page.css dan keyin yuklanadi va ularning
+   o'zgaruvchilarini shit va DIN-modul uslubiga almashtiradi (ulanish animatsiyasi bilan bir xil):
+   signal sariq #ffcc00, siyoh #1b1d1f, panel kulrang #e9ebe8, faza jigarrang #8a4b22, nol ko'k #1f5fbf. */
+.hm {
+    --ink: #1b1d1f; --ink-2: #5b6168;
+    --paper: #ffffff; --white: #ffffff; --line: #c9cdc8;
+    --violet: #1f5fbf;
+    --display: "Barlow Condensed", Barlow, system-ui, sans-serif;
+    --font: Barlow, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: Barlow, system-ui, sans-serif;
+    --shadow: none;
+    --hb-y: #ffcc00; --hb-panel: #e9ebe8; --hb-box: #d9dcd8; --hb-L: #8a4b22; --hb-N: #1f5fbf;
+    background: #fff;
+    font-size: 16px;
+    line-height: 1.55;
+}
+.hm a { color: var(--hb-N); text-underline-offset: 3px; }
+.hm .hm-main { padding-top: clamp(20px, 3vw, 36px); max-width: 1240px; padding-inline: max(4vw, 16px); }
+.hm .hm-head { margin-bottom: 22px; }
+.hm .hm-tag { display: none; }
+.hm .hm-head h1 { font-weight: 700; font-size: clamp(32px, 4.6vw, 50px); line-height: 1.05; margin-bottom: 12px; }
+.hm h2 { font-weight: 700; font-size: 24px; line-height: 1.1; }
+.hm .hm-lead { font-size: 17px; color: var(--ink-2); max-width: 66ch; }
+.hm .hm-card { background: var(--hb-panel); border: 0; border-radius: 14px; box-shadow: none; }
+.hm .hm-btn { border: 2px solid var(--ink); border-radius: 10px; font: 600 16px var(--font); background: #fff; }
+.hm .hm-btn:hover { border-color: var(--ink); background: var(--hb-y); }
+.hm .hm-btn-primary { background: var(--ink); color: #fff; }
+.hm .hm-btn-primary:hover { background: #000; color: var(--hb-y); }
+.hm .hm-warn { background: var(--ink); color: #fff; border-radius: 10px; font-weight: 500; }
+.hm .hm-tabs button[aria-selected="true"] { background: var(--ink); color: var(--hb-y); }
+.hm select, .hm input[type="text"], .hm input[type="tel"], .hm input[type="number"],
+.hm input[type="email"], .hm textarea { border-radius: 10px; border-color: #9aa09a; background: #fff; }
+.hm :focus-visible { outline-color: var(--hb-N); }
+
+/* Mazmun kengligi panel va «Qanday ishlaydi» sahifasi bilan bir xil: 1240 px + chetdagi bo'shliq. */
+.hm .hm-main, .hb-hero, .hb-rail-in, .hb-foot-in { box-sizing: content-box; }
+
+/* Bo'lim oxiri */
+.hb-foot { border-top: 2px solid var(--ink); margin-top: 48px; }
+.hb-foot-in { max-width: 1240px; margin: 0 auto; padding: 18px max(4vw, 16px) 28px; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 15px; color: var(--ink-2); }
+.hb-foot a { color: var(--ink); }
+
+/* ---------- Bo'lim bosh sahifasi: DIN reykadagi uchta modul ---------- */
+.hb-hub .hb-hero { max-width: 1240px; margin: 0 auto; padding: clamp(28px, 5vw, 64px) max(4vw, 16px) clamp(20px, 3vw, 32px); }
+.hb-hero h1 { font: 700 clamp(38px, 6.4vw, 76px)/.98 var(--display); max-width: 15ch; margin: 0 0 18px; }
+.hb-hero p { font-size: 18px; max-width: 58ch; color: var(--ink-2); margin: 0; }
+
+.hb-rail { position: relative; background: var(--hb-box); padding-block: clamp(22px, 4vw, 44px); }
+.hb-rail-in { position: relative; max-width: 1240px; margin: 0 auto; padding-inline: max(4vw, 16px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+/* DIN reyka: modullar orqasidagi metall tasma */
+.hb-rail::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 36px; translate: 0 -50%;
+    background: linear-gradient(#f4f5f2, #b9bcb6 45%, #8f938d 55%, #c9ccc6); border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18);
+}
+.hb-mod {
+    position: relative; display: grid; grid-template-rows: auto auto 1fr auto auto auto; gap: 14px;
+    background: #f7f7f5; color: var(--ink) !important; text-decoration: none;
+    border: 1.5px solid #9aa09a; border-radius: 8px; padding: 14px 18px 16px; min-height: 380px;
+}
+.hb-mod:focus-visible { outline: 4px solid var(--hb-N); outline-offset: 3px; }
+.hb-screws { display: flex; justify-content: space-between; }
+.hb-screws i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #a5a9a3 70%); box-shadow: inset 0 0 0 1px #7d827c; position: relative; }
+.hb-screws i::after { content: ""; position: absolute; left: 3px; right: 3px; top: 6px; height: 2px; background: #6e736d; rotate: 35deg; }
+.hb-label { background: var(--hb-y); border: 1.5px solid var(--ink); border-radius: 4px; padding: 10px 12px; }
+.hb-label b { display: block; font: 700 clamp(28px, 3vw, 38px)/1 var(--display); }
+.hb-mod p { margin: 0; font-size: 16px; color: var(--ink-2); }
+/* Richag: pastda — o'chiq, ko'rsatilganda yoki fokusda yuqoriga ko'tariladi (yoqiladi) */
+.hb-lever { position: relative; justify-self: center; width: 56px; height: 86px; background: #2b2e31; border-radius: 8px; }
+.hb-lever::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: 8px; height: 34px; background: var(--hb-y); border-radius: 5px; transition: translate .25s ease; }
+.hb-lever::after { content: "O"; position: absolute; left: 0; right: 0; top: 8px; text-align: center; font: 700 14px var(--display); color: #8f938d; }
+.hb-mod:hover .hb-lever::before, .hb-mod:focus-visible .hb-lever::before { translate: 0 -36px; }
+.hb-mod:hover .hb-lever::after, .hb-mod:focus-visible .hb-lever::after { content: "I"; top: auto; bottom: 10px; color: var(--hb-y); }
+.hb-go { font: 600 17px var(--display); display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid #c9cdc8; padding-top: 10px; }
+.hb-mod:hover .hb-go span { text-decoration: underline; }
+
+@media (max-width: 860px) {
+    .hb-rail-in { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .hb-rail::before { display: none; }
+    .hb-mod { min-height: 0; grid-template-columns: minmax(0, 1fr) 56px; grid-template-rows: auto auto auto; column-gap: 16px; }
+    .hb-mod .hb-screws { display: none; }
+    .hb-mod .hb-label, .hb-mod p, .hb-mod .hb-go { grid-column: 1; }
+    .hb-mod .hb-lever { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { .hb-lever::before { transition: none; } }
+
+/* Eski binafsha ranglar o'rniga bo'lim ranglari */
+.hm .hm-phone { background: #e3f0fb; border-radius: 28px; }
+.hm .hm-learning { background: var(--hb-panel); }
+.hm .sm-ev { border-color: var(--ink); background: #fff7cc; }
+.hm .sm-bar span { background: var(--hb-L); }

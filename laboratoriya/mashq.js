@@ -35,7 +35,8 @@ function sxemaId() {
 const vaqtMatn = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const darajaHtml = (n) => `<span class="daraja" title="${esc(t('karta.daraja', { n }))}" aria-label="${esc(t('karta.daraja', { n }))}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 
-let lab, v2d, v3d = null, v3dYuklanmoqda = null, rejim = '2d';
+let lab, v2d, v3d = null, v3dYuklanmoqda = null, rejim = '2d', vr = null, uchModul = null;
+let kutilayotganNatija = null; // VR ichida tugatilsa — natija oynasi VR dan chiqqanda ko‘rsatiladi
 let oxirgiTekshiruv = null;
 
 function holatXabari(matn, daraja = 'info') {
@@ -119,13 +120,31 @@ function matnlarniYangila() {
   natijalarniChiz();
 }
 
+// <dialog>.showModal — Safari 15.4+. Yo‘q bo‘lsa (iOS 15.0–15.3): oddiy ochiq blok, tugmalar qo‘lda yopadi.
+function dialogOch(d) {
+  if (typeof d.showModal === 'function') { d.showModal(); return; }
+  d.setAttribute('open', '');
+  d.classList.add('dlg-zaxira');
+  if (d.dataset.zaxira) return;
+  d.dataset.zaxira = '1';
+  d.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || !d.contains(b)) return;
+    e.preventDefault(); // form method="dialog" eski brauzerda sahifani yuborib yubormasin
+    d.returnValue = b.value || '';
+    d.removeAttribute('open');
+    d.classList.remove('dlg-zaxira');
+    d.dispatchEvent(new Event('close'));
+  });
+}
+
 function sora(matn) {
   const d = $('dlg-tasdiq');
   $('tasdiq-matn').textContent = matn;
   return new Promise((res) => {
     d.addEventListener('close', () => res(d.returnValue === 'ha'), { once: true });
     d.returnValue = '';
-    d.showModal();
+    dialogOch(d);
   });
 }
 
@@ -134,39 +153,120 @@ function natijaniKorsat(n) {
   const qator = (k, v) => `<div><span>${esc(t(k))}</span><span>${esc(v)}</span></div>`;
   $('n-jadval').innerHTML = qator('natija.vaqt', vaqtMatn(n.vaqt)) + qator('natija.xatolar', `${n.xatolar} (−${n.xatolar * JARIMA.xato})`) +
     qator('natija.maslahat', `${n.maslahat} (−${n.maslahat * JARIMA.maslahat})`) + (n.javob ? qator('natija.javob', `−${JARIMA.javob}`) : '');
-  $('dlg-natija').showModal();
+  dialogOch($('dlg-natija'));
 }
 
 async function rejimniOrnat(r) {
-  if (!(lab.sxema.rejimlar || ['2d']).includes(r)) r = '2d';
+  const ruxsat = lab.sxema.rejimlar || ['2d'];
+  if (!ruxsat.includes(r)) r = r === 'vr' && ruxsat.includes('3d') ? '3d' : '2d'; // VR yo‘q sxemada — 3D
   rejim = r;
-  try { localStorage.setItem(REJIM_KEY, r); } catch (e) { /* e’tiborsiz */ }
+  // VR saqlanmaydi: keyingi safar sahifa 3D da ochiladi (VR ga ataylab kiriladi)
+  try { localStorage.setItem(REJIM_KEY, r === 'vr' ? '3d' : r); } catch (e) { /* e’tiborsiz */ }
   document.querySelectorAll('#rejim [data-rejim]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rejim === r)));
+  const uch = r === '3d' || r === 'vr'; // VR — o‘sha 3D sahna, stereo ko‘rinishda
   $('stage-2d').hidden = r !== '2d';
-  $('stage-3d').hidden = r !== '3d';
+  $('stage-3d').hidden = !uch;
   ['tb-zoomout', 'tb-zoomin', 'tb-fit', 'tb-joy'].forEach((id) => { $(id).disabled = r !== '2d'; });
   v2d.korinsin(r === '2d');
-  if (r === '3d') {
+  if (uch) {
     if (!v3d) await uchOlchamYukla();
     v3d?.korinsin(true);
   } else v3d?.korinsin(false);
+  if (r === 'vr' && v3d) {
+    if (!vr) {
+      try {
+        const m = uchModul || await import('./engine/uch.min.js');
+        vr = new m.VRRejim(v3d);
+        window.__vr = vr;
+        // VR menyusi uchun sahifa amallari (2D/3D tugmalari bilan bir xil natija)
+        vr.amallar = {
+          topshiriq: () => tx(lab.sxema.topshiriq),
+          tekshir: () => { const r = lab.tekshir(); return r.togri ? t('vr.natija', { b: lab.ballHisob() }) : t(r.xatolar[0].kalit, parametr(r.xatolar[0].p)); },
+          qayta: () => { oxirgiTekshiruv = null; natijalarniChiz(); lab.qayta(); v2d.sigdir(); },
+        };
+        // VR dan chiqish — 3D ga qaytadi (simlar va holat o‘sha Lab da — saqlanadi); VR ichida tugatilgan bo‘lsa — natija oynasi
+        // (Boshqa rejim tanlanib VR yopilgan bo‘lsa — rejim allaqachon o‘sha, uni 3D ga qaytarib yubormaymiz)
+        vr.chiqqanda = () => {
+          if (rejim === 'vr') rejimniOrnat('3d');
+          if (kutilayotganNatija) { const n = kutilayotganNatija; kutilayotganNatija = null; natijaniKorsat(n); }
+        };
+      } catch (e) { console.error(e); window.__xatoYoz?.(`VR xato: ${e && e.message}`); }
+    }
+    vr?.korsat(true);
+  } else vr?.korsat(false);
 }
 
 function uchOlchamYukla() {
   if (v3dYuklanmoqda) return v3dYuklanmoqda;
   const root = $('stage-3d');
   root.innerHTML = `<div class="stage-xabar" data-i18n="3d.yuklanmoqda">${esc(t('3d.yuklanmoqda'))}</div>`;
-  v3dYuklanmoqda = import('./engine/view3d.js').then((m) => {
-    if (!m.webglBormi()) throw new Error('webgl');
+  // 3D va VR — bitta yig‘ilgan fayl (three.js bilan; importmap kerak emas). Manba: engine/uch-kirish.js
+  let bosqich = 'modul';
+  v3dYuklanmoqda = import('./engine/uch.min.js').then((m) => {
+    uchModul = m;
+    if (m.MOSLIK?.length) window.__xatoYoz?.(`moslik polyfill: ${m.MOSLIK.join(', ')}`);
+    bosqich = 'webgl';
+    if (!m.webglBormi()) throw new Error('WebGL konteksti yaratilmadi (webgl/webgl2)');
+    bosqich = 'ishga';
     v3d = new m.View3D(root, lab);
     window.__v3d = v3d; // sinovlar uchun
-    v3d.korinsin(rejim === '3d');
+    v3d.korinsin(rejim === '3d' || rejim === 'vr');
+    window.__xatoYoz?.(`3D tayyor (sifat: ${v3d.sifat?.nom}, ${v3d.sifat?.sabab})`);
   }).catch((e) => {
     console.error(e);
-    root.innerHTML = `<div class="stage-xabar" data-i18n="3d.xato">${esc(t('3d.xato'))}</div>`;
+    // Xato turi: modul yuklanmadi / sintaksis — WebGL yo‘q — 3D qurishda xato
+    const kalit = bosqich === 'webgl' ? '3d.webgl_yoq' : bosqich === 'ishga' ? '3d.ishga_tushmadi' : '3d.modul_xato';
+    root.innerHTML = `<div class="stage-xabar" data-i18n="${kalit}">${esc(t(kalit))}</div>`;
+    window.__xatoYoz?.(`3D xato [${bosqich}]: ${e && e.message}\n${String((e && e.stack) || '').split('\n').slice(0, 4).join('\n')}`);
   });
   return v3dYuklanmoqda;
 }
+
+// ---------- To‘liq ekran ----------
+// Haqiqiy Fullscreen API (Android Chrome, kompyuter, iPad). Qo‘llab-quvvatlanmasa yoki rad etilsa (iPhone, iframe) —
+// zaxira rejim: faqat sahifadagi panellar yashiriladi (body.fs), brauzer satri qoladi.
+let haqiqiyFs = false;
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+
+function fsHolat(on) {
+  document.body.classList.toggle('fs', on);
+  $('tb-full').setAttribute('aria-pressed', String(on));
+  ilovaBalandligi();
+}
+
+function fsOzgardi() {
+  if (haqiqiyFs && !fsElement()) { haqiqiyFs = false; fsHolat(false); } // foydalanuvchi brauzer orqali chiqdi
+  else ilovaBalandligi();
+}
+
+async function tolaEkranAlmashtir() {
+  if (document.body.classList.contains('fs')) {
+    if (fsElement()) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* e’tiborsiz */ } }
+    haqiqiyFs = false;
+    fsHolat(false);
+    return;
+  }
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req) {
+    try {
+      await req.call(el);
+      await new Promise((r) => setTimeout(r, 200)); // eski WebKit rad etishda xato bermasligi mumkin — haqiqatan yoqilganini tekshiramiz
+      if (fsElement()) { haqiqiyFs = true; fsHolat(true); return; }
+    } catch (e) { /* zaxira rejimga o‘tamiz */ }
+  }
+  haqiqiyFs = false;
+  fsHolat(true);
+  holatXabari(t('h.fs_zaxira'), 'info');
+}
+
+// Ilova balandligi: ba’zi mobil brauzerlarda 100dvh noto‘g‘ri bo‘lib, sahifa pastida bo‘sh joy qoladi — haqiqiy ko‘rinadigan balandlikni olamiz
+function ilovaBalandligi() {
+  document.documentElement.style.setProperty('--app-h', `${Math.round(window.innerHeight)}px`);
+}
+window.addEventListener('resize', ilovaBalandligi);
+window.addEventListener('orientationchange', () => setTimeout(ilovaBalandligi, 120));
+ilovaBalandligi();
 
 function yozuvMaydonimi(e) { return /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable; }
 
@@ -195,12 +295,13 @@ async function boshlash() {
   window.__lab = lab; // sinovlar va o‘qituvchi uchun konsoldan ko‘rish
   v2d = new View2D($('stage-2d'), lab);
   if (!(sxema.rejimlar || []).includes('3d')) document.querySelector('#rejim [data-rejim="3d"]').hidden = true;
+  if (!(sxema.rejimlar || []).includes('vr')) document.querySelector('#rejim [data-rejim="vr"]').hidden = true;
 
   lab.on((tur, d) => {
     if (tur === 'xabar') holatXabari(d.matn, d.daraja);
     if (tur === 'ozgardi') panelniYangila();
     if (tur === 'tekshiruv') { oxirgiTekshiruv = d; natijalarniChiz(); if (!d.togri) panelniOch(true); otaga('tekshiruv', { togri: !!d.togri }); }
-    if (tur === 'tugadi') { natijaniKorsat(d); otaga('tugadi', { ball: d.ball, vaqt: d.vaqt, xatolar: d.xatolar, maslahat: d.maslahat, javob: !!d.javob }); }
+    if (tur === 'tugadi') { if (vr?.faol) { kutilayotganNatija = d; vr.xabar(t('vr.natija', { b: d.ball }), 9000); } else natijaniKorsat(d); otaga('tugadi', { ball: d.ball, vaqt: d.vaqt, xatolar: d.xatolar, maslahat: d.maslahat, javob: !!d.javob }); }
   });
 
   // Asboblar paneli
@@ -211,10 +312,8 @@ async function boshlash() {
   $('tb-undo').addEventListener('click', () => lab.qaytar());
   $('tb-redo').addEventListener('click', () => lab.takrorla());
   $('tb-joy').addEventListener('click', () => { lab.joylarniTikla(); v2d.sigdir(); });
-  $('tb-full').addEventListener('click', () => {
-    if (document.fullscreenElement) document.exitFullscreen?.();
-    else document.documentElement.requestFullscreen?.().catch(() => {});
-  });
+  $('tb-full').addEventListener('click', tolaEkranAlmashtir);
+  for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, fsOzgardi);
   $('tb-yordam').addEventListener('click', () => { $('help').hidden = !$('help').hidden; });
   $('b-topshiriq').addEventListener('click', () => panelniOch(!$('side').classList.contains('open')));
   $('b-quvvat').addEventListener('click', () => lab.quvvatAlmashtir());
@@ -240,14 +339,14 @@ async function boshlash() {
   document.addEventListener('keydown', (e) => {
     if (yozuvMaydonimi(e) || document.querySelector('dialog[open]')) return;
     const ctrl = e.ctrlKey || e.metaKey;
-    if (e.key === 'Escape') { lab.bosh(); $('help').hidden = true; }
+    if (e.key === 'Escape') { lab.bosh(); $('help').hidden = true; if (document.body.classList.contains('fs') && !fsElement()) tolaEkranAlmashtir(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && lab.tanlanganSim) { e.preventDefault(); lab.simOchir(lab.tanlanganSim); }
     else if (ctrl && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); lab.qaytar(); }
     else if (ctrl && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); lab.takrorla(); }
     else if (!ctrl && e.key.toLowerCase() === 'f' && rejim === '2d') v2d.sigdir();
   });
 
-  tilniKuzat(() => { matnlarniYangila(); v2d.chiz(); });
+  tilniKuzat(() => { matnlarniYangila(); v2d.chiz(); vr?.matnlar(); });
   matnlarniYangila();
   holatXabari(t('h.boshla'));
   setInterval(() => { $('st-vaqt').textContent = vaqtMatn(lab.vaqt()); }, 1000);

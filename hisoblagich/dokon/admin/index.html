@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do‘kon admin paneli | EnergyVibe</title>
+    <meta name="description" content="EnergyVibe do‘kon admin paneli.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#ffcc00">
+    <link rel="icon" href="/rasmlar1/rasm5/rasm4.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/hisoblagich/page.css">
+    <link rel="stylesheet" href="/hisoblagich/ui/bar.css">
+    <link rel="stylesheet" href="/hisoblagich/ui/bolim.css">
+    <link rel="stylesheet" href="/hisoblagich/kabinet/kabinet.css">
+    <link rel="stylesheet" href="/hisoblagich/dokon/dokon.css">
+</head>
+<body class="hm">
+    <a class="skip-link" href="#main">Asosiy mazmunga o‘tish</a>
+
+    <header class="hb-bar">
+        <div class="hb-bar-in">
+            <a class="hb-brand" href="/hisoblagich/"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="5" fill="#1b1d1f"/><path d="M16.6 5 9 16.4h5.2L13.2 25l8-11.5h-5.3L16.6 5Z" fill="#ffcc00"/></svg>Hisoblagich</a>
+            <nav class="hb-nav" aria-label="Hisoblagich bo‘limi">
+                <a href="/hisoblagich/dokon/">Do‘kon</a>
+                <a href="/hisoblagich/qanday-ishlaydi/">Qanday ishlaydi</a>
+                <a href="/hisoblagich/simulyatsiya/">Simulyator</a>
+            </nav>
+            <a class="hb-home" href="/"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>EnergyVibe</a>
+        </div>
+    </header>
+
+    <main id="main" class="container hm-main dk-main dk-admin">
+        <section class="hm-head">
+            <p class="hm-tag">Do‘kon · admin</p>
+            <h1>Mahsulotlar va buyurtmalar</h1>
+            <p class="hm-lead">Kabinet loginingiz bilan kiring. Faqat serverda admin deb belgilangan login bu bo‘limni ochadi.</p>
+        </section>
+        <noscript><p class="hm-card">Bu sahifa ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</p></noscript>
+        <p class="kb-message" id="message" role="status" hidden></p>
+        <div id="view"><p class="hm-card">Yuklanmoqda…</p></div>
+    </main>
+
+    <footer class="hb-foot">
+        <div class="hb-foot-in">
+            <span>EnergyVibe · aqlli hisoblagich</span>
+            <a href="/hisoblagich/kabinet/">Kabinet (hisoblagich egalari uchun)</a>
+            <a href="/">EnergyVibe bosh sahifasi</a>
+        </div>
+    </footer>
+
+    <script type="module" src="/hisoblagich/dokon/admin/admin.js"></script>
+</body>
+</html>

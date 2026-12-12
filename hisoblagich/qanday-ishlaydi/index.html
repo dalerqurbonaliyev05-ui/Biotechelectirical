@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qanday ishlaydi: o‘lchagichni shitga ulash | EnergyVibe</title>
+<meta name="description" content="ESP32 va PZEM-004T o'lchagichi elektr shitiga qanday ulanishini qadamma-qadam ko'rsatadigan animatsiya: uy va kichik korxona shiti, simlar jadvali, xavfsizlik.">
+<link rel="canonical" href="https://energyvibe.uz/hisoblagich/qanday-ishlaydi/">
+<meta name="theme-color" content="#ffcc00">
+<link rel="icon" href="/rasmlar1/rasm5/rasm4.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hisoblagich/ui/bar.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#1b1d1f,#eceae4);--sub:light-dark(#5b6168,#a7abb0);
+--panel:light-dark(#e9ebe8,#24272b);--box:light-dark(#d9dcd8,#30343a);--line:light-dark(#c9cdc8,#3a3f45);
+--y:#ffcc00;--yk:#1b1d1f;--L:#8a4b22;--N:#1f5fbf;--PE:#3c9a3c;--red:#d6262b;--dim:.13}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(26px,3vw,36px);margin-bottom:14px}h3{font-size:22px;margin-bottom:6px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+header.band{background:var(--y);color:var(--yk);padding-block:clamp(22px,3vw,40px)}
+header p{max-width:66ch;margin:10px 0 0;font-size:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--panel);border-radius:14px;padding:10px}
+svg{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--panel);border-radius:14px;padding:18px 18px 16px}
+.step .n{font:700 15px Barlow;color:var(--sub)}
+.step p{margin:6px 0 0}
+.warn{background:var(--yk);color:#fff;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+.warn b{color:var(--y)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 16px Barlow;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.p{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--N);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{min-height:36px;min-width:36px;padding:0;border-width:1.5px;font-size:15px}
+.dots button[aria-current=step]{background:var(--y);color:var(--yk);border-color:var(--yk)}
+.live{background:var(--panel);border-radius:14px;padding:16px 18px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:8px 0 12px}
+.read div{font:700 30px "Barlow Condensed"}.read small{display:block;font:500 14px Barlow;color:var(--sub)}
+.read .bad{color:var(--red)}
+label{font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px}
+.tg{margin-top:12px;background:light-dark(#e3f0fb,#1d2c3a);border-radius:12px 12px 12px 3px;padding:10px 12px;font-size:15px;display:none}
+.tg.on{display:block}.tg b{display:block}
+.off .live{opacity:.45}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--sub)}
+.sw{display:inline-block;width:26px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.part{background:var(--panel);border-radius:14px;padding:16px}
+.part svg{height:110px;width:auto;margin-bottom:8px}
+.part p{margin:4px 0 0;font-size:15px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.flow div{flex:1 1 150px;background:var(--panel);border-radius:12px;padding:12px}
+.flow b{display:block;font:700 20px "Barlow Condensed"}
+.flow span{font-size:15px;color:var(--sub)}
+ul.rules{margin:0;padding-left:20px}ul.rules li{margin:6px 0}
+.scroll{overflow-x:auto}
+footer{color:var(--sub);font-size:14px}
+.kx .bus{fill:none;stroke-width:5;stroke-linecap:round}
+.kx .w{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.kx .dev{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.kx .our{fill:var(--y);stroke:var(--yk);stroke-width:1.6}
+.kx .tag{fill:var(--ink)}
+.kx .ot{fill:var(--yk)}
+.kx .sig{fill:none;stroke:var(--sub);stroke-width:1.8;stroke-dasharray:6 5}
+.kx .ct{fill:none;stroke:var(--yk);stroke-width:7}
+.kx .ctg{fill:none;stroke:var(--y);stroke-width:4}
+.kx .dot{fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:10px 0 0}
+.note{background:var(--yk);color:#fff;border-radius:10px;padding:10px 12px;font-size:15px;margin-top:14px}
+.note b{color:var(--y)}
+/* sxema */
+.el{transition:opacity .4s}
+.dim{opacity:var(--dim)}
+.wire{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:dr 1.4s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.hl{animation:pulse 1.2s ease-in-out 2}
+@keyframes pulse{50%{filter:drop-shadow(0 0 6px var(--y))}}
+.lbl{font:600 15px Barlow;fill:var(--ink)}
+.lbs{font:500 12.5px Barlow;fill:var(--sub)}
+.tag{font:700 13px Barlow}
+/* Telefonda sxema yozuvlari o'qiladigan bo'lsin: sxema o'z qutisida suriladi, sahifa emas. */
+@media(max-width:640px){.board,.kxbox{overflow-x:auto;-webkit-overflow-scrolling:touch}#sx,.kx{min-width:640px}.board::after{content:"← sxemani suring →";display:block;text-align:center;font-size:13px;color:var(--sub);padding-top:6px;position:sticky;left:0}}
+@media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}.hl{animation:none}}
+</style>
+</head>
+<body>
+    <header class="hb-bar">
+        <div class="hb-bar-in">
+            <a class="hb-brand" href="/hisoblagich/"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="5" fill="#1b1d1f"/><path d="M16.6 5 9 16.4h5.2L13.2 25l8-11.5h-5.3L16.6 5Z" fill="#ffcc00"/></svg>Hisoblagich</a>
+            <nav class="hb-nav" aria-label="Hisoblagich bo‘limi">
+                <a href="/hisoblagich/dokon/">Do‘kon</a>
+                <a href="/hisoblagich/qanday-ishlaydi/" aria-current="page">Qanday ishlaydi</a>
+                <a href="/hisoblagich/simulyatsiya/">Simulyator</a>
+            </nav>
+            <a class="hb-home" href="/"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>EnergyVibe</a>
+        </div>
+    </header>
+<header class="band"><div class="wrap">
+<h1>ESP32 + PZEM-004T shchitga qanday ulanadi</h1>
+<p>Tarmoq hisoblagichi va uning plombasiga tegilmaydi. O'lchagich asosiy avtomatdan keyin, uy simlari yoniga qo'yiladi: shinaga boradigan asosiy faza simiga tok halqasi kiygiziladi, kuchlanish alohida 6 A avtomat orqali olinadi.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap stage" id="stage">
+ <div class="board">
+  <svg id="sx" viewBox="0 0 1000 640" role="img" aria-label="Elektr shchiti ulanish sxemasi">
+   <defs>
+    <linearGradient id="met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f2"/><stop offset="1" stop-color="#c9ccc6"/></linearGradient>
+    <linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8a52"/><stop offset="1" stop-color="#136b3d"/></linearGradient>
+    <linearGradient id="can" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e8ea"/><stop offset="1" stop-color="#9ea3a8"/></linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f44"/><stop offset="1" stop-color="#111315"/></linearGradient>
+   </defs>
+   <!-- shchit korpusi va DIN reykalar -->
+   <rect x="20" y="70" width="700" height="550" rx="16" fill="var(--box)"/>
+   <rect x="40" y="250" width="660" height="14" fill="#a7aba6"/><rect x="40" y="440" width="660" height="14" fill="#a7aba6"/>
+   <text x="40" y="96" class="lbs">Elektr shchiti</text>
+   <!-- kiruvchi kabel -->
+   <path class="wire" d="M95 20 V120" stroke="var(--L)" stroke-width="7"/>
+   <path class="wire" d="M125 20 V120" stroke="var(--N)" stroke-width="7"/>
+   <text x="140" y="34" class="lbs">Tarmoqdan kirish: L (faza), N (nol)</text>
+
+   <!-- 1: hisoblagich -->
+   <g class="el" data-s="1">
+    <rect x="60" y="110" width="150" height="120" rx="10" fill="url(#met)" stroke="#9aa09a"/>
+    <rect x="76" y="126" width="118" height="34" rx="4" fill="#1d2a22"/>
+    <text x="135" y="149" text-anchor="middle" fill="#9fe39f" style="font:700 18px 'Barlow Condensed'">04821.6 kWt·s</text>
+    <circle cx="90" cy="180" r="5" fill="#d6262b"/><text x="102" y="184" class="lbs" style="fill:#555">imp</text>
+    <rect x="150" y="196" width="40" height="22" rx="4" fill="#d6262b"/><text x="170" y="211" text-anchor="middle" fill="#fff" style="font:700 11px Barlow">plomba</text>
+    <text x="135" y="248" text-anchor="middle" class="lbl">Tarmoq hisoblagichi</text>
+   </g>
+   <!-- asosiy avtomat -->
+   <g class="el" data-s="1" id="mainbr">
+    <rect x="260" y="200" width="70" height="110" rx="6" fill="#f7f7f5" stroke="#9aa09a"/>
+    <rect x="281" y="226" width="28" height="40" rx="4" fill="#2b2e31"/>
+    <rect id="lever" x="285" y="230" width="20" height="16" rx="3" fill="#ffcc00"/>
+    <text x="295" y="292" text-anchor="middle" style="font:700 13px Barlow;fill:#333">C40</text>
+    <text x="295" y="330" text-anchor="middle" class="lbl">Asosiy avtomat</text>
+   </g>
+   <path class="wire el" data-s="1" d="M95 230 V246 Q95 252 101 252 H260" stroke="var(--L)" stroke-width="6" />
+   <path class="wire el" data-s="1" d="M125 230 V236 H240 V520 H560" stroke="var(--N)" stroke-width="6"/>
+   <!-- nol shina -->
+   <g class="el" data-s="1"><rect x="560" y="505" width="140" height="30" rx="4" fill="#c7a34a"/><text x="630" y="555" text-anchor="middle" class="lbs">N shina</text></g>
+   <!-- faza: asosiy avtomatdan taroq shinaga -->
+  <path id="phase" class="wire el" data-s="1" d="M310 200 V150 H800" stroke="var(--L)" stroke-width="6"/>
+  <g class="el" data-s="1"><rect x="300" y="144" width="500" height="10" rx="3" fill="#c98a3a"/><text x="800" y="136" text-anchor="end" class="lbs">Taroq shina (faza)</text></g>
+  <g class="el" data-s="1"><path d="M543 154 V160" stroke="#c98a3a" stroke-width="5"/><rect x="520" y="160" width="46" height="80" rx="5" fill="#f7f7f5" stroke="#9aa09a"/><rect x="531" y="172" width="24" height="30" rx="4" fill="#2b2e31"/><rect class="glev" x="534" y="175" width="18" height="12" rx="3" fill="#ffcc00"/><text x="543" y="226" text-anchor="middle" style="font:700 11px Barlow;fill:#333">C16</text><text x="543" y="261" text-anchor="middle" style="font:600 10px Barlow;fill:#222">Chiroq</text></g>
+  <g class="el" data-s="1"><path d="M605 154 V160" stroke="#c98a3a" stroke-width="5"/><rect x="582" y="160" width="46" height="80" rx="5" fill="#f7f7f5" stroke="#9aa09a"/><rect x="593" y="172" width="24" height="30" rx="4" fill="#2b2e31"/><rect class="glev" x="596" y="175" width="18" height="12" rx="3" fill="#ffcc00"/><text x="605" y="226" text-anchor="middle" style="font:700 11px Barlow;fill:#333">C16</text><text x="605" y="261" text-anchor="middle" style="font:600 10px Barlow;fill:#222">Rozetka</text></g>
+  <g class="el" data-s="1"><path d="M667 154 V160" stroke="#c98a3a" stroke-width="5"/><rect x="644" y="160" width="46" height="80" rx="5" fill="#f7f7f5" stroke="#9aa09a"/><rect x="655" y="172" width="24" height="30" rx="4" fill="#2b2e31"/><rect class="glev" x="658" y="175" width="18" height="12" rx="3" fill="#ffcc00"/><text x="667" y="226" text-anchor="middle" style="font:700 11px Barlow;fill:#333">C16</text><text x="667" y="261" text-anchor="middle" style="font:600 10px Barlow;fill:#222">Konditsioner</text></g>
+  <g class="el" data-s="1"><path d="M729 154 V160" stroke="#c98a3a" stroke-width="5"/><rect x="706" y="160" width="46" height="80" rx="5" fill="#f7f7f5" stroke="#9aa09a"/><rect x="717" y="172" width="24" height="30" rx="4" fill="#2b2e31"/><rect class="glev" x="720" y="175" width="18" height="12" rx="3" fill="#ffcc00"/><text x="729" y="226" text-anchor="middle" style="font:700 11px Barlow;fill:#333">C16</text><text x="729" y="261" text-anchor="middle" style="font:600 10px Barlow;fill:#222">Oshxona</text></g>
+  <g class="el" data-s="1"><text x="770" y="190" class="lbl">Guruh avtomatlari</text><text x="770" y="208" class="lbs">har biri o'z xonasiga</text></g>
+  <!-- oqim nuqtalari -->
+   <g id="flow"></g>
+
+   <!-- 3: 6A avtomat (taroq shinada) -->
+  <g class="el" data-s="3">
+   <path d="M463 154 V160" stroke="#c98a3a" stroke-width="5"/>
+   <rect x="440" y="160" width="46" height="80" rx="5" fill="#fff8d6" stroke="#e0b400" stroke-width="2"/>
+   <rect x="451" y="172" width="24" height="30" rx="4" fill="#2b2e31"/><rect x="454" y="175" width="18" height="12" rx="3" fill="#ffcc00"/>
+   <text x="463" y="226" text-anchor="middle" style="font:700 11px Barlow;fill:#333">C6</text>
+   <text x="463" y="261" text-anchor="middle" style="font:700 10px Barlow;fill:#222">6 A (bizniki)</text>
+  </g>
+
+  <!-- 4: PZEM-004T -->
+   <g class="el" data-s="4" id="pzem">
+    <rect x="470" y="300" width="190" height="120" rx="8" fill="url(#pcb)"/>
+    <rect x="478" y="306" width="96" height="26" rx="3" fill="#1d6fd6"/>
+    <circle cx="491" cy="319" r="6" fill="#d7dde3"/><circle cx="515" cy="319" r="6" fill="#d7dde3"/><circle cx="539" cy="319" r="6" fill="#d7dde3"/><circle cx="563" cy="319" r="6" fill="#d7dde3"/>
+    <text x="491" y="346" text-anchor="middle" class="tag" fill="#fff">L</text><text x="515" y="346" text-anchor="middle" class="tag" fill="#fff">N</text>
+    <text x="551" y="346" text-anchor="middle" class="tag" fill="#fff">CT</text>
+    <rect x="590" y="352" width="60" height="58" rx="3" fill="#0f5532"/>
+    <g fill="#d4af37"><rect x="598" y="360" width="8" height="8"/><rect x="598" y="374" width="8" height="8"/><rect x="598" y="388" width="8" height="8"/><rect x="598" y="402" width="8" height="6"/></g>
+    <text x="612" y="368" class="tag" fill="#fff" style="font-size:11px">5V</text><text x="612" y="382" class="tag" fill="#fff" style="font-size:11px">RX</text>
+    <text x="612" y="396" class="tag" fill="#fff" style="font-size:11px">TX</text><text x="612" y="409" class="tag" fill="#fff" style="font-size:11px">GND</text>
+    <rect x="490" y="370" width="70" height="30" rx="3" fill="#222"/><text x="525" y="390" text-anchor="middle" fill="#bbb" style="font:600 11px Barlow">PZEM-004T v3</text>
+    <text x="565" y="440" text-anchor="middle" class="lbl">PZEM-004T</text>
+   </g>
+   <path class="wire el" data-s="4" data-d="1" d="M484 240 V313" stroke="var(--L)" stroke-width="3.5"/>
+   <path class="wire el" data-s="4" data-d="1" d="M600 505 V470 H460 V300 H515 V313" stroke="var(--N)" stroke-width="3.5"/>
+
+   <!-- 5: CT halqa asosiy faza simida (taroq shinadan oldin) -->
+  <g class="el" data-s="5" id="ct">
+   <ellipse cx="310" cy="178" rx="20" ry="8" fill="none" stroke="url(#ring)" stroke-width="10"/>
+   <text x="318" y="112" class="lbl">Tok halqasi (CT)</text>
+   <text x="318" y="128" class="lbs">asosiy simda, shinadan oldin</text>
+   <path d="M314 132 V140" stroke="var(--sub)" stroke-width="1" stroke-dasharray="3 3"/>
+  </g>
+  <path class="wire el" data-s="5" data-d="1" d="M330 182 H336 V276 H539 V313" stroke="#ececec" stroke-width="2.5"/>
+  <path class="wire el" data-s="5" data-d="1" d="M330 175 H342 V284 H563 V313" stroke="#222" stroke-width="2.5"/>
+
+  <!-- 6: 5V blok -->
+   <g class="el" data-s="6">
+    <rect x="440" y="560" width="96" height="48" rx="6" fill="#f2f4f6" stroke="#9aa09a"/>
+    <rect x="440" y="560" width="96" height="14" rx="6" fill="#2a64c8"/>
+    <text x="488" y="595" text-anchor="middle" style="font:700 12px Barlow;fill:#333">HLK-PM01 5V</text>
+    <text x="488" y="630" text-anchor="middle" class="lbs">220 V → 5 V blok</text>
+   </g>
+   <path class="wire el" data-s="6" data-d="1" d="M448 240 V560" stroke="var(--L)" stroke-width="3"/>
+   <path class="wire el" data-s="6" data-d="1" d="M580 535 V548 H460 V560" stroke="var(--N)" stroke-width="3"/>
+
+   <!-- 7: ESP32 -->
+   <g class="el" data-s="7" id="esp">
+    <rect x="790" y="380" width="120" height="200" rx="8" fill="#1d2023"/>
+    <rect x="808" y="394" width="84" height="70" rx="4" fill="url(#can)"/>
+    <path d="M812 398 h76 v10 h-8 v-6 h-8 v6 h-8 v-6 h-8 v6 h-8 v-6 h-8 v6 h-8 v-6 h-8 v6 h-4z" fill="#c8a24a" opacity=".8" transform="translate(0,-14)"/>
+    <text x="850" y="436" text-anchor="middle" style="font:700 12px Barlow;fill:#333">ESP32-WROOM</text>
+    <rect x="836" y="555" width="28" height="18" rx="3" fill="#b9bdc1"/>
+    <g fill="#d4af37">
+     <rect x="796" y="480" width="7" height="7"/><rect x="796" y="496" width="7" height="7"/><rect x="796" y="512" width="7" height="7"/><rect x="796" y="528" width="7" height="7"/>
+    </g>
+    <text x="808" y="487" class="tag" fill="#fff" style="font-size:11px">VIN 5V</text><text x="808" y="503" class="tag" fill="#fff" style="font-size:11px">GND</text>
+    <text x="808" y="519" class="tag" fill="#fff" style="font-size:11px">GPIO16</text><text x="808" y="535" class="tag" fill="#fff" style="font-size:11px">GPIO17</text>
+    <circle cx="890" cy="540" r="4" fill="#3c3" id="led" opacity=".2"/>
+    <text x="850" y="602" text-anchor="middle" class="lbl">ESP32 DevKit</text>
+   </g>
+   <!-- 5V blokdan ESP32 ga -->
+   <path class="wire el" data-s="6" data-d="1" d="M536 578 H770 V483 H796" stroke="#d6262b" stroke-width="3"/>
+   <path class="wire el" data-s="6" data-d="1" d="M536 594 H778 V499 H796" stroke="#222" stroke-width="3"/>
+   <!-- 7: TTL simlari PZEM -> ESP32 -->
+   <path class="wire el" data-s="7" data-d="1" d="M606 364 H700 V478 Q700 483 705 483 H770" stroke="#d6262b" stroke-width="2.5" stroke-dasharray="0"/>
+   <path class="wire el" data-s="7" data-d="1" d="M606 405 H712 V499 H778" stroke="#222" stroke-width="2.5"/>
+   <path class="wire el" data-s="7" data-d="1" d="M606 392 H724 V515 H796" stroke="#e8b400" stroke-width="2.5"/>
+   <path class="wire el" data-s="7" data-d="1" d="M606 378 H736 V531 H796" stroke="#2fa85a" stroke-width="2.5"/>
+   <g class="el" data-s="7"><text x="742" y="352" class="lbs">TX → GPIO16</text><text x="742" y="368" class="lbs">RX ← GPIO17</text></g>
+
+   <!-- 8: Wi-Fi, bulut, telefon -->
+   <g class="el" data-s="8" id="net">
+    <g id="waves" fill="none" stroke="var(--N)" stroke-width="3" stroke-linecap="round">
+     <path d="M905 372 q14 -14 0 -28"/><path d="M915 380 q26 -26 0 -52"/><path d="M925 388 q38 -38 0 -76"/>
+    </g>
+    <path d="M800 300 a24 24 0 0 1 40 -16 a30 30 0 0 1 56 8 a20 20 0 0 1 -4 40 h-86 a18 18 0 0 1 -6 -32z" fill="#f38020"/>
+    <text x="848" y="318" text-anchor="middle" style="font:700 13px Barlow;fill:#fff">Cloudflare</text>
+    <rect x="930" y="250" width="58" height="104" rx="10" fill="#1d2023"/><rect x="935" y="262" width="48" height="80" rx="4" fill="#2aabee"/>
+    <path d="M948 300 l22 -10 l-6 22 l-5 -6 l-5 4z" fill="#fff"/>
+    <text x="959" y="372" text-anchor="middle" class="lbs">Telegram</text>
+   </g>
+  </svg>
+ </div>
+
+ <div class="side">
+  <div class="step" aria-live="polite">
+   <div class="n" id="sn">1-qadam / 8</div>
+   <h3 id="st"></h3>
+   <p id="sd"></p>
+   <div class="warn" id="sw" hidden></div>
+  </div>
+  <div class="ctl">
+   <button id="prev">Oldingi</button>
+   <button id="next" class="p">Keyingi qadam</button>
+   <button id="play">Avtomatik ko'rsatish</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="live" id="live">
+   <h3>Jonli o'qishlar</h3>
+   <div class="lbs" id="lnote" style="color:var(--sub)">8-qadamda, elektr yoqilgach ishlaydi. Raqamlar simulyatsiya.</div>
+   <div class="read">
+    <div id="rv">—<small>Kuchlanish, V</small></div><div id="ra">—<small>Tok, A</small></div>
+    <div id="rp">—<small>Quvvat, Vt</small></div><div id="rf">—<small>Chastota, Hz</small></div>
+   </div>
+   <label for="load">Uydagi yuklama: <span id="lv">1200</span> Vt</label>
+   <input type="range" id="load" min="0" max="7000" step="100" value="1200">
+   <div class="ctl" style="margin-top:8px"><button id="spike">Kuchlanish sakrashini sinash</button></div>
+   <div class="tg" id="tg"><b>@hisoblagichapi_bot</b><span id="tgt"></span></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+ <h2>To'plamdagi qurilmalar</h2>
+ <div class="grid3" id="parts"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Simlar jadvali</h2>
+ <div class="scroll"><table>
+  <thead><tr><th>Qayerdan</th><th>Qayerga</th><th>Sim</th><th>Izoh</th></tr></thead>
+  <tbody id="tbl"></tbody>
+ </table></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+ <h2>Har bir guruhni alohida o'lchash</h2>
+ <div class="grid3">
+  <div><h3>Bitta PZEM: butun uy</h3><p>Halqa asosiy avtomatdan shinaga boradigan simda. Server umumiy quvvatni ko'radi. Qaysi qurilma yoqilganini faqat quvvat sakrashining kattaligiga qarab taxmin qila oladi.</p></div>
+  <div><h3>Bir nechta PZEM: aniq guruhlar</h3><p>Konditsioner yoki oshxona kabi katta guruhga alohida PZEM qo'yiladi, halqasi o'sha guruh avtomatidan chiqqan faza simiga kiygiziladi. Hammasining L/N kirishi o'sha bitta 6 A avtomatdan oziqlanadi.</p></div>
+  <div><h3>Bitta ESP32, 4 tagacha PZEM</h3><p>PZEM'larning TX simlari birga GPIO16 ga, RX simlari birga GPIO17 ga ulanadi. Har biriga o'z manzili beriladi (0x01, 0x02…). ESP32 ularni navbat bilan o'qiydi, har guruh kabinetda alohida hisoblagich bo'lib ko'rinadi.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="korxona"><div class="wrap">
+ <h2>Kichik korxona shiti: 3 faza</h2>
+ <p style="max-width:72ch;margin:0 0 14px">Korxonada kirish 3 fazali, ichida guruh avtomatlari, motor avtomatlari, kontaktor va issiqlik relelari bor. To'plam ulardan hech biriga ulanmaydi: faqat simlarga tok halqasi kiygiziladi. Bitta ESP32 to'rtta PZEM'ni o'qiydi: uchtasi kirishda, bittasi eng muhim motor oldida.</p>
+ <div class="board"><svg class="kx" viewBox="0 0 1000 640" role="img" aria-labelledby="kxt kxd">
+ <title id="kxt">Kichik korxona shiti: 3 fazali kirish, guruhlar, ikki motor liniyasi va o'lchash to'plami</title>
+ <desc id="kxd">Kirish avtomatidan keyingi L1, L2, L3 simlariga uchta tok halqasi va uchta PZEM. Shinadan guruh avtomatlari, oddiy motor liniyasi (motor avtomati, kontaktor, issiqlik relesi) va muhim kompressor liniyasi. Kompressor liniyasida kontaktordan keyingi L1 simiga to'rtinchi halqa va PZEM. To'rtala PZEM bitta ESP32 ga ulangan.</desc>
+ <text class="lbs" x="60" y="16">L1</text><text class="lbs" x="100" y="16">L2</text><text class="lbs" x="140" y="16">L3</text><text class="lbs" x="224" y="16">N</text>
+ <text class="lbl" x="250" y="42">Kirish: 3 × 380/220 V</text>
+ <text class="lbs" x="250" y="60">tarmoq hisoblagichi va plombasiga tegilmaydi</text>
+ <path class="w" stroke="#8a4b22" d="M65 22 V40"/><path class="w" stroke="var(--ink)" d="M105 22 V40"/><path class="w" stroke="#8b8f94" d="M145 22 V40"/>
+ <rect class="dev" x="40" y="40" width="130" height="64" rx="6"/>
+ <text class="lbl" x="105" y="68" text-anchor="middle">QF1</text><text class="lbs" x="105" y="88" text-anchor="middle">kirish avtomati 3P</text>
+ <path class="w" stroke="#8a4b22" d="M65 104 V250"/><path class="w" stroke="var(--ink)" d="M105 104 V270"/><path class="w" stroke="#8b8f94" d="M145 104 V290"/>
+ <path class="w" stroke="var(--N)" d="M228 22 V310"/>
+ <g><ellipse class="ct" cx="65" cy="165" rx="17" ry="8"/><ellipse class="ctg" cx="65" cy="165" rx="17" ry="8"/>
+    <ellipse class="ct" cx="105" cy="185" rx="17" ry="8"/><ellipse class="ctg" cx="105" cy="185" rx="17" ry="8"/>
+    <ellipse class="ct" cx="145" cy="205" rx="17" ry="8"/><ellipse class="ctg" cx="145" cy="205" rx="17" ry="8"/></g>
+ <text class="lbs" x="242" y="160">CT1–CT3</text><text class="lbs" x="242" y="176">har fazaga bitta</text>
+ <path class="bus" stroke="#8a4b22" d="M65 250 H970"/><path class="bus" stroke="var(--ink)" d="M105 270 H970"/>
+ <path class="bus" stroke="#8b8f94" d="M145 290 H970"/><path class="bus" stroke="var(--N)" d="M228 310 H970"/>
+ <text class="lbs" x="975" y="254">L1</text><text class="lbs" x="975" y="274">L2</text><text class="lbs" x="975" y="294">L3</text><text class="lbs" x="975" y="314">N</text>
+
+ <!-- PZEM kuchlanishi: 3 x 1P 6 A -->
+ <path class="w" stroke="#8a4b22" d="M282 250 V340"/><path class="w" stroke="var(--ink)" d="M300 270 V340"/><path class="w" stroke="#8b8f94" d="M318 290 V340"/>
+ <circle class="dot" cx="282" cy="250" r="4"/><circle class="dot" cx="300" cy="270" r="4"/><circle class="dot" cx="318" cy="290" r="4"/>
+ <rect class="our" x="268" y="340" width="64" height="40" rx="5"/><text class="tag ot" x="300" y="365" text-anchor="middle">3 × 6 A</text>
+ <text class="lbs" x="268" y="398">PZEM kuchlanishi:</text><text class="lbs" x="268" y="414">faza + N (220 V)</text>
+
+ <!-- PZEM 0x01..0x03 -->
+ <rect class="our" x="20" y="350" width="70" height="52" rx="5"/><text class="tag ot" x="55" y="372" text-anchor="middle">PZEM</text><text class="tag ot" x="55" y="392" text-anchor="middle">0x01 · L1</text>
+ <rect class="our" x="100" y="350" width="70" height="52" rx="5"/><text class="tag ot" x="135" y="372" text-anchor="middle">PZEM</text><text class="tag ot" x="135" y="392" text-anchor="middle">0x02 · L2</text>
+ <rect class="our" x="180" y="350" width="70" height="52" rx="5"/><text class="tag ot" x="215" y="372" text-anchor="middle">PZEM</text><text class="tag ot" x="215" y="392" text-anchor="middle">0x03 · L3</text>
+ <path class="sig" d="M48 173 L50 350"/><path class="sig" d="M88 189 L130 350"/><path class="sig" d="M162 209 L212 350"/>
+ <rect class="our" x="70" y="470" width="130" height="64" rx="6"/>
+ <text class="tag ot" x="135" y="496" text-anchor="middle">ESP32</text><text class="lbs ot" x="135" y="516" text-anchor="middle">HM_UCH_FAZA</text>
+ <path class="sig" d="M55 402 V440 H120 V470"/><path class="sig" d="M135 402 V470"/><path class="sig" d="M215 402 V440 H150 V470"/>
+ <text class="lbs" x="210" y="490">TTL: TX → GPIO16,</text><text class="lbs" x="210" y="506">RX → GPIO17, parallel</text>
+
+ <!-- Guruhlar -->
+ <path class="w" stroke="#8a4b22" d="M400 250 V345"/><path class="w" stroke="var(--ink)" d="M440 270 V345"/><path class="w" stroke="#8b8f94" d="M480 290 V345"/>
+ <circle class="dot" cx="400" cy="250" r="4"/><circle class="dot" cx="440" cy="270" r="4"/><circle class="dot" cx="480" cy="290" r="4"/>
+ <rect class="dev" x="388" y="345" width="24" height="46" rx="3"/><rect class="dev" x="428" y="345" width="24" height="46" rx="3"/><rect class="dev" x="468" y="345" width="24" height="46" rx="3"/>
+ <path class="w" stroke="#8a4b22" d="M400 391 V420"/><path class="w" stroke="var(--ink)" d="M440 391 V420"/><path class="w" stroke="#8b8f94" d="M480 391 V420"/>
+ <text class="lbl" x="440" y="444" text-anchor="middle">Guruhlar (1 faza)</text>
+ <text class="lbs" x="440" y="462" text-anchor="middle">yoritish, rozetka, ofis</text>
+
+ <!-- Oddiy motor -->
+ <path class="w" stroke="#8a4b22" d="M580 250 V330"/><path class="w" stroke="var(--ink)" d="M600 270 V330"/><path class="w" stroke="#8b8f94" d="M620 290 V330"/>
+ <circle class="dot" cx="580" cy="250" r="4"/><circle class="dot" cx="600" cy="270" r="4"/><circle class="dot" cx="620" cy="290" r="4"/>
+ <rect class="dev" x="558" y="330" width="84" height="42" rx="5"/><text class="tag" x="600" y="356" text-anchor="middle">QF2 · MS</text>
+ <path class="w" stroke="#8a4b22" d="M580 372 V396"/><path class="w" stroke="var(--ink)" d="M600 372 V396"/><path class="w" stroke="#8b8f94" d="M620 372 V396"/>
+ <rect class="dev" x="558" y="396" width="84" height="42" rx="5"/><text class="tag" x="600" y="422" text-anchor="middle">KM1</text>
+ <path class="w" stroke="#8a4b22" d="M580 438 V462"/><path class="w" stroke="var(--ink)" d="M600 438 V462"/><path class="w" stroke="#8b8f94" d="M620 438 V462"/>
+ <rect class="dev" x="558" y="462" width="84" height="34" rx="5"/><text class="tag" x="600" y="484" text-anchor="middle">KK1</text>
+ <path class="w" stroke="#8a4b22" d="M580 496 V522"/><path class="w" stroke="var(--ink)" d="M600 496 V518"/><path class="w" stroke="#8b8f94" d="M620 496 V522"/>
+ <circle class="dev" cx="600" cy="548" r="28"/><text class="tag" x="600" y="553" text-anchor="middle">M 3~</text>
+ <text class="lbs" x="600" y="596" text-anchor="middle">stanok, karcher: kirish PZEM'lari ko'radi</text>
+
+ <!-- Muhim motor -->
+ <path class="w" stroke="#8a4b22" d="M790 250 V330"/><path class="w" stroke="var(--ink)" d="M810 270 V330"/><path class="w" stroke="#8b8f94" d="M830 290 V330"/>
+ <circle class="dot" cx="790" cy="250" r="4"/><circle class="dot" cx="810" cy="270" r="4"/><circle class="dot" cx="830" cy="290" r="4"/>
+ <rect class="dev" x="768" y="330" width="84" height="42" rx="5"/><text class="tag" x="810" y="356" text-anchor="middle">QF3 · MS</text>
+ <path class="w" stroke="#8a4b22" d="M790 372 V396"/><path class="w" stroke="var(--ink)" d="M810 372 V396"/><path class="w" stroke="#8b8f94" d="M830 372 V396"/>
+ <rect class="dev" x="768" y="396" width="84" height="42" rx="5"/><text class="tag" x="810" y="422" text-anchor="middle">KM2</text>
+ <path class="w" stroke="#8a4b22" d="M790 438 V462"/><path class="w" stroke="var(--ink)" d="M810 438 V462"/><path class="w" stroke="#8b8f94" d="M830 438 V462"/>
+ <ellipse class="ct" cx="790" cy="450" rx="15" ry="7"/><ellipse class="ctg" cx="790" cy="450" rx="15" ry="7"/>
+ <rect class="dev" x="768" y="462" width="84" height="34" rx="5"/><text class="tag" x="810" y="484" text-anchor="middle">KK2</text>
+ <path class="w" stroke="#8a4b22" d="M790 496 V522"/><path class="w" stroke="var(--ink)" d="M810 496 V518"/><path class="w" stroke="#8b8f94" d="M830 496 V522"/>
+ <circle class="dev" cx="810" cy="548" r="28"/><text class="tag" x="810" y="553" text-anchor="middle">M 3~</text>
+ <text class="lbs" x="810" y="596" text-anchor="middle">kompressor, nasos: muhim motor</text>
+ <rect class="our" x="886" y="404" width="80" height="52" rx="5"/><text class="tag ot" x="926" y="426" text-anchor="middle">PZEM</text><text class="tag ot" x="926" y="446" text-anchor="middle">0x04</text>
+ <path class="sig" d="M805 450 H886"/>
+ <path class="sig" d="M926 456 V624 H135 V534"/>
+ <text class="lbs" x="862" y="390">CT4: KM2 dan keyin, L1</text>
+ <text class="lbs" x="660" y="230">KM g'altagi (A1/A2) va rele kontaktlariga ulanilmaydi</text>
+</svg></div>
+ <div class="legend"><span><span class="sw" style="background:#8a4b22"></span>L1</span><span><span class="sw" style="background:var(--ink)"></span>L2</span><span><span class="sw" style="background:#8b8f94"></span>L3</span><span><span class="sw" style="background:var(--N)"></span>N</span><span><span class="sw" style="background:var(--y)"></span>bizning to'plam</span><span><span class="sw" style="background:var(--sub);height:2px"></span>signal (halqa, TTL)</span></div>
+ <div class="grid3" style="margin-top:22px">
+  <div class="part"><h3>Kirishdagi 3 PZEM</h3><p>Butun korxona yuklamasi har fazada alohida. Server faza yo'qolishini (motor ikki fazada qolib kuyishidan oldin), fazalar nosimmetriyasini va 3 fazali motor yoqilishini (uchala fazada bir vaqtda bir xil sakrash) ko'radi. Kabinetda bitta hisoblagich, «3 faza (avtomatik aniqlandi)».</p></div>
+  <div class="part"><h3>Muhim motor oldida 4-PZEM</h3><p>To'xtasa ish to'xtaydigan kompressor yoki nasos. Halqa motor avtomati va kontaktordan keyingi L1 simiga. Shu motorning soatiga yoqilish soni, qisqa sikllar va tokning sekin o'sishi alohida kuzatiladi. Sariq signal bosh muhandisga, qizil signal navbatchi elektrikka ham boradi.</p></div>
+  <div class="part"><h3>Sozlash</h3><p>Dasturda <code>#define HM_UCH_FAZA 1</code> va <code>#define HM_QOSHIMCHA {0x04, "Kompressor"}</code>. Sozlash sahifasida bitta kod kiritiladi, server ikkita hisoblagich ochadi: «Kirish · 3 faza» va «Kompressor». PZEM manzillari 0x01–0x04 oldindan bittadan beriladi.</p></div>
+ </div>
+ <div class="note"><b>PZEM-004T 100 A gacha o'lchaydi.</b> Kirish avtomati 100 A dan katta bo'lsa, halqa kirishga sig'maydi va o'lchov noto'g'ri bo'ladi. Unday korxonada to'plam kirishga emas, motor va guruh liniyalariga qo'yiladi. Har PZEM kuchlanishi o'z fazasi va N orasidan olinadi, ikki faza orasiga (380 V) ulansa PZEM kuyadi.</div>
+ <h3 style="margin-top:26px">Korxona uchun simlar jadvali</h3>
+ <div class="scroll"><table>
+  <thead><tr><th>Qayerdan</th><th>Qayerga</th><th>Sim</th><th>Izoh</th></tr></thead>
+  <tbody>
+   <tr><td>CT1, CT2, CT3</td><td>QF1 dan keyingi L1, L2, L3 simlari</td><td>halqa</td><td>Har halqadan faqat bitta faza simi o'tadi, N o'tkazilmaydi.</td></tr>
+   <tr><td>PZEM 0x01–0x03, L/N kirishi</td><td>3 × 1P 6 A avtomat (L1, L2, L3) va N shina</td><td>1,5 mm²</td><td>0x01 kuchlanishi L1 dan, 0x02 L2 dan, 0x03 L3 dan.</td></tr>
+   <tr><td>CT4</td><td>KM2 dan keyingi L1 simi</td><td>halqa</td><td>Motor avtomati va kontaktordan keyin: motor to'xtasa tok 0 ko'rinadi.</td></tr>
+   <tr><td>PZEM 0x04, L/N kirishi</td><td>L1 dagi 6 A avtomat va N shina</td><td>1,5 mm²</td><td>Halqa qaysi fazada bo'lsa, kuchlanish ham shu fazadan.</td></tr>
+   <tr><td>To'rtala PZEM TX / RX</td><td>ESP32 GPIO16 / GPIO17</td><td>TTL, 4 ta ingichka sim</td><td>Parallel: TX lar birga, RX lar birga, 5 V va GND umumiy.</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Ma'lumot qanday yo'l bosadi</h2>
+ <div class="flow" id="flowsteps"></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap grid3">
+ <div><h2>Xavfsizlik</h2>
+  <ul class="rules">
+   <li>Shchit ichidagi ishni faqat malakali elektrik bajaradi.</li>
+   <li>Ishdan oldin asosiy avtomat o'chiriladi va kuchlanish yo'qligi indikator bilan tekshiriladi.</li>
+   <li>Tarmoq hisoblagichi, uning plombasi va kirish simlariga tegilmaydi.</li>
+   <li>PZEM va 5 V blok alohida 6 A avtomat orqali ulanadi.</li>
+   <li>ESP32 va PZEM yopiq plastik qutiga, DIN reykaga o'rnatiladi. Ochiq plata qo'l tegadigan joyda qolmaydi.</li>
+  </ul></div>
+ <div><h2>Ko'p uchraydigan xatolar</h2>
+  <ul class="rules">
+   <li>Tok halqasiga L va N ikkalasi o'tkazilsa, tok 0 ko'rinadi: maydonlar bir-birini yo'qotadi.</li>
+   <li>TX ni TX ga ulash. To'g'risi kesishgan: PZEM TX → ESP32 RX (GPIO16).</li>
+   <li>PZEM'ning eski versiyasi (v1). Dastur v3.0 (Modbus) uchun yozilgan.</li>
+   <li>Wi-Fi 5 GHz. ESP32 faqat 2.4 GHz tarmoqqa ulanadi.</li>
+   <li>Halqani bitta guruh simiga kiygizish. Shunda faqat shu guruh o'lchanadi, butun uy emas.</li>
+  </ul></div>
+ <div><h2>Sozlash</h2>
+  <ul class="rules">
+   <li>Botda <b>/royxat</b> yoki <b>/hisoblagich</b>: 6 xonali kod (15 daqiqa amal qiladi).</li>
+   <li>Telefonda «EnergyVibe-XXXX» Wi-Fi tarmog'iga ulaning (parol qurilmadagi yorliqda). Sozlash sahifasi o'zi ochiladi.</li>
+   <li>Uy Wi-Fi'ini tanlang, parolini va kodni yozing. Ulanganda botga xabar keladi. Har soniyada o'lchaydi, har daqiqada yuboradi.</li>
+   <li>Wi-Fi o'zgarsa: qurilmadagi tugmani 5 soniya bosib turing, sahifa qaytadan ochiladi.</li>
+   <li>Internet uzilsa, o'qishlar xotirada saqlanib (1 PZEM da 30 daqiqa, 4 tasida 7,5 daqiqa), keyin yuboriladi.</li>
+  </ul></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Sxema tushuntirish uchun soddalashtirilgan. Haqiqiy montajda elektrikning sxemasi va mahalliy qoidalar asosiy hisoblanadi. Jonli o'qishlar simulyatsiya.</div></footer>
+
+<script>
+{
+const S=[
+ {t:"Hisoblagich va asosiy avtomat",d:"Tarmoqdan kelgan L va N avval muhrlangan hisoblagichdan, so'ng asosiy avtomatdan o'tadi. Asosiy avtomatdan faza taroq shinaga boradi, undan esa guruh avtomatlari (chiroq, rozetka, konditsioner, oshxona) oziqlanadi. Har guruh o'z xonasiga ketadi.",w:"Hisoblagich va plomba ta'minotchiniki. Ularga hech narsa ulanmaydi.",on:true},
+ {t:"Elektrni o'chirish",d:"Elektrik asosiy avtomatni o'chiradi va indikator otvyortka yoki multimetr bilan kuchlanish yo'qligini tekshiradi. Montaj davomida shchit o'chiq turadi.",w:"<b>Kuchlanish ostida ishlash taqiqlanadi.</b>",on:false},
+ {t:"6 A himoya avtomati",d:"Taroq shinaga guruh avtomatlari yoniga yana bitta kichik 1 qutbli 6 A avtomat qo'yiladi. Kuchlanish shchitning hamma joyida bir xil, shuning uchun u boshqa guruhlar kabi shinadan oziqlanadi. U faqat o'lchagich zanjirini himoya qiladi.",on:false},
+ {t:"PZEM-004T kuchlanish kirishi",d:"6 A avtomatdan chiqqan faza PZEM'ning L klemmasiga, N shinadan nol N klemmasiga ulanadi. PZEM shu orqali kuchlanish va chastotani o'lchaydi (80–260 V).",on:false},
+ {t:"Tok halqasini kiygizish",d:"Halqasimon tok transformatori (CT) asosiy avtomatdan taroq shinaga boradigan faza simiga kiygiziladi, simni uzish shart emas. Hamma guruh avtomatlarining toki shu simdan o'tadi, shuning uchun PZEM butun uyning umumiy tokini ko'radi. Ikki uchi PZEM'ning CT klemmalariga boradi, 100 A gacha.",w:"Halqadan faqat bitta sim, L o'tadi.",on:false},
+ {t:"ESP32 uchun 5 V oziqlanish",d:"Kichik HLK-PM01 bloki 220 V ni 5 V ga aylantiradi. U ham 6 A avtomatdan oziqlanadi, chiqishi ESP32 ning VIN va GND piniga ulanadi.",on:false},
+ {t:"PZEM va ESP32 ni ulash",d:"PZEM'ning 4 pinli TTL chiqishi to'rtta ingichka sim bilan ESP32 ga boradi: 5V → VIN, GND → GND, TX → GPIO16, RX → GPIO17. Bu tomon tarmoqdan optik ajratilgan, unga qo'l tekkizish xavfsiz.",on:false},
+ {t:"Yoqish va Wi-Fi",d:"Avtomatlar yoqiladi. ESP32 Wi-Fi'ga ulanadi, har soniyada PZEM'dan o'qiydi va har daqiqada Cloudflare serveriga yuboradi. Server anomaliyani topsa, Telegram'ga xabar keladi. Yuklamani o'zgartirib ko'ring.",on:true}
+];
+const P=[
+ {n:"PZEM-004T v3.0 + tok halqasi",d:"Kuchlanish, tok, quvvat, energiya, chastota va quvvat koeffitsiyentini o'lchaydi. Modbus-RTU, 9600 bod.",s:`<svg viewBox="0 0 200 110"><rect x="10" y="20" width="120" height="76" rx="6" fill="url(#pcb)"/><rect x="16" y="26" width="64" height="18" rx="3" fill="#1d6fd6"/><circle cx="26" cy="35" r="4" fill="#ddd"/><circle cx="42" cy="35" r="4" fill="#ddd"/><circle cx="58" cy="35" r="4" fill="#ddd"/><circle cx="72" cy="35" r="4" fill="#ddd"/><rect x="90" y="56" width="34" height="34" rx="3" fill="#0f5532"/><ellipse cx="168" cy="58" rx="22" ry="30" fill="none" stroke="url(#ring)" stroke-width="12"/></svg>`},
+ {n:"ESP32 DevKit",d:"Wi-Fi 2.4 GHz mikrokontroller. O'qishlarni vaqt bilan belgilaydi, internet uzilsa 30 daqiqalik zaxira saqlaydi va HTTPS orqali yuboradi.",s:`<svg viewBox="0 0 200 110"><rect x="60" y="6" width="80" height="100" rx="6" fill="#1d2023"/><rect x="72" y="14" width="56" height="40" rx="3" fill="url(#can)"/><rect x="88" y="92" width="24" height="12" rx="2" fill="#b9bdc1"/><g fill="#d4af37"><rect x="64" y="60" width="5" height="5"/><rect x="64" y="70" width="5" height="5"/><rect x="64" y="80" width="5" height="5"/><rect x="131" y="60" width="5" height="5"/><rect x="131" y="70" width="5" height="5"/><rect x="131" y="80" width="5" height="5"/></g></svg>`},
+ {n:"HLK-PM01 (220 V → 5 V)",d:"ESP32 ni oziqlantiradigan kichik blok. Alohida zaryadlovchi kerak emas.",s:`<svg viewBox="0 0 200 110"><rect x="50" y="30" width="100" height="56" rx="6" fill="#f2f4f6" stroke="#9aa09a"/><rect x="50" y="30" width="100" height="14" rx="6" fill="#2a64c8"/><text x="100" y="72" text-anchor="middle" style="font:700 13px Barlow;fill:#333">5V 0.6A</text></svg>`},
+ {n:"6 A avtomat",d:"O'lchagich zanjirini qisqa tutashuvdan himoya qiladi. DIN reykaga o'rnatiladi.",s:`<svg viewBox="0 0 200 110"><rect x="78" y="6" width="44" height="100" rx="5" fill="#f7f7f5" stroke="#9aa09a"/><rect x="88" y="26" width="24" height="36" rx="4" fill="#2b2e31"/><rect x="91" y="30" width="18" height="14" rx="3" fill="#ffcc00"/><text x="100" y="90" text-anchor="middle" style="font:700 12px Barlow;fill:#333">C6</text></svg>`},
+ {n:"DIN quti va simlar",d:"Plastik DIN korpus, 1.5 mm² L/N simlari, TTL uchun 4 ta ingichka sim, klemmalar.",s:`<svg viewBox="0 0 200 110"><rect x="30" y="16" width="140" height="84" rx="8" fill="#d9dcd8" stroke="#9aa09a"/><path d="M40 70 C80 30 120 100 160 50" stroke="#8a4b22" stroke-width="5" fill="none"/><path d="M40 82 C80 50 120 110 160 64" stroke="#1f5fbf" stroke-width="5" fill="none"/></svg>`}
+];
+const T=[
+ ["Taroq shina (faza)","6 A avtomat kirishi","var(--L)","Guruh avtomatlari bilan bir shinada"],
+ ["6 A avtomat chiqishi","PZEM L va HLK-PM01 L","var(--L)","Faza, 1.5 mm²"],
+ ["N shina","PZEM N va HLK-PM01 N","var(--N)","Nol, 1.5 mm²"],
+ ["Tok halqasi (asosiy avtomat → shina simida)","PZEM CT klemmalari","#888","Halqa simi, qutbi muhim emas"],
+ ["HLK-PM01 +5V","ESP32 VIN","#d6262b","Qizil"],
+ ["HLK-PM01 −","ESP32 GND","#222","Qora"],
+ ["PZEM 5V","ESP32 VIN (5V)","#d6262b","PZEM TTL tomonini oziqlantiradi"],
+ ["PZEM GND","ESP32 GND","#222","Umumiy yer"],
+ ["PZEM TX","ESP32 GPIO16 (RX2)","#e8b400","Kesishgan ulanish"],
+ ["PZEM RX","ESP32 GPIO17 (TX2)","#2fa85a","Kesishgan ulanish"]
+];
+const F=[["Har soniya","PZEM: V, A, Vt, Hz, PF"],["Har daqiqa","ESP32 → HTTPS paket"],["Server","Cloudflare: saqlash va tahlil"],["Anomaliya","Sakrash, odatdan chetga chiqish"],["Xabar","Telegram: egasi, korxonada mas'ullar"]];
+const $=id=>document.getElementById(id);
+$('parts').innerHTML=P.map(p=>`<div class="part">${p.s}<h3>${p.n}</h3><p>${p.d}</p></div>`).join('');
+$('tbl').innerHTML=T.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="sw" style="background:${r[2]}"></span></td><td>${r[3]}</td></tr>`).join('');
+$('flowsteps').innerHTML=F.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+$('dots').innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}-qadam: ${s.t}">${i+1}</button>`).join('');
+const els=[...document.querySelectorAll('#sx .el')];
+document.querySelectorAll('#sx path.wire[data-d]').forEach(p=>p.style.setProperty('--len',Math.ceil(p.getTotalLength())));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,timer=null,on=true,spikeT=0;
+function show(i){
+ cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];on=s.on;
+ $('sn').textContent=`${cur+1}-qadam / ${S.length}`;$('st').textContent=s.t;$('sd').textContent=s.d;
+ const w=$('sw');w.hidden=!s.w;w.innerHTML=s.w||'';
+ els.forEach(e=>{const k=+e.dataset.s;e.classList.toggle('dim',k>cur+1);
+  if(k===cur+1){e.classList.remove('hl','draw');void e.getBBox();if(e.dataset.d)e.classList.add('draw');else e.classList.add('hl')}});
+ $('lever').setAttribute('y',on?230:250);document.querySelectorAll('.glev').forEach(l=>l.setAttribute('y',on?175:189));$('led').setAttribute('opacity',on&&cur===7?1:.2);
+ document.querySelectorAll('#dots button').forEach((b,j)=>{if(j===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
+ $('stage').classList.toggle('off',cur!==7);$('lnote').hidden=cur===7;
+}
+$('prev').onclick=()=>{stop();show(cur-1)};$('next').onclick=()=>{stop();show(cur+1)};
+$('dots').onclick=e=>{const b=e.target.closest('button');if(b){stop();show(+b.dataset.i)}};
+function stop(){clearInterval(timer);timer=null;$('play').textContent="Avtomatik ko'rsatish"}
+$('play').onclick=()=>{if(timer)return stop();if(cur===S.length-1)show(0);$('play').textContent="To'xtatish";timer=setInterval(()=>{if(cur>=S.length-1)return stop();show(cur+1)},4200)};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){stop();show(cur+1)}if(e.key==='ArrowLeft'){stop();show(cur-1)}});
+// oqim nuqtalari
+const ph=$('phase'),PL=ph.getTotalLength(),fg=$('flow'),N=9;
+fg.innerHTML=Array.from({length:N},()=>'<circle r="4.5" fill="#ffcc00" stroke="#1b1d1f" stroke-width="1.2"/>').join('');
+const dots=[...fg.children];let off=0;
+const load=$('load');
+load.oninput=()=>{$('lv').textContent=load.value};
+$('spike').onclick=()=>{if(cur!==7){stop();show(7)}spikeT=performance.now()};
+let lastR=0;
+function tick(t){
+ const W=+load.value,sp=t-spikeT<6000;
+ const speed=on?(0.15+W/7000*1.6):0;off=(off+speed*(reduce?0:1))%PL;
+ dots.forEach((c,i)=>{const p=ph.getPointAtLength((off+i*PL/N)%PL);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.style.opacity=on?1:0});
+ if(t-lastR>700){lastR=t;
+  if(cur===7){const V=sp?268+Math.random()*4:229+Math.random()*3-1.5,A=W/V,f=50+(Math.random()-.5)*.06;
+   $('rv').firstChild.textContent=V.toFixed(1);$('ra').firstChild.textContent=A.toFixed(2);$('rp').firstChild.textContent=Math.round(W? W*(0.97+Math.random()*.03):0);$('rf').firstChild.textContent=f.toFixed(2);
+   $('rv').classList.toggle('bad',sp);
+   const tg=$('tg');
+   if(sp){tg.classList.add('on');$('tgt').textContent=`Diqqat, qizil daraja: kuchlanish ${V.toFixed(0)} V gacha ko'tarildi (me'yor 207–253 V). Sezgir jihozlarni o'chirib turing.`}
+   else if(W>=5500){tg.classList.add('on');$('tgt').textContent=`Sariq daraja: yuklama ${(W/1000).toFixed(1)} kVt, odatdagidan ancha yuqori. Isitgich yoki konditsioner yoqilganmi?`}
+   else tg.classList.remove('on');
+  } else {['rv','ra','rp','rf'].forEach(k=>$(k).firstChild.textContent='—');$('tg').classList.remove('on');$('rv').classList.remove('bad')}
+ }
+ requestAnimationFrame(tick);
+}
+show(0);requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

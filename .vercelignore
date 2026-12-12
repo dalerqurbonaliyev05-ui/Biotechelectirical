@@ -14,3 +14,12 @@
 /kelajak-src
 # 2-HGI generatori (Python) — saytga joylanmaydi; tayyor natija /hgi-2/ da
 /hgi-2-src
+# Laboratoriya yig‘ish vositasi (esbuild) — saytga joylanmaydi; natijasi laboratoriya/engine/uch.min.js commit qilinadi
+/laboratoriya/tools
+# Hisoblagich anomaliyalari: server (Cloudflare Worker) va testlar — saytga joylanmaydi
+/hisoblagich-worker
+/hisoblagich-rust
+/hisoblagich-esp32
+/tests/hisoblagich
+# Claude Code skillari — saytga joylanmaydi
+/.claude

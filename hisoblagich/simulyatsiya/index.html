@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulyator: nosozlik qanday aniqlanadi | Hisoblagich | EnergyVibe</title>
+    <meta name="description" content="Uy yoki kichik korxona simulyatsiyasi: nosozlik qo'shing va tizim uni qanday aniqlab, egasiga yoki bosh muhandisga xabar berishini ko'ring.">
+    <meta name="theme-color" content="#ffcc00">
+    <link rel="icon" href="/rasmlar1/rasm5/rasm4.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/hisoblagich/page.css">
+    <link rel="stylesheet" href="/hisoblagich/ui/bar.css">
+    <link rel="stylesheet" href="/hisoblagich/ui/bolim.css">
+    <link rel="stylesheet" href="/hisoblagich/simulyatsiya/sim.css">
+</head>
+<body class="hm">
+    <a class="skip-link" href="#main">Asosiy mazmunga o‘tish</a>
+
+    <header class="hb-bar">
+        <div class="hb-bar-in">
+            <a class="hb-brand" href="/hisoblagich/"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="5" fill="#1b1d1f"/><path d="M16.6 5 9 16.4h5.2L13.2 25l8-11.5h-5.3L16.6 5Z" fill="#ffcc00"/></svg>Hisoblagich</a>
+            <nav class="hb-nav" aria-label="Hisoblagich bo‘limi">
+                <a href="/hisoblagich/dokon/">Do‘kon</a>
+                <a href="/hisoblagich/qanday-ishlaydi/">Qanday ishlaydi</a>
+                <a href="/hisoblagich/simulyatsiya/" aria-current="page">Simulyator</a>
+            </nav>
+            <a class="hb-home" href="/"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>EnergyVibe</a>
+        </div>
+    </header>
+
+    <main id="main" class="container hm-main sm-main">
+        <section class="hm-head">
+            <p class="hm-tag">Hisoblagich · simulyatsiya</p>
+            <h1>Simulyator: nosozlik qanday aniqlanadi</h1>
+            <p class="hm-lead">Uy yoki kichik korxonani tanlang. Avval tizim har qurilmaning odatdagi ishini o‘rganadi (5 marta yoqilishi), keyin «Nosozlik qo‘shish» bo‘limida nosozlik tanlang va kim, qachon, qanday xabar olishini kuzating. Vaqt tezlashtirilgan: 1 soniya ≈ 10 daqiqa.</p>
+            <p class="hm-warn" role="note"><span aria-hidden="true">ℹ️</span> Bu o‘quv simulyatsiyasi: haqiqiy tizim bir necha kun o‘rganadi. Statistika va xavf bali haqiqiy dvigateldagi funksiyalar bilan hisoblanadi.</p>
+        </section>
+        <noscript><p class="hm-card">Bu sahifa ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</p></noscript>
+
+        <div class="hm-row sm-controls">
+            <div class="hm-tabs" role="tablist" aria-label="Obyekt">
+                <button type="button" role="tab" id="scene-uy" aria-selected="true">🏠 Uy</button>
+                <button type="button" role="tab" id="scene-korxona" aria-selected="false">🏭 Kichik korxona</button>
+            </div>
+            <button type="button" class="hm-btn" id="play" aria-pressed="true">⏸ Pauza</button>
+            <label class="sm-speed">Tezlik
+                <select id="speed"><option value="1">×1</option><option value="4" selected>×4</option><option value="15">×15</option></select>
+            </label>
+            <button type="button" class="hm-btn" id="reset">↺ Boshidan</button>
+            <span class="sm-clock" id="clock" aria-live="off"></span>
+        </div>
+
+        <div class="sm-layout">
+            <div class="sm-left">
+                <section class="hm-card" aria-labelledby="scheme-h">
+                    <h2 id="scheme-h">Sxema</h2>
+                    <div id="scheme" class="sm-scheme"></div>
+                    <div id="phases" class="sm-phases" hidden></div>
+                </section>
+                <section class="hm-card" aria-labelledby="chart-h">
+                    <h2 id="chart-h">O‘lchagich ko‘rayotgan umumiy quvvat</h2>
+                    <svg id="chart" class="sm-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Oxirgi 3 soatlik quvvat grafigi"></svg>
+                    <p class="hm-sub sm-note">Har bir zinapoya — biror qurilma yoqilgan yoki o‘chgan payt. Tizim zinapoya balandligi va ishga tushish cho‘qqisidan qurilmani taniydi.</p>
+                </section>
+                <section class="hm-card" aria-labelledby="faults-h">
+                    <h2 id="faults-h">Nosozlik qo‘shish</h2>
+                    <div id="faults" class="sm-faults"></div>
+                </section>
+            </div>
+            <div class="sm-right" id="phones" aria-live="polite"></div>
+        </div>
+
+        <section class="hm-card sm-explain" aria-labelledby="ex-h">
+            <h2 id="ex-h">Ekranda nima bo‘lyapti</h2>
+            <ol>
+                <li><b>Hisoblagich</b> (ASKUE) — rasmiy, hisob-kitob uchun. Unga tegilmaydi.</li>
+                <li><b>EnergyVibe o‘lchagichi</b> (ESP32 + PZEM-004T) shchitda umumiy quvvat, tok va kuchlanishni o‘lchaydi; korxonada har faza alohida.</li>
+                <li><b>O‘rganish</b>: har qurilma 5 marta yoqilguncha uning odatdagi quvvati va ishga tushish cho‘qqisi yig‘iladi (median va MAD).</li>
+                <li><b>Solishtirish</b>: yangi yoqilish me’yordan 4 MAD va kamida 10% farq qilsa — og‘ish. Bitta og‘ish xabar emas: kamida 2 marta takrorlanishi kerak.</li>
+                <li><b>Xavf bali</b> 0–100: 40 dan — 🟡 sariq, 70 dan — 🔴 qizil. Uyda xabar egasiga; korxonada sariq — bosh muhandisga, qizil — bosh muhandis va navbatchi elektrikka.</li>
+            </ol>
+            <p>Bir necha kunlik ma’lumot bilan kengroq sinov: <a href="/hisoblagich/demo/">to‘liq demo</a>. To‘plam shitga qanday ulanishi: <a href="/hisoblagich/qanday-ishlaydi/">Qanday ishlaydi</a>.</p>
+        </section>
+    </main>
+
+    <footer class="hb-foot">
+        <div class="hb-foot-in">
+            <span>EnergyVibe · aqlli hisoblagich</span>
+            <a href="/hisoblagich/kabinet/">Kabinet (hisoblagich egalari uchun)</a>
+            <a href="/">EnergyVibe bosh sahifasi</a>
+        </div>
+    </footer>
+
+    <script type="module" src="/hisoblagich/simulyatsiya/sim.js"></script>
+</body>
+</html>

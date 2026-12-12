@@ -1,0 +1,166 @@
+rules_version = '2';
+
+// "Yuklama Jangi" — sinf rejimi xavfsizlik qoidalari (loyiha: energyvibe-oyinlar).
+// Model: xona hujjati + members (a'zolik) + presence (onlayn/«tayyorman») + actions (ommaviy jurnal)
+//        + plans (yopiq reja, faqat jamoa va o'qituvchi) + chat (jamoa ichida).
+// Boshqa hamma yo'l yopiq (pastdagi match'lar bilan ochiq-oydin ruxsat berilmagan hech narsa o'qilmaydi/yozilmaydi).
+// Barcha ruxsatlar uchun anonim (yoki boshqa) autentifikatsiya talab qilinadi.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function roomPath(code) { return /databases/$(database)/documents/yjRooms/$(code); }
+    function memberPath(code, uid) { return /databases/$(database)/documents/yjRooms/$(code)/members/$(uid); }
+    function roomData(code) { return get(roomPath(code)).data; }
+    function isHost(code) { return signedIn() && exists(roomPath(code)) && roomData(code).hostUid == request.auth.uid; }
+    function isMember(code) { return signedIn() && exists(memberPath(code, request.auth.uid)); }
+    function me(code) { return get(memberPath(code, request.auth.uid)).data; }
+    function myTeam(code) { return me(code).team; }
+    function hasRole(code, r) { return isMember(code) && me(code).roles.hasAny([r]); }
+    function inTeam(code, team) { return isMember(code) && myTeam(code) != null && myTeam(code) == team; }
+
+    function validName(n) { return n is string && n.size() >= 1 && n.size() <= 24; }
+    function validTeamIdx(t) { return t is int && t >= 0 && t <= 3; }
+
+    // Jurnaldagi harakatni a'zo bajara oladimi (qo'pol: rol bo'yicha; birlik darajasidagi cheklov klientda)
+    function memberMayAct(code, a) {
+      return isMember(code) && a.firm is int && a.firm == myTeam(code) && (
+        (a.t == 'buy' && hasRole(code, 'I')) ||
+        (a.t == 'pass' && (hasRole(code, 'I') || hasRole(code, 'D'))) ||
+        (a.t == 'submitPlan' && hasRole(code, 'D')) ||
+        ((a.t == 'commitWindow' || a.t == 'editWindow') && (hasRole(code, 'S') || hasRole(code, 'D')))
+      );
+    }
+
+    match /yjRooms/{code} {
+      // Xona kodini bilgan kishigina ochadi; xonalar ro'yxati yopiq.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && code.matches('^[A-Z0-9]{5,8}$')
+        && request.resource.data.keys().hasOnly(['code', 'hostUid', 'status', 'seed', 'settings', 'teamNames', 'paused', 'pausedLeft', 'phaseKey', 'phaseDeadline', 'createdAt'])
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.status == 'lobby'
+        && request.resource.data.seed is string && request.resource.data.seed.size() <= 64
+        && request.resource.data.teamNames is list && request.resource.data.teamNames.size() <= 4
+        && request.resource.data.settings.keys().hasOnly(['rounds', 'planMode', 'nTeams', 'draftSec', 'planSec', 'operateSec', 'settleSec', 'turnSec', 'assign'])
+        && request.resource.data.settings.nTeams is int
+        && request.resource.data.settings.nTeams >= 2 && request.resource.data.settings.nTeams <= 4
+        && request.resource.data.settings.rounds is int
+        && request.resource.data.settings.rounds >= 1 && request.resource.data.settings.rounds <= 12
+        && request.resource.data.settings.planMode in ['closed', 'sequential']
+        && request.resource.data.settings.assign in ['auto', 'manual'];
+      // Faqat o'qituvchi, faqat o'yin boshqaruv maydonlari (sozlamalar, urug' va egasi o'zgarmaydi), holat faqat oldinga.
+      allow update: if signedIn()
+        && resource.data.hostUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paused', 'pausedLeft', 'phaseKey', 'phaseDeadline'])
+        && request.resource.data.status in ['lobby', 'playing', 'finished']
+        && (request.resource.data.status == resource.data.status
+            || (resource.data.status == 'lobby' && request.resource.data.status == 'playing')
+            || request.resource.data.status == 'finished')
+        && request.resource.data.phaseKey is string && request.resource.data.phaseKey.size() <= 24;
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow get: if signedIn();
+        allow list: if isMember(code) || isHost(code);
+        allow create: if signedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'team', 'roles', 'joinedAt'])
+          && request.resource.data.uid == uid
+          && request.resource.data.team == null
+          && request.resource.data.roles.size() == 0
+          && validName(request.resource.data.name);
+        // O'quvchi: faqat ism (va qo'lda taqsimlashda lobbida jamoa tanlash). O'qituvchi: jamoa, rol, ism.
+        allow update: if (
+          signedIn() && uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'team'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['team']) || (
+            roomData(code).status == 'lobby' && roomData(code).settings.assign == 'manual'
+            && (request.resource.data.team == null || (validTeamIdx(request.resource.data.team)
+                && request.resource.data.team < roomData(code).settings.nTeams))))
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name']) || validName(request.resource.data.name))
+        ) || (
+          isHost(code)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'team', 'roles'])
+          && request.resource.data.roles.size() <= 4
+        );
+        allow delete: if isHost(code) || (signedIn() && uid == request.auth.uid);
+      }
+
+      // Onlayn belgisi va «Tayyorman»: a'zolik hujjatidan alohida — har yurak urishi hamma tinglovchini uyg'otmasin.
+      // O'qituvchi hammasini, a'zo faqat o'z jamoasi presence'ini o'qiydi.
+      match /presence/{uid} {
+        allow get: if (signedIn() && uid == request.auth.uid) || isHost(code);
+        allow list: if isHost(code) || (isMember(code) && myTeam(code) != null && resource.data.team == myTeam(code));
+        allow create, update: if signedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'team', 'readyKey', 'ping'])
+          && request.resource.data.uid == uid
+          && (request.resource.data.team == null || validTeamIdx(request.resource.data.team))
+          && request.resource.data.readyKey is string && request.resource.data.readyKey.size() <= 24
+          && (request.resource.data.ping is number || request.resource.data.ping is timestamp);
+        allow delete: if (signedIn() && uid == request.auth.uid) || isHost(code);
+      }
+
+      // Ommaviy action jurnali: hamma o'qiydi (yopiq rejalar bu yerga tushmaydi), faqat tartib bilan yoziladi, o'zgartirib bo'lmaydi.
+      match /actions/{seq} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && seq.matches('^(0|[1-9][0-9]{0,5})$')
+          && request.resource.data.keys().hasOnly(['seq', 'by', 'at', 'a'])
+          && request.resource.data.seq == int(seq)
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at is number
+          && request.resource.data.a.t in ['buy', 'pass', 'commitWindow', 'editWindow', 'submitPlan', 'revealPlans', 'advancePhase']
+          && request.resource.data.a.keys().size() <= 6
+          && (int(seq) == 0 || exists(/databases/$(database)/documents/yjRooms/$(code)/actions/$(string(int(seq) - 1))))
+          && roomData(code).status == 'playing'
+          && (isHost(code) || (!roomData(code).paused && memberMayAct(code, request.resource.data.a)));
+        allow update, delete: if false;
+      }
+
+      // Yopiq faza rejalari: faqat shu jamoa va o'qituvchi o'qiydi/yozadi.
+      match /plans/{pid} {
+        // Mavjud bo'lmagan hujjatni o'qish (resource == null) a'zoga ruxsat: birinchi yozishdan oldingi tekshiruv uchun.
+        allow get: if isHost(code) || (isMember(code) && (resource == null || inTeam(code, resource.data.team)));
+        allow list: if isHost(code) || (isMember(code) && inTeam(code, resource.data.team));
+        allow create: if (isHost(code) || (inTeam(code, request.resource.data.team)
+            && (hasRole(code, 'S') || hasRole(code, 'D')) && !roomData(code).paused))
+          && request.resource.data.keys().hasOnly(['round', 'team', 'windows', 'submitted', 'rev', 'by'])
+          && request.resource.data.round is int && request.resource.data.round >= 1 && request.resource.data.round <= 60
+          && validTeamIdx(request.resource.data.team)
+          && pid == string(request.resource.data.round) + '_' + string(request.resource.data.team)
+          && request.resource.data.windows is map && request.resource.data.windows.size() <= 40
+          && request.resource.data.by == request.auth.uid;
+        allow update: if (isHost(code) || (inTeam(code, resource.data.team)
+            && resource.data.submitted == false
+            && (hasRole(code, 'S') || hasRole(code, 'D')) && !roomData(code).paused))
+          && request.resource.data.team == resource.data.team
+          && request.resource.data.round == resource.data.round
+          && request.resource.data.keys().hasOnly(['round', 'team', 'windows', 'submitted', 'rev', 'by'])
+          && request.resource.data.windows.size() <= 40;
+        allow delete: if false;
+      }
+
+      // Jamoa chati va takliflar: faqat jamoa ichida (o'qituvchi hammasini ko'radi).
+      match /chat/{id} {
+        allow get, list: if isHost(code) || (isMember(code) && inTeam(code, resource.data.team));
+        allow create: if inTeam(code, request.resource.data.team)
+          && request.resource.data.keys().hasOnly(['team', 'by', 'name', 'role', 'text', 'kind', 'proposal', 'status', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && validName(request.resource.data.name)
+          && request.resource.data.role is string && request.resource.data.role.size() <= 40
+          && request.resource.data.text is string && request.resource.data.text.size() <= 400
+          && request.resource.data.kind in ['msg', 'proposal'];
+        allow update: if inTeam(code, resource.data.team)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['open', 'done', 'dismissed'];
+        allow delete: if false;
+      }
+    }
+
+    // Boshqa hamma yo'l — yopiq.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

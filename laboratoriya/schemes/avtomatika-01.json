@@ -4,7 +4,7 @@
   "yonalish": "avtomatika",
   "daraja": 4,
   "vaqt_min": 25,
-  "rejimlar": ["2d", "3d"],
+  "rejimlar": ["2d", "3d", "vr"],
   "nomi": {
     "uz": "Avtomatika 1: solenoid klapan — taymer va qo‘lda boshqarish",
     "ru": "Автоматика 1: электромагнитный клапан — таймер и ручное управление",

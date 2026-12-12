@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yurish testi — Uy | EnergyVibe</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" type="image/png" href="/rasmlar1/rasm5/rasm4.png">
+<link rel="stylesheet" href="../vendor/lab-v1/lab.css">
+<link rel="stylesheet" href="../uy.css">
+</head>
+<body class="uy yt oq">
+<header class="app-head uy-head">
+  <a class="uy-orqa" href="../">← Uy</a>
+  <strong class="uy-nom">Yurish testi</strong>
+  <span class="uy-progress" id="yt-fps">FPS —</span>
+  <span class="uy-bosh">
+    <span class="yt-st" id="yt-st"></span>
+    <select id="yt-glide" class="btn" aria-label="Yurish tezligi">
+      <option value="sekin">Sekin 1.2 s</option><option value="oddiy">Oddiy 0.8 s</option><option value="tez">Tez 0.5 s</option>
+    </select>
+    <button type="button" class="btn" id="yt-joyida" aria-pressed="false">Joyida yurish</button>
+    <button type="button" class="btn yashil" id="yt-vr">VR (split-screen)</button>
+  </span>
+</header>
+<main class="uy-asosiy yt-asosiy">
+  <div class="ws" id="ws"><p class="stage-xabar" id="yt-xabar">Yuklanmoqda…</p></div>
+  <aside class="uy-yon">
+    <p>Halqaga bosing (VR da — 1.2 s qarang): kamera qo‘shni stansiyaga siljiydi. Graf: S1↔S2↔S3, S2↔S4, S2↔S5.</p>
+    <p id="yt-holat"></p>
+    <p id="yt-qadam">Qadamlar: 0</p>
+  </aside>
+</main>
+<script type="module" src="../build/yurish-testi.js"></script>
+</body>
+</html>

@@ -226,11 +226,15 @@
       "permanent": false
     },
     {
+      "source": "/rele-yigish",
+      "destination": "/rele-yigish/",
+      "permanent": true
+    },
+    {
       "source": "/hgi-2",
       "destination": "/hgi-2/",
       "permanent": true
-    }
-,
+    },
     {
       "source": "/laboratoriya",
       "destination": "/laboratoriya/",
@@ -245,14 +249,38 @@
       "source": "/laboratoriya/simulyator",
       "destination": "/laboratoriya/simulyator/",
       "permanent": true
+    },
+    {
+      "source": "/uy",
+      "destination": "/uy/",
+      "permanent": true
+    },
+    {
+      "source": "/uy/yurish-testi",
+      "destination": "/uy/yurish-testi/",
+      "permanent": true
+    },
+    {
+      "source": "/uy/markaz-testi",
+      "destination": "/uy/markaz-testi/",
+      "permanent": true
+    },
+    {
+      "source": "/hisoblagich/loyiha",
+      "destination": "/hisoblagich/qanday-ishlaydi/",
+      "permanent": true
+    },
+    {
+      "source": "/hisoblagich/loyiha/",
+      "destination": "/hisoblagich/qanday-ishlaydi/",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/elektr-uy/admin/:path*",
       "destination": "/elektr-uy/admin/index.html"
-    }
-,
+    },
     {
       "source": "/laboratoriya/simulyator/",
       "destination": "/laboratoriya/simulyator/index.html"
@@ -668,6 +696,73 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/hisoblagich/kabinet/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.workers.dev; connect-src 'self' https://*.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/hisoblagich/dokon/admin/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.workers.dev; connect-src 'self' https://*.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/hisoblagich/sozlama.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
         }
       ]
     }

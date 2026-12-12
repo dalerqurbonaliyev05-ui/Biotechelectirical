@@ -7,11 +7,45 @@
 <meta name="description" content="Elektr sxemalarini 2D va 3D ko‘rinishda yig‘ish, tekshirish va o‘rganish uchun trenajor.">
 <meta name="theme-color" content="#eceef2">
 <link rel="icon" type="image/png" href="/rasmlar1/rasm5/rasm4.png">
+<!-- PWA faqat /laboratoriya/ uchun («Bosh ekranga qo‘shish» — iPhone'da VR to‘liq ekran). Service worker yo‘q. -->
+<link rel="manifest" href="/laboratoriya/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/laboratoriya/ikonka/lab-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Laboratoriya">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/laboratoriya/lab.css">
-<script type="importmap">{"imports": {"three": "/laboratoriya/vendor/three/three.module.min.js", "three/addons/": "/laboratoriya/vendor/three/addons/"}}</script>
+<script>
+/* ?debug=1 yoki 2 — xatolar jurnali ekranda (iPhone'da konsol yo‘q). Oddiy ES5 skript: modul yuklanmasa ham ishlaydi.
+   3D/VR kodi engine/uch.min.js da yig‘ilgan (three.js ichida) — importmap kerak emas (iOS 15 Safari uni qo‘llamaydi). */
+(function () {
+  if (!/[?&]debug=[12]/.test(location.search)) return;
+  var navbat = [], panel = null;
+  function chiz(s) { var p = document.createElement('div'); p.textContent = s; panel.appendChild(p); panel.scrollTop = panel.scrollHeight; }
+  function yoz(m) { var s = '[' + new Date().toISOString().slice(11, 19) + '] ' + m; if (panel) chiz(s); else navbat.push(s); }
+  function stek(x) { return x && x.stack ? '\n' + String(x.stack).split('\n').slice(0, 3).join('\n') : ''; }
+  window.__xatoYoz = yoz;
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t !== window && (t.src || t.href)) { yoz('resurs yuklanmadi: ' + (t.src || t.href)); return; }
+    yoz('error: ' + (e.message || e.type) + (e.filename ? ' @ ' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ':' + e.colno : '') + stek(e.error));
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; yoz('unhandledrejection: ' + (r && r.message ? r.message : String(r)) + stek(r)); });
+  document.addEventListener('DOMContentLoaded', function () {
+    panel = document.createElement('div'); panel.id = 'xato-jurnal'; document.body.appendChild(panel);
+    var gl = false, gl2 = false; try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl = gl2 || !!c.getContext('webgl'); } catch (x) {}
+    chiz('UA: ' + navigator.userAgent);
+    chiz('importmap: ' + (HTMLScriptElement.supports ? HTMLScriptElement.supports('importmap') : 'yo‘q (eski brauzer)') + ' | WebGL: ' + gl + ' | WebGL2: ' + gl2 +
+      ' | roundRect: ' + !!(window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype.roundRect) + ' | Array.at: ' + !!Array.prototype.at +
+      ' | dialog: ' + (typeof HTMLDialogElement === 'function') +
+      ' | wakeLock: ' + (navigator.wakeLock && typeof navigator.wakeLock.request === 'function' ? 'native' : 'video') + ' (VR da haqiqiy holat alohida yoziladi)' + ' | ekran: ' + screen.width + '×' + screen.height + '@' + window.devicePixelRatio);
+    for (var i = 0; i < navbat.length; i++) chiz(navbat[i]);
+  });
+})();
+</script>
 </head>
 <body class="app oq">
 <a class="skip-link" href="#ws">↓</a>
@@ -45,9 +79,10 @@
     <button type="button" class="ikon" id="tb-joy" data-i18n-title="tb.joy"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
   </div>
   <div class="tb-grp">
-    <div class="seg" id="rejim" role="group" aria-label="2D / 3D">
+    <div class="seg" id="rejim" role="group" aria-label="2D / 3D / VR">
       <button type="button" data-rejim="2d" aria-pressed="true">2D</button>
       <button type="button" data-rejim="3d" aria-pressed="false">3D</button>
+      <button type="button" data-rejim="vr" aria-pressed="false">VR</button>
     </div>
   </div>
   <div class="tb-bo"></div>
@@ -61,7 +96,7 @@
     <button type="button" class="btn urgu" id="b-topshiriq" aria-pressed="false" data-i18n="btn.topshiriq">Topshiriq</button>
     <button type="button" class="btn oq" id="b-tekshir" data-i18n="btn.tekshir">Tekshirish</button>
     <button type="button" class="btn yashil" id="b-quvvat" aria-pressed="false">▶ <span data-i18n="btn.sim_on">Tok berish</span></button>
-    <button type="button" class="ikon" id="tb-full" data-i18n-title="tb.full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="ikon" id="tb-full" aria-pressed="false" data-i18n-title="tb.full"><svg class="ic-kir" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="ic-chiq" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button>
   </div>
 </div>
 

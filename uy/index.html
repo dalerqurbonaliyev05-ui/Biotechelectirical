@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uy — VR elektr montaj uyi | EnergyVibe</title>
+<meta name="description" content="Ko‘p xonali VR uy: zaldan xonalarga kirib, elektr sxemalarini yig‘ing. Telefon va VR ko‘zoynak bilan ham ishlaydi.">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" type="image/png" href="/rasmlar1/rasm5/rasm4.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikonka/uy-180.png">
+<link rel="stylesheet" href="vendor/lab-v1/lab.css">
+<link rel="stylesheet" href="uy.css">
+</head>
+<body class="uy oq">
+<header class="app-head uy-head">
+  <a class="uy-orqa" href="/" data-i18n="uy.orqaga">← EnergyVibe</a>
+  <strong class="uy-nom" data-i18n="uy.nom">Uy</strong>
+  <span class="uy-xona" id="uy-xona"></span>
+  <span class="uy-test" id="uy-test" data-i18n="uy.test_rejim" hidden>Test rejimi: hamma xona ochiq</span>
+  <span class="uy-progress" id="uy-progress"></span>
+  <span class="uy-bosh">
+    <button type="button" class="btn" id="b-zal" data-i18n="uy.zalga">Zal</button>
+    <button type="button" class="btn yashil" id="b-vr" data-i18n="uy.vr">VR</button>
+    <button type="button" class="btn" id="b-ovoz" aria-pressed="true">Ovoz</button>
+    <button type="button" class="btn" id="b-sozlama" data-i18n="uy.sozlama">Sozlamalar</button>
+    <button type="button" class="btn" id="b-qayta-bosh" data-i18n="uy.qayta_bosh">Qaytadan boshlash</button>
+    <span class="uy-til"><button type="button" class="lang-btn" data-lang="uz">UZ</button><button type="button" class="lang-btn" data-lang="ru">RU</button><button type="button" class="lang-btn" data-lang="en">EN</button></span>
+  </span>
+</header>
+<main class="uy-asosiy">
+  <p class="uy-saqlash" id="uy-saqlash" role="status" hidden></p>
+  <div class="ws" id="ws"><p class="stage-xabar" id="uy-xabar" data-i18n="uy.yuklanmoqda">Yuklanmoqda…</p></div>
+  <aside class="uy-yon">
+    <section id="zal-panel"><p data-i18n="uy.zal_tushuntirish">Eshikka bosing (VR da — 1.2 s qarang) va xonaga kiring.</p></section>
+    <section id="xona-panel" hidden>
+      <p id="xona-topshiriq"></p>
+      <div class="uy-tugmalar">
+        <button type="button" class="btn yashil" id="b-tekshir" data-i18n="uy.tekshir">Tekshirish</button>
+        <button type="button" class="btn" id="b-maslahat" data-i18n="uy.maslahat">Maslahat</button>
+        <button type="button" class="btn" id="b-xqayta" data-i18n="uy.qayta">Qaytadan</button>
+      </div>
+    </section>
+  </aside>
+</main>
+<div class="uy-toast" id="uy-toast" hidden role="status"></div>
+<!-- O‘tish pardasi: qorayish + «Yuklanmoqda» (VR da ikkala ko‘z markazida — chap va o‘ng yarim) -->
+<div class="uy-parda" id="parda" aria-live="polite"><span></span><span></span></div>
+<dialog id="dlg-tugadi" class="uy-dlg">
+  <form method="dialog">
+    <h2 data-i18n="uy.tugadi_sarlavha">Xona tugadi!</h2>
+    <p id="tugadi-matn"></p>
+    <div class="uy-tugmalar">
+      <button class="btn yashil" id="b-keyingi" value="keyingi" data-i18n="uy.keyingi">Keyingi xona →</button>
+      <button class="btn" id="b-tzalga" value="zal" data-i18n="uy.zalga">Zal</button>
+      <button class="btn" value="qol" data-i18n="uy.qol">Shu xonada qolish</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="dlg-sozlama" class="uy-dlg uy-sozlama">
+  <form method="dialog">
+    <h2 data-i18n="uy.sozlama">Sozlamalar</h2>
+    <fieldset><legend data-i18n="uy.s.glide">Yurish tezligi</legend>
+      <label><input type="radio" name="glide" value="sekin"> <span data-i18n="uy.s.sekin">Sekin (1.2 s)</span></label>
+      <label><input type="radio" name="glide" value="oddiy"> <span data-i18n="uy.s.oddiy">Oddiy (0.8 s)</span></label>
+      <label><input type="radio" name="glide" value="tez"> <span data-i18n="uy.s.tez">Tez (0.5 s)</span></label>
+    </fieldset>
+    <label class="uy-s-qator"><input type="checkbox" name="vinyetka"> <span data-i18n="uy.s.vinyetka">Yurishda vinyetka</span></label>
+    <fieldset><legend data-i18n="uy.s.nishon">Nishon o‘lchami</legend>
+      <label><input type="radio" name="nishon" value="kichik"> <span data-i18n="uy.s.kichik">Kichik</span></label>
+      <label><input type="radio" name="nishon" value="orta"> <span data-i18n="uy.s.orta">O‘rta</span></label>
+      <label><input type="radio" name="nishon" value="katta"> <span data-i18n="uy.s.katta">Katta</span></label>
+    </fieldset>
+    <label class="uy-s-qator"><span data-i18n="uy.s.dwell">Qarash vaqti (dwell)</span>: <b id="s-dwell-q">1.2</b> s
+      <input type="range" name="dwell" min="0.8" max="2" step="0.1"></label>
+    <fieldset><legend data-i18n="uy.s.sifat">Grafika sifati</legend>
+      <label><input type="radio" name="sifat" value="past"> past</label>
+      <label><input type="radio" name="sifat" value="orta"> orta</label>
+      <label><input type="radio" name="sifat" value="yuqori"> yuqori</label>
+    </fieldset>
+    <fieldset><legend data-i18n="uy.s.tajriba">Tajriba (standart o‘chiq)</legend>
+      <label class="uy-s-qator"><input type="checkbox" name="joyidaYurish"> <span data-i18n="uy.s.joyida">Joyida yurish</span></label>
+      <label class="uy-s-qator"><input type="checkbox" name="boshEgish"> <span data-i18n="uy.s.bosh">Bosh egish bilan yurish</span></label>
+    </fieldset>
+    <div class="uy-tugmalar"><button class="btn yashil" value="ok" data-i18n="uy.s.yop">Yopish</button></div>
+  </form>
+</dialog>
+<dialog id="dlg-qayta" class="uy-dlg">
+  <form method="dialog">
+    <p data-i18n="uy.qayta_sora">Barcha xonalar progressi o‘chiriladi. Davom etasizmi?</p>
+    <div class="uy-tugmalar"><button class="btn" value="ha" data-i18n="uy.ha">Ha</button><button class="btn yashil" value="yoq" data-i18n="uy.yoq">Yo‘q</button></div>
+  </form>
+</dialog>
+<!-- v3: kirish (VR dan oldin, 2D) — bitta bosish: ruxsatlar, to‘liq ekran, yo‘nalish, ekran uyg‘oqligi; keyin yuklash va sanoq -->
+<div class="uy-kirish" id="uy-kirish" hidden>
+  <div class="uy-kirish-k">
+    <h1 data-i18n="uy.k.sarlavha">VR uy — EnergyVibe markazi</h1>
+    <p data-i18n="uy.k.izoh"></p>
+    <button type="button" class="btn yashil uy-katta" id="b-vr-kir" data-i18n="uy.k.kir">VR uyga kirish</button>
+    <button type="button" class="btn" id="b-davom" hidden></button>
+    <button type="button" class="btn" id="b-3d" data-i18n="uy.k.3d">Kompyuterda (3D) ko‘rish</button>
+    <div class="uy-kirish-holat" id="kir-holat" hidden><div class="uy-bar"><i id="kir-bar"></i></div><p id="kir-matn"></p></div>
+    <p class="uy-kirish-ios" data-i18n="uy.k.ios"></p>
+  </div>
+</div>
+<div class="uy-sanoq" id="uy-sanoq" hidden>
+  <b id="sanoq-n">8</b>
+  <p data-i18n="uy.k.quti">Telefonni qutiga soling</p>
+  <p class="uy-sanoq-ogoh" id="sanoq-ogoh" hidden data-i18n="uy.k.ogoh"></p>
+</div>
+<div class="uy-natija" id="uy-natija" hidden>
+  <div class="uy-kirish-k">
+    <h1 data-i18n="uy.n.sarlavha">Seans natijalari</h1>
+    <div class="uy-nat-statlar" id="nat-statlar"></div>
+    <div class="uy-tugmalar"><button type="button" class="btn yashil" id="b-nat-qayta" data-i18n="uy.n.qayta">Qayta kirish</button><a class="btn" href="/" data-i18n="uy.n.bosh">Bosh sahifa</a></div>
+  </div>
+</div>
+<div class="uy-yoriq" id="uy-yoriq" hidden>
+  <div class="uy-yoriq-k">
+    <h2 data-i18n="uy.yoriq_s">Uyga xush kelibsiz</h2>
+    <ol><li data-i18n="uy.yoriq_1"></li><li data-i18n="uy.yoriq_2"></li><li data-i18n="uy.yoriq_3"></li></ol>
+    <div class="uy-tugmalar"><button type="button" class="btn yashil" id="b-yoriq-ok" data-i18n="uy.yoriq_ok">Boshlash</button><button type="button" class="btn" id="b-yoriq-otkaz" data-i18n="uy.yoriq_otkaz">O‘tkazib yuborish</button></div>
+  </div>
+</div>
+<script type="module" src="build/main.js"></script>
+</body>
+</html>

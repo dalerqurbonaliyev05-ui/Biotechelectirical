@@ -46,7 +46,7 @@ laboratoriya/
 | `yonalish` | `yoritish`, `uy_shiti`, `motorlar`, `rele`, `podstansiya`, `olchash`, `yerga_ulash` |
 | `daraja` | 1–5 |
 | `vaqt_min` | Taxminiy vaqt (daqiqa) |
-| `rejimlar` | `["2d", "3d"]` yoki faqat `["2d"]` |
+| `rejimlar` | `["2d", "3d"]` yoki faqat `["2d"]`; VR (telefon + ko‘zoynak) uchun `"vr"` qo‘shiladi — faqat egasi ruxsat bergan sxemalarda |
 | `korinish2d` | SVG viewBox: `[x, y, kenglik, balandlik]` |
 | `nomi`, `qisqacha`, `topshiriq` | `{uz, ru, en}` matnlar (qisqacha — kartochka uchun) |
 | `elementlar` | `[{id, tur, parametr?, pozitsiya2d: [x,y], pozitsiya3d: [x,y,z], burilish3d?, masshtab3d?}]` |
@@ -229,8 +229,56 @@ Sxemada `sahna3d` bo‘lmasa, 3D avtomatik quriladi (`engine/view3d-avto.js`), J
 Yangi element turi shitdan tashqarida turishi kerak bo‘lsa — `view3d-avto.js` dagi `SHIFT`/`DEVOR`/`POL` ro‘yxatiga qo‘shing.
 Qo‘lda sozlangan xona kerak bo‘lsa — `sahna3d` va elementlarga `pozitsiya3d` yozing (namuna: `yoritish-01.json`).
 
+## VR (telefon + ko‘zoynak)
+
+VR — mavjud mashqning uchinchi ko‘rinishi (o‘sha 3D sahna, stereo). Sxemada yoqish: `rejimlar` ga `"vr"` (faqat egasi ruxsat
+bergan sxemalarda). Qolgan hamma narsa sxemadan **avtomatik** hisoblanadi (`engine/vr-konfig.js`, `engine/vr-maslahat.js`):
+- teleport stansiyalari — 3D ramkalay oladigan nuqtalar (Umumiy, Shit, devor/shift/poldagi har bir qurilma), nomi qurilma
+  turidan (bir turda bitta bo‘lsa «Kalit», bir nechta bo‘lsa «Motor M2»);
+- boshlang‘ich nuqta — avtomatik sahnada shit (kadr shit o‘lchamidan), qo‘lda yozilgan `sahna3d` da — 3D kamerasi;
+- terminalga yopishish radiusi — 9–13 mm, terminallar orasidagi masofadan;
+- o‘zaro ta’sir turlari (sim, lahzali tugma, almashtirish — kalit/avtomat dastasi, pozitsiya — tanlagich/o‘tkazgich) — element
+  ta’rifidan (`tugmalar`, `tugmaRejimi`, `bosiladi`, `bosish`); yangi tur kerak bo‘lsa `vr-konfig.js` dagi `OZARO` ga qo‘shiladi;
+- jahon panelidagi qadamlar (simlar k/N, tok berish, tekshirish) va C maslahati (yo‘nalish → klemmalar → javob) — `togri_ulanishlar` dan.
+
+Ixtiyoriy `"vr"` bloki avtomatikni faqat qo‘lda tuzatadi (bo‘lmasa — hech narsa yozilmaydi; xato bo‘lsa avtomatik ishlaydi,
+konsolda ogohlantirish; sinov: `tests/laboratoriya/vr-runtime.test.mjs`):
+
+```json
+"vr": {
+  "stansiyalar": ["__shit", "HL1", "SA1"],
+  "nomlar": { "HL1": { "uz": "Chiroq", "ru": "Светильник", "en": "Light" } },
+  "boshlangich": "__shit",
+  "snap_mm": 11
+}
+```
+
+| Maydon | Ma’nosi |
+|---|---|
+| `stansiyalar` | Teleport chiplari tartibi/qismi (`""` — umumiy, doim birinchi; `"__shit"` — avto shit; element id) |
+| `nomlar` | Chip nomi (satr yoki `{uz, ru, en}`) |
+| `boshlangich` | VR ga kirganda qaysi stansiyadan boshlanadi |
+| `snap_mm` | Barcha terminallar uchun yopishish radiusi, 9–13 mm |
+
+Sinov (Playwright): `NODE_PATH=$(npm root -g) node tests/laboratoriya/vr-sxemalar.e2e.cjs [id …]` — sahifa VR da ochiladi,
+stansiyalar aylanib chiqiladi (draw call), nazar bilan bitta sim ulanadi, konsolda xato yo‘qligi tekshiriladi.
+
 ## Natijalar
 
 - Ball: 100 dan boshlanadi; har bir maslahat −10, to‘g‘ri javobni ko‘rish −50, har bir xato tekshiruv −5.
 - Natija `localStorage` da `energyvibe-lab-natijalar` kalitida saqlanadi → katalogda «Bajarildi ✓».
 - Talabaning chala ishi `energyvibe-lab-qoralama-<id>` da saqlanadi (sahifa yangilansa yo‘qolmaydi).
+
+## 3D/VR kodini o‘zgartirish (yig‘ish)
+
+Brauzer 3D va VR kodini manbadan emas, yig‘ilgan fayldan yuklaydi: `engine/uch.min.js` (three.js ichida, importmap'siz —
+iOS 15 Safari/Chrome importmap'ni qo‘llamaydi). `engine/view3d.js`, `view3d-avto.js`, `vr.js`, `vr-matematika.js`, `sifat.js`,
+`birlash.js`, `moslik.js` yoki `vendor/three/` o‘zgarsa — qayta yig‘ing va natijani commit qiling:
+
+```
+cd laboratoriya/tools && npm ci && npm run yig
+```
+
+`tests/laboratoriya/yigish.test.mjs` yig‘ilgan fayl manbaga nisbatan eskirgan bo‘lsa xato beradi. Sxema JSON va element
+fayllari (`elements/*`) o‘zgarishi uchun qayta yig‘ish shart emas — ular yig‘ilmaydi, sahifa bilan umumiy modul bo‘lib qoladi.
+

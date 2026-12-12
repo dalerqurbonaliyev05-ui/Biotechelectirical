@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://energyvibe.uz/uy/house.schema.json",
+  "title": "EnergyVibe «Uy» rejasi (house.json)",
+  "description": "Tuzilma. Semantik tekshiruvlar (mavjud sxema, takroriy id, yetim eshik, siklik ochilish, yetib bo'lmaydigan xona) — uy/src/uy-reja.js (scripts/validate-house.mjs).",
+  "type": "object",
+  "required": ["version", "start", "rooms"],
+  "additionalProperties": false,
+  "properties": {
+    "_izoh": { "type": "string" },
+    "version": { "const": 1 },
+    "unlockAll": { "type": "boolean", "description": "true — test rejimi: kirish mumkin bo‘lgan barcha xonalar ketma-ketliksiz ochiq (unlock maydonlari saqlanadi); false — ketma-ket ochilish" },
+    "start": { "$ref": "#/$defs/id" },
+    "rooms": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/room" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "matn": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object", "required": ["uz"], "properties": { "uz": { "type": "string" }, "ru": { "type": "string" }, "en": { "type": "string" } }, "additionalProperties": false }
+      ]
+    },
+    "door": {
+      "type": "object", "required": ["to"], "additionalProperties": false,
+      "properties": { "to": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/matn" } }
+    },
+    "room": {
+      "type": "object", "required": ["id", "type", "doors"], "additionalProperties": false,
+      "properties": {
+        "_izoh": { "type": "string" },
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/matn" },
+        "type": { "description": "Xona turi — uy/src/xona-turlari.js reestridagi kalit (hozir: hall, scheme). Ro'yxat shu reestrda (bitta joy) — validate-house tekshiradi.", "type": "string" },
+        "scheme": { "description": "type = scheme: uy/schemes/<id>.json", "$ref": "#/$defs/id" },
+        "layout": { "description": "v2: xona dizayni — preset id (uy/src/rooms/layouts/<id>.json: lab-standard, lab-sharq, lab-ixcham) yoki inline obyekt (yetishmagan maydonlar presetdan, \"asos\" — qaysi preset). Semantik tekshiruv: uy/src/rooms/layout.js layoutXatolari", "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "object" }] },
+        "unlock": { "description": "Ochilish sharti: shu xonalar tugatilgan bo'lishi kerak", "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "doors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/door" } },
+        "ui": { "description": "v3: markaz kartasi — scripts/house-ui.mjs sxema JSON idan yozadi (qo‘lda emas)", "type": "object", "required": ["card", "status", "category"], "additionalProperties": false,
+          "properties": {
+            "card": { "type": "object", "required": ["title"], "additionalProperties": false, "properties": { "title": { "$ref": "#/$defs/matn" }, "subtitle": { "$ref": "#/$defs/matn" }, "icon": { "type": "string" }, "minutes": { "type": "number", "exclusiveMinimum": 0 } } },
+            "status": { "enum": ["open", "soon"] },
+            "category": { "enum": ["montaj", "motor", "rele", "energiya"] }
+          } },
+        "vr": { "description": "Ixtiyoriy: laboratoriya \"vr\" bloki (stansiyalar, nomlar, boshlangich, snap_mm) — sxemaniki ustidan yoziladi", "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "scheme" } } }, "then": { "required": ["scheme"] } },
+        { "if": { "properties": { "type": { "const": "hall" } } }, "then": { "not": { "required": ["scheme"] } } }
+      ]
+    }
+  }
+}

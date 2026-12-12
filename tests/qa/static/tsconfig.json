@@ -1,0 +1,5 @@
+{
+  "_izoh": "QA audit: JS ni tsc bilan tekshirish (--checkJs). Qat'iy emas (strict:false): faqat haqiqiy tur/nom xatolarini ushlash uchun. 'three' turlari yo'q — TS2307 e'tiborsiz.",
+  "compilerOptions": { "allowJs": true, "checkJs": true, "noEmit": true, "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "resolveJsonModule": true, "skipLibCheck": true, "strict": false, "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": [] },
+  "include": ["../../../uy/src/**/*.js", "../../../uy/sw.js"]
+}

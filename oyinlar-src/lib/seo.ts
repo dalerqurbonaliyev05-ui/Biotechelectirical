@@ -26,5 +26,10 @@ export function gameMeta(slug: Slug, description: string): Metadata {
   return meta(`/${slug}/`, BY_SLUG[slug].title.uz, description);
 }
 
+/** Milliy o'yinlar bo'limiga kirmaydigan alohida ilovalar: o'z ko'rinishi, bo'lim navbar/footer'isiz. */
+export const STANDALONE_PATHS = ["/energetika-shaxmati", "/yuklama-jangi"];
+export const isStandalonePath = (p: string | null): boolean =>
+  !!p && STANDALONE_PATHS.some((x) => p === x || p.startsWith(x + "/"));
+
 /** Asosiy sayt (basePath'dan tashqarida) — shuning uchun next/link emas, oddiy <a> bilan ochiladi. */
 export const MAIN_SITE_HREF = "/";

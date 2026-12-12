@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mexanik rele 3D yig‘ish | EnergyVibe</title>
+<meta name="description" content="РН-54/320 kuchlanish relesini 3D da detalma-detal yig‘ing: detallarni joyiga qo‘ying, vintlarni mahkamlang, simlarni ulang va ishga tushish kuchlanishiga sozlang.">
+<link rel="icon" type="image/png" href="/rasmlar1/rasm5/rasm4.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0F161D; --surface:#17212A; --surface-2:#1E2B36; --ink:#E7EDF2; --ink-2:#9AABB9; --line:#2B3944;
+  --accent:#F2B21B; --accent-ink:#1B1400; --ok:#4CC585; --bad:#FF6B6B; --blue:#4FC3FF;
+  --f-ui:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.4;overflow:hidden;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;padding-bottom:env(safe-area-inset-bottom,0)}
+.top{display:flex;align-items:center;gap:12px;padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0));background:var(--surface);border-bottom:1px solid var(--line)}
+.top a.back{color:var(--ink-2);text-decoration:none;font-weight:600;white-space:nowrap}
+.top a.back:hover{color:var(--ink)}
+.top h1{margin:0;font-size:clamp(15px,2.6vw,20px);font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.grow{flex:1}
+.seg{display:inline-flex;border:1.5px solid var(--ink-2);border-radius:3px;overflow:hidden;flex:none}
+.seg button{border:0;background:transparent;padding:5px 10px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn{font-weight:600;font-size:14px;padding:8px 14px;border:1.5px solid var(--ink-2);border-radius:3px;background:transparent;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:13px}
+
+.stage{position:relative;min-height:0;background:#10161b;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2);background:#10161b;z-index:8}
+.card{position:absolute;left:10px;top:10px;max-width:min(360px,calc(100% - 20px));background:rgba(23,33,42,.9);border:1px solid var(--line);border-radius:5px;padding:9px 12px;backdrop-filter:blur(6px);cursor:pointer;z-index:3}
+.card .k{font-family:var(--f-mono);font-size:12px;color:var(--accent);letter-spacing:.04em}
+.card h2{margin:1px 0 3px;font-size:17px;line-height:1.15}
+.card p{margin:0;color:var(--ink);font-size:14px}
+.card .why{display:none;margin-top:6px;color:var(--ink-2);font-size:13px;border-top:1px dashed var(--line);padding-top:6px}
+.card.open .why{display:block}
+.prog{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.07);z-index:4}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:3}
+.tools .btn{background:rgba(23,33,42,.9);backdrop-filter:blur(6px)}
+.status{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(23,33,42,.93);border:1px solid var(--line);border-radius:5px;z-index:3}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ink-2)}
+.dot.ok{background:var(--ok)}
+.dot.bad{background:var(--bad)}
+#status{flex:1;min-width:0;font-weight:500}
+.tip{position:absolute;display:none;pointer-events:none;padding:4px 8px;border-radius:3px;background:rgba(0,0,0,.85);color:#fff;font-size:13px;z-index:5;white-space:nowrap}
+
+.dock{background:var(--surface);border-top:1px solid var(--line);padding:8px 10px}
+.dock h3{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.tray{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tray-empty{color:var(--ink-2);padding:20px 4px}
+.part{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 4px 6px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:5px;cursor:pointer}
+.part img{width:62px;height:62px;object-fit:contain;display:block}
+.part span{font-size:12px;line-height:1.1;text-align:center;min-height:2.2em;display:flex;align-items:center}
+.part:hover{border-color:var(--ink-2)}
+.part.sel{border-color:var(--blue);box-shadow:0 0 0 2px rgba(79,195,255,.3)}
+.part.glow{border-color:var(--accent);animation:gl 0.7s ease-in-out infinite alternate}
+@keyframes gl{from{box-shadow:0 0 0 0 rgba(242,178,27,.0)}to{box-shadow:0 0 0 4px rgba(242,178,27,.5)}}
+.testp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 18px;align-items:center}
+.testp .task{grid-column:1/-1;font-weight:700;color:var(--accent)}
+.testp .note{grid-column:1/-1;color:var(--ink-2);font-size:13px;margin-top:-4px}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-bottom:2px}
+.ctl label b{color:var(--ink);font-family:var(--f-mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.readout{display:flex;align-items:center;gap:10px;flex-wrap:wrap;grid-column:1/-1;font-family:var(--f-mono);font-size:13px}
+.lamp{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-ui);font-weight:600}
+.lamp::before{content:"";width:12px;height:12px;border-radius:50%;background:#3a4650;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.lamp.on::before{background:#69f0ae;box-shadow:0 0 10px 2px rgba(105,240,174,.7)}
+
+.wrap{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,9,12,.62);z-index:30;padding:16px}
+.wrap.on{display:grid}
+.modal{width:min(480px,100%);max-height:100%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;box-shadow:0 20px 50px -10px rgba(0,0,0,.6)}
+.modal .qk{font-family:var(--f-mono);font-size:12px;color:var(--accent)}
+.qq{font-size:18px;font-weight:600;margin:6px 0 10px;line-height:1.2}
+.qo{display:flex;flex-direction:column;gap:7px}
+.opt{text-align:left;padding:10px 12px;border:1.5px solid var(--line);background:var(--surface-2);border-radius:4px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink-2)}
+.opt.right{border-color:var(--ok);background:rgba(76,197,133,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.14)}
+.qf{display:none;margin:10px 0 0;color:var(--ink-2);font-size:14px}
+.qf.show{display:block}
+.qf.ok::first-line{color:var(--ok)}
+.modal .btn.pri{margin-top:12px;width:100%}
+.finish{text-align:center}
+.finish h2{margin:0 0 6px;font-size:28px;text-transform:uppercase;letter-spacing:.03em}
+.finish p{margin:0 0 14px;color:var(--ink-2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat{padding:8px 2px;background:var(--surface-2);border-radius:4px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:20px;font-family:var(--f-mono);font-weight:500}
+.stat span{font-size:12px;color:var(--ink-2)}
+.finish .row{display:flex;gap:8px}
+.finish .row .btn{flex:1}
+@media (max-width:640px){
+  .top{gap:8px;padding-inline:10px}
+  .top a.back{font-size:13px}
+  .card{max-width:calc(100% - 100px);padding:7px 10px}
+  .card h2{font-size:15px}.card p{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card.open p{-webkit-line-clamp:unset;display:block}
+  .tools .btn{padding:6px 9px;font-size:13px}
+  .testp{grid-template-columns:1fr 1fr}
+  .testp #checkBtn{grid-column:1/-1}
+  .status{padding:6px 10px;font-size:14px}
+  .part{width:84px}.part img{width:54px;height:54px}
+}
+@media (max-height:480px){
+  .top{padding-block:4px}.dock{padding:4px 8px}.dock h3{display:none}
+  .part{flex-direction:row;width:150px}.part img{width:44px;height:44px}
+  .status{bottom:6px;padding:4px 9px;font-size:12.5px;line-height:1.25}.card{top:6px;padding:5px 9px}
+  .card h2{font-size:14px}.card p{font-size:12px;-webkit-line-clamp:1}
+  .tip,#t-note{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="back" href="/#tools">← <span id="t-back">Vositalar</span></a>
+    <h1 id="t-title">Mexanik rele 3D yig‘ish</h1>
+    <div class="grow"></div>
+    <div class="seg" id="langSeg" role="group" aria-label="Til">
+      <button type="button" data-l="uz" aria-pressed="true">UZ</button>
+      <button type="button" data-l="ru" aria-pressed="false">RU</button>
+      <button type="button" data-l="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="prog"><i id="progbar"></i></div>
+    <div class="card" id="card" role="button" tabindex="0">
+      <div class="k" id="c-step"></div>
+      <h2 id="c-title"></h2>
+      <p id="c-do"></p>
+      <div class="why" id="c-why"></div>
+    </div>
+    <div class="tools">
+      <button class="btn sm" id="homeBtn" type="button" aria-label="Home">⌂</button>
+      <button class="btn sm" id="hintBtn" type="button">? Maslahat</button>
+      <button class="btn sm" id="resetBtn" type="button">Qaytadan</button>
+    </div>
+    <div class="status">
+      <span class="dot" id="dot"></span><span id="status"></span>
+      <button class="btn pri sm" id="placeBtn" type="button" style="display:none"></button>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div id="loading">…</div>
+  </main>
+
+  <section class="dock" id="dock">
+    <div id="dock-tray">
+      <h3 id="t-parts">Detallar</h3>
+      <div class="tray" id="tray"></div>
+    </div>
+    <div id="dock-test" style="display:none">
+      <div class="testp">
+        <div class="task" id="t-task"></div>
+        <div class="ctl"><label><span id="lev-l"></span><b id="levv"></b></label><input id="lev" type="range" min="40" max="160" step="1" value="100"></div>
+        <div class="ctl"><label><span id="volt-l"></span><b id="voltv">0 V</b></label><input id="volt" type="range" min="0" max="400" step="1" value="0"></div>
+        <button class="btn pri" id="checkBtn" type="button"></button>
+        <div class="readout"><span class="lamp" id="lamp"><span id="lampt"></span></span><span id="read"></span></div>
+        <div class="note" id="t-note"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="quizWrap"><div class="modal" id="quiz"></div></div>
+<div class="wrap" id="finishWrap">
+  <div class="modal finish">
+    <h2 id="f-title"></h2><p id="f-sub"></p>
+    <div class="stats" id="f-stats"></div>
+    <div class="row"><button class="btn" id="toolsBtn" type="button"></button><button class="btn pri" id="againBtn" type="button"></button></div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="model.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+/* Kabinet: asosiy ko'rinish /hisoblagich/page.css dan. */
+.kb-main { max-width: 760px; }
+.kb-main #view { display: flex; flex-direction: column; gap: 18px; }
+.kb-main #view > * { margin: 0; }
+.kb-form { display: flex; flex-direction: column; gap: 14px; }
+.kb-form .hm-btn { align-self: flex-start; }
+.kb-message { margin: 0 0 18px; padding: 12px 16px; border-radius: 14px; font-weight: 700; background: var(--ok-bg); color: var(--ok); }
+.kb-message.is-error { background: var(--bad-bg); color: var(--bad); }
+.kb-key { background: var(--warn-bg); border-radius: 14px; padding: 14px; margin-top: 12px; }
+.kb-danger { color: var(--bad); }
+.kb-main details summary { cursor: pointer; font-weight: 700; padding: 8px 0; }

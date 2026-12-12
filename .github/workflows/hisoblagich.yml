@@ -1,0 +1,44 @@
+# Hisoblagich: server testlari (Node), ESP32 kutubxonasi (g++) va ESP32 dasturini yig'ish (PlatformIO).
+name: hisoblagich
+on:
+  pull_request:
+    paths: ['hisoblagich/**', 'hisoblagich-worker/**', 'hisoblagich-esp32/**', 'tests/hisoblagich/**', '.github/workflows/hisoblagich.yml']
+  push:
+    branches: [main]
+    paths: ['hisoblagich/**', 'hisoblagich-worker/**', 'hisoblagich-esp32/**', 'tests/hisoblagich/**', '.github/workflows/hisoblagich.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+        working-directory: tests/hisoblagich
+  esp32:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        turi: [bitta, kanallar, uch-faza]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install platformio
+      - name: sozlama.h (sinov uchun, sertifikat soxta)
+        working-directory: hisoblagich-esp32
+        run: |
+          {
+            echo '#pragma once'
+            echo '#define HM_ROOT_CA_BOR 1'
+            echo 'static const char* HM_ROOT_CA = "-----BEGIN CERTIFICATE-----\nsinov\n-----END CERTIFICATE-----\n";'
+            case "${{ matrix.turi }}" in
+              kanallar) echo '#define HM_KANALLAR {0x01, "Umumiy"}, {0x02, "Konditsioner"}' ;;
+              uch-faza) echo '#define HM_UCH_FAZA 1'; echo '#define HM_QOSHIMCHA {0x04, "Kompressor"}' ;;
+            esac
+          } > src/sozlama.h
+      - run: pio run
+        working-directory: hisoblagich-esp32

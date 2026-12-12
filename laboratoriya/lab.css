@@ -152,7 +152,7 @@ button { font: inherit; color: inherit; }
 /* =========================================================================
    Ish maydoni (mashq sahifasi): to‘liq ekranli ilova
    ========================================================================= */
-body.app { height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto auto 1fr auto; }
+body.app { height: 100vh; height: 100dvh; height: var(--app-h, 100dvh); overflow: hidden; display: grid; grid-template-rows: auto auto 1fr auto; }
 .app-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; margin: 10px 12px 0; padding: 0 8px 0 10px; background: #fff; color: #09090b; border-radius: 2px; }
 .app-head .btn { color: #09090b; border-color: #09090b; height: 32px; }
 .app-head .btn:hover { background: #0000000d; }
@@ -256,7 +256,7 @@ body.app { height: 100dvh; overflow: hidden; display: grid; grid-template-rows: 
 .stage-xabar { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-3); font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 
 /* Holat xabari (pastki chap burchak) */
-.toast { position: absolute; left: 12px; bottom: 12px; z-index: 6; display: flex; align-items: center; gap: 10px; max-width: min(620px, calc(100% - 24px)); padding: 10px 14px; background: #0b0b0dee; border: 1px solid var(--line-2); border-left: 3px solid var(--ink-3); backdrop-filter: blur(6px); }
+.toast { position: absolute; left: 12px; bottom: 12px; z-index: 6; display: flex; align-items: center; gap: 10px; max-width: min(620px, calc(100% - 24px)); padding: 10px 14px; background: #0b0b0dee; border: 1px solid var(--line-2); border-left: 3px solid var(--ink-3); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .toast[data-daraja="ok"] { border-left-color: var(--ok); }
 .toast[data-daraja="ogoh"] { border-left-color: var(--warn); }
 .toast[data-daraja="xato"] { border-left-color: var(--bad); background: #1a0b0bee; }
@@ -309,7 +309,14 @@ body.app { height: 100dvh; overflow: hidden; display: grid; grid-template-rows: 
 
 /* Dialoglar */
 dialog { border: 1px solid var(--line-2); padding: 0; width: min(440px, calc(100% - 32px)); background: var(--bg-2); color: var(--ink); box-shadow: 0 30px 80px #000c; }
-dialog::backdrop { background: #000a; backdrop-filter: blur(3px); }
+dialog::backdrop { background: #000a; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+/* Safari < 15.4: <dialog> elementi yo‘q — yopiq dialog ko‘rinmasin, ochilgani ekran o‘rtasida (mashq.js dialogOch) */
+dialog:not([open]) { display: none; }
+dialog.dlg-zaxira { display: block; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; margin: 0; max-height: calc(100% - 32px); overflow: auto; }
+/* ?debug=1 — xatolar jurnali (mashq.html) */
+#xato-jurnal { position: fixed; left: 6px; right: 6px; bottom: 6px; max-height: 38vh; overflow: auto; z-index: 2000; background: #000e; color: #fca5a5;
+  font: 11px/1.35 ui-monospace, monospace; padding: 6px 8px; white-space: pre-wrap; word-break: break-word; }
+.v3d-kontekst { z-index: 9; background: #0b0b0de6; color: #fff; }
 .dlg { padding: 24px; display: grid; gap: 14px; }
 .dlg h2 { font-weight: 800; font-size: 1.4rem; letter-spacing: -.02em; }
 .dlg p { color: var(--ink-2); }
@@ -338,6 +345,63 @@ dialog::backdrop { background: #000a; backdrop-filter: blur(3px); }
   .side { width: 100%; }
   .toast { bottom: 8px; left: 8px; }
 }
+/* ---------- To‘liq ekran (immersive): haqiqiy Fullscreen API yoki zaxira rejim (iPhone, iframe) ---------- */
+#tb-full .ic-chiq { display: none; }
+body.fs #tb-full .ic-kir { display: none; }
+body.fs #tb-full .ic-chiq { display: block; }
+body.fs #tb-full { color: var(--ink); border-color: var(--line-2); }
+body.fs { grid-template-rows: auto 1fr auto; }
+body.fs .app-head, body.fs #el-chips { display: none; }
+body.fs .toolbar { flex-wrap: nowrap; overflow-x: auto; row-gap: 0; margin-top: 6px; }
+body.fs .toolbar > :last-child { order: -2; }  /* Topshiriq / Tekshirish / Tok berish / chiqish — birinchi */
+body.fs .toolbar > :nth-child(5) { order: -1; } /* Ball / vaqt / xatolar */
+body.fs .bottombar { margin-bottom: 6px; padding: 6px 8px; }
+body.fs .ws { margin-top: 6px; }
+/* Landshaft telefon: pastki panel (sim rangi) maydon ustida suzadi — 3D uchun maksimal balandlik */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.fs { grid-template-rows: auto 1fr; }
+  body.fs .bottombar { position: fixed; left: 8px; right: 8px; bottom: 6px; margin: 0; z-index: 20; }
+  body.fs .ws { margin-bottom: 6px; }
+  body.fs .toast { bottom: 64px; }
+}
+/* ---------- VR rejimi (engine/vr.js) ---------- */
+.vr-kirish[hidden], .vr-qatlam[hidden] { display: none; }
+.vr-kirish { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: 14px; background: #0b0b0dcc; overflow: auto; }
+.vr-karta { max-width: 480px; background: #fff; color: #09090b; padding: 16px 18px; border-radius: 2px; display: grid; gap: 8px; }
+.vr-karta h3 { font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
+.vr-karta p, .vr-karta li { font-size: 13px; line-height: 1.45; color: #3f3f46; }
+.vr-karta ul { padding-left: 18px; display: grid; gap: 3px; }
+.vr-ipd { display: grid; gap: 4px; font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #52525b; }
+.vr-ipd input { width: 100%; }
+.vr-karta .vr-kir { width: 100%; height: 44px; }
+.vr-qatlam { position: absolute; inset: 0; z-index: 8; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* Markaz chizig‘i: qutidagi o‘rta chiziqqa to‘g‘rilash uchun; joy egallamaydi va bosishga xalaqit bermaydi */
+.vr-orta { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -0.5px; background: rgba(255, 255, 255, .3); pointer-events: none; z-index: 1; } /* qutida telefonni markazlash uchun — xira, ingichka */
+.vr-koz { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; pointer-events: none; }
+.vr-koz.chap { left: 0; } .vr-koz.ong { left: 50%; }
+.vr-belgi { position: absolute; left: 0; top: 0; padding: 5px 10px; background: #09090bcc; color: #fff; border: 1px solid #ffffff55; border-radius: 14px;
+  font: 700 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; transition: background .12s, opacity .2s, border-color .12s; }
+.vr-belgi.faol { background: #c2410c; border-color: #ffb020; }
+.vr-belgi.xira { opacity: .35; }
+/* Dwell aylanasi: nishon atrofida to‘lib boradi (--p: 0…1) */
+.vr-halqa { position: absolute; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: none; --p: 0; opacity: 0;
+  background: conic-gradient(#ffb020 calc(var(--p) * 360deg), #ffffff40 0);
+  -webkit-mask: radial-gradient(circle, transparent 12px, #000 13px); mask: radial-gradient(circle, transparent 12px, #000 13px); }
+.vr-halqa.on { opacity: 1; }
+.vr-halqa.menyu { background: conic-gradient(#38bdf8 calc(var(--p) * 360deg), #ffffff40 0); }
+.vr-halqa.chap { left: 25%; } .vr-halqa.ong { left: 75%; }
+.vr-qora { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .1s linear; pointer-events: none; z-index: 3; }
+.vr-qora.on { opacity: 1; }
+.vr-ipd-izoh { font-size: 12px !important; color: #71717a !important; }
+.vr-nishon { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #000a; pointer-events: none; transition: transform .1s; }
+.vr-nishon.chap { left: 25%; } .vr-nishon.ong { left: 75%; }
+.vr-nishon.faol { background: #ffb020; transform: scale(1.5); }
+.vr-xabar { position: absolute; top: 13%; width: 36%; text-align: center; font: 600 12px/1.35 var(--mono); color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
+.vr-xabar.chap { left: 7%; } .vr-xabar.ong { left: 57%; }
+body.vr-faol .app-head, body.vr-faol .toolbar, body.vr-faol .bottombar, body.vr-faol .toast, body.vr-faol .side,
+body.vr-faol .help-pop, body.vr-faol .v3d-fokus, body.vr-faol .v3d-tip, body.vr-faol .stage-help { display: none !important; }
+body.vr-faol .ws { position: fixed; inset: 0; margin: 0; border: 0; z-index: 100; }
+body.vr-faol .ws .stage { right: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -419,3 +483,81 @@ body.embed .app-head { display: none; }
 body.app.embed { grid-template-rows: auto 1fr auto; }
 body.embed .skip-link { display: none; }
 body.embed #dlg-natija a[href="/laboratoriya/simulyator/"] { display: none; }
+
+/* VR menyusi: bitta panel har bir ko‘z yarmida (ochilganda — ko‘z markazida). Tugmalar qisqarmaydi, orasida aniq bo‘shliq. */
+.vr-menyu { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: stretch;
+  gap: clamp(6px, 2vmin, 10px); padding: clamp(6px, 1.8vmin, 10px); background: #09090bd9; border: 1px solid #ffffff40; border-radius: 8px; pointer-events: none; }
+.vr-mt { flex: 0 0 auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-height: clamp(24px, 8vmin, 34px); width: clamp(118px, 40vmin, 170px); padding: 3px clamp(6px, 2vmin, 12px);
+  font: 600 clamp(10px, 3.2vmin, 13px)/1.15 var(--mono); color: #fff; text-align: center; background: #27272a; border: 1px solid #ffffff33; border-radius: 6px; }
+.vr-mt.faol { background: #c2410c; border-color: #ffb020; }
+/* Juda past ko‘rinadigan maydon (≤ 260 px, iPhone'da panel bilan) — ikki ustunli to‘r */
+.vr-qatlam.vr-past .vr-menyu { display: grid; grid-template-columns: repeat(2, max-content); }
+.vr-qatlam.vr-past .vr-mt { width: clamp(104px, 34vmin, 150px); }
+/* iOS yo‘riqnomasi («Bosh ekranga qo‘shish») — VR kirish oynasi ustida */
+.vr-yoriq[hidden] { display: none; }
+.vr-yoriq { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: auto; background: #0b0b0df2;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.vr-yoriq .vr-karta { max-width: 520px; }
+.vr-yoriq .vr-davom { width: 100%; height: 44px; }
+.vr-yoriq .vr-yoriq-u { font-size: 12.5px; color: #3f3f46; border-left: 3px solid #f5a524; padding-left: 8px; }
+.vr-qatlam.vr-past .vr-xabar { top: 3%; font-size: 11px; }
+
+/* Bosh ekrandan ochilganda (iOS standalone, viewport-fit=cover, status bar shaffof): sarlavha status bar ostida qolmasin.
+   VR sahnasi (.ws fixed) bunga bog‘liq emas — u ko‘rinadigan maydonni to‘liq egallaydi. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  body.app { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  body.app.vr-faol { padding: 0; }
+}
+/* ?debug=1: VR FOV almashtirgichi */
+.vr-fov-tugmalar { position: absolute; left: 6px; bottom: 8px; display: flex; gap: 4px; z-index: 4; } /* chap yarim ichida — o‘rta chiziqni kesmaydi */
+.vr-fov-tugmalar button { font: 600 11px var(--mono); padding: 4px 7px; border: 1px solid #fff6; background: #000b; color: #fff; border-radius: 6px; }
+.vr-fov-tugmalar button.on { background: #c2410c; }
+
+/* Linza rejimi (?vr_center=lens): nishon/xabar/maska joyini JS linza o‘qiga qo‘yadi. Hech narsa o‘rta chiziqni kesmaydi. */
+.vr-maska { position: absolute; top: 0; bottom: 0; width: 50%; pointer-events: none; z-index: 0; }
+.vr-maska.chap { left: 0; } .vr-maska.ong { left: 50%; }
+.vr-maska[hidden] { display: none; }
+.vr-qatlam.vr-linza .vr-xabar { font-size: 10px; line-height: 1.3; }
+.vr-qatlam.vr-linza .vr-belgi.joy { font-size: 9px; padding: 3px 6px; border-radius: 10px; }
+.vr-qatlam.vr-linza .vr-belgi.chiqish { font-size: 11px; padding: 2px 8px; background: #7f1d1dcc; }
+.vr-qatlam.vr-linza .vr-menyu { gap: 5px; padding: 6px; }
+.vr-qatlam.vr-linza .vr-mt { min-height: 20px; width: 108px; font-size: 10px; padding: 2px 6px; }
+.vr-qatlam.vr-linza.vr-past .vr-menyu { grid-template-columns: repeat(2, max-content); }
+.vr-qatlam.vr-linza.vr-past .vr-mt { width: 96px; }
+.vr-belgi.chiqish.faol { background: #c2410c; }
+/* ?debug=1: geometriya paneli (chap yarim ichida) va principal point markeri */
+.vr-dbg { position: absolute; left: 4px; top: 4px; max-width: calc(50% - 8px); margin: 0; padding: 4px 6px; background: #000c; color: #9f9;
+  font: 9px/1.3 ui-monospace, monospace; white-space: pre-wrap; pointer-events: none; z-index: 5; }
+.vr-pp { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none; z-index: 5; }
+.vr-pp::before, .vr-pp::after { content: ''; position: absolute; background: #ff3b30; }
+.vr-pp::before { left: 6px; top: 0; width: 2px; height: 14px; } .vr-pp::after { top: 6px; left: 0; height: 2px; width: 14px; }
+/* VR: 3D debug paneli o‘ng yarim ichida (o‘rta chiziqni kesmaydi) */
+body.vr-faol .v3d-dbg { max-width: calc(50% - 16px) !important; }
+body.vr-faol .v3d-dbg > div { white-space: pre-wrap !important; font-size: 9px !important; }
+/* Linza rejimi menyusi: «MENYU» belgisi — kichik, xira, doira pastida; sim ulashda — «✕» bekor qilish */
+.vr-qatlam.vr-linza .vr-belgi.marker { font-size: 8px; padding: 2px 7px; opacity: .55; letter-spacing: .08em; border-radius: 8px; }
+.vr-qatlam.vr-linza .vr-belgi.marker.faol { opacity: 1; background: #c2410c; }
+.vr-qatlam.vr-linza .vr-belgi.marker.bekor { font-size: 10px; opacity: .8; background: #7f1d1dcc; }
+.vr-qatlam.vr-linza .vr-xabar { top: auto; }
+/* ?debug=1: ishchi hudud ramkasi (yashil) va unga kesishgan HUD elementi (qizil) */
+.vr-ishchi { position: absolute; border: 1px dashed #22c55e; pointer-events: none; z-index: 2; }
+.vr-ishchi[hidden] { display: none; }
+.vr-belgi.kesish { outline: 2px solid #ef4444; }
+/* VR jahon paneli: topshiriq qadamlari, vaqt, ball, xato (stansiyadan chapda, yarim shaffof, nol disparitet) */
+.vr-qatlam.vr-linza .vr-belgi.panel { font-size: 8px; line-height: 1.35; text-align: left; padding: 4px 6px; border-radius: 8px; background: #0b0b10b3;
+  color: #e5e7eb; white-space: normal; width: 96px; letter-spacing: 0; text-transform: none; }
+.vr-belgi.panel ol { list-style: none; margin: 0 0 2px; padding: 0; }
+.vr-belgi.panel li { display: inline-block; margin-right: 5px; white-space: nowrap; }
+.vr-belgi.panel li.ok { color: #86efac; }
+.vr-belgi.panel p { margin: 0; color: #fde68a; }
+/* Katalog kartasi: butun karta — asosiy havola (h3 ichidagi havola ::after bilan yoyiladi), VR tugmasi — alohida havola */
+.karta-havola { color: inherit; text-decoration: none; }
+.karta-havola::after { content: ''; position: absolute; inset: 0; z-index: 0; }
+.karta-havola:focus-visible { outline: none; }
+.karta:focus-within { border-color: var(--accent); }
+.karta-pastki { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.karta-vr { position: relative; z-index: 1; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+  color: #fff; background: var(--accent); padding: 7px 10px; min-height: 32px; display: inline-flex; align-items: center; }
+.karta-vr:hover, .karta-vr:focus-visible { filter: brightness(1.1); outline: 2px solid var(--accent); outline-offset: 2px; }
+.tag.vr { color: var(--accent); border-color: #ff7a3d88; font-weight: 700; }

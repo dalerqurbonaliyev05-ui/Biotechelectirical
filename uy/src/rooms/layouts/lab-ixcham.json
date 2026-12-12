@@ -1,0 +1,102 @@
+{
+  "id": "lab-ixcham",
+  "nom": {
+    "uz": "O‘lchash laboratoriyasi",
+    "ru": "Измерительная лаборатория",
+    "en": "Measurement lab"
+  },
+  "olcham": {
+    "x": 5.0,
+    "z": 4.5,
+    "h": 2.7
+  },
+  "shit": {
+    "x": 2.3,
+    "en": 2.0,
+    "bal": 1.8,
+    "pol": 0.25,
+    "din": 3,
+    "vrMasshtab": 1.6
+  },
+  "eshik": {
+    "devor": "janub",
+    "x": 2.5,
+    "en": 0.9,
+    "bal": 2.1,
+    "qadam": 1.5
+  },
+  "devorlar": {
+    "garb": "asboblar",
+    "sharq": "simlar",
+    "markaz": "bosh"
+  },
+  "stol": {
+    "z": 1.8
+  },
+  "stansiyalar": [
+    {
+      "id": "S1",
+      "nom": "Kirish",
+      "x": 2.5,
+      "z": 3.8
+    },
+    {
+      "id": "S2",
+      "nom": "Markaz",
+      "x": 2.5,
+      "z": 2.9
+    },
+    {
+      "id": "S3",
+      "nom": "Shit oldi",
+      "x": 2.3,
+      "z": 1.15
+    },
+    {
+      "id": "S4",
+      "nom": "Ish stoli",
+      "x": 1.0,
+      "z": 1.8
+    },
+    {
+      "id": "S5",
+      "nom": "Simlar",
+      "x": 4.0,
+      "z": 1.9
+    }
+  ],
+  "qoshni": [
+    [
+      "S1",
+      "S2"
+    ],
+    [
+      "S2",
+      "S3"
+    ],
+    [
+      "S2",
+      "S4"
+    ],
+    [
+      "S2",
+      "S5"
+    ]
+  ],
+  "boshlangich": "S1",
+  "koz": 1.6,
+  "palitra": {
+    "grafit": "#14181D",
+    "panel": "#7D8A97",
+    "devor": "#A9B7C4",
+    "oq": "#F3F5F7",
+    "metall": "#C9D0D7",
+    "aksent": "#FF7A45",
+    "hud": "#35C6F4",
+    "togri": "#3DDC97",
+    "xato": "#FF5A5F",
+    "devorOch": "#EEF1F4",
+    "pol": "#B4BDC6",
+    "shift": "#F2F4F6"
+  }
+}
