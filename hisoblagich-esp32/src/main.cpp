@@ -168,7 +168,7 @@ int httpsPost(const String& yol, const std::string& body, const String& kalit, S
   http.setTimeout(15000);
   http.addHeader("Content-Type", "application/json");
   if (kalit.length()) http.addHeader("Authorization", "Bearer " + kalit);
-  const int kod = http.POST(reinterpret_cast<const uint8_t*>(body.data()), body.size());
+  const int kod = http.POST(reinterpret_cast<uint8_t*>(const_cast<char*>(body.data())), body.size());
   if (kod > 0) javob = http.getString();
   http.end();
   return kod;
