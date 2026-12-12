@@ -61,9 +61,10 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
       .map((d) => st('DELETE FROM hm_devices WHERE meter_id = ? AND device_key = ?', meter, d.device_key));
     for (const d of devices) {
       statements.push(st(
-        `INSERT INTO hm_devices (meter_id, device_key, kind, label, nominal_w) VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT (meter_id, device_key) DO UPDATE SET label = excluded.label, nominal_w = excluded.nominal_w`,
-        meter, d.key, d.kind, d.label, d.nominal_w,
+        `INSERT INTO hm_devices (meter_id, device_key, kind, label, nominal_w, model, rated_pf) VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (meter_id, device_key) DO UPDATE SET label = excluded.label, nominal_w = excluded.nominal_w,
+           model = excluded.model, rated_pf = excluded.rated_pf`,
+        meter, d.key, d.kind, d.label, d.nominal_w, d.model ?? null, d.rated_pf ?? null,
       ));
     }
     return statements;
@@ -110,7 +111,7 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
       const meters = await all(
         'SELECT id, public_id, label, sample_interval_s, last_reading_ms, snapshot FROM hm_meters WHERE owner_id = ? ORDER BY id', p_user);
       const devices = meters.length
-        ? await all(`SELECT meter_id, device_key, kind, label, nominal_w FROM hm_devices WHERE meter_id IN (${placeholders(meters.length)})
+        ? await all(`SELECT meter_id, device_key, kind, label, nominal_w, model, rated_pf FROM hm_devices WHERE meter_id IN (${placeholders(meters.length)})
                      ORDER BY device_key`, ...meters.map((m) => m.id))
         : [];
       return {
@@ -126,7 +127,7 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
           last_reading_ms: m.last_reading_ms,
           snapshot: parse(m.snapshot),
           devices: devices.filter((d) => d.meter_id === m.id)
-            .map((d) => ({ key: d.device_key, kind: d.kind, label: d.label, nominal_w: d.nominal_w })),
+            .map((d) => ({ key: d.device_key, kind: d.kind, label: d.label, nominal_w: d.nominal_w, model: d.model, rated_pf: d.rated_pf })),
         })),
       };
     },
@@ -304,7 +305,7 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
         last_reading_ms: m.last_reading_ms,
         open_since_ms: openSince,
         devices: devices.map((d) => ({
-          key: d.device_key, kind: d.kind, label: d.label, nominal_w: d.nominal_w, age_years: d.age_years,
+          key: d.device_key, kind: d.kind, label: d.label, nominal_w: d.nominal_w, age_years: d.age_years, rated_pf: d.rated_pf ?? null,
           confirmed: Boolean(d.confirmed), baseline: parse(d.baseline_json), recent_w: recent(d.device_key),
         })),
         // /stop dan keyin (rozilik yo'q) chat berilmaydi — xabar yuborilmaydi.

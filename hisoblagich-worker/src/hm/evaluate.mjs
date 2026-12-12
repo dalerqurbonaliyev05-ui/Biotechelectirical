@@ -25,7 +25,7 @@ function registryOf(devices) {
     const registered = d.nominal_w ?? CATALOG[d.kind].nominalW;
     // Yeyilish bilan quvvat asta siljiydi: so'nggi sikllar medianasi, ro'yxatdagidan ±40 % doirasida.
     const nominalW = d.recent_w ? Math.min(registered * 1.4, Math.max(registered * 0.6, d.recent_w)) : registered;
-    return { id: d.key, kind: d.kind, label: d.label ?? undefined, confirmed: d.confirmed, ageYears: d.age_years ?? undefined, nominalW };
+    return { id: d.key, kind: d.kind, label: d.label ?? undefined, confirmed: d.confirmed, ageYears: d.age_years ?? undefined, nominalW, ratedPf: d.rated_pf ?? undefined };
   });
 }
 
@@ -85,9 +85,12 @@ export function assemble({ ctx, data, windowFrom, registry }) {
   return { extraction, cut, fresh: fresh.map(toRow), closed, reading };
 }
 
-function snapshotOf(result, alerts, reading, at) {
+function snapshotOf(result, alerts, reading, at, extraction) {
   return {
     at_ms: at,
+    supply: extraction?.mode === 'three_phase'
+      ? { phases: extraction.phases?.length ?? 3, auto: true, list: extraction.phases ?? [] }
+      : { phases: 1, auto: true },
     quality: { tier: result.quality.tier, label: result.quality.label, explain: result.quality.explain },
     learning: result.learning,
     reading,
@@ -188,7 +191,7 @@ export async function runEvaluation(meter, { db, notifier, now = Date.now(), gap
     p_closed: closed,
     p_engine_state: { active: result.state.active, rBaseline: result.state.rBaseline, until: at, askedNew: askedNew.slice(-NEW_DEVICE.keepAsked) },
     p_baselines: result.state.baselines,
-    p_snapshot: snapshotOf(result, alerts, reading, at),
+    p_snapshot: snapshotOf(result, alerts, reading, at, extraction),
     p_alerts: alerts,
     p_interval: extraction.intervalS,
   });

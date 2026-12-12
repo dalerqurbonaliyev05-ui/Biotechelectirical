@@ -19,11 +19,15 @@ export function cleanDevices(input) {
     count[kind] = (count[kind] ?? 0) + 1;
     const watts = Number(d.nominalW);
     if (d.nominalW != null && d.nominalW !== '' && !(watts >= 1 && watts <= 20000)) throw new HttpError(400, 'Quvvat 1–20000 Vt bo‘lsin');
+    const pf = Number(d.ratedPf);
+    if (d.ratedPf != null && d.ratedPf !== '' && !(pf >= 0.3 && pf <= 1)) throw new HttpError(400, 'PF 0,3–1 oralig‘ida bo‘lsin');
     return {
       key: count[kind] === 1 ? kind : `${kind}-${count[kind]}`,
       kind,
       label: text(d.label, 40) || null,
       nominal_w: watts >= 1 ? watts : CATALOG[kind].nominalW,
+      model: text(d.model, 60) || null,
+      rated_pf: pf >= 0.3 ? Math.round(pf * 100) / 100 : null,
     };
   });
 }

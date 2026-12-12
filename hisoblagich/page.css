@@ -191,6 +191,10 @@
 .kb-devices legend { font-weight: 700; font-size: .82rem; padding: 0; margin-bottom: 6px; }
 .kb-device { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; align-items: center; }
 .kb-device input[type="number"] { padding: 6px 8px; min-height: 36px; }
+.kb-pasport { grid-column: 1 / -1; margin: -2px 0 4px 26px; font-size: 0.9em; }
+.kb-pasport summary { cursor: pointer; color: inherit; opacity: 0.75; }
+.kb-pasport label { display: grid; gap: 4px; margin-top: 6px; }
+.kb-pasport input { padding: 6px 8px; min-height: 36px; max-width: 260px; }
 .kb-code { display: block; font: 500 .78rem/1.6 var(--mono); background: var(--ink); color: #fff; border-radius: 12px; padding: 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
 a.hm-btn { display: inline-flex; align-items: center; text-decoration: none; }
 a.hm-btn-primary { color: #fff; }
