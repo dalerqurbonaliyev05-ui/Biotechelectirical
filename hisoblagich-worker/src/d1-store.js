@@ -527,6 +527,32 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
       return row && row.expires_ms > now() ? row.user_id : null;
     },
 
+    /** O'rgatish rejimi: chat egasining hisoblagichi (public id bo'yicha) va undagi qurilmalar. */
+    async hm_tg_meter({ p_chat, p_meter }) {
+      const m = await one(
+        `SELECT m.id, m.public_id, m.label, m.last_reading_ms FROM hm_meters m
+         JOIN hm_owners o ON o.user_id = m.owner_id
+         WHERE o.telegram_chat_id = ? AND o.consent_ms IS NOT NULL AND m.public_id = ?`, p_chat, p_meter);
+      if (!m) return null;
+      const devices = await all('SELECT device_key AS key, kind, label, nominal_w FROM hm_devices WHERE meter_id = ? ORDER BY device_key', m.id);
+      return { ...m, devices };
+    },
+
+    /** O'lchangan quvvat bilan qurilmani saqlaydi: shu turdagi qurilma bo'lsa yangilaydi (bir marta so'raladi). */
+    async hm_learn_save({ p_meter_id, p_kind, p_nominal_w }) {
+      const same = await one('SELECT device_key FROM hm_devices WHERE meter_id = ? AND kind = ? ORDER BY device_key LIMIT 1', p_meter_id, p_kind);
+      if (same) {
+        await st('UPDATE hm_devices SET nominal_w = ?, confirmed = 1, baseline_json = NULL WHERE meter_id = ? AND device_key = ?',
+          p_nominal_w, p_meter_id, same.device_key).run();
+      } else {
+        const count = await one('SELECT count(*) AS n FROM hm_devices WHERE meter_id = ?', p_meter_id);
+        if (count.n >= 20) return { error: 'limit' };
+        await st('INSERT INTO hm_devices (meter_id, device_key, kind, nominal_w, confirmed) VALUES (?, ?, ?, ?, 1)',
+          p_meter_id, p_kind, p_kind, p_nominal_w).run();
+      }
+      return { key: same?.device_key ?? p_kind };
+    },
+
     async hm_tg_status({ p_chat }) {
       const owner = await one('SELECT user_id, display_name, muted_until_ms FROM hm_owners WHERE telegram_chat_id = ?', p_chat);
       if (!owner) return null;

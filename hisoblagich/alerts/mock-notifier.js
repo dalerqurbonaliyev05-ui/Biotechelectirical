@@ -16,4 +16,11 @@ export class MockNotifier {
     this.log(`[mock → ${recipient}]\n${toPlainText(message)}`);
     return { status: 'sent' };
   }
+
+  /** Tugmali savol (masalan, "Yangi qurilma ulandimi?"). buttons: [[{text, data}], ...] */
+  async ask(recipient, text, buttons) {
+    this.outbox.push({ recipient, question: { text, buttons } });
+    this.log(`[mock → ${recipient}] ${text}`);
+    return { status: 'sent' };
+  }
 }

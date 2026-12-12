@@ -56,6 +56,10 @@ Oddiy sozlamalar `wrangler.toml` dagi `[vars]` da:
   Hisob login'i `tg<Telegram id>`, parol yo'q; hisoblagich va API kalit shu chatda beriladi.
 - Bot buyruqlari: `/kabinet` — saytga parolsiz kirish havolasi (10 daqiqa, bir marta), `/kalit` — yangi API kalit
   (eskisi darhol ishlamaydi), `/holat`, `/qurilmalar`, `/hisobot`, `/elektrik`, `/sokin`, `/stop`.
+- **Qurilmalarni o'rgatish:** `/organish` — "hammasini o'chiring" → turini tanlash → yoqish → "Bu X mi?"; tasdiqlansa
+  qurilma o'lchangan quvvati bilan ro'yxatga yoziladi (shu tur qayta o'rgatilsa — yangilanadi). `/qoshish` — bitta yangi
+  qurilma. Holat bazada emas, tugmalar ma'lumotida (`lr:*`). Ro'yxatda yo'q, 7 kunda ≥ 3 marta takrorlangan bir xil
+  quvvatli yuk uchun bot bir marta "Yangi qurilma ulandimi?" deb so'raydi (`engine_state.askedNew`).
 - Saytdagi tugma uchun bot username'ini `hisoblagich/sozlama.js` dagi `HM_BOT` ga yozing.
 
 ## Do‘kon: buyurtmalar Google Sheets’ga

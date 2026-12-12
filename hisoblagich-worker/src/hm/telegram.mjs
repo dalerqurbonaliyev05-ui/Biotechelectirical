@@ -46,4 +46,14 @@ export class TelegramNotifier {
     if (result.ok) return { status: 'sent' };
     return { status: 'failed', error: `${result.status} ${result.description}`.slice(0, 200), blocked: result.status === 403 };
   }
+
+  /** Tugmali savol. buttons: [[{text, data}], ...] */
+  async ask(chatId, text, buttons) {
+    const result = await this.api.call('sendMessage', {
+      chat_id: chatId,
+      text,
+      reply_markup: { inline_keyboard: buttons.map((row) => row.map((b) => ({ text: b.text, callback_data: b.data }))) },
+    });
+    return result.ok ? { status: 'sent' } : { status: 'failed', error: `${result.status} ${result.description}`.slice(0, 200) };
+  }
 }
