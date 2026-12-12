@@ -57,6 +57,21 @@ ulanmaydi — PZEM kuyadi.**
 3. O'qishlar `deviceId: "L1"/"L2"/"L3"` bilan bitta hisoblagichga boradi. Server fazalar muvozanati,
    faza yo'qolishi va 3 fazali motor yoqilishini (uchala fazada bir vaqtda bir xil sakrash) kuzatadi.
 
+## Korxona shiti: 3 faza + muhim motor
+
+Kichik korxonada kirish 3 fazali, ichida motor avtomati (MS), kontaktor (KM) va issiqlik relesi bor.
+Ichki rele va kontaktorlarga ulanilmaydi: o'lchash faqat simlarga kiygiziladigan CT orqali.
+
+1. **Kirish:** 3 PZEM (`0x01`–`0x03`) yuqoridagi 3 faza tartibida — butun korxona yuklamasi, faza yo'qolishi,
+   nosimmetriya va 3 fazali motorlarning yoqilishi.
+2. **Muhim motor** (kompressor, nasos — to'xtasa ish to'xtaydigan): 4-PZEM (`0x04`), CT motor avtomati va
+   kontaktordan **keyingi** bitta faza simiga (odatda L1), kuchlanish shu faza va N dan. Bu motorning yoqilish
+   soni, ishlash vaqti va tokining sekin o'sishi (podshipnik, yuklama) alohida ko'rinadi.
+3. Kabinetda ikkita hisoblagich: «Kirish (3 faza)» va «Kompressor». `sozlama.h`:
+   `#define HM_UCH_FAZA 1`, `HM_API_KALIT` (kirish kaliti) va `#define HM_QOSHIMCHA {0x04, "Kompressor", "kalit2"}`.
+   Serverda `HM_MAX_METERS_PER_OWNER` kamida 2 bo'lsin (hozir 4).
+4. Jami 4 PZEM bitta UART'da: internetsiz zaxira 7,5 daqiqa. Ikkinchi muhim motor kerak bo'lsa — alohida ESP32.
+
 ## Sinov
 
 `lib/hisob` platformaga bog'liq emas, kompyuterda sinaladi (`tests/hisoblagich/esp32.test.mjs` uni g++ bilan yig'adi):

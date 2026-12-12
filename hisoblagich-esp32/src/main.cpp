@@ -35,16 +35,25 @@ struct Kanal {
   uint8_t manzil;                // PZEM Modbus manzili: bitta PZEM bo'lsa 0xF8, ko'p bo'lsa 0x01, 0x02, ...
   const char* nomi;              // jurnal uchun: "Umumiy", "Konditsioner" ...
   const char* apiKalit;          // kabinetda shu hisoblagich uchun berilgan kalit
-  const char* deviceId;          // 3 fazada "L1"/"L2"/"L3" (bitta hisoblagich ichidagi faza), boshqa holda nullptr
+  const char* deviceId = nullptr;  // 3 fazada "L1"/"L2"/"L3" (bitta hisoblagich ichidagi faza), boshqa holda nullptr
 };
 
 #if defined(HM_UCH_FAZA) && defined(HM_KANALLAR)
 #error "HM_UCH_FAZA va HM_KANALLAR dan bittasini tanlang"
 #endif
 
+#if defined(HM_QOSHIMCHA) && !defined(HM_UCH_FAZA)
+#error "HM_QOSHIMCHA faqat HM_UCH_FAZA bilan; boshqa holda HM_KANALLAR ishlating"
+#endif
+
 #if defined(HM_UCH_FAZA)
+// Kirishdagi 3 PZEM bitta hisoblagich; HM_QOSHIMCHA — muhim motor oldidagi 4-PZEM (alohida hisoblagich, o'z kaliti).
 const Kanal KANALLAR[] = {
-    {0x01, "L1", HM_API_KALIT, "L1"}, {0x02, "L2", HM_API_KALIT, "L2"}, {0x03, "L3", HM_API_KALIT, "L3"}};
+    {0x01, "L1", HM_API_KALIT, "L1"}, {0x02, "L2", HM_API_KALIT, "L2"}, {0x03, "L3", HM_API_KALIT, "L3"},
+#if defined(HM_QOSHIMCHA)
+    HM_QOSHIMCHA,
+#endif
+};
 #elif defined(HM_KANALLAR)
 const Kanal KANALLAR[] = {HM_KANALLAR};
 #else
