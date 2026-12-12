@@ -33,6 +33,23 @@ int main() {
   r[10] ^= 1;  // bitta bit buzilsa — rad etiladi
   CHECK(!parseResponse(r, 25, 0xF8, o));
 
+  // Manzil berish: F8 06 00 02 00 02 + CRC; javob — so'rovning nusxasi
+  uint8_t sa[8];
+  setAddressRequest(UMUMIY_MANZIL, 0x02, sa);
+  CHECK(sa[0] == 0xF8 && sa[1] == 0x06 && sa[3] == 0x02 && sa[5] == 0x02);
+  CHECK(crc16(sa, 8) == 0);
+  CHECK(setAddressOk(sa, 8, sa));
+  uint8_t bad[8];
+  std::memcpy(bad, sa, 8); bad[5] = 0x03;
+  CHECK(!setAddressOk(bad, 8, sa));
+  CHECK(!setAddressOk(sa, 7, sa));
+  CHECK(manzilYaroqli(0x01) && manzilYaroqli(0xF7));
+  CHECK(!manzilYaroqli(0x00) && !manzilYaroqli(0xF8));
+  // Har PZEM faqat o'z manzilidagi javobni qabul qiladi (0x02 javobi 0x01 ga yozilmaydi)
+  r[10] ^= 1; r[0] = 0x02; c = crc16(r, 23); r[23] = c & 0xFF; r[24] = c >> 8;
+  CHECK(parseResponse(r, 25, 0x02, o));
+  CHECK(!parseResponse(r, 25, 0x01, o));
+
   CHECK(isoUtc(0) == "1970-01-01T00:00:00Z");
   CHECK(isoUtc(1796893205) == "2026-12-10T09:00:05Z");
   CHECK(isoUtc(951782400) == "2000-02-29T00:00:00Z");  // kabisa kuni

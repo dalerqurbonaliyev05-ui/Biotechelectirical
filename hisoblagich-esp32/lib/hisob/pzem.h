@@ -26,4 +26,16 @@ void readRequest(uint8_t address, uint8_t out[8]);
 // Javob uzunligi 25 bayt: manzil, 0x04, 20, 10 ta registr (20 bayt), CRC (2 bayt).
 bool parseResponse(const uint8_t* buf, size_t len, uint8_t address, Olchov& out);
 
+// Bir nechta PZEM bitta UART'da: har biriga o'z manzili kerak (0x01–0xF7).
+// 0xF8 — umumiy manzil: liniyada faqat BITTA PZEM bo'lganda ishlatiladi.
+constexpr uint8_t UMUMIY_MANZIL = 0xF8;
+inline bool manzilYaroqli(uint8_t a) { return a >= 0x01 && a <= 0xF7; }
+
+// Manzil berish so'rovi (funksiya 0x06, registr 0x0002 = yangi manzil). out — 8 bayt.
+// Odatda current = 0xF8 va liniyada faqat sozlanayotgan PZEM ulangan bo'ladi.
+void setAddressRequest(uint8_t current, uint8_t newAddress, uint8_t out[8]);
+
+// PZEM manzil berishni tasdiqlasa, so'rovning aynan nusxasini qaytaradi (8 bayt).
+bool setAddressOk(const uint8_t* resp, size_t len, const uint8_t req[8]);
+
 }  // namespace hisob

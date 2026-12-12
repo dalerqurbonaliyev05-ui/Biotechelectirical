@@ -5,8 +5,16 @@
 #define WIFI_NOMI "uy-wifi"
 #define WIFI_PAROL "..."
 
-// Kabinetda "Hisoblagich qo'shish" bosilganda bir marta ko'rsatiladigan API kalit.
+// Kabinetda "Hisoblagich qo'shish" bosilganda bir marta ko'rsatiladigan API kalit (bitta PZEM uchun).
 #define HM_API_KALIT "..."
+
+// Bir nechta PZEM (ixtiyoriy, 4 tagacha). Har biri kabinetda alohida hisoblagich, o'z kaliti bilan.
+// {manzil, nomi, API kalit}. Manzillarni avval PZEM_YANGI_MANZIL bilan bering (README). Bu qator
+// yozilsa, HM_API_KALIT ishlatilmaydi.
+// #define HM_KANALLAR {0x01, "Umumiy", "..."}, {0x02, "Konditsioner", "..."}, {0x03, "Oshxona", "..."}
+
+// Bir martalik: liniyada FAQAT bitta PZEM ulangan holda unga manzil berish. Berilgach o'chiring.
+// #define PZEM_YANGI_MANZIL 0x02
 // Server: Cloudflare Worker manzili + /api/ingest
 #define HM_INGEST_URL "https://hisoblagich-api.<subdomen>.workers.dev/api/ingest"
 

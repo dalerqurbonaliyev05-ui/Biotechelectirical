@@ -38,4 +38,20 @@ bool parseResponse(const uint8_t* buf, size_t len, uint8_t address, Olchov& out)
   return true;
 }
 
+void setAddressRequest(uint8_t current, uint8_t newAddress, uint8_t out[8]) {
+  out[0] = current;
+  out[1] = 0x06;                // Write Single Register
+  out[2] = 0x00; out[3] = 0x02; // registr: Modbus manzili
+  out[4] = 0x00; out[5] = newAddress;
+  const uint16_t crc = crc16(out, 6);
+  out[6] = crc & 0xFF;
+  out[7] = crc >> 8;
+}
+
+bool setAddressOk(const uint8_t* resp, size_t len, const uint8_t req[8]) {
+  if (len != 8) return false;
+  for (int i = 0; i < 8; i++) if (resp[i] != req[i]) return false;
+  return true;
+}
+
 }  // namespace hisob
