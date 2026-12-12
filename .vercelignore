@@ -18,6 +18,8 @@
 /laboratoriya/tools
 # Hisoblagich anomaliyalari: server (Cloudflare Worker) va testlar — saytga joylanmaydi
 /hisoblagich-worker
+/hisoblagich-rust
+/hisoblagich-esp32
 /tests/hisoblagich
 # Claude Code skillari — saytga joylanmaydi
 /.claude

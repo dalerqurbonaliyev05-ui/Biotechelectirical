@@ -1,0 +1,20 @@
+[package]
+name = "hisoblagich-dvigatel"
+version = "0.1.0"
+edition = "2021"
+description = "Hisoblagich anomaliyalari dvigatelining hisob yadrosi (Rust -> WASM)"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Tashqi kutubxona yo'q: WASM kichik va xavfsiz bo'lsin (faqat C ABI eksportlari).
+[dependencies]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

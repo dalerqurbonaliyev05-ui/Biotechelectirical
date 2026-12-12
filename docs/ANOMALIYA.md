@@ -25,6 +25,8 @@ Manba adapteri → POST /api/ingest → D1 (SQLite) → Dvigatel → Alert menej
 | Alert menejeri | `hisoblagich/alerts/` | Qaysi signal yuborilishini hal qiladi; `Notifier` namunasi |
 | Server | `hisoblagich-worker/` | Cloudflare Worker: qabul, kabinet, Telegram webhook, cron |
 | Baza | `hisoblagich-worker/migrations/` | D1 (SQLite), `hm_` jadvallari |
+| Rust yadro | `hisoblagich-rust/` → `hisoblagich/engine/dvigatel.wasm` | Sakrashlar, robust statistika, xavf bali; JS bilan natija bir xil |
+| Qurilma | `hisoblagich-esp32/` | ESP32 + PZEM-004T (C++): o'lchash, bufer, HTTPS yuborish |
 | Sahifalar | `/hisoblagich/`, `/hisoblagich/kabinet/` | Demo va real ulanish; shaxsiy kabinet |
 
 Brauzer demosi, CSV sinovi, server va testlar **bitta dvigatelni** ishlatadi.
