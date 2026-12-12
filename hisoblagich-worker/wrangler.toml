@@ -23,6 +23,8 @@ HM_MAX_METERS = "50"
 HM_MAX_METERS_PER_OWNER = "1"
 HM_EVAL_GAP_S = "300"
 TELEGRAM_BOT_USERNAME = ""
+# Do'kon admin paneliga kira oladigan kabinet loginlari (vergul bilan), masalan "daler".
+HM_ADMINS = ""
 
 # Har kuni 02:15 UTC (07:15 Toshkent) — eski ma'lumotni tozalash.
 [triggers]

@@ -1,0 +1,38 @@
+/* Do'kon va admin paneli. Asos: /hisoblagich/page.css va kabinet.css. */
+.dk-main { max-width: 1080px; }
+.dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.dk-card { display: flex; flex-direction: column; gap: 12px; padding: 0; overflow: hidden; }
+.dk-card > :not(.dk-photo) { margin-left: 20px; margin-right: 20px; }
+.dk-card > :last-child { margin-bottom: 20px; }
+.dk-photo { aspect-ratio: 4 / 3; background: var(--paper); display: grid; place-items: center; color: var(--ink-2); font-size: 2.4rem; }
+.dk-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dk-card h2 { margin: 0; }
+.dk-price { font: 800 1.15rem var(--display); color: var(--violet); margin: 0; }
+.dk-test { display: inline-block; font: 600 .7rem var(--mono); text-transform: uppercase; background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 2px 8px; width: fit-content; }
+.dk-specs { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: .84rem; }
+.dk-specs dt { color: var(--ink-2); font-weight: 600; }
+.dk-specs dd { margin: 0; font-weight: 700; }
+.dk-card .hm-btn-primary { margin-top: auto; align-self: flex-start; }
+
+.dk-dialog { border: none; border-radius: 22px; padding: 22px; width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: var(--shadow); }
+.dk-dialog::backdrop { background: rgb(10 8 30 / .5); }
+.dk-product { font-weight: 800; margin: -6px 0 0; }
+.dk-trap { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.dk-consent { font-size: .78rem; margin: 0; }
+.hm textarea, .hm input[type="email"] { width: 100%; font: 600 .9rem var(--font); color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; }
+
+/* Admin */
+.dk-admin #view { display: flex; flex-direction: column; gap: 18px; }
+.dk-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dk-row img, .dk-row .dk-thumb { width: 72px; height: 54px; object-fit: cover; border-radius: 10px; background: var(--paper); display: grid; place-items: center; }
+.dk-off { opacity: .55; }
+.dk-spec { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; align-items: end; }
+.dk-preview { max-width: 220px; border-radius: 12px; }
+.dk-orders { overflow-x: auto; }
+.dk-orders table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.dk-bad { color: var(--bad); font-weight: 700; }
+@media (max-width: 560px) {
+    .dk-row { grid-template-columns: 56px 1fr; }
+    .dk-row .kb-actions { grid-column: 1 / -1; margin-top: 0; }
+    .dk-spec { grid-template-columns: 1fr; }
+}

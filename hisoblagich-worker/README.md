@@ -58,6 +58,23 @@ Oddiy sozlamalar `wrangler.toml` dagi `[vars]` da:
   (eskisi darhol ishlamaydi), `/holat`, `/qurilmalar`, `/hisobot`, `/elektrik`, `/sokin`, `/stop`.
 - Saytdagi tugma uchun bot username'ini `hisoblagich/sozlama.js` dagi `HM_BOT` ga yozing.
 
+## Do‘kon: buyurtmalar Google Sheets’ga
+
+Sayt: `/hisoblagich/dokon/` (mahsulotlar, «Buyurtma berish» formasi: ism, telefon, ixtiyoriy Telegram va email).
+Admin panel: `/hisoblagich/dokon/admin/` — kabinet login/paroli bilan, faqat `HM_ADMINS` dagi loginlar uchun.
+Boshida 3 ta **sinov mahsuloti** bor (narx va rasm admin panelda almashtiriladi yoki o‘chiriladi).
+
+1. `wrangler.toml` → `HM_ADMINS = "sizning-login"` (kabinetda ro‘yxatdan o‘tgan login).
+2. Google Drive’da yangi Google Sheets jadval → Kengaytmalar → Apps Script → `tools/google-sheets.gs` ni joylang.
+3. Apps Script: Loyiha sozlamalari → Skript xususiyatlari → `SECRET` = uzun tasodifiy satr.
+4. Joylashtirish → Veb-ilova («Men» nomidan, «Hamma» uchun) → `/exec` manzilini oling.
+5. `npx wrangler secret put SHEETS_WEBHOOK_URL` (manzil) va `npx wrangler secret put SHEETS_SECRET` (3-banddagi satr).
+6. `npx wrangler d1 migrations apply hisoblagich --remote` (yangi `0002_dokon.sql`) va `npm run deploy`.
+
+Har buyurtma avval D1 ga yoziladi, so‘ng Sheets’ga yuboriladi (javob kutilmaydi). Sheets ishlamasa buyurtma yo‘qolmaydi:
+admin panelda «Sheets» ustunida xato ko‘rinadi. Jadvalni Excel’ga: Fayl → Yuklab olish → .xlsx.
+Bazadagi zaxira nusxa 180 kundan keyin Cron bilan o‘chiriladi. Bir IP dan soatiga 5 ta, jami kuniga 200 ta buyurtma.
+
 ## Bepul tarif chegarasi
 
 D1 bepul: kuniga 100 000 qator yozish, 5 mln qator o‘qish, 5 GB. Shuning uchun o‘qishlar 5 daqiqalik bo‘laklarga,
