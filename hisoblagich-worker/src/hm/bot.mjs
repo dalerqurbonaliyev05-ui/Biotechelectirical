@@ -7,6 +7,7 @@ import { applyFeedback, emptyAlertState } from '../../../hisoblagich/alerts/mana
 import { ACTIONS } from '../../../hisoblagich/alerts/message.js';
 import { sha256, normalizePhone, safeEqual, randomToken, HttpError } from './util.mjs';
 import { createOwner, createMeter, rotateKey, limit } from './account.mjs';
+import { startLearning, onLearnCallback } from './organish.mjs';
 
 const HOUR = 3600000;
 const ICON = { green: '🟢', yellow: '🟡', red: '🔴' };
@@ -20,6 +21,8 @@ const HELP = [
   '/royxat — ro‘yxatdan o‘tish: hisob va hisoblagich (sayt shart emas)',
   '/kabinet — saytdagi kabinetga parolsiz kirish havolasi',
   '/kalit — hisoblagich uchun yangi API kalit',
+  '/organish — qurilmalarni birma-bir yoqib o‘rgatish',
+  '/qoshish — yangi qurilma qo‘shish',
   '/holat — hozirgi umumiy holat',
   '/qurilmalar — qurilmalar va xavf bali',
   '/hisobot — so‘nggi 7 kun',
@@ -91,6 +94,12 @@ async function onCallback(query, { db, auth, api, now }) {
   const clearButtons = () => api.call('editMessageReplyMarkup', { chat_id: chat.id, message_id: query.message.message_id, reply_markup: { inline_keyboard: [] } });
   const say = (text, extra) => api.call('sendMessage', { chat_id: chat.id, text, ...extra });
   const data = String(query.data ?? '');
+
+  if (data.startsWith('lr:')) {
+    const note = await onLearnCallback(data, chat.id, { db, api, now });
+    await clearButtons();
+    return answer(note);
+  }
 
   if (data === 'reg:consent') {
     if (!await db.rpc('hm_tg_reg_consent', { p_chat: chat.id })) return answer('Muddati o‘tdi. /royxat ni qayta yuboring.');
@@ -188,7 +197,7 @@ async function finishRegistration(message, reg, deps) {
   } catch (error) {
     meterText = error instanceof HttpError ? `Hisoblagich qo‘shilmadi: ${error.message}.` : 'Hisoblagich qo‘shilmadi. Keyinroq /kalit bilan urinib ko‘ring.';
   }
-  return say(`✅ Ro‘yxatdan o‘tdingiz. Ogohlantirishlar shu chatga keladi.\n\n${meterText}\n\nQurilmalar ro‘yxatini saytda kiritish uchun: /kabinet\n\n${HELP}`);
+  return say(`✅ Ro‘yxatdan o‘tdingiz. Ogohlantirishlar shu chatga keladi.\n\n${meterText}\n\nQurilmalarni o‘rgatish (bir marta): /organish\nRo‘yxatni saytda ko‘rish: /kabinet\n\n${HELP}`);
 }
 
 async function onContact(message, deps) {
@@ -254,6 +263,10 @@ async function onMessage(message, deps) {
     return say('EnergyVibe hisoblagich nazorati.\n\nUlash uchun roziligingiz kerak: qurilmalaringiz bo‘yicha ogohlantirishlar shu chatga yuboriladi, telefon raqamingiz faqat egalikni tekshirish uchun ishlatiladi. Istalgan payt /stop bilan to‘xtatasiz.\n\n' + DISCLAIMER, {
       reply_markup: { inline_keyboard: [[{ text: '✅ Ogohlantirishlar yuborilishiga roziman', callback_data: 'consent' }]] },
     });
+  }
+
+  if (command === '/organish' || command === '/qoshish') {
+    return await startLearning(chat, command === '/qoshish' ? 'add' : 'all', deps) ?? say(NOT_LINKED);
   }
 
   if (Object.hasOwn(REPORTS, command)) {

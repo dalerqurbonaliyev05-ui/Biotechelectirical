@@ -102,6 +102,29 @@ function snapshotOf(result, alerts, reading, at) {
   };
 }
 
+const NEW_DEVICE = { windowMs: 7 * 24 * HOUR, minW: 150, tolRel: 0.12, minCount: 3, keepAsked: 20 };
+
+/**
+ * Ro'yxatda yo'q, lekin takrorlanayotgan bir xil quvvatli yuk — "Yangi qurilma ulandimi?".
+ * Har bir quvvat (±12 %) uchun bir marta so'raladi (askedNew engine_state da saqlanadi).
+ * @returns {{watts:number, count:number}|null}
+ */
+export function newDeviceCandidate(cycles, asked, at) {
+  const unknown = cycles
+    .filter((c) => c.kind === 'unknown' && c.offMs != null && c.onMs >= at - NEW_DEVICE.windowMs && c.powerW >= NEW_DEVICE.minW)
+    .map((c) => c.powerW)
+    .sort((a, b) => a - b);
+  let best = null;
+  for (const w of unknown) {
+    const group = unknown.filter((x) => Math.abs(x - w) <= NEW_DEVICE.tolRel * w);
+    if (group.length >= NEW_DEVICE.minCount && (!best || group.length > best.count)) {
+      best = { watts: Math.round(group[Math.floor(group.length / 2)]), count: group.length };
+    }
+  }
+  if (!best || asked.some((a) => Math.abs(a.w - best.watts) <= NEW_DEVICE.tolRel * 1.5 * best.watts)) return null;
+  return best;
+}
+
 /** Egasiga yuboriladiganlarni tanlaydi va yuboradi. Telegram xatosi tahlilni to'xtatmaydi. */
 async function notify({ db, notifier, meter, ctx, result, ids, labels, at }) {
   const before = { ...emptyAlertState(), ...ctx.alert_state, mutedUntilMs: ctx.owner.muted_until_ms ?? 0 };
@@ -147,6 +170,10 @@ export async function runEvaluation(meter, { db, notifier, now = Date.now(), gap
     rBaseline: ctx.engine_state.rBaseline ?? null,
   };
   const result = evaluate(extraction, { now: at, registry, state });
+  const askedNew = ctx.engine_state.askedNew ?? [];
+  const canAsk = ctx.owner?.chat_id && now - at <= STALE_MS && typeof notifier?.ask === 'function' && result.quality.nilm;
+  const candidate = canAsk ? newDeviceCandidate(extraction.cycles, askedNew, at) : null;
+  if (candidate) askedNew.push({ w: candidate.watts, atMs: at });
 
   const labels = new Map(result.devices.map((d) => [d.id, d.label]));
   const alerts = result.alerts.map((a) => ({
@@ -159,7 +186,7 @@ export async function runEvaluation(meter, { db, notifier, now = Date.now(), gap
     p_cut_ms: cut,
     p_events: fresh,
     p_closed: closed,
-    p_engine_state: { active: result.state.active, rBaseline: result.state.rBaseline, until: at },
+    p_engine_state: { active: result.state.active, rBaseline: result.state.rBaseline, until: at, askedNew: askedNew.slice(-NEW_DEVICE.keepAsked) },
     p_baselines: result.state.baselines,
     p_snapshot: snapshotOf(result, alerts, reading, at),
     p_alerts: alerts,
@@ -168,6 +195,16 @@ export async function runEvaluation(meter, { db, notifier, now = Date.now(), gap
 
   if (ctx.owner?.chat_id && now - at <= STALE_MS) {
     await notify({ db, notifier, meter, ctx, result, ids, labels, at });
+  }
+  if (candidate) {
+    await notifier.ask(ctx.owner.chat_id, [
+      `📟 ${ctx.label}: yangi qurilma ulandimi?`,
+      `Oxirgi kunlarda ~${candidate.watts} Vt li yuk ${candidate.count} marta ishladi, u ro‘yxatingizda yo‘q.`,
+      'Qaysi qurilma ekanini aytsangiz, keyin uni kuzatib boraman.',
+    ].join('\n'), [
+      [{ text: '➕ Ha, qo‘shish', data: `lr:q:${ctx.public_id}:${candidate.watts}` }],
+      [{ text: 'Yo‘q, kerak emas', data: `lr:z:${ctx.public_id}` }],
+    ]);
   }
   return { at, alerts };
 }
