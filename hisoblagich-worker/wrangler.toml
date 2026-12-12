@@ -18,6 +18,7 @@ migrations_dir = "migrations"
 HM_ALLOWED_ORIGINS = "https://energyvibe.uz,https://www.energyvibe.uz"
 # Ro'yxatdan o'tish ochiq bo'lsin desangiz "open".
 HM_REGISTRATION = "open"
+HM_SITE_URL = "https://energyvibe.uz"
 HM_MAX_METERS = "50"
 HM_MAX_METERS_PER_OWNER = "1"
 HM_EVAL_GAP_S = "300"

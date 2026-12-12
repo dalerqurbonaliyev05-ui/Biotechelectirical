@@ -484,6 +484,49 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
       return true;
     },
 
+    // ---------- Telegram orqali ro'yxatdan o'tish ----------
+
+    async hm_tg_reg_start({ p_chat, p_name, p_ttl_s }) {
+      await st(`INSERT INTO hm_tg_reg (chat_id, name, consented_ms, expires_ms) VALUES (?, ?, NULL, ?)
+                ON CONFLICT (chat_id) DO UPDATE SET name = excluded.name, consented_ms = NULL, expires_ms = excluded.expires_ms`,
+      p_chat, p_name, now() + p_ttl_s * 1000).run();
+      return true;
+    },
+
+    async hm_tg_reg_consent({ p_chat }) {
+      const t = now();
+      return changed('UPDATE hm_tg_reg SET consented_ms = ? WHERE chat_id = ? AND expires_ms > ?', t, p_chat, t);
+    },
+
+    async hm_tg_reg_pending({ p_chat }) {
+      return one('SELECT name FROM hm_tg_reg WHERE chat_id = ? AND consented_ms IS NOT NULL AND expires_ms > ?', p_chat, now());
+    },
+
+    /** Login bo'yicha egani topib chatga ulaydi (yangi yoki avval Telegramdan ochilgan hisob). */
+    async hm_tg_reg_finish({ p_chat, p_login }) {
+      const owner = await one('SELECT user_id FROM hm_owners WHERE login = ?', p_login);
+      if (!owner) return null;
+      const t = now();
+      await batch([
+        st('UPDATE hm_owners SET telegram_chat_id = NULL, consent_ms = NULL WHERE telegram_chat_id = ? AND user_id <> ?', p_chat, owner.user_id),
+        st('UPDATE hm_owners SET telegram_chat_id = ?, consent_ms = ? WHERE user_id = ?', p_chat, t, owner.user_id),
+        st('DELETE FROM hm_tg_reg WHERE chat_id = ?', p_chat),
+      ]);
+      const meters = await one('SELECT count(*) AS n FROM hm_meters WHERE owner_id = ?', owner.user_id);
+      return { user_id: owner.user_id, meters: meters.n };
+    },
+
+    async hm_login_code_create({ p_user, p_code_hash, p_ttl_s }) {
+      await st('INSERT INTO hm_login_codes (code_hash, user_id, expires_ms) VALUES (?, ?, ?)', p_code_hash, p_user, now() + p_ttl_s * 1000).run();
+      return true;
+    },
+
+    /** Kod bir marta ishlaydi: o'qilganda o'chiriladi. */
+    async hm_login_code_use({ p_code_hash }) {
+      const row = await one('DELETE FROM hm_login_codes WHERE code_hash = ? RETURNING user_id, expires_ms', p_code_hash);
+      return row && row.expires_ms > now() ? row.user_id : null;
+    },
+
     async hm_tg_status({ p_chat }) {
       const owner = await one('SELECT user_id, display_name, muted_until_ms FROM hm_owners WHERE telegram_chat_id = ?', p_chat);
       if (!owner) return null;
@@ -581,6 +624,8 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
         st('DELETE FROM hm_link_codes WHERE expires_ms < ?', t - DAY),
         st('DELETE FROM hm_rate WHERE window_start < ?', t - 2 * DAY),
         st('DELETE FROM hm_sessions WHERE expires_ms < ?', t),
+        st('DELETE FROM hm_tg_reg WHERE expires_ms < ?', t),
+        st('DELETE FROM hm_login_codes WHERE expires_ms < ?', t),
       ]);
       return null;
     },
@@ -607,10 +652,15 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
     async signIn(email, password) {
       const user = await one('SELECT id, pass_hash FROM hm_users WHERE email = ?', email);
       if (!user || !await verifyPassword(password, user.pass_hash)) return null;
+      return auth.createSession(user.id);
+    },
+
+    /** Parolsiz sessiya: faqat tekshirilgan yo'l uchun (bir martalik kod). */
+    async createSession(userId) {
       const token = randomBase64Url(32);
       await st('INSERT INTO hm_sessions (token_hash, user_id, expires_ms) VALUES (?, ?, ?)',
-        await sha256Hex(token), user.id, now() + SESSION_S * 1000).run();
-      return { token, expiresIn: SESSION_S, userId: user.id };
+        await sha256Hex(token), userId, now() + SESSION_S * 1000).run();
+      return { token, expiresIn: SESSION_S, userId };
     },
 
     async getUserId(token) {

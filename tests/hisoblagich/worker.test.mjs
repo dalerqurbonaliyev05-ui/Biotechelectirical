@@ -47,7 +47,7 @@ test('worker: CORS faqat ro‘yxatdagi saytga, boshqa saytdan brauzer so‘rovi 
   const config = await w.call('/api/hm', { body: { action: 'config' }, headers: { origin: SITE } });
   assert.equal(config.status, 200);
   assert.equal(config.headers.get('access-control-allow-origin'), SITE);
-  assert.deepEqual(await config.json(), { registration: true, telegram: true });
+  assert.deepEqual(await config.json(), { registration: true, telegram: true, bot: 'sinov_bot' });
   assert.equal((await w.call('/api/hm', { body: { action: 'config' }, headers: { origin: 'https://yomon.example' } })).status, 403);
   // Telegram webhooki brauzer uchun emas: CORS sarlavhasi qaytmaydi.
   assert.equal((await w.call('/api/telegram', { method: 'OPTIONS', headers: { origin: SITE } })).status, 403);

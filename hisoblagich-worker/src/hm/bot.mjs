@@ -5,14 +5,21 @@ import { LEVEL_TEXT } from '../../../hisoblagich/engine/risk.js';
 import { CONFIG } from '../../../hisoblagich/engine/config.js';
 import { applyFeedback, emptyAlertState } from '../../../hisoblagich/alerts/manager.js';
 import { ACTIONS } from '../../../hisoblagich/alerts/message.js';
-import { sha256, normalizePhone, safeEqual } from './util.mjs';
+import { sha256, normalizePhone, safeEqual, randomToken, HttpError } from './util.mjs';
+import { createOwner, createMeter, rotateKey, limit } from './account.mjs';
 
 const HOUR = 3600000;
 const ICON = { green: '🟢', yellow: '🟡', red: '🔴' };
 const WORST = ['green', 'yellow', 'red'];
 
+const REG_TTL_S = 15 * 60;
+const LOGIN_TTL_S = 10 * 60;
+
 const HELP = [
   'Buyruqlar:',
+  '/royxat — ro‘yxatdan o‘tish: hisob va hisoblagich (sayt shart emas)',
+  '/kabinet — saytdagi kabinetga parolsiz kirish havolasi',
+  '/kalit — hisoblagich uchun yangi API kalit',
   '/holat — hozirgi umumiy holat',
   '/qurilmalar — qurilmalar va xavf bali',
   '/hisobot — so‘nggi 7 kun',
@@ -24,7 +31,10 @@ const HELP = [
   DISCLAIMER,
 ].join('\n');
 
-const NOT_LINKED = 'Bu chat hisobga ulanmagan. energyvibe.uz/hisoblagich/kabinet/ sahifasida “Telegramga ulash” tugmasini bosing.';
+const NOT_LINKED = 'Bu chat hisobga ulanmagan. Yangi bo‘lsangiz — /royxat. Saytda hisobingiz bo‘lsa — energyvibe.uz/hisoblagich/kabinet/ da “Telegramga ulash” tugmasini bosing.';
+
+const site = (config) => (config?.siteUrl ?? 'https://energyvibe.uz').replace(/\/+$/, '');
+const CONTACT_KEYBOARD = { keyboard: [[{ text: '📱 Telefon raqamni ulashish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true };
 
 /* Vaqt Toshkent bo'yicha ko'rsatiladi. */
 const stamp = (ms) => {
@@ -82,12 +92,17 @@ async function onCallback(query, { db, auth, api, now }) {
   const say = (text, extra) => api.call('sendMessage', { chat_id: chat.id, text, ...extra });
   const data = String(query.data ?? '');
 
+  if (data === 'reg:consent') {
+    if (!await db.rpc('hm_tg_reg_consent', { p_chat: chat.id })) return answer('Muddati o‘tdi. /royxat ni qayta yuboring.');
+    await clearButtons();
+    await say('Rahmat. Endi raqamingizni pastdagi tugma orqali ulashing — u hisobingizga yoziladi.', { reply_markup: CONTACT_KEYBOARD });
+    return answer('');
+  }
+
   if (data === 'consent') {
     if (!await db.rpc('hm_tg_consent', { p_chat: chat.id })) return answer('Havola eskirgan. Saytdan yangisini oling.');
     await clearButtons();
-    await say('Rahmat. Endi raqamingizni pastdagi tugma orqali ulashing — u saytdagi raqam bilan solishtiriladi.', {
-      reply_markup: { keyboard: [[{ text: '📱 Telefon raqamni ulashish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true },
-    });
+    await say('Rahmat. Endi raqamingizni pastdagi tugma orqali ulashing — u saytdagi raqam bilan solishtiriladi.', { reply_markup: CONTACT_KEYBOARD });
     return answer('');
   }
 
@@ -118,7 +133,66 @@ async function onCallback(query, { db, auth, api, now }) {
   return answer(`Qabul qilindi: ${ACTIONS[action]}`);
 }
 
-async function onContact(message, { db, api }) {
+/* ---------- Telegram orqali ro'yxatdan o'tish ---------- */
+
+const keyText = (key, config) => [
+  `🔑 API kalit (faqat hozir ko‘rsatiladi, hech kimga bermang):`,
+  key,
+  '',
+  `Qurilma o‘qishlarni serverning /api/ingest manziliga shu kalit bilan yuboradi (manzil: ${site(config)}/hisoblagich/ → «Real hisoblagich ulash»).`,
+  'ESP32 + PZEM-004T uchun: kalitni sozlama.h dagi HM_API_KALIT ga yozing.',
+  'Kalit yo‘qolsa — /kalit (eskisi ishlamay qoladi).',
+].join('\n');
+
+async function startRegistration(message, { db, api, config }) {
+  const chat = message.chat.id;
+  const say = (text, extra) => api.call('sendMessage', { chat_id: chat, text, ...extra });
+  if (await db.rpc('hm_tg_status', { p_chat: chat })) return say('Siz allaqachon ro‘yxatdan o‘tgansiz.\n\n' + HELP);
+  if (!config?.registrationOpen) return say('Ro‘yxatdan o‘tish hozircha yopiq.');
+  try {
+    await limit(db, `tg-reg:${chat}`, 5, 86400);
+  } catch {
+    return say('Urinishlar juda ko‘p. Ertaga qayta urinib ko‘ring.');
+  }
+  const name = String([message.from.first_name, message.from.last_name].filter(Boolean).join(' ')).trim().slice(0, 60) || 'Telegram foydalanuvchisi';
+  await db.rpc('hm_tg_reg_start', { p_chat: chat, p_name: name, p_ttl_s: REG_TTL_S });
+  return say([
+    'EnergyVibe: hisoblagichni ro‘yxatdan o‘tkazish.',
+    '',
+    'Nima saqlanadi: ismingiz, telefon raqamingiz va hisoblagich o‘qishlari (30 kun, soatlik yig‘indi — 400 kun).',
+    'Nima uchun: qurilmalaringizdagi nosozlik belgilari haqida shu chatga ogohlantirish yuborish.',
+    'Istalgan payt /stop bilan to‘xtatib, hammasini o‘chirasiz.',
+    '',
+    DISCLAIMER,
+  ].join('\n'), { reply_markup: { inline_keyboard: [[{ text: '✅ Roziman, davom etish', callback_data: 'reg:consent' }]] } });
+}
+
+async function finishRegistration(message, reg, deps) {
+  const { db, auth, api, config } = deps;
+  const chat = message.chat.id;
+  const say = (text) => api.call('sendMessage', { chat_id: chat, text, reply_markup: { remove_keyboard: true } });
+  const phone = normalizePhone(message.contact.phone_number.startsWith('+') ? message.contact.phone_number : `+${message.contact.phone_number}`);
+  if (!phone?.startsWith('+998')) return say('Hozircha faqat O‘zbekiston raqamlari (+998) qabul qilinadi.');
+
+  // Login Telegram foydalanuvchi id sidan: Telegram uni o'zi tasdiqlaydi, parol kerak emas.
+  const login = `tg${message.from.id}`;
+  await createOwner({ db, auth }, { login, password: randomToken(24), name: reg.name, phone }); // band bo'lsa — eski hisob
+  const owner = await db.rpc('hm_tg_reg_finish', { p_chat: chat, p_login: login });
+  if (!owner) return say('Hisob ochilmadi. Birozdan keyin /royxat ni qayta yuboring.');
+  if (owner.meters > 0) return say(`✅ Avvalgi hisobingiz shu chatga qayta ulandi.\n\n${HELP}`);
+
+  let meterText;
+  try {
+    const meter = await createMeter({ db, config }, owner.user_id, 'Hisoblagich 1');
+    meterText = keyText(meter.apiKey, config);
+  } catch (error) {
+    meterText = error instanceof HttpError ? `Hisoblagich qo‘shilmadi: ${error.message}.` : 'Hisoblagich qo‘shilmadi. Keyinroq /kalit bilan urinib ko‘ring.';
+  }
+  return say(`✅ Ro‘yxatdan o‘tdingiz. Ogohlantirishlar shu chatga keladi.\n\n${meterText}\n\nQurilmalar ro‘yxatini saytda kiritish uchun: /kabinet\n\n${HELP}`);
+}
+
+async function onContact(message, deps) {
+  const { db, api } = deps;
   const chat = message.chat.id;
   const say = (text) => api.call('sendMessage', { chat_id: chat, text, reply_markup: { remove_keyboard: true } });
   // Boshqa odamning kontakti (yoki qo'lda tanlangan kontakt) qabul qilinmaydi.
@@ -126,7 +200,11 @@ async function onContact(message, { db, api }) {
     return say('Faqat o‘z raqamingizni “📱 Telefon raqamni ulashish” tugmasi orqali yuboring. Havolani qaytadan oching.');
   }
   const pending = await db.rpc('hm_tg_pending', { p_chat: chat });
-  if (!pending) return say('Faol ulash so‘rovi yo‘q yoki muddati o‘tgan. Saytdan yangi havola oling.');
+  if (!pending) {
+    const reg = await db.rpc('hm_tg_reg_pending', { p_chat: chat });
+    if (reg) return finishRegistration(message, reg, deps);
+    return say('Faol ulash so‘rovi yo‘q yoki muddati o‘tgan. Saytdan yangi havola oling yoki /royxat ni yuboring.');
+  }
   const phone = normalizePhone(message.contact.phone_number.startsWith('+') ? message.contact.phone_number : `+${message.contact.phone_number}`);
   if (!phone || !safeEqual(phone, pending.phone)) {
     await db.rpc('hm_tg_fail', { p_code_hash: pending.code_hash });
@@ -145,6 +223,29 @@ async function onMessage(message, deps) {
   const say = (text, extra) => api.call('sendMessage', { chat_id: chat, text: clip(text), ...extra });
   const [word = '', arg] = String(message.text ?? '').trim().split(/\s+/);
   const command = word.split('@')[0].toLowerCase();
+
+  if (command === '/royxat' || (command === '/start' && arg === 'royxat')) return startRegistration(message, deps);
+
+  if (command === '/kabinet') {
+    const status = await db.rpc('hm_tg_status', { p_chat: chat });
+    if (!status) return say(NOT_LINKED);
+    const code = randomToken(24);
+    await db.rpc('hm_login_code_create', { p_user: status.user_id, p_code_hash: sha256(code), p_ttl_s: LOGIN_TTL_S });
+    return say(`Kabinetga kirish havolasi (10 daqiqa, bir marta ishlaydi, hech kimga yubormang):\n${site(deps.config)}/hisoblagich/kabinet/#kod=${code}`);
+  }
+
+  if (command === '/kalit') {
+    const status = await db.rpc('hm_tg_status', { p_chat: chat });
+    if (!status) return say(NOT_LINKED);
+    if (!status.meters.length) return say('Hisobingizda hisoblagich yo‘q. Saytdagi kabinetda qo‘shing: /kabinet');
+    const n = Number.parseInt(arg, 10);
+    const meter = status.meters[Number.isInteger(n) && n >= 1 && n <= status.meters.length ? n - 1 : 0];
+    if (status.meters.length > 1 && !(n >= 1)) {
+      return say(`Qaysi hisoblagich? Masalan: /kalit 1\n${status.meters.map((m, i) => `${i + 1}. ${m.label}`).join('\n')}`);
+    }
+    const key = await rotateKey(db, status.user_id, meter.id);
+    return say(key ? `📟 ${meter.label}\n\n${keyText(key, deps.config)}` : 'Hisoblagich topilmadi.');
+  }
 
   if (command === '/start' && arg) {
     if (!await db.rpc('hm_tg_start', { p_code_hash: sha256(arg), p_chat: chat })) {
