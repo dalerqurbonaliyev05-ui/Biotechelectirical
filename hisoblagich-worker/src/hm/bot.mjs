@@ -5,9 +5,10 @@ import { LEVEL_TEXT } from '../../../hisoblagich/engine/risk.js';
 import { CONFIG } from '../../../hisoblagich/engine/config.js';
 import { applyFeedback, emptyAlertState } from '../../../hisoblagich/alerts/manager.js';
 import { ACTIONS } from '../../../hisoblagich/alerts/message.js';
-import { sha256, normalizePhone, safeEqual, randomToken, HttpError } from './util.mjs';
-import { createOwner, createMeter, rotateKey, limit } from './account.mjs';
+import { sha256, normalizePhone, safeEqual, randomToken } from './util.mjs';
+import { createOwner, rotateKey, limit } from './account.mjs';
 import { startLearning, onLearnCallback } from './organish.mjs';
+import { createPairCode, pairText } from './ulash.mjs';
 
 const HOUR = 3600000;
 const ICON = { green: '🟢', yellow: '🟡', red: '🔴' };
@@ -19,8 +20,9 @@ const LOGIN_TTL_S = 10 * 60;
 const HELP = [
   'Buyruqlar:',
   '/royxat — ro‘yxatdan o‘tish: hisob va hisoblagich (sayt shart emas)',
+  '/hisoblagich — hisoblagich qo‘shish: ESP32 sozlash sahifasi uchun 6 xonali kod',
   '/kabinet — saytdagi kabinetga parolsiz kirish havolasi',
-  '/kalit — hisoblagich uchun yangi API kalit',
+  '/kalit — qo‘lda sozlanadigan qurilma uchun API kalit (ESP32 kalitni o‘zi oladi)',
   '/organish — qurilmalarni birma-bir yoqib o‘rgatish',
   '/qoshish — yangi qurilma qo‘shish',
   '/holat — hozirgi umumiy holat',
@@ -149,8 +151,7 @@ const keyText = (key, config) => [
   key,
   '',
   `Qurilma o‘qishlarni serverning /api/ingest manziliga shu kalit bilan yuboradi (manzil: ${site(config)}/hisoblagich/ → «Real hisoblagich ulash»).`,
-  'ESP32 + PZEM-004T uchun: kalitni sozlama.h dagi HM_API_KALIT ga yozing.',
-  'Kalit yo‘qolsa — /kalit (eskisi ishlamay qoladi).',
+  'Diqqat: eski kalit endi ishlamaydi. ESP32 bilan ulangan bo‘lsa, uni qayta ulang: qurilmadagi tugmani 5 soniya bosib turing va /hisoblagich kodini kiriting.',
 ].join('\n');
 
 async function startRegistration(message, { db, api, config }) {
@@ -177,7 +178,7 @@ async function startRegistration(message, { db, api, config }) {
 }
 
 async function finishRegistration(message, reg, deps) {
-  const { db, auth, api, config } = deps;
+  const { db, auth, api } = deps;
   const chat = message.chat.id;
   const say = (text) => api.call('sendMessage', { chat_id: chat, text, reply_markup: { remove_keyboard: true } });
   const phone = normalizePhone(message.contact.phone_number.startsWith('+') ? message.contact.phone_number : `+${message.contact.phone_number}`);
@@ -185,19 +186,16 @@ async function finishRegistration(message, reg, deps) {
 
   // Login Telegram foydalanuvchi id sidan: Telegram uni o'zi tasdiqlaydi, parol kerak emas.
   const login = `tg${message.from.id}`;
-  await createOwner({ db, auth }, { login, password: randomToken(24), name: reg.name, phone }); // band bo'lsa — eski hisob
+  const created = await createOwner({ db, auth }, { login, password: randomToken(24), name: reg.name, phone }); // band bo'lsa — eski hisob
   const owner = await db.rpc('hm_tg_reg_finish', { p_chat: chat, p_login: login });
   if (!owner) return say('Hisob ochilmadi. Birozdan keyin /royxat ni qayta yuboring.');
-  if (owner.meters > 0) return say(`✅ Avvalgi hisobingiz shu chatga qayta ulandi.\n\n${HELP}`);
-
-  let meterText;
-  try {
-    const meter = await createMeter({ db, config }, owner.user_id, 'Hisoblagich 1');
-    meterText = keyText(meter.apiKey, config);
-  } catch (error) {
-    meterText = error instanceof HttpError ? `Hisoblagich qo‘shilmadi: ${error.message}.` : 'Hisoblagich qo‘shilmadi. Keyinroq /kalit bilan urinib ko‘ring.';
+  if (!created) {
+    return say(`✅ Avvalgi hisobingiz shu chatga qayta ulandi.${owner.meters ? '' : '\nHisoblagich qo‘shish: /hisoblagich'}\n\n${HELP}`);
   }
-  return say(`✅ Ro‘yxatdan o‘tdingiz. Ogohlantirishlar shu chatga keladi.\n\n${meterText}\n\nQurilmalarni o‘rgatish (bir marta): /organish\nRo‘yxatni saytda ko‘rish: /kabinet\n\n${HELP}`);
+
+  // Hisoblagich shu yerda ochilmaydi: ESP32 sozlash sahifasida kod kiritilganda ochiladi (o'z kaliti bilan).
+  const code = await createPairCode(db, owner.user_id);
+  return say(`✅ Ro‘yxatdan o‘tdingiz. Ogohlantirishlar shu chatga keladi.\n\n${pairText(code)}\n\nKod eskirsa: /hisoblagich\nQurilmalarni o‘rgatish (ulangandan keyin, bir marta): /organish\nRo‘yxatni saytda ko‘rish: /kabinet\n\n${HELP}`);
 }
 
 async function onContact(message, deps) {
@@ -243,10 +241,21 @@ async function onMessage(message, deps) {
     return say(`Kabinetga kirish havolasi (10 daqiqa, bir marta ishlaydi, hech kimga yubormang):\n${site(deps.config)}/hisoblagich/kabinet/#kod=${code}`);
   }
 
+  if (command === '/hisoblagich') {
+    const status = await db.rpc('hm_tg_status', { p_chat: chat });
+    if (!status) return say(NOT_LINKED);
+    try {
+      await limit(db, `pair-code:${chat}`, 10, 3600);
+    } catch {
+      return say('Kod juda ko‘p so‘raldi. Bir soatdan keyin urinib ko‘ring.');
+    }
+    return say(pairText(await createPairCode(db, status.user_id)));
+  }
+
   if (command === '/kalit') {
     const status = await db.rpc('hm_tg_status', { p_chat: chat });
     if (!status) return say(NOT_LINKED);
-    if (!status.meters.length) return say('Hisobingizda hisoblagich yo‘q. Saytdagi kabinetda qo‘shing: /kabinet');
+    if (!status.meters.length) return say('Hisobingizda hisoblagich yo‘q. Qo‘shish: /hisoblagich');
     const n = Number.parseInt(arg, 10);
     const meter = status.meters[Number.isInteger(n) && n >= 1 && n <= status.meters.length ? n - 1 : 0];
     if (status.meters.length > 1 && !(n >= 1)) {

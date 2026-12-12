@@ -4,6 +4,7 @@
 #include <cstring>
 #include "paket.h"
 #include "pzem.h"
+#include "portal.h"
 
 using namespace hisob;
 
@@ -67,6 +68,38 @@ int main() {
   CHECK(j3 == "[{\"ts\":\"2026-12-10T09:00:10Z\",\"p_w\":350.1,\"v_v\":230.4,\"i_a\":1.582,\"f_hz\":50.0,\"pf\":0.96,\"deviceId\":\"L2\"}]");
   b.pop(n);
   CHECK(b.size() == 1 && b.at(0).unixS == 1796893220);
+
+  // ---------- Sozlash sahifasi ----------
+  const uint64_t mac = 0x2A4FD4C3B2A1ULL;  // ESP.getEfuseMac(): baytlar teskari
+  CHECK(chipId(mac) == "A1B2C3D44F2A");
+  CHECK(apNomi(mac) == "EnergyVibe-4F2A");
+  CHECK(kodYaroqli("482917") && !kodYaroqli("48291") && !kodYaroqli("48291a") && !kodYaroqli("4829170"));
+
+  // Tarmoq nomi sahifaga xavfsiz yoziladi (qo'shnining "<script>" nomli tarmog'i ishlamaydi)
+  std::vector<Tarmoq> nets = {{"Uy_Wifi_5G", -50, false, 6}, {"<script>x</script>", -85, true, 1}};
+  const std::string sahifa = sozlashSahifa(nets, "4F2A", "Kod eskirgan");
+  CHECK(sahifa.find("<script>x") == std::string::npos);
+  CHECK(sahifa.find("&lt;script&gt;x") != std::string::npos);
+  CHECK(sahifa.find("value=\"Uy_Wifi_5G\" checked") != std::string::npos);
+  CHECK(sahifa.find("class=xato>Kod eskirgan") != std::string::npos);
+  CHECK(sahifa.find("name=kod") != std::string::npos && sahifa.find("action=/ulash") != std::string::npos);
+  CHECK(holatSahifa("4F2A").find("fetch('/holat')") != std::string::npos);
+
+  // /api/ulash so'rovi va javobi
+  std::vector<HisoblagichTavsif> h = {{"Kirish", 3}, {"Kompressor \"A\"", 1}};
+  CHECK(ulashJson("482917", "A1B2C3D44F2A", h) ==
+        "{\"kod\":\"482917\",\"qurilma\":\"A1B2C3D44F2A\",\"kanallar\":[{\"nomi\":\"Kirish\",\"faza\":3},"
+        "{\"nomi\":\"Kompressor \\\"A\\\"\",\"faza\":1}]}");
+  std::vector<std::string> kalit;
+  const std::string javob = "{\"kalitlar\":[\"hm_abcdefghijklmnopqrstuvwxyz012345678\",\"hm_ABCDEFGHIJKLMNOPQRSTUVWXYZ-_01234567\"],"
+                            "\"hisoblagichlar\":[{\"id\":\"m_1\",\"nomi\":\"Kirish\"}]}";
+  CHECK(kalitlarniOl(javob, 2, kalit) && kalit.size() == 2 && kalit[1].rfind("hm_ABC", 0) == 0);
+  CHECK(!kalitlarniOl(javob, 1, kalit));                               // soni mos emas
+  CHECK(!kalitlarniOl("{\"kalitlar\":[\"hm_qisqa\"]}", 1, kalit));   // shakli noto'g'ri
+  CHECK(!kalitlarniOl("{\"kalitlar\":[\"hm_abcdefghijklmnopqrstu<vwxyz\"]}", 1, kalit));
+  CHECK(!kalitlarniOl("{\"error\":\"x\"}", 1, kalit));
+  CHECK(xatoMatni("{\"error\":\"Kod noto\u2018g\u2018ri yoki eskirgan\"}") == "Kod noto\u2018g\u2018ri yoki eskirgan");
+  CHECK(xatoMatni("{\"ok\":1}") == "");
 
   std::printf(failed ? "%d ta xato\n" : "hammasi o'tdi\n", failed);
   return failed ? 1 : 0;

@@ -528,6 +528,34 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
       return row && row.expires_ms > now() ? row.user_id : null;
     },
 
+    // ---------- Qurilmani kod bilan ulash (ESP32 sozlash sahifasi) ----------
+
+    /** Egasining eski kodi o'chadi, yangisi yoziladi. Kod band bo'lsa (boshqa egada) false. */
+    async hm_pair_create({ p_user, p_code_hash, p_ttl_s }) {
+      const t = now();
+      await st('DELETE FROM hm_pair_codes WHERE user_id = ? OR expires_ms < ?', p_user, t).run();
+      return changed('INSERT INTO hm_pair_codes (code_hash, user_id, expires_ms) VALUES (?, ?, ?) ON CONFLICT DO NOTHING',
+        p_code_hash, p_user, t + p_ttl_s * 1000);
+    },
+
+    /** Kod bir marta ishlaydi. Egasi, uning Telegram chati va hisoblagichlar soni. */
+    async hm_pair_use({ p_code_hash }) {
+      const row = await one('DELETE FROM hm_pair_codes WHERE code_hash = ? RETURNING user_id, expires_ms', p_code_hash);
+      if (!row || row.expires_ms <= now()) return null;
+      const owner = await one('SELECT user_id, telegram_chat_id, display_name FROM hm_owners WHERE user_id = ?', row.user_id);
+      return owner ? { user_id: owner.user_id, chat: owner.telegram_chat_id, name: owner.display_name } : null;
+    },
+
+    /** Shu ESP32 kanali avval ulangan bo'lsa — o'sha hisoblagichga yangi kalit. */
+    async hm_meter_by_device({ p_user, p_ref, p_key_hash }) {
+      return one('UPDATE hm_meters SET api_key_hash = ? WHERE owner_id = ? AND device_ref = ? RETURNING public_id AS id, label',
+        p_key_hash, p_user, p_ref);
+    },
+
+    async hm_meter_set_device({ p_user, p_meter, p_ref }) {
+      return changed('UPDATE hm_meters SET device_ref = ? WHERE owner_id = ? AND public_id = ?', p_ref, p_user, p_meter);
+    },
+
     /** O'rgatish rejimi: chat egasining hisoblagichi (public id bo'yicha) va undagi qurilmalar. */
     async hm_tg_meter({ p_chat, p_meter }) {
       const m = await one(
@@ -653,6 +681,7 @@ export function createD1Store(DB, { now = Date.now, iterations } = {}) {
         st('DELETE FROM hm_sessions WHERE expires_ms < ?', t),
         st('DELETE FROM hm_tg_reg WHERE expires_ms < ?', t),
         st('DELETE FROM hm_login_codes WHERE expires_ms < ?', t),
+        st('DELETE FROM hm_pair_codes WHERE expires_ms < ?', t),
       ]);
       return null;
     },

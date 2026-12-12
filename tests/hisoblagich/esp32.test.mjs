@@ -13,10 +13,10 @@ const root = fileURLToPath(new URL('../../hisoblagich-esp32/', import.meta.url))
 let gpp = true;
 try { execFileSync('g++', ['--version'], { stdio: 'ignore' }); } catch { gpp = false; }
 
-test('ESP32: Modbus, vaqt, bufer va JSON (C++ host sinovi)', { skip: !gpp && 'g++ topilmadi' }, () => {
+test('ESP32: Modbus, vaqt, bufer, JSON va sozlash sahifasi (C++ host sinovi)', { skip: !gpp && 'g++ topilmadi' }, () => {
   const bin = join(mkdtempSync(join(tmpdir(), 'esp32-')), 'host_test');
   execFileSync('g++', ['-std=c++17', '-Wall', '-Wextra', '-Werror', '-I', join(root, 'lib/hisob'),
-    join(root, 'test/host_test.cpp'), join(root, 'lib/hisob/pzem.cpp'), join(root, 'lib/hisob/paket.cpp'), '-o', bin]);
+    join(root, 'test/host_test.cpp'), join(root, 'lib/hisob/pzem.cpp'), join(root, 'lib/hisob/paket.cpp'), join(root, 'lib/hisob/portal.cpp'), '-o', bin]);
   assert.match(execFileSync(bin, { encoding: 'utf8' }), /hammasi o'tdi/);
 });
 

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBase, fakeTelegram, CONFIG, post } from './_baza.mjs';
 import { handleIngest } from '../../hisoblagich-worker/src/hm/ingest.mjs';
+import { handlePair } from '../../hisoblagich-worker/src/hm/ulash.mjs';
 import { handleUpdate } from '../../hisoblagich-worker/src/hm/bot.mjs';
 import { newDeviceCandidate } from '../../hisoblagich-worker/src/hm/evaluate.mjs';
 import { findSwitchOn } from '../../hisoblagich-worker/src/hm/organish.mjs';
@@ -24,7 +25,9 @@ async function world() {
   await say('/royxat');
   await press('reg:consent');
   await contact();
-  const key = tg.texts().at(-1).match(/\bhm_[A-Za-z0-9_-]{20,}/)[0];
+  const code = tg.texts().at(-1).match(/ulash kodi: (\d{6})/)[1];
+  const paired = await handlePair(post('/api/ulash', { kod: code, qurilma: 'A1B2C3D4' }, { 'x-real-ip': '10.0.0.1' }), deps);
+  const [key] = (await paired.json()).kalitlar;
   const ingest = async (readings) => {
     const response = await handleIngest(post('/api/ingest', readings, { authorization: `Bearer ${key}` }), { ...deps, now: clock });
     return response.json();
