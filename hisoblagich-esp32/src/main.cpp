@@ -9,6 +9,11 @@
 //
 // Ulanish (faqat elektrik bajaradi!): PZEM tok transformatori (CT) faza simiga kiygiziladi,
 // kuchlanish kirishi L/N ga; PZEM TX → ESP32 GPIO16 (RX2), PZEM RX → GPIO17 (TX2), 5V va GND.
+//
+// Bir nechta PZEM (kanal): shchitda ko'p guruh avtomati bo'lsa, har guruhga alohida PZEM qo'yish mumkin.
+// Hammasi bitta UART'da parallel turadi (TX lar birga, RX lar birga, 5V, GND), har biriga o'z Modbus
+// manzili beriladi (README: "Bir nechta PZEM"). Har kanal serverda alohida hisoblagich: o'z API kaliti,
+// o'z buferi. Kanallar sozlama.h dagi HM_KANALLAR da; u bo'lmasa — bitta PZEM, HM_API_KALIT bilan.
 #include <Arduino.h>
 #include <HTTPClient.h>
 #include <WiFi.h>
@@ -21,22 +26,52 @@
 
 namespace {
 
-constexpr uint8_t PZEM_MANZIL = 0xF8;  // PZEM ning umumiy (broadcast) manzili — bitta qurilma uchun
+struct Kanal {
+  uint8_t manzil;       // PZEM Modbus manzili: bitta PZEM bo'lsa 0xF8, ko'p bo'lsa 0x01, 0x02, ...
+  const char* nomi;     // jurnal uchun: "Umumiy", "Konditsioner" ...
+  const char* apiKalit; // kabinetda shu hisoblagich uchun berilgan kalit
+};
+
+#ifdef HM_KANALLAR
+const Kanal KANALLAR[] = {HM_KANALLAR};
+#else
+const Kanal KANALLAR[] = {{hisob::UMUMIY_MANZIL, "Umumiy", HM_API_KALIT}};
+#endif
+constexpr size_t KANAL_SONI = sizeof KANALLAR / sizeof KANALLAR[0];
+static_assert(KANAL_SONI >= 1 && KANAL_SONI <= 4, "1 dan 4 tagacha PZEM (xotira: har kanalga 1 soatlik bufer)");
+
 constexpr int PZEM_RX = 16, PZEM_TX = 17;
-constexpr size_t PAKET_MAX = 500;      // server bitta so'rovda 500 tagacha qabul qiladi
-hisob::Bufer<3600 / OLCHASH_S> bufer;  // 1 soatlik zaxira
+constexpr size_t PAKET_MAX = 500;  // server bitta so'rovda 500 tagacha qabul qiladi
+hisob::Bufer<3600 / OLCHASH_S> buferlar[KANAL_SONI];  // har kanalga 1 soatlik zaxira (~23 KB)
 
 uint32_t oxirgiOlchash = 0, oxirgiYuborish = 0;
 
-bool pzemOqi(hisob::Olchov& o) {
-  uint8_t req[8];
-  hisob::readRequest(PZEM_MANZIL, req);
+// So'rov yuborib, aynan `uzunlik` bayt javob kutadi (timeout setTimeout bilan).
+size_t sorov(const uint8_t* req, size_t reqLen, uint8_t* javob, size_t uzunlik) {
   while (Serial2.available()) Serial2.read();  // eski baytlar
-  Serial2.write(req, sizeof req);
-  uint8_t buf[25];
-  const size_t n = Serial2.readBytes(buf, sizeof buf);  // timeout setTimeout bilan
-  return hisob::parseResponse(buf, n, PZEM_MANZIL, o);
+  Serial2.write(req, reqLen);
+  return Serial2.readBytes(javob, uzunlik);
 }
+
+bool pzemOqi(uint8_t manzil, hisob::Olchov& o) {
+  uint8_t req[8], buf[25];
+  hisob::readRequest(manzil, req);
+  return hisob::parseResponse(buf, sorov(req, sizeof req, buf, sizeof buf), manzil, o);
+}
+
+// Bir martalik sozlash: liniyada FAQAT bitta PZEM ulangan holda unga PZEM_YANGI_MANZIL beriladi.
+// sozlama.h ga `#define PZEM_YANGI_MANZIL 0x02` yozib yuklang, "manzil berildi" chiqqach o'chiring.
+#ifdef PZEM_YANGI_MANZIL
+static_assert(PZEM_YANGI_MANZIL >= 0x01 && PZEM_YANGI_MANZIL <= 0xF7, "manzil 0x01–0xF7 bo'lsin");
+void manzilBer() {
+  uint8_t req[8], javob[8];
+  hisob::setAddressRequest(hisob::UMUMIY_MANZIL, PZEM_YANGI_MANZIL, req);
+  const bool ok = hisob::setAddressOk(javob, sorov(req, sizeof req, javob, sizeof javob), req);
+  Serial.printf(ok ? "manzil berildi: 0x%02X. PZEM_YANGI_MANZIL ni o'chirib, keyingisini ulang\n"
+                   : "manzil berilmadi (0x%02X): liniyada faqat bitta PZEM va 220 V bormi?\n",
+                PZEM_YANGI_MANZIL);
+}
+#endif
 
 bool vaqtTayyor() { return time(nullptr) > 1700000000; }  // NTP hali kelmagan bo'lsa 1970 bo'ladi
 
@@ -47,8 +82,9 @@ void wifiUlan() {
   for (int i = 0; i < 40 && WiFi.status() != WL_CONNECTED; i++) delay(250);
 }
 
-// Buferdagi eng eski o'qishlarni yuboradi; server qabul qilsa, ularni o'chiradi.
-void yubor() {
+// Kanal buferidagi eng eski o'qishlarni yuboradi; server qabul qilsa, ularni o'chiradi.
+template <size_t N>
+void yubor(const Kanal& k, hisob::Bufer<N>& bufer) {
   if (bufer.size() == 0) return;
   wifiUlan();
   if (WiFi.status() != WL_CONNECTED) return;
@@ -61,18 +97,18 @@ void yubor() {
   if (!http.begin(tls, HM_INGEST_URL)) return;
   http.setTimeout(15000);
   http.addHeader("Content-Type", "application/json");
-  http.addHeader("Authorization", String("Bearer ") + HM_API_KALIT);
+  http.addHeader("Authorization", String("Bearer ") + k.apiKalit);
   const int kod = http.POST(reinterpret_cast<const uint8_t*>(body.data()), body.size());
   http.end();
 
   if (kod == 200) {
     bufer.pop(soni);  // yaroqsizlari ham olinadi: qayta yuborish ularni tuzatmaydi
   } else if (kod == 401) {
-    Serial.println("API kalit noto'g'ri: kabinetdan yangisini oling");
+    Serial.printf("%s: API kalit noto'g'ri, kabinetdan yangisini oling\n", k.nomi);
   } else if (kod == 429) {
     Serial.println("Juda tez-tez yuborilmoqda: YUBORISH_S ni oshiring");
   }
-  Serial.printf("yuborildi: %u ta, javob %d, buferda %u, o'chgan %u\n", unsigned(soni), kod,
+  Serial.printf("%s: yuborildi %u ta, javob %d, buferda %u, o'chgan %u\n", k.nomi, unsigned(soni), kod,
                 unsigned(bufer.size()), unsigned(bufer.dropped()));
 }
 
@@ -82,20 +118,32 @@ void setup() {
   Serial.begin(115200);
   Serial2.begin(9600, SERIAL_8N1, PZEM_RX, PZEM_TX);  // PZEM: 9600 bod, 8N1
   Serial2.setTimeout(200);
+#ifdef PZEM_YANGI_MANZIL
+  manzilBer();
+  return;  // sozlash rejimi: o'lchash va yuborish o'chiq
+#endif
   wifiUlan();
   configTime(0, 0, "pool.ntp.org", "time.google.com");  // UTC: server vaqt zonasi bilan o'zi ishlaydi
 }
 
 void loop() {
+#ifdef PZEM_YANGI_MANZIL
+  delay(1000);
+  return;
+#endif
   const uint32_t now = millis();
   if (now - oxirgiOlchash >= OLCHASH_S * 1000UL) {
     oxirgiOlchash = now;
-    hisob::Olchov o;
-    if (vaqtTayyor() && pzemOqi(o)) bufer.push({int64_t(time(nullptr)), o});
+    for (size_t i = 0; i < KANAL_SONI && vaqtTayyor(); i++) {
+      hisob::Olchov o;
+      if (pzemOqi(KANALLAR[i].manzil, o)) buferlar[i].push({int64_t(time(nullptr)), o});
+      else Serial.printf("%s (0x%02X): PZEM javob bermadi\n", KANALLAR[i].nomi, KANALLAR[i].manzil);
+      delay(20);  // liniyada keyingi so'rovdan oldin pauza
+    }
   }
   if (now - oxirgiYuborish >= YUBORISH_S * 1000UL) {
     oxirgiYuborish = now;
-    yubor();
+    for (size_t i = 0; i < KANAL_SONI; i++) yubor(KANALLAR[i], buferlar[i]);
   }
   delay(10);
 }

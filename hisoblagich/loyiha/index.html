@@ -106,17 +106,25 @@
                     <h3>2. Yig‘ish va yuborish (C++)</h3>
                     <p>O‘qishlar xotirada navbatda turadi va har daqiqada bitta paket bo‘lib HTTPS orqali serverga ketadi. Internet uzilsa, navbat saqlanadi va aloqa tiklanganda yuboriladi.</p>
                     <figure class="lo-code">
-                    <figcaption><span class="lo-lang">C++</span> <code>hisoblagich-esp32/src/main.cpp</code> — har 5 soniyada o‘lchash, har daqiqada yuborish</figcaption>
+                    <figcaption><span class="lo-lang">C++</span> <code>hisoblagich-esp32/src/main.cpp</code> — har 5 soniyada har PZEM kanalini o‘lchash, har daqiqada yuborish</figcaption>
                     <pre data-src="hisoblagich-esp32/src/main.cpp"><code>void loop() {
+#ifdef PZEM_YANGI_MANZIL
+  delay(1000);
+  return;
+#endif
   const uint32_t now = millis();
   if (now - oxirgiOlchash &gt;= OLCHASH_S * 1000UL) {
     oxirgiOlchash = now;
-    hisob::Olchov o;
-    if (vaqtTayyor() &amp;&amp; pzemOqi(o)) bufer.push({int64_t(time(nullptr)), o});
+    for (size_t i = 0; i &lt; KANAL_SONI &amp;&amp; vaqtTayyor(); i++) {
+      hisob::Olchov o;
+      if (pzemOqi(KANALLAR[i].manzil, o)) buferlar[i].push({int64_t(time(nullptr)), o});
+      else Serial.printf("%s (0x%02X): PZEM javob bermadi\n", KANALLAR[i].nomi, KANALLAR[i].manzil);
+      delay(20);  // liniyada keyingi so'rovdan oldin pauza
+    }
   }
   if (now - oxirgiYuborish &gt;= YUBORISH_S * 1000UL) {
     oxirgiYuborish = now;
-    yubor();
+    for (size_t i = 0; i &lt; KANAL_SONI; i++) yubor(KANALLAR[i], buferlar[i]);
   }
   delay(10);
 }</code></pre>

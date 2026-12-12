@@ -11,7 +11,7 @@ PZEM-004T (V, A, Vt, Hz)  →  ESP32 (vaqt belgisi, bufer)  →  HTTPS  →  Clo
 | Fayl | Vazifa |
 |---|---|
 | `src/main.cpp` | Wi-Fi, NTP, har 5 s o'lchash, har 60 s yuborish (Arduino) |
-| `lib/hisob/pzem.*` | Modbus kadrlari va CRC16, javobni tekshirish |
+| `lib/hisob/pzem.*` | Modbus kadrlari va CRC16, javobni tekshirish, manzil berish |
 | `lib/hisob/paket.*` | Halqa bufer (1 soat zaxira), ISO vaqt, JSON paket |
 | `src/sozlama.example.h` | Wi-Fi, API kalit, server manzili namunasi |
 
@@ -20,6 +20,30 @@ PZEM-004T (V, A, Vt, Hz)  →  ESP32 (vaqt belgisi, bufer)  →  HTTPS  →  Clo
 1. Elektrik PZEM-004T ni ulaydi (CT faza simiga, kuchlanish L/N ga). **Shchit ichidagi ishni faqat malakali elektrik bajaradi.**
 2. `src/sozlama.example.h` ni `src/sozlama.h` ga nusxalab to'ldiring (u git'ga tushmaydi).
 3. PlatformIO: `pio run -t upload`, keyin `pio device monitor` — har yuborishda javob kodi chiqadi.
+
+## Shchitda ko'p avtomat bo'lsa
+
+Shchitdagi yo'l: hisoblagich → asosiy avtomat → taroq shina → guruh avtomatlari (chiroq, rozetka, konditsioner…).
+
+- **Butun uy (bitta PZEM):** tok halqasi asosiy avtomatdan taroq shinaga boradigan faza simiga kiygiziladi.
+  Hamma guruhlarning toki shu simdan o'tadi. Guruh avtomatlariga tegilmaydi.
+- **Kuchlanish va 5 V:** alohida 6 A avtomat taroq shinaga oddiy guruh kabi qo'yiladi, N — N shinaga.
+  U PZEM'ning L/N kirishini va HLK-PM01 blokini oziqlantiradi (kuchlanish shchitning hamma joyida bir xil).
+- **Guruhlarni alohida o'lchash:** har guruhga alohida PZEM, tok halqasi o'sha guruh avtomatidan chiqqan
+  faza simiga. Hammasining L/N kirishi o'sha bitta 6 A avtomatdan.
+
+## Bir nechta PZEM (4 tagacha)
+
+Hamma PZEM'lar bitta UART'da parallel: TX'lar birga GPIO16 ga, RX'lar birga GPIO17 ga, 5V va GND umumiy.
+Har biriga o'z Modbus manzili kerak (zavoddan hammasi 0xF8 ni tushunadi, shuning uchun avval bittadan sozlanadi):
+
+1. Liniyaga **faqat bitta** PZEM ulang (220 V berilgan bo'lsin), `sozlama.h` ga `#define PZEM_YANGI_MANZIL 0x01` yozib yuklang.
+   Monitor'da `manzil berildi: 0x01` chiqadi. Keyin keyingi PZEM'ni yolg'iz ulab `0x02`, `0x03` …
+2. `PZEM_YANGI_MANZIL` ni o'chiring. Kabinetda har guruh uchun alohida hisoblagich qo'shib, kalitlarini oling.
+   Serverda bir egaga ruxsat etilgan hisoblagich soni `HM_MAX_METERS_PER_OWNER` (hozir 1) — ko'paytirish kerak.
+3. `sozlama.h`: `#define HM_KANALLAR {0x01, "Umumiy", "kalit1"}, {0x02, "Konditsioner", "kalit2"}` va hammasini ulang.
+
+ESP32 har 5 s da kanallarni navbat bilan o'qiydi, har kanalning o'z buferi bor va o'z kaliti bilan yuboriladi.
 
 ## Sinov
 
