@@ -20,7 +20,6 @@
 .dk-trap { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .dk-consent { font-size: .78rem; margin: 0; }
 .hm textarea, .hm input[type="email"] { width: 100%; font: 600 .9rem var(--font); color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; }
-.hm-muted { color: var(--ink-2); font-weight: 500; }
 
 /* Admin */
 .dk-admin #view { display: flex; flex-direction: column; gap: 18px; }

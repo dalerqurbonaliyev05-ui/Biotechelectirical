@@ -73,7 +73,7 @@ function loginView() {
       await show();
     });
   });
-  return card('Kirish', h('p', { class: 'hm-muted', text: 'Kabinetdagi login va parolingiz.' }), form);
+  return card('Kirish', h('p', { class: 'hm-sub', text: 'Kabinetdagi login va parolingiz.' }), form);
 }
 
 /* ---------- Rasm: brauzerda kichraytiriladi (WebP, eni ≤ 900 px) ---------- */
@@ -157,7 +157,7 @@ function editor(p = { name: '', price: null, summary: '', specs: [], active: tru
 function productRow(p) {
   const thumb = p.photo ? h('img', { src: apiUrl(p.photo), alt: '', loading: 'lazy' }) : h('span', { class: 'dk-thumb', text: '⚡' });
   return h('div', { class: `dk-row${p.active ? '' : ' dk-off'}` }, thumb,
-    h('div', null, h('strong', { text: p.name }), h('div', { class: 'hm-muted', text: `${som(p.price)}${p.active ? '' : ' · yashirin'}${p.test ? ' · sinov' : ''}` })),
+    h('div', null, h('strong', { text: p.name }), h('div', { class: 'hm-sub', text: `${som(p.price)}${p.active ? '' : ' · yashirin'}${p.test ? ' · sinov' : ''}` })),
     h('div', { class: 'kb-actions' },
       button('Tahrirlash', async () => editor(p), 'hm-btn-small'),
       button('O‘chirish', async () => {
@@ -168,7 +168,7 @@ function productRow(p) {
 }
 
 function ordersTable(orders) {
-  if (!orders.length) return h('p', { class: 'hm-muted', text: 'Hozircha buyurtma yo‘q.' });
+  if (!orders.length) return h('p', { class: 'hm-sub', text: 'Hozircha buyurtma yo‘q.' });
   const head = ['№', 'Vaqt', 'Mahsulot', 'Soni', 'Ism', 'Telefon', 'Telegram', 'Email', 'Sheets'];
   return h('div', { class: 'dk-orders' }, h('table', null,
     h('thead', null, h('tr', null, head.map((t) => h('th', { text: t })))),
@@ -190,7 +190,7 @@ async function show() {
       card('Mahsulotlar', products.map(productRow), h('div', { class: 'kb-actions' },
         button('+ Yangi mahsulot', async () => editor(), 'hm-btn-primary'),
         h('a', { class: 'hm-btn', href: '/hisoblagich/dokon/', text: 'Do‘konni ochish' }))),
-      card('Oxirgi buyurtmalar', h('p', { class: 'hm-muted', text: 'Asosiy ro‘yxat Google Sheets jadvalida. Bu yerda 180 kunlik zaxira nusxa.' }), ordersTable(orders)),
+      card('Oxirgi buyurtmalar', h('p', { class: 'hm-sub', text: 'Asosiy ro‘yxat Google Sheets jadvalida. Bu yerda 180 kunlik zaxira nusxa.' }), ordersTable(orders)),
       h('div', { class: 'kb-actions' }, button('Chiqish', async () => { sessionStorage.removeItem(TOKEN); await show(); })));
   } catch (error) {
     if (error.status === 403) {
