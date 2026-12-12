@@ -28,19 +28,53 @@ export function cleanDevices(input) {
   });
 }
 
-async function limit(db, bucket, max, windowS) {
-  if (!await db.rpc('hm_rate_hit', { p_bucket: bucket, p_limit: max, p_window_s: windowS })) {
-    throw new HttpError(429, 'Urinishlar juda ko‘p. Keyinroq qayta urining.');
-  }
-}
 
 const found = (ok) => {
   if (!ok) throw new HttpError(404, 'Hisoblagich topilmadi');
 };
 
+/** Hisob va egasi. Login band bo'lsa null (sayt va Telegram ro'yxati uchun umumiy). */
+export async function createOwner({ db, auth }, { login, password, name, phone }) {
+  const userId = await auth.createUser(email(login), password);
+  if (!userId) return null;
+  try {
+    await db.rpc('hm_owner_create', { p_user: userId, p_login: login, p_name: name, p_phone: phone });
+  } catch (error) {
+    await auth.deleteUser(userId);
+    throw error;
+  }
+  return userId;
+}
+
+/** Hisoblagich va uning API kaliti (kalit faqat shu natijada ochiq ko'rinadi, bazada xeshi). */
+export async function createMeter({ db, config }, userId, label, devices = []) {
+  const key = newKey();
+  const result = await db.rpc('hm_meter_create', {
+    p_user: userId, p_label: label, p_key_hash: sha256(key), p_devices: devices,
+    p_max_total: config.maxMeters, p_max_own: config.maxPerOwner,
+  });
+  if (result.error === 'limit_own') throw new HttpError(409, `Bitta hisobda ko‘pi bilan ${config.maxPerOwner} ta hisoblagich`);
+  if (result.error === 'limit_total') throw new HttpError(409, 'Tizimda bo‘sh o‘rin qolmagan');
+  return { id: result.id, apiKey: key };
+}
+
+/** Yangi API kalit (eskisi darhol ishlamay qoladi). */
+export async function rotateKey(db, userId, meter) {
+  const key = newKey();
+  const ok = await db.rpc('hm_meter_update', { p_user: userId, p_meter: meter, p_label: null, p_key_hash: sha256(key), p_devices: null });
+  return ok ? key : null;
+}
+
+export async function limit(db, bucket, max, windowS) {
+  if (!await db.rpc('hm_rate_hit', { p_bucket: bucket, p_limit: max, p_window_s: windowS })) {
+    throw new HttpError(429, 'Urinishlar juda ko‘p. Keyinroq qayta urining.');
+  }
+}
+
 const PUBLIC = {
   async config(_, { config }) {
-    return { registration: config.registrationOpen, telegram: Boolean(config.botToken && config.botUsername) };
+    const telegram = Boolean(config.botToken && config.botUsername);
+    return { registration: config.registrationOpen, telegram, bot: telegram ? config.botUsername : null };
   },
 
   async register(body, { db, auth, config, ip }) {
@@ -57,15 +91,18 @@ const PUBLIC = {
     await limit(db, `register:${sha256(ip)}`, 5, 3600);
     await limit(db, 'register:all', 30, 86400);
 
-    const userId = await auth.createUser(email(login), password);
-    if (!userId) throw new HttpError(409, 'Bu login band');
-    try {
-      await db.rpc('hm_owner_create', { p_user: userId, p_login: login, p_name: name, p_phone: phone });
-    } catch (error) {
-      await auth.deleteUser(userId);
-      throw error;
-    }
+    if (!await createOwner({ db, auth }, { login, password, name, phone })) throw new HttpError(409, 'Bu login band');
     const session = await auth.signIn(email(login), password);
+    return { token: session.token, expiresIn: session.expiresIn };
+  },
+
+  // Telegramdagi /kabinet havolasi: bir martalik kod sessiyaga almashtiriladi.
+  async codeLogin(body, { db, auth, ip }) {
+    await limit(db, `code-ip:${sha256(ip)}`, 20, 900);
+    const code = typeof body.code === 'string' ? body.code.slice(0, 64) : '';
+    const userId = code ? await db.rpc('hm_login_code_use', { p_code_hash: sha256(code) }) : null;
+    if (!userId) throw new HttpError(401, 'Havola eskirgan. Botda /kabinet buyrug‘ini qayta yuboring.');
+    const session = await auth.createSession(userId);
     return { token: session.token, expiresIn: session.expiresIn };
   },
 
@@ -89,14 +126,7 @@ const PRIVATE = {
   async meterCreate(body, { db, userId, config }) {
     const label = text(body.label, 60);
     if (!label) throw new HttpError(400, 'Hisoblagich nomini kiriting');
-    const key = newKey();
-    const result = await db.rpc('hm_meter_create', {
-      p_user: userId, p_label: label, p_key_hash: sha256(key), p_devices: cleanDevices(body.devices ?? []),
-      p_max_total: config.maxMeters, p_max_own: config.maxPerOwner,
-    });
-    if (result.error === 'limit_own') throw new HttpError(409, `Bitta hisobda ko‘pi bilan ${config.maxPerOwner} ta hisoblagich`);
-    if (result.error === 'limit_total') throw new HttpError(409, 'Tizimda bo‘sh o‘rin qolmagan');
-    return { id: result.id, apiKey: key }; // kalit faqat shu javobda ko'rinadi
+    return createMeter({ db, config }, userId, label, cleanDevices(body.devices ?? [])); // kalit faqat shu javobda
   },
 
   async meterUpdate(body, { db, userId }) {
@@ -108,10 +138,8 @@ const PRIVATE = {
   },
 
   async meterKey(body, { db, userId }) {
-    const key = newKey();
-    found(await db.rpc('hm_meter_update', {
-      p_user: userId, p_meter: text(body.meter, 40), p_label: null, p_key_hash: sha256(key), p_devices: null,
-    }));
+    const key = await rotateKey(db, userId, text(body.meter, 40));
+    found(key);
     return { apiKey: key };
   },
 

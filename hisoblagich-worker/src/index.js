@@ -19,6 +19,7 @@ export function loadConfig(env) {
     botUsername: env.TELEGRAM_BOT_USERNAME?.replace(/^@/, ''),
     webhookSecret: env.TELEGRAM_WEBHOOK_SECRET,
     registrationOpen: env.HM_REGISTRATION === 'open',
+    siteUrl: env.HM_SITE_URL || 'https://energyvibe.uz',
     maxMeters: number(env.HM_MAX_METERS, 5),
     maxPerOwner: number(env.HM_MAX_METERS_PER_OWNER, 1),
     evalGapS: number(env.HM_EVAL_GAP_S, 300),

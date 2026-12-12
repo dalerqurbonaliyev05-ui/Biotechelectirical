@@ -140,3 +140,18 @@ CREATE TABLE hm_rate (
     n            INTEGER NOT NULL,
     PRIMARY KEY (bucket, window_start)
 ) WITHOUT ROWID;
+
+-- Telegram orqali ro'yxatdan o'tish: rozilik va raqam kutilayotgan chatlar (15 daqiqa).
+CREATE TABLE hm_tg_reg (
+    chat_id      INTEGER PRIMARY KEY,
+    name         TEXT NOT NULL,
+    consented_ms INTEGER,
+    expires_ms   INTEGER NOT NULL
+);
+
+-- Botdagi /kabinet havolasi uchun bir martalik kirish kodi (10 daqiqa).
+CREATE TABLE hm_login_codes (
+    code_hash  TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL REFERENCES hm_users (id) ON DELETE CASCADE,
+    expires_ms INTEGER NOT NULL
+);

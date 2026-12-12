@@ -6,7 +6,7 @@ import { MAX_DAYS } from './csv-analysis.js';
 import { describeQuality, DISCLAIMER, LEVEL_TEXT } from '../engine/index.js';
 import { simulate } from '../sim/simulator.js';
 import { SAMPLE_HOUSE } from '../sim/house.js';
-import { apiUrl, serverReady } from '../sozlama.js';
+import { apiUrl, serverReady, botLink } from '../sozlama.js';
 
 const INGEST = () => (serverReady() ? apiUrl('/api/ingest') : '<server-manzili>/api/ingest');
 
@@ -28,6 +28,21 @@ function connectCard() {
       h('li', { text: 'Qurilma yoki shlyuz o‘qishlarni serverning /api/ingest manziliga yuboradi (server — Cloudflare Worker).' }),
       h('li', { text: 'Ogohlantirishlar uchun kabinetda Telegramni ulaysiz.' })),
     h('a', { class: 'hm-btn hm-btn-primary', href: '/hisoblagich/kabinet/', text: 'Kabinet: API kalit yaratish →' }));
+}
+
+/** "Hisoblagichingizni ro'yxatdan o'tkazing": sayt yoki Telegram — ikkalasi bir xil hisob ochadi. */
+function registerCard() {
+  const tg = botLink('royxat');
+  return h('section', { class: 'hm-card', id: 'royxat' },
+    h('h2', { text: 'Hisoblagichingizni ro‘yxatdan o‘tkazing' }),
+    h('p', { text: 'Ikki yo‘l bor, natija bir xil: hisob, hisoblagich va uning API kaliti. Ogohlantirishlar faqat Telegramga keladi.' }),
+    h('ol', {},
+      h('li', null, h('b', { text: 'Saytda: ' }), 'kabinetda login va parol bilan hisob oching, hisoblagich qo‘shing va “Telegramga ulash” tugmasini bosing.'),
+      h('li', null, h('b', { text: 'Telegramda: ' }), 'botga /royxat yozing, rozilik bering va raqamingizni ulashing — API kalit shu chatda keladi.')),
+    h('div', { class: 'kb-actions' },
+      h('a', { class: 'hm-btn hm-btn-primary', href: '/hisoblagich/kabinet/', text: 'Saytda ro‘yxatdan o‘tish' }),
+      tg ? h('a', { class: 'hm-btn', href: tg, target: '_blank', rel: 'noopener', text: 'Telegramda ro‘yxatdan o‘tish' })
+        : h('span', { class: 'hm-sub', text: 'Telegram bot tez orada ulanadi.' })));
 }
 
 function apiCard() {
@@ -169,5 +184,5 @@ function adaptersCard() {
 }
 
 export function render(root) {
-  root.replaceChildren(connectCard(), apiCard(), qualityCard(), csvCard(), adaptersCard());
+  root.replaceChildren(registerCard(), connectCard(), apiCard(), qualityCard(), csvCard(), adaptersCard());
 }

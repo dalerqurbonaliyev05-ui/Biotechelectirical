@@ -49,6 +49,15 @@ Oddiy sozlamalar `wrangler.toml` dagi `[vars]` da:
 | `HM_MAX_METERS` / `HM_MAX_METERS_PER_OWNER` | Jami va bitta hisobdagi hisoblagich chegarasi |
 | `HM_EVAL_GAP_S` | Tahlillar orasidagi eng kam vaqt, soniya |
 
+## Ro'yxatdan o'tish: sayt yoki Telegram
+
+- **Sayt:** `/hisoblagich/kabinet/` — login, parol, telefon; keyin “Telegramga ulash” (raqam botda tekshiriladi).
+- **Telegram:** botga `/royxat` (yoki `t.me/<bot>?start=royxat`) → rozilik → “Telefon raqamni ulashish”.
+  Hisob login'i `tg<Telegram id>`, parol yo'q; hisoblagich va API kalit shu chatda beriladi.
+- Bot buyruqlari: `/kabinet` — saytga parolsiz kirish havolasi (10 daqiqa, bir marta), `/kalit` — yangi API kalit
+  (eskisi darhol ishlamaydi), `/holat`, `/qurilmalar`, `/hisobot`, `/elektrik`, `/sokin`, `/stop`.
+- Saytdagi tugma uchun bot username'ini `hisoblagich/sozlama.js` dagi `HM_BOT` ga yozing.
+
 ## Bepul tarif chegarasi
 
 D1 bepul: kuniga 100 000 qator yozish, 5 mln qator o‘qish, 5 GB. Shuning uchun o‘qishlar 5 daqiqalik bo‘laklarga,

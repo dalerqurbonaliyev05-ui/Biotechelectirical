@@ -98,7 +98,11 @@ function authView() {
     consent: el.elements.consent.checked,
   }))) : h('p', { class: 'hm-card', text: 'Yangi hisob ochish hozircha yopiq.' });
 
-  return [login, register];
+  const viaTelegram = settings.registration && settings.bot ? card('Yoki Telegram orqali',
+    h('p', { text: 'Login va parolsiz: botda rozilik berasiz, raqamingizni ulashasiz — hisob, hisoblagich va API kalit shu zahoti tayyor. Kabinetga keyin botdagi /kabinet havolasi bilan kirasiz.' }),
+    h('a', { class: 'hm-btn hm-btn-primary', href: `https://t.me/${settings.bot}?start=royxat`, target: '_blank', rel: 'noopener', text: 'Telegramda ro‘yxatdan o‘tish →' })) : null;
+
+  return [login, register, viaTelegram];
 }
 
 /* ---------- Hisoblagichlar ---------- */
@@ -232,9 +236,23 @@ async function show() {
   $('view').replaceChildren(...(account ? accountView(account) : authView()).filter(Boolean));
 }
 
+// Botdagi /kabinet havolasi: #kod=... (hash serverga va boshqa saytlarga yuborilmaydi). Darhol manzildan o'chiriladi.
+async function codeLogin() {
+  const code = new URLSearchParams(location.hash.slice(1)).get('kod');
+  if (!code) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const { token } = await api('codeLogin', { code });
+    sessionStorage.setItem(TOKEN, token);
+  } catch (error) {
+    say(error.message, true);
+  }
+}
+
 async function start() {
   try {
     settings = await api('config');
+    await codeLogin();
     await show();
   } catch (error) {
     $('view').replaceChildren(card('Kabinet hozircha ishlamayapti', h('p', { text: error.message }),
