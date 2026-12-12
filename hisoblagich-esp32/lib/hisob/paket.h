@@ -42,18 +42,19 @@ std::string isoUtc(int64_t unixS);
 
 // Buferning boshidagi ko'pi bilan `max` ta o'qishdan /api/ingest uchun JSON massiv.
 // `count` ga nechtasi kirgani yoziladi.
+// deviceId berilsa (masalan 3 fazada "L1"), har o'qishga qo'shiladi: server fazalarni alohida saqlaydi.
 template <size_t N>
-std::string jsonPaket(const Bufer<N>& b, size_t max, size_t& count);
+std::string jsonPaket(const Bufer<N>& b, size_t max, size_t& count, const char* deviceId = nullptr);
 
-std::string oqishJson(const Oqish& x);
+std::string oqishJson(const Oqish& x, const char* deviceId = nullptr);
 
 template <size_t N>
-std::string jsonPaket(const Bufer<N>& b, size_t max, size_t& count) {
+std::string jsonPaket(const Bufer<N>& b, size_t max, size_t& count, const char* deviceId) {
   count = b.size() < max ? b.size() : max;
   std::string out = "[";
   for (size_t i = 0; i < count; i++) {
     if (i) out += ',';
-    out += oqishJson(b.at(i));
+    out += oqishJson(b.at(i), deviceId);
   }
   out += ']';
   return out;
