@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../..');
 const API = 'https://hisoblagich-api.sinov.workers.dev';
 const SHOTS = process.argv.find((a) => a.startsWith('--shots='))?.slice(8);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.wasm': 'application/wasm', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.wasm': 'application/wasm', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 /* vercel.json "headers" — Vercel'dagi kabi (source -> RegExp). */
 const VERCEL = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).headers ?? [];
@@ -76,7 +76,7 @@ async function main() {
     page.errors = [];
     page.on('pageerror', (e) => page.errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    if (!process.env.HM_FONTS) await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort()); // HM_FONTS=1 — skrinshotda haqiqiy shriftlar
     await page.route(`${API}/**`, async (route) => {
       const req = route.request();
       const response = await callWorker(req.url(), {
@@ -187,17 +187,30 @@ async function main() {
       assert.deepEqual(realErrors(page), []);
     });
 
-    for (const url of ['/hisoblagich/', '/hisoblagich/loyiha/', '/hisoblagich/simulyatsiya/', '/hisoblagich/dokon/', '/hisoblagich/kabinet/', '/hisoblagich/dokon/admin/']) {
-      await check(`mobil 390×844: ${url} — xatosiz, gorizontal siljishsiz`, async () => {
-        const page = await open(url, { width: 390, height: 844 });
-        await page.waitForTimeout(800);
-        await noOverflow(page);
-        await page.click('#hamburger');
-        assert.equal(await page.getAttribute('#hamburger', 'aria-expanded'), 'true', 'mobil menyu ochilmadi');
-        // Demo sahifasida saytning umumiy menyusi; qolganlarida hisoblagich bo'limlari.
-        if (url !== '/hisoblagich/') assert.ok(await page.locator('#nav-menu a[href="/hisoblagich/dokon/"]').isVisible(), 'menyuda do‘kon havolasi');
-        assert.deepEqual(realErrors(page), []);
-      });
+    const PAGES = ['/hisoblagich/', '/hisoblagich/qanday-ishlaydi/', '/hisoblagich/simulyatsiya/', '/hisoblagich/dokon/', '/hisoblagich/kabinet/', '/hisoblagich/dokon/admin/', '/hisoblagich/demo/'];
+    for (const [w, h] of [[390, 844], [1366, 768]]) {
+      for (const url of PAGES) {
+        await check(`${w}×${h}: ${url} — xatosiz, gorizontal siljishsiz, panelda 3 bo‘lim va EnergyVibe`, async () => {
+          const page = await open(url, { width: w, height: h });
+          await page.waitForTimeout(800);
+          await noOverflow(page);
+          for (const href of ['/hisoblagich/dokon/', '/hisoblagich/qanday-ishlaydi/', '/hisoblagich/simulyatsiya/']) {
+            assert.ok(await page.locator(`.hb-nav a[href="${href}"]`).isVisible(), `panelda ${href}`);
+          }
+          assert.ok(await page.locator('.hb-home[href="/"]').isVisible(), 'EnergyVibe havolasi');
+          // Panel bir qatorda sig'adi: havolalar bir-birini yopmaydi.
+          const boxes = await page.locator('.hb-nav a').evaluateAll((as) => as.map((a) => a.getBoundingClientRect()).map((r) => [r.left, r.right, r.top]));
+          for (let i = 1; i < boxes.length; i += 1) assert.ok(boxes[i][0] >= boxes[i - 1][1] - 0.5 && boxes[i][2] === boxes[0][2], 'panel havolalari bir qatorda');
+          if (url === '/hisoblagich/dokon/') {
+            await page.waitForSelector('.dk-card img');
+            const broken = await page.locator('.dk-photo img').evaluateAll((imgs) => imgs.filter((i) => !i.complete || i.naturalWidth === 0).length);
+            assert.equal(broken, 0, 'mahsulot rasmlari yuklandi');
+            assert.ok(!(await page.locator('.dk-specs').first().textContent()).includes('[object'), 'xarakteristika matni');
+          }
+          await shot(page, `${url.replace(/\//g, '_')}${w}`);
+          assert.deepEqual(realErrors(page), []);
+        });
+      }
     }
   } finally {
     await browser.close();

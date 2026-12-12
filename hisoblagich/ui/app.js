@@ -573,14 +573,4 @@ for (const id of ['demo', 'real']) {
 }
 if (location.hash === '#real') showTab('real');
 
-const hamburger = $('hamburger');
-const menu = $('nav-menu');
-const setMenu = (open) => {
-  menu.classList.toggle('open', open);
-  hamburger.setAttribute('aria-expanded', String(open));
-};
-hamburger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-menu.addEventListener('click', () => setMenu(false));
-document.addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
-
 start();

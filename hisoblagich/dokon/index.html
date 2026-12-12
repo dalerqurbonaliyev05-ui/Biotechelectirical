@@ -5,37 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Do‘kon — aqlli hisoblagich to‘plamlari | EnergyVibe</title>
     <meta name="description" content="Uy va kichik korxona uchun aqlli hisoblagich to'plamlari: anomaliyalarni aniqlash va Telegram ogohlantirishlari. Buyurtma bering.">
-    <meta name="theme-color" content="#6d4aff">
+    <meta name="theme-color" content="#ffcc00">
     <link rel="icon" href="/rasmlar1/rasm5/rasm4.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/hisoblagich/page.css">
+    <link rel="stylesheet" href="/hisoblagich/ui/bar.css">
+    <link rel="stylesheet" href="/hisoblagich/ui/bolim.css">
     <link rel="stylesheet" href="/hisoblagich/kabinet/kabinet.css">
     <link rel="stylesheet" href="/hisoblagich/dokon/dokon.css">
 </head>
 <body class="hm">
     <a class="skip-link" href="#main">Asosiy mazmunga o‘tish</a>
 
-    <header class="navbar" id="navbar">
-        <div class="nav-pill">
-            <a class="nav-logo" href="/" aria-label="EnergyVibe">
-                <svg class="logo-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.8h-5.6L13.5 2Z" fill="currentColor"/></svg>
-                <span>ENERGY<b>VIBE</b></span>
-            </a>
-            <nav class="nav-menu" id="nav-menu" aria-label="Asosiy menyu">
-                <a href="/#tools" class="active">Vositalar</a>
-                <a href="/hisoblagich/">Hisoblagich demosi</a>
-                <a href="/hisoblagich/loyiha/">Qanday ishlaydi</a>
-                <a href="/hisoblagich/simulyatsiya/">Simulyatsiya</a>
-                <a href="/hisoblagich/dokon/">Do‘kon</a>
+    <header class="hb-bar">
+        <div class="hb-bar-in">
+            <a class="hb-brand" href="/hisoblagich/"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="5" fill="#1b1d1f"/><path d="M16.6 5 9 16.4h5.2L13.2 25l8-11.5h-5.3L16.6 5Z" fill="#ffcc00"/></svg>Hisoblagich</a>
+            <nav class="hb-nav" aria-label="Hisoblagich bo‘limi">
+                <a href="/hisoblagich/dokon/" aria-current="page">Do‘kon</a>
+                <a href="/hisoblagich/qanday-ishlaydi/">Qanday ishlaydi</a>
+                <a href="/hisoblagich/simulyatsiya/">Simulyator</a>
             </nav>
-            <div class="nav-right">
-                <button type="button" class="hamburger" id="hamburger" aria-label="Menyu" aria-expanded="false" aria-controls="nav-menu">
-                    <span></span><span></span><span></span>
-                </button>
-            </div>
+            <a class="hb-home" href="/"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>EnergyVibe</a>
         </div>
     </header>
 
@@ -43,7 +36,7 @@
         <section class="hm-head">
             <p class="hm-tag">Hisoblagich · do‘kon</p>
             <h1>Aqlli hisoblagich to‘plamlari</h1>
-            <p class="hm-lead">Uy va kichik korxona uchun o‘lchagich, Wi-Fi modul va Telegram ogohlantirishlari. Mahsulotni tanlang va «Buyurtma berish» tugmasini bosing — biz siz bilan telefon orqali bog‘lanamiz. Onlayn to‘lov yo‘q. <a href="/hisoblagich/loyiha/">Tizim qanday ishlaydi →</a></p>
+            <p class="hm-lead">Uy va kichik korxona uchun o‘lchagich, Wi-Fi modul va Telegram ogohlantirishlari. Mahsulotni tanlang va «Buyurtma berish» tugmasini bosing — biz siz bilan telefon orqali bog‘lanamiz. Onlayn to‘lov yo‘q. To‘plam shitga qanday ulanishini <a href="/hisoblagich/qanday-ishlaydi/">«Qanday ishlaydi»</a> sahifasida ko‘ring.</p>
         </section>
 
         <noscript><p class="hm-card">Bu sahifa ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</p></noscript>
@@ -72,7 +65,14 @@
         </dialog>
     </main>
 
+    <footer class="hb-foot">
+        <div class="hb-foot-in">
+            <span>EnergyVibe · aqlli hisoblagich</span>
+            <a href="/hisoblagich/kabinet/">Kabinet (hisoblagich egalari uchun)</a>
+            <a href="/">EnergyVibe bosh sahifasi</a>
+        </div>
+    </footer>
+
     <script type="module" src="/hisoblagich/dokon/dokon.js"></script>
-    <script type="module" src="/hisoblagich/ui/menyu.js"></script>
 </body>
 </html>
