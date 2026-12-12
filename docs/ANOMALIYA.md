@@ -9,7 +9,7 @@ Tizim “aniq buziladi” demaydi: faqat xavf darajasi (past / o‘rtacha / yuqo
 ## Arxitektura
 
 ```
-Manba adapteri → POST /api/ingest → Postgres → Dvigatel → Alert menejeri → Notifier (Telegram)
+Manba adapteri → POST /api/ingest → D1 (SQLite) → Dvigatel → Alert menejeri → Notifier (Telegram)
  simulyator                          o‘qishlar    sof JS      takror/cooldown
  CSV fayl                            sikllar
  HTTP orqali yuborish                signallar
@@ -23,13 +23,13 @@ Manba adapteri → POST /api/ingest → Postgres → Dvigatel → Alert menejeri
 | Simulyator | `hisoblagich/sim/` | Takrorlanadigan (`seed`) sun’iy uy va nosozlik inyektori |
 | Adapterlar | `hisoblagich/adapters/` | `csv-replay.js`, `http-push.js`, ro‘yxat va interfeys `index.js` |
 | Alert menejeri | `hisoblagich/alerts/` | Qaysi signal yuborilishini hal qiladi; `Notifier` namunasi |
-| Server | `api/`, `api/_hm/` | Qabul, kabinet, Telegram webhook |
-| Baza | `hisoblagich-server/supabase/migrations/` | `hm_` jadvallari va funksiyalari |
+| Server | `hisoblagich-worker/` | Cloudflare Worker: qabul, kabinet, Telegram webhook, cron |
+| Baza | `hisoblagich-worker/migrations/` | D1 (SQLite), `hm_` jadvallari |
 | Sahifalar | `/hisoblagich/`, `/hisoblagich/kabinet/` | Demo va real ulanish; shaxsiy kabinet |
 
 Brauzer demosi, CSV sinovi, server va testlar **bitta dvigatelni** ishlatadi.
 
-Serverda o‘rnatish: [hisoblagich-server/README.md](../hisoblagich-server/README.md).
+Serverda o‘rnatish: [hisoblagich-worker/README.md](../hisoblagich-worker/README.md). Saytdagi server manzili: `hisoblagich/sozlama.js`.
 
 ## Dvigatel qanday ishlaydi
 
@@ -74,7 +74,7 @@ Adapter `batches()` usulida `Reading` massivlarini beradi, `pushReadings()` ular
 
 ## Boshqa xabar kanali (SMS)
 
-`Notifier`: `channel` nomi va `send(recipient, message)` → `{status: 'sent' | 'failed', error?}`; xato tashlamaydi. Namunalar: `api/_hm/telegram.mjs`, `hisoblagich/alerts/mock-notifier.js`.
+`Notifier`: `channel` nomi va `send(recipient, message)` → `{status: 'sent' | 'failed', error?}`; xato tashlamaydi. Namunalar: `hisoblagich-worker/src/hm/telegram.mjs`, `hisoblagich/alerts/mock-notifier.js`.
 
 ## Cheklovlar
 
@@ -85,7 +85,7 @@ Adapter `batches()` usulida `Reading` massivlarini beradi, `pushReadings()` ular
 - Kuchlanish me’yori GOST 32144-2013 (220 V ±10 %, 50 ± 0,5 Hz) bo‘yicha olingan; O‘zbekistonda amaldagi O‘z DSt tahriri tekshirilmagan.
 - Katalogdagi manba havolalarining mazmuni birma-bir tekshirilmagan; blog va forum darajasidagilari `heuristic` deb belgilangan.
 - Server tahlili jonli oqim uchun: o‘qish kelganda ishlaydi. Qurilma 13 soatdan uzoq oflayn bo‘lsa yoki eski tarix bir yo‘la yuklansa, eski qismi qurilma darajasida tahlil qilinmaydi. Ma’lumot to‘xtasa, bu haqda alohida xabar yuborilmaydi.
-- Haqiqiy Supabase, Telegram va Vercel bilan hali sinalmagan.
+- Haqiqiy Cloudflare, Telegram va hisoblagich bilan hali sinalmagan.
 
 ## Keyingi qadamlar
 

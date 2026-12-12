@@ -1,10 +1,10 @@
 // Telegram bot mantig'i: ulash oqimi, buyruqlar, signal tugmalari.
 // Telegram botga foydalanuvchi o'zi yozmaguncha xabar yubora olmaydi — shuning uchun saytdagi havola orqali boshlanadi.
-import { DISCLAIMER } from '../../hisoblagich/engine/explain.js';
-import { LEVEL_TEXT } from '../../hisoblagich/engine/risk.js';
-import { CONFIG } from '../../hisoblagich/engine/config.js';
-import { applyFeedback, emptyAlertState } from '../../hisoblagich/alerts/manager.js';
-import { ACTIONS } from '../../hisoblagich/alerts/message.js';
+import { DISCLAIMER } from '../../../hisoblagich/engine/explain.js';
+import { LEVEL_TEXT } from '../../../hisoblagich/engine/risk.js';
+import { CONFIG } from '../../../hisoblagich/engine/config.js';
+import { applyFeedback, emptyAlertState } from '../../../hisoblagich/alerts/manager.js';
+import { ACTIONS } from '../../../hisoblagich/alerts/message.js';
 import { sha256, normalizePhone, safeEqual } from './util.mjs';
 
 const HOUR = 3600000;

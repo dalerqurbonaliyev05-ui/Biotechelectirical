@@ -1,6 +1,6 @@
 // Telegram Bot API va Notifier. Kutubxonasiz (grammY/telegraf o'rniga fetch): saytda package.json yo'q
 // va bizga faqat to'rt-beshta usul kerak. Shaxmat botidagi yondashuv bilan bir xil.
-import { ACTIONS, toPlainText } from '../../hisoblagich/alerts/message.js';
+import { ACTIONS, toPlainText } from '../../../hisoblagich/alerts/message.js';
 
 export function createTelegram({ token, fetch: send = fetch }) {
   return {

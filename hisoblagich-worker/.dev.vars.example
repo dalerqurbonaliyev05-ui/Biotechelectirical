@@ -1,0 +1,4 @@
+# Mahalliy sinov uchun (wrangler dev). Nusxa: .dev.vars — u git ga tushmaydi.
+# Haqiqiy qiymatlar: npx wrangler secret put <NOM>
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_WEBHOOK_SECRET=

@@ -6,6 +6,9 @@ import { MAX_DAYS } from './csv-analysis.js';
 import { describeQuality, DISCLAIMER, LEVEL_TEXT } from '../engine/index.js';
 import { simulate } from '../sim/simulator.js';
 import { SAMPLE_HOUSE } from '../sim/house.js';
+import { apiUrl, serverReady } from '../sozlama.js';
+
+const INGEST = () => (serverReady() ? apiUrl('/api/ingest') : '<server-manzili>/api/ingest');
 
 const ICON = { green: '🟢', yellow: '🟡', red: '🔴' };
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -22,14 +25,14 @@ function connectCard() {
     h('ol', {},
       h('li', { text: 'O‘lchaydigan qurilma o‘rnatiladi: aqlli rozetka (eng oson va aniq yo‘l) yoki shchitdagi o‘lchagich. Shchit ichidagi ishni elektrik bajaradi; ta’minotchining hisoblagich plombasiga tegmang.' }),
       h('li', { text: 'Kabinetda hisoblagich qo‘shib, API kalit olasiz.' }),
-      h('li', { text: 'Qurilma yoki shlyuz o‘qishlarni /api/ingest manziliga yuboradi.' }),
+      h('li', { text: 'Qurilma yoki shlyuz o‘qishlarni serverning /api/ingest manziliga yuboradi (server — Cloudflare Worker).' }),
       h('li', { text: 'Ogohlantirishlar uchun kabinetda Telegramni ulaysiz.' })),
     h('a', { class: 'hm-btn hm-btn-primary', href: '/hisoblagich/kabinet/', text: 'Kabinet: API kalit yaratish →' }));
 }
 
 function apiCard() {
   const example = [
-    `curl -X POST ${location.origin}/api/ingest \\`,
+    `curl -X POST ${INGEST()} \\`,
     '  -H "Authorization: Bearer $HM_API_KEY" \\',
     '  -H "Content-Type: application/json" \\',
     '  -d \'[{"ts":"2026-12-09T09:00:00Z","p_w":350,"v_v":221},',
@@ -153,7 +156,7 @@ function csvCard() {
     form, result,
     h('details', {}, h('summary', { text: 'Faylni serverga yuborish (dasturchilar uchun)' }),
       h('p', { text: 'Repodagi vosita; kalit HM_API_KEY muhit o‘zgaruvchisidan olinadi:' }),
-      code(`node hisoblagich-server/tools/csv-yubor.mjs fayl.csv --url ${location.origin}/api/ingest`),
+      code(`node hisoblagich-worker/tools/csv-yubor.mjs fayl.csv --url ${INGEST()}`),
       h('p', { class: 'hm-sub', text: 'Server tahlili jonli oqim uchun: bir yo‘la yuborilgan eski davrdan faqat oxirgi soatlari qurilma darajasida tahlil qilinadi. Tarixni tahlil qilish uchun yuqoridagi brauzer sinovidan foydalaning.' })));
 }
 

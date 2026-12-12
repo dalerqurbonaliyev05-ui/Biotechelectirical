@@ -2,10 +2,10 @@
 //   - xom o'qishlardan faqat oxirgi oyna (2 soat, ochiq sikl bo'lsa 13 soatgacha) olinadi,
 //   - eskiroq sikllar `hm_events` dan, soatlik sarf `hm_readings_hourly` dan olinadi.
 // Dvigatel brauzer demosidagi bilan aynan bir xil.
-import { extract, evaluate, explain, CONFIG } from '../../hisoblagich/engine/index.js';
-import { CATALOG } from '../../hisoblagich/engine/catalog.js';
-import { dispatch, emptyAlertState } from '../../hisoblagich/alerts/manager.js';
-import { buildMessage } from '../../hisoblagich/alerts/message.js';
+import { extract, evaluate, explain, CONFIG } from '../../../hisoblagich/engine/index.js';
+import { CATALOG } from '../../../hisoblagich/engine/catalog.js';
+import { dispatch, emptyAlertState } from '../../../hisoblagich/alerts/manager.js';
+import { buildMessage } from '../../../hisoblagich/alerts/message.js';
 
 const MIN = 60000;
 const HOUR = 3600000;

@@ -1,5 +1,7 @@
-// Kabinet sahifasi: faqat /api/hm bilan gaplashadi (bazaga to'g'ridan ulanmaydi).
+// Kabinet sahifasi: faqat server /api/hm bilan gaplashadi (bazaga to'g'ridan ulanmaydi).
+// Server — Cloudflare Worker, manzili hisoblagich/sozlama.js da.
 import { h, $, stamp } from '/hisoblagich/ui/dom.js';
+import { apiUrl, serverReady } from '/hisoblagich/sozlama.js';
 import { deviceFields, readDevices } from '/hisoblagich/ui/device-fields.js';
 
 const TOKEN = 'hm_token'; // faqat shu varaqda (sessionStorage), brauzer yopilsa o'chadi
@@ -11,9 +13,10 @@ let shownKey = null; // {meter, key} — server kalitni faqat bir marta beradi
 
 async function api(action, body = {}) {
   const token = sessionStorage.getItem(TOKEN);
+  if (!serverReady()) throw new Error('Server hali ulanmagan.');
   let response;
   try {
-    response = await fetch('/api/hm', {
+    response = await fetch(apiUrl('/api/hm'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
       body: JSON.stringify({ action, ...body }),
@@ -102,7 +105,7 @@ function authView() {
 
 function keyBox(key) {
   const example = [
-    `curl -X POST ${location.origin}/api/ingest \\`,
+    `curl -X POST ${apiUrl('/api/ingest')} \\`,
     `  -H "Authorization: Bearer ${key}" \\`,
     '  -H "Content-Type: application/json" \\',
     `  -d '[{"ts":"${new Date().toISOString()}","p_w":350,"v_v":221}]'`,

@@ -1,6 +1,6 @@
 // POST /api/hm {action, ...} — ro'yxatdan o'tish, kirish, hisoblagichlar, Telegramga ulash.
 // Har kim o'zi ro'yxatdan o'tadi (HM_REGISTRATION=open bo'lsa). Email so'ralmaydi: login + parol.
-import { CATALOG } from '../../hisoblagich/engine/catalog.js';
+import { CATALOG } from '../../../hisoblagich/engine/catalog.js';
 import { HttpError, json, readJson, sha256, randomToken, normalizePhone, maskPhone, clientIp, failure } from './util.mjs';
 
 const LOGIN = /^[a-z0-9_.-]{3,32}$/;
