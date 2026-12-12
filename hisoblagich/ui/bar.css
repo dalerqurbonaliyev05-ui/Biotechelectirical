@@ -1,0 +1,39 @@
+/* Hisoblagich bo'limining yuqori paneli: shit yorlig'i kabi sariq tasma.
+   Har bir bo'lim sahifasida bir xil (tests/hisoblagich/bolim.test.mjs tekshiradi).
+   Shriftlar: Barlow Condensed + Barlow (sahifa <head> da yuklanadi). */
+.hb-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: #ffcc00; color: #1b1d1f;
+    border-bottom: 2px solid #1b1d1f;
+    font-family: Barlow, system-ui, sans-serif;
+}
+.hb-bar-in {
+    max-width: 1240px; margin: 0 auto; box-sizing: content-box;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px;
+    padding: 8px max(4vw, 16px);
+}
+.hb-bar .hb-bar-in a { color: #1b1d1f; text-decoration: none; border-radius: 8px; }
+.hb-bar a:focus-visible { outline: 3px solid #1b1d1f; outline-offset: 2px; }
+.hb-brand {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto;
+    font: 700 23px/1 "Barlow Condensed", Barlow, sans-serif; letter-spacing: .01em;
+}
+.hb-brand svg { flex: none; width: 30px; height: 30px; }
+.hb-nav { display: flex; gap: 4px; }
+.hb-nav a {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px;
+    font: 600 18px/1 "Barlow Condensed", Barlow, sans-serif;
+}
+.hb-nav a:hover { background: rgb(27 29 31 / .1); }
+.hb-bar .hb-nav a[aria-current="page"] { background: #1b1d1f; color: #ffcc00; }
+.hb-home {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px;
+    font: 500 15px/1 Barlow, sans-serif; text-decoration: underline !important; text-underline-offset: 3px;
+}
+.hb-home svg { width: 14px; height: 14px; flex: none; }
+
+@media (max-width: 720px) {
+    .hb-bar-in { padding-block: 4px 6px; gap: 0 12px; }
+    .hb-nav { order: 3; width: 100%; gap: 2px; }
+    .hb-nav a { flex: 1 1 0; padding: 0 6px; font-size: 17px; min-width: 0; text-align: center; }
+}

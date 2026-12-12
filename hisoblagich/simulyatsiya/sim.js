@@ -23,7 +23,7 @@ function scheme() {
       h('small', { text: state.scene.phases === 3 ? '3 faza, 380 V' : '1 faza, 220 V' })),
     h('div', { class: 'sm-node' }, h('span', { class: 'sm-ico', text: '🧾' }), h('b', { text: 'Rasmiy hisoblagich' }), h('small', { text: 'ASKUE, hisob-kitob' })),
     h('div', { class: 'sm-node sm-ev' }, h('span', { class: 'sm-ico', text: '📟' }), h('b', { text: 'EnergyVibe o‘lchagichi' }),
-      h('small', { text: 'ESP32 + PZEM, har 5 s' })),
+      h('small', { text: 'ESP32 + PZEM, har 1 s' })),
   ];
   const devices = items.map((d) => h('div', {
     class: `sm-dev is-${d.level}${d.on ? ' is-on' : ''}`,

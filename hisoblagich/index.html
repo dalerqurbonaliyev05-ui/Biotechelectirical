@@ -3,214 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hisoblagich anomaliyalari — qurilma nosozligining erta belgilari | EnergyVibe</title>
-    <meta name="description" content="Uy elektr hisoblagichi ma'lumotidan qurilmalardagi og'ishni erta sezish: jonli simulyatsiya, xavf darajasi, tushuntirish va Telegram xabari namunasi.">
+    <title>Aqlli hisoblagich — elektr nosozligini oldindan bilish | EnergyVibe</title>
+    <meta name="description" content="Shitga qo'yiladigan o'lchagich: qurilmalarning odatdagi ishini o'rganadi va og'ish boshlansa Telegram'ga yozadi. Do'kon, ulanish sxemasi va simulyator.">
     <link rel="canonical" href="https://energyvibe.uz/hisoblagich/">
-    <meta name="theme-color" content="#6d4aff">
+    <meta name="theme-color" content="#ffcc00">
     <link rel="icon" href="/rasmlar1/rasm5/rasm4.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/hisoblagich/page.css">
+    <link rel="stylesheet" href="/hisoblagich/ui/bar.css">
+    <link rel="stylesheet" href="/hisoblagich/ui/bolim.css">
 </head>
-<body class="hm">
+<body class="hm hb-hub">
     <a class="skip-link" href="#main">Asosiy mazmunga o‘tish</a>
 
-    <header class="navbar" id="navbar">
-        <div class="nav-pill">
-            <a class="nav-logo" href="/" aria-label="EnergyVibe">
-                <svg class="logo-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.8h-5.6L13.5 2Z" fill="currentColor"/></svg>
-                <span>ENERGY<b>VIBE</b></span>
-            </a>
-            <nav class="nav-menu" id="nav-menu" aria-label="Asosiy menyu">
-                <a href="/#about">Men haqimda</a>
-                <a href="/#tools" class="active">Vositalar</a>
-                <a href="/#apps">Ilovalar</a>
-                <a href="/laboratoriya/">Laboratoriya</a>
-                <a href="/kutubxona/">Kutubxona</a>
-                <a href="/#skills">Yo‘nalishlar</a>
-                <a href="/#projects">Loyihalar</a>
-                <a href="/#contact">Aloqa</a>
+    <header class="hb-bar">
+        <div class="hb-bar-in">
+            <a class="hb-brand" href="/hisoblagich/" aria-current="page"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="5" fill="#1b1d1f"/><path d="M16.6 5 9 16.4h5.2L13.2 25l8-11.5h-5.3L16.6 5Z" fill="#ffcc00"/></svg>Hisoblagich</a>
+            <nav class="hb-nav" aria-label="Hisoblagich bo‘limi">
+                <a href="/hisoblagich/dokon/">Do‘kon</a>
+                <a href="/hisoblagich/qanday-ishlaydi/">Qanday ishlaydi</a>
+                <a href="/hisoblagich/simulyatsiya/">Simulyator</a>
             </nav>
-            <div class="nav-right">
-                <button type="button" class="hamburger" id="hamburger" aria-label="Menyu" aria-expanded="false" aria-controls="nav-menu">
-                    <span></span><span></span><span></span>
-                </button>
-            </div>
+            <a class="hb-home" href="/"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>EnergyVibe</a>
         </div>
     </header>
 
-    <main id="main" class="container hm-main">
-        <section class="hm-head">
-            <p class="hm-tag">Vositalar · demo</p>
-            <h1>Hisoblagich anomaliyalari</h1>
-            <p class="hm-lead">Uy hisoblagichidagi quvvat va kuchlanishdan qurilmalarning odatdagi ishini o‘rganadi va undan og‘ishni erta ko‘rsatadi. Demo oynasidagi ma’lumot — simulyatsiya; o‘z ma’lumotingiz uchun “Real hisoblagich ulash” oynasini oching.</p>
-            <p class="hm-lead"><a href="/hisoblagich/loyiha/">Qanday ishlaydi: qadamma-qadam va kod →</a> · <a href="/hisoblagich/simulyatsiya/">Simulyatsiya: uy va korxona →</a> · <a href="/hisoblagich/kabinet/">Kabinet: o‘z hisoblagichingiz va Telegram ogohlantirishlari →</a> · <a href="/hisoblagich/dokon/">Do‘kon: hisoblagich to‘plamini buyurtma qilish →</a></p>
-            <p class="hm-warn" role="note"><span aria-hidden="true">⚠️</span> Bu tashxis emas, ehtiyot choralari uchun signal. Qurilmani malakali usta ko‘rishi kerak.</p>
+    <main id="main">
+        <section class="hb-hero">
+            <h1>Elektr nosozligini kuyishidan oldin biling</h1>
+            <p>Shitga qo‘yiladigan kichik o‘lchagich har soniyada tok va kuchlanishni o‘lchaydi. Server uy yoki korxonadagi qurilmalarning odatdagi ishini o‘rganadi va og‘ish boshlansa Telegram’ga yozadi. Rasmiy hisoblagich va uning plombasiga tegilmaydi.</p>
         </section>
 
-        <noscript><p class="hm-card">Bu sahifa ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</p></noscript>
-
-        <div class="hm-tabs" role="tablist" aria-label="Bo‘limlar">
-            <button type="button" role="tab" id="tabbtn-demo" aria-controls="tab-demo" aria-selected="true">Demo</button>
-            <button type="button" role="tab" id="tabbtn-real" aria-controls="tab-real" aria-selected="false">Real hisoblagich ulash</button>
-        </div>
-
-        <div id="tab-demo" role="tabpanel" aria-labelledby="tabbtn-demo">
-        <section class="hm-card hm-setup" aria-label="Sozlamalar">
-            <label>Uy / hisoblagich
-                <select id="house">
-                    <option value="uy-1">1-uy: kvartira</option>
-                    <option value="uy-2">2-uy: hovli, konditsioner bilan</option>
-                </select>
-            </label>
-            <label>Ma’lumot manbai
-                <select id="source">
-                    <option value="aggregate">Simulyatsiya: umumiy hisoblagich</option>
-                    <option value="submeter">Simulyatsiya: aqlli rozetkalar</option>
-                    <option value="real">Real hisoblagich ulash →</option>
-                </select>
-            </label>
-            <label>O‘qish oralig‘i
-                <select id="interval">
-                    <option value="fast">5–10 soniya</option>
-                    <option value="900">15 daqiqa (eski hisoblagich)</option>
-                </select>
-            </label>
-            <dl class="hm-owner">
-                <div><dt>Egasi (namunaviy)</dt><dd id="owner">—</dd></div>
-                <div><dt>Telefon</dt><dd id="phone">—</dd></div>
-                <div><dt>Hisoblagich</dt><dd id="meter">—</dd></div>
-            </dl>
-        </section>
-
-        <div class="hm-state hm-card" id="state" role="status">
-            <span class="hm-spinner" aria-hidden="true"></span>
-            <p id="state-text">Simulyatsiya tayyorlanmoqda: bir haftalik o‘qishlar tahlil qilinmoqda…</p>
-            <button type="button" class="hm-btn" id="retry" hidden>Qayta urinish</button>
-        </div>
-
-        <div class="hm-grid" id="app" hidden>
-            <div class="hm-col">
-                <section class="hm-card" aria-labelledby="chart-title">
-                    <div class="hm-row hm-row-between">
-                        <h2 id="chart-title">Jonli ko‘rinish</h2>
-                        <p class="hm-clock"><span id="clock">—</span> <span class="hm-sub">simulyatsiya vaqti</span></p>
-                    </div>
-
-                    <ul class="hm-tiles">
-                        <li><span>Hozirgi quvvat</span><strong id="tile-power">—</strong></li>
-                        <li><span>Kuchlanish</span><strong id="tile-volt">—</strong></li>
-                        <li><span>Bugungi sarf</span><strong id="tile-energy">—</strong></li>
-                        <li><span>Ma’lumot sifati</span><strong id="tile-quality">—</strong></li>
-                    </ul>
-                    <p class="hm-sub" id="quality-explain"></p>
-                    <p class="hm-learning" id="learning" hidden></p>
-
-                    <div class="hm-controls">
-                        <div class="hm-seg" role="group" aria-label="Tezlik">
-                            <button type="button" id="play" aria-pressed="true">⏸ Pauza</button>
-                            <button type="button" data-speed="1" aria-pressed="false">1×</button>
-                            <button type="button" data-speed="60" aria-pressed="true">60×</button>
-                            <button type="button" data-speed="3600" aria-pressed="false">3600×</button>
-                        </div>
-                        <div class="hm-seg" role="group" aria-label="Vaqtni surish">
-                            <button type="button" id="back">⏪ 6 soat</button>
-                            <button type="button" id="forward">1 kun ⏩</button>
-                            <button type="button" id="restart">O‘rganish boshidan</button>
-                        </div>
-                        <div class="hm-seg" role="group" aria-label="Grafik oralig‘i">
-                            <button type="button" data-window="1" aria-pressed="false">1 soat</button>
-                            <button type="button" data-window="6" aria-pressed="true">6 soat</button>
-                            <button type="button" data-window="24" aria-pressed="false">24 soat</button>
-                            <button type="button" data-window="168" aria-pressed="false">7 kun</button>
-                        </div>
-                    </div>
-
-                    <ul class="hm-legend">
-                        <li><i class="k-power"></i> Umumiy quvvat, kW (chap o‘q)</li>
-                        <li><i class="k-volt"></i> Kuchlanish, V (o‘ng o‘q)</li>
-                        <li><i class="k-band"></i> Me’yor 198–242 V</li>
-                        <li><i class="k-event"></i> Aniqlangan yoqilish</li>
-                        <li>🟡 🔴 Yuborilgan signal</li>
-                    </ul>
-                    <div class="hm-chart" id="chart" tabindex="0" role="img" aria-label="Quvvat va kuchlanish grafigi"></div>
-                    <p class="hm-sub" id="chart-readout" aria-live="off">Qiymatni ko‘rish uchun grafik ustiga olib boring.</p>
-                </section>
-
-                <a class="hm-newmsg" id="newmsg" href="#telefon" hidden></a>
-
-                <section class="hm-card" aria-labelledby="fault-title">
-                    <h2 id="fault-title">Nosozlik inyektori <span class="hm-sub">faqat simulyatsiyada</span></h2>
-                    <form class="hm-fault" id="fault-form">
-                        <label>Qurilma va nosozlik
-                            <select id="fault-type"></select>
-                        </label>
-                        <label>Kuchi: <output id="fault-strength-out">80 %</output>
-                            <input type="range" id="fault-strength" min="20" max="100" step="10" value="80">
-                        </label>
-                        <button type="submit" class="hm-btn hm-btn-primary">Boshlash</button>
-                    </form>
-                    <p class="hm-sub" id="fault-hint"></p>
-                    <ul class="hm-faults" id="faults"></ul>
-                </section>
-
-                <section class="hm-card" aria-labelledby="house-title" id="house-card" hidden>
-                    <h2 id="house-title">Uy va tarmoq signallari</h2>
-                    <ul class="hm-alerts" id="house-alerts"></ul>
-                </section>
-
-                <section aria-labelledby="devices-title">
-                    <h2 id="devices-title">Qurilmalar</h2>
-                    <p class="hm-sub" id="devices-note">Ro‘yxat egasi kiritgan deb olinadi; dastur taxminini tasdiqlang yoki o‘z nomingizni bering.</p>
-                    <ul class="hm-devices" id="devices"></ul>
-                </section>
-
-                <section class="hm-card" id="detail" aria-labelledby="detail-title" tabindex="-1">
-                    <h2 id="detail-title">Tushuntirish</h2>
-                    <div id="detail-body"><p class="hm-sub">Qurilma kartochkasidagi “Tushuntirish” tugmasini bosing: ball qayerdan chiqqani, qaysi qoida va manba ko‘rsatiladi.</p></div>
-                </section>
+        <section class="hb-rail" aria-label="Bo‘limlar">
+            <div class="hb-rail-in">
+                <a class="hb-mod" href="/hisoblagich/dokon/">
+                    <span class="hb-screws" aria-hidden="true"><i></i><i></i></span>
+                    <span class="hb-label"><b>Do‘kon</b></span>
+                    <p>Uy va kichik korxona uchun tayyor to‘plamlar: o‘lchagich, tok halqasi, Wi-Fi modul. Buyurtma qoldirsangiz, telefon qilamiz.</p>
+                    <span class="hb-lever" aria-hidden="true"></span>
+                    <span class="hb-go"><span>To‘plamni tanlash</span></span>
+                    <span class="hb-screws" aria-hidden="true"><i></i><i></i></span>
+                </a>
+                <a class="hb-mod" href="/hisoblagich/qanday-ishlaydi/">
+                    <span class="hb-screws" aria-hidden="true"><i></i><i></i></span>
+                    <span class="hb-label"><b>Qanday ishlaydi</b></span>
+                    <p>Shitga ulash animatsiyasi qadamma-qadam: qaysi sim qayerga boradi, halqa qaysi simga kiygiziladi, korxona shiti qanday bo‘ladi.</p>
+                    <span class="hb-lever" aria-hidden="true"></span>
+                    <span class="hb-go"><span>Sxemani ko‘rish</span></span>
+                    <span class="hb-screws" aria-hidden="true"><i></i><i></i></span>
+                </a>
+                <a class="hb-mod" href="/hisoblagich/simulyatsiya/">
+                    <span class="hb-screws" aria-hidden="true"><i></i><i></i></span>
+                    <span class="hb-label"><b>Simulyator</b></span>
+                    <p>Uy yoki korxonaga nosozlik qo‘shing va tizim uni qanday topib, egasiga yoki bosh muhandisga qanday xabar berishini kuzating.</p>
+                    <span class="hb-lever" aria-hidden="true"></span>
+                    <span class="hb-go"><span>Simulyatorni ochish</span></span>
+                    <span class="hb-screws" aria-hidden="true"><i></i><i></i></span>
+                </a>
             </div>
-
-            <aside class="hm-side" id="telefon" aria-labelledby="phone-title">
-                <h2 id="phone-title">Telegram xabarlari <span class="hm-sub">maket</span></h2>
-                <div class="hm-phone">
-                    <div class="hm-phone-top">
-                        <span class="hm-ava" aria-hidden="true">⚡</span>
-                        <div><b>EnergyVibe nazorat</b><span>bot (ulanmagan — namuna)</span></div>
-                    </div>
-                    <p class="hm-muted" id="muted" hidden></p>
-                    <ol class="hm-chat" id="chat" aria-live="polite"></ol>
-                    <p class="hm-empty" id="chat-empty">Hozircha xabar yo‘q. Nosozlik inyektoridan birini boshlang va tezlikni oshiring.</p>
-                </div>
-                <p class="hm-sub">Xabarlar hech qayerga yuborilmaydi. Haqiqiy Telegram bot keyingi bosqichda ulanadi.</p>
-                <button type="button" class="hm-btn" id="report-btn">🖨 Elektrik uchun hisobot (PDF)</button>
-            </aside>
-        </div>
-
-        </div>
-
-        <div id="tab-real" class="hm-real" role="tabpanel" aria-labelledby="tabbtn-real" hidden></div>
-
-        <section class="hm-card hm-sources" aria-labelledby="sources-title">
-            <h2 id="sources-title">Manbalar va cheklovlar</h2>
-            <ul class="hm-limits">
-                <li>Natijalar hozircha shu sahifaning o‘z simulyatorida sinalgan, real uyda kalibrlanmagan.</li>
-                <li>Umumiy hisoblagichdan qurilmani ajratish taxminiy: bir vaqtda ishlagan yuklar adashishi mumkin.</li>
-                <li>Boyler, choynak va mikroto‘lqinli pechdagi asta o‘zgarish 1–3 kunda ko‘rinadi.</li>
-                <li>“Bo‘sh kontakt” signali — gipoteza: tarmoq tomonidagi o‘zgarishdan to‘liq ajratib bo‘lmaydi.</li>
-                <li>Manba havolalarining mazmuni hali birma-bir tekshirilmagan.</li>
-            </ul>
-            <details>
-                <summary>Manbalar ro‘yxati</summary>
-                <ul id="sources"></ul>
-            </details>
         </section>
     </main>
 
-    <section class="hm-report" id="report" aria-hidden="true"></section>
-
-    <script type="module" src="/hisoblagich/ui/app.js"></script>
+    <footer class="hb-foot">
+        <div class="hb-foot-in">
+            <span>EnergyVibe · aqlli hisoblagich</span>
+            <a href="/hisoblagich/kabinet/">Kabinet (hisoblagich egalari uchun)</a>
+            <a href="/">EnergyVibe bosh sahifasi</a>
+        </div>
+    </footer>
 </body>
 </html>

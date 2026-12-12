@@ -263,14 +263,8 @@ async function start() {
     await show();
   } catch (error) {
     $('view').replaceChildren(card('Kabinet hozircha ishlamayapti', h('p', { text: error.message }),
-      button('Qayta urinish', start), h('p', null, h('a', { href: '/hisoblagich/', text: 'Demo sahifaga o‘tish' }))));
+      button('Qayta urinish', start), h('p', null, h('a', { href: '/hisoblagich/', text: 'Hisoblagich bo‘limiga qaytish' }))));
   }
 }
-
-const burger = $('hamburger');
-burger.addEventListener('click', () => {
-  const open = $('nav-menu').classList.toggle('open');
-  burger.setAttribute('aria-expanded', String(open));
-});
 
 start();

@@ -264,6 +264,16 @@
       "source": "/uy/markaz-testi",
       "destination": "/uy/markaz-testi/",
       "permanent": true
+    },
+    {
+      "source": "/hisoblagich/loyiha",
+      "destination": "/hisoblagich/qanday-ishlaydi/",
+      "permanent": true
+    },
+    {
+      "source": "/hisoblagich/loyiha/",
+      "destination": "/hisoblagich/qanday-ishlaydi/",
+      "permanent": true
     }
   ],
   "rewrites": [

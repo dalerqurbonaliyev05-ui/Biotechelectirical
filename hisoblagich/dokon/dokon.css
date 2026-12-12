@@ -36,3 +36,14 @@
     .dk-row .kb-actions { grid-column: 1 / -1; margin-top: 0; }
     .dk-spec { grid-template-columns: 1fr; }
 }
+
+/* Bo'lim dizayni (ui/bolim.css bilan) */
+.hm .dk-main { max-width: 1240px; }
+.hm .dk-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.hm .dk-card { background: #fff; border: 1.5px solid #9aa09a; border-radius: 10px; }
+.hm .dk-photo { background: var(--hb-panel); border-bottom: 1.5px solid #c9cdc8; }
+.hm .dk-card h2 { font-size: 26px; }
+.hm .dk-price { font: 700 28px/1 var(--display); color: var(--ink); background: var(--hb-y); width: fit-content; padding: 4px 10px; border-radius: 4px; }
+.hm .dk-test { font: 600 13px var(--font); text-transform: none; border-radius: 4px; }
+.hm .dk-specs { font-size: 15px; border-top: 1.5px solid #c9cdc8; padding-top: 10px; }
+.hm .dk-dialog { border-radius: 14px; }

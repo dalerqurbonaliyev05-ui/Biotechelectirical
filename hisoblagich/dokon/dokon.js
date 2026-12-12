@@ -28,10 +28,19 @@ function say(box, text, isError = false) {
 
 let chosen = null;
 
+/** Mahsulot nomidan taxminiy rasm: korxona, rozetka yoki uy to'plami. */
+function fallbackPhoto(name = '') {
+  const n = name.toLowerCase();
+  if (n.includes('korxona') || n.includes('3 faza') || n.includes('uch faza')) return '/hisoblagich/dokon/rasm/korxona.svg';
+  if (n.includes('rozetka')) return '/hisoblagich/dokon/rasm/rozetka.svg';
+  return '/hisoblagich/dokon/rasm/uy.svg';
+}
+
 function productCard(p) {
+  // Admin rasm yuklamagan bo'lsa — to'plam turiga mos taxminiy rasm (dokon/rasm/*.svg).
   const photo = p.photo
     ? h('img', { src: apiUrl(p.photo), alt: p.name, loading: 'lazy', width: 400, height: 300 })
-    : h('span', { 'aria-hidden': 'true', text: '⚡' });
+    : h('img', { src: fallbackPhoto(p.name), alt: `${p.name} — taxminiy ko‘rinish`, loading: 'lazy', width: 400, height: 300 });
   const order = h('button', { type: 'button', class: 'hm-btn hm-btn-primary', text: 'Buyurtma berish' });
   order.addEventListener('click', () => openOrder(p));
   return h('article', { class: 'hm-card dk-card' },
@@ -40,7 +49,7 @@ function productCard(p) {
     h('h2', { text: p.name }),
     h('p', { class: 'dk-price', text: som(p.price) }),
     p.summary && h('p', { class: 'hm-sub', text: p.summary }),
-    p.specs.length > 0 && h('dl', { class: 'dk-specs' }, p.specs.map(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
+    p.specs.length > 0 && h('dl', { class: 'dk-specs' }, p.specs.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
     order);
 }
 
