@@ -169,7 +169,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInBody =>
-      'Sign in with Google to save projects, sync progress and use AI checks.';
+      'Sign in with Google or Telegram to save projects, sync progress and use AI checks.';
 
   @override
   String get signInGoogle => 'Continue with Google';
@@ -234,6 +234,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectUntitled => 'Room project';
+
+  @override
+  String projectRoomTitle(String dims) {
+    return 'Room $dims m';
+  }
 
   @override
   String get projectTitleLabel => 'Project name';
@@ -1117,6 +1122,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkHistory => 'Previous checks';
 
   @override
+  String get checkHistoryEmpty => 'No checks yet';
+
+  @override
+  String get priceNotSet => 'no price, tap to add';
+
+  @override
   String get severityInfo => 'Info';
 
   @override
@@ -1419,4 +1430,98 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get asmFinishBody =>
       'Fit the frames. Check with a multimeter that there is no short circuit. Remove the sign, switch the breaker on and test every socket and switch.';
+
+  @override
+  String get signInLater => 'Not now';
+
+  @override
+  String get signInTelegram => 'Sign in with Telegram';
+
+  @override
+  String get signInErrNetwork =>
+      'No internet connection. Check it and try again.';
+
+  @override
+  String get signInErrGoogleSetup =>
+      'Google sign-in does not work in this version of the app yet. Please sign in with Telegram for now.';
+
+  @override
+  String get signInErrServer =>
+      'The server did not respond. Please try again in a minute.';
+
+  @override
+  String get signInErrUnknown => 'Could not sign in. Please try again.';
+
+  @override
+  String get tgSheetTitle => 'Sign in with Telegram';
+
+  @override
+  String get tgStepOpen => '1. Open our bot in Telegram and tap “Start”.';
+
+  @override
+  String get tgOpenBot => 'Open Telegram';
+
+  @override
+  String get tgStepCode => '2. Enter the 6-digit code the bot sent you.';
+
+  @override
+  String get tgCodeLabel => 'Code';
+
+  @override
+  String get tgConfirm => 'Sign in';
+
+  @override
+  String get tgCannotOpen =>
+      'Could not open Telegram. Install Telegram and try again.';
+
+  @override
+  String get homeSignInBanner =>
+      'Sign in so your projects are saved to your account and AI checks work.';
+
+  @override
+  String get homeSignInAction => 'Sign in';
+
+  @override
+  String get projectMenu => 'Project actions';
+
+  @override
+  String get projectRename => 'Rename';
+
+  @override
+  String get projectNameLabel => 'Project name';
+
+  @override
+  String get projectSynced => 'Saved to account';
+
+  @override
+  String get projectLocalOnly => 'Only on this phone';
+
+  @override
+  String get updateTitle => 'New version available';
+
+  @override
+  String updateBody(String version) {
+    return 'ElektrUy $version is out. Update to get the latest fixes.';
+  }
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get onbTitle => 'Plan your room\'s wiring safely';
+
+  @override
+  String get onbBody =>
+      'Photograph the room and mark sockets, switches and lamps to get the cable route, diagram and material list. Lessons and calculators work without an account.';
+
+  @override
+  String get onbStart => 'Get started';
+
+  @override
+  String signedInTelegram(String name) {
+    return 'Signed in with Telegram: $name';
+  }
 }

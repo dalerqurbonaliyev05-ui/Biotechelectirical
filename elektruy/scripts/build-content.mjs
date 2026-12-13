@@ -74,7 +74,7 @@ const bundleMaterials = materials.materials.map((m, i) => ({
 const outputs = new Map();
 const appContent = join(root, 'app', 'assets', 'content');
 outputs.set(join(appContent, 'lessons.json'), JSON.stringify({ version: lessons.version, lessons: bundleLessons }, null, 1));
-outputs.set(join(appContent, 'materials.json'), JSON.stringify({ version: materials.version, materials: bundleMaterials, regions: materials.regions }, null, 1));
+outputs.set(join(appContent, 'materials.json'), JSON.stringify({ version: materials.version, materials: bundleMaterials, regions: materials.regions, prices: materials.prices ?? {} }, null, 1));
 const { _note, version: _v, ...configRows } = config;
 outputs.set(join(appContent, 'config.json'), JSON.stringify(configRows, null, 1));
 outputs.set(join(appContent, 'legal.json'), JSON.stringify(legal, null, 1));
@@ -89,6 +89,12 @@ sql.push(materials.regions.map((r, i) => `  (${q(r.code)}, ${q(r.t.uz)}, ${q(r.t
 
 sql.push('insert into public.ew_materials (id, key, category, unit, default_price, currency, sort_order) values');
 sql.push(bundleMaterials.map((m) => `  (${q(m.id)}, ${q(m.key)}, ${q(m.category)}, ${q(m.unit)}, ${m.default_price}, ${q(m.currency)}, ${m.sort_order})`).join(',\n') + '\non conflict (key) do nothing;\n');
+if (materials.prices) {
+  sql.push('insert into public.ew_material_prices (material_id, region, price, currency)');
+  sql.push('select m.id, v.region, v.price, \'UZS\' from (values');
+  sql.push(Object.entries(materials.prices).flatMap(([key, byRegion]) => Object.entries(byRegion).map(([r, p]) => `  (${q(key)}, ${q(r)}, ${p})`)).join(',\n'));
+  sql.push(') as v(key, region, price) join public.ew_materials m on m.key = v.key\non conflict (material_id, region) do nothing;\n');
+}
 sql.push('insert into public.ew_material_translations (material_id, lang, name) values');
 sql.push(bundleMaterials.flatMap((m) => LANGS.map((lang) => `  (${q(m.id)}, ${q(lang)}, ${q(m.t[lang])})`)).join(',\n') + '\non conflict do nothing;\n');
 

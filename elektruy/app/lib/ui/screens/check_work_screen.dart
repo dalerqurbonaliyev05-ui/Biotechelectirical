@@ -191,8 +191,14 @@ class _CheckWorkScreenState extends ConsumerState<CheckWorkScreen> {
                   builder: (context, snap) {
                     if (_history == null) return const SizedBox.shrink();
                     if (snap.connectionState != ConnectionState.done) return const LinearProgressIndicator();
+                    if (snap.hasError) {
+                      return Row(children: [
+                        Expanded(child: Text(l.errorGeneric, style: Theme.of(context).textTheme.bodySmall)),
+                        TextButton(onPressed: () => setState(_loadHistory), child: Text(l.retry)),
+                      ]);
+                    }
                     final rows = snap.data ?? const [];
-                    if (rows.isEmpty) return Text('—', style: Theme.of(context).textTheme.bodySmall);
+                    if (rows.isEmpty) return Text(l.checkHistoryEmpty, style: Theme.of(context).textTheme.bodySmall);
                     final lang = ref.read(langProvider);
                     return Column(children: [
                       for (final r in rows)
@@ -248,9 +254,17 @@ class _AddTile extends StatelessWidget {
         child: SizedBox(
           width: 110,
           child: OutlinedButton(
-            style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+            // Small padding so words like "Suratga olish" are not split mid-word on narrow phones.
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
             onPressed: onTap,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 30), Text(label, textAlign: TextAlign.center)]),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 30),
+              const SizedBox(height: 4),
+              Text(label, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 12.5, height: 1.15)),
+            ]),
           ),
         ),
       );

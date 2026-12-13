@@ -57,7 +57,7 @@
   "reconsentTitle": "The terms have been updated",
   "reconsentBody": "Please read and accept the new version to continue.",
   "signInTitle": "Sign in",
-  "signInBody": "Sign in with Google to save projects, sync progress and use AI checks.",
+  "signInBody": "Sign in with Google or Telegram to save projects, sync progress and use AI checks.",
   "signInGoogle": "Continue with Google",
   "signInError": "Sign-in failed: {error}",
   "@signInError": {
@@ -98,6 +98,14 @@
   "noProjects": "No projects yet",
   "noProjectsHint": "Start by taking photos of one small room.",
   "projectUntitled": "Room project",
+  "projectRoomTitle": "Room {dims} m",
+  "@projectRoomTitle": {
+    "placeholders": {
+      "dims": {
+        "type": "String"
+      }
+    }
+  },
   "projectTitleLabel": "Project name",
   "deleteProjectConfirm": "Delete this project and its photos?",
   "statusDraft": "Draft",
@@ -575,6 +583,8 @@
   "checkFlagWrong": "The AI is wrong",
   "checkFlagged": "Thank you — an admin will review this result.",
   "checkHistory": "Previous checks",
+  "checkHistoryEmpty": "No checks yet",
+  "priceNotSet": "no price, tap to add",
   "severityInfo": "Info",
   "severityWarning": "Warning",
   "severityCritical": "Critical",
@@ -777,5 +787,47 @@
   "asmFinishTitle": "Check and switch on",
   "asmFinishHidden": "Close the chases with plaster.",
   "asmFinishOpen": "Snap the channel covers on.",
-  "asmFinishBody": "Fit the frames. Check with a multimeter that there is no short circuit. Remove the sign, switch the breaker on and test every socket and switch."
+  "asmFinishBody": "Fit the frames. Check with a multimeter that there is no short circuit. Remove the sign, switch the breaker on and test every socket and switch.",
+  "signInLater": "Not now",
+  "signInTelegram": "Sign in with Telegram",
+  "signInErrNetwork": "No internet connection. Check it and try again.",
+  "signInErrGoogleSetup": "Google sign-in does not work in this version of the app yet. Please sign in with Telegram for now.",
+  "signInErrServer": "The server did not respond. Please try again in a minute.",
+  "signInErrUnknown": "Could not sign in. Please try again.",
+  "tgSheetTitle": "Sign in with Telegram",
+  "tgStepOpen": "1. Open our bot in Telegram and tap “Start”.",
+  "tgOpenBot": "Open Telegram",
+  "tgStepCode": "2. Enter the 6-digit code the bot sent you.",
+  "tgCodeLabel": "Code",
+  "tgConfirm": "Sign in",
+  "tgCannotOpen": "Could not open Telegram. Install Telegram and try again.",
+  "homeSignInBanner": "Sign in so your projects are saved to your account and AI checks work.",
+  "homeSignInAction": "Sign in",
+  "projectMenu": "Project actions",
+  "projectRename": "Rename",
+  "projectNameLabel": "Project name",
+  "projectSynced": "Saved to account",
+  "projectLocalOnly": "Only on this phone",
+  "updateTitle": "New version available",
+  "updateBody": "ElektrUy {version} is out. Update to get the latest fixes.",
+  "@updateBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update",
+  "updateLater": "Later",
+  "onbTitle": "Plan your room's wiring safely",
+  "onbBody": "Photograph the room and mark sockets, switches and lamps to get the cable route, diagram and material list. Lessons and calculators work without an account.",
+  "onbStart": "Get started",
+  "signedInTelegram": "Signed in with Telegram: {name}",
+  "@signedInTelegram": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

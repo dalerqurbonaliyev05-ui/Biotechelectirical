@@ -4,7 +4,7 @@
 // POST { photo_paths: string[] (ew-project-photos, own folder), lang?: "uz"|"ru"|"en", hint?: string }
 import { HttpError, json, serve } from "../_shared/http.ts";
 import { authContext } from "../_shared/supabase.ts";
-import { aiLimits, askClaudeJson, LANG_NAME, loadImages, logCall, requireFeature, takeQuota, validatePaths } from "../_shared/ai.ts";
+import { aiLimits, aiStatus, askClaudeJson, MODEL_FAST, LANG_NAME, loadImages, logCall, requireFeature, takeQuota, validatePaths } from "../_shared/ai.ts";
 
 interface Estimate {
   usable: boolean;
@@ -48,6 +48,8 @@ If the photos do not show a room interior, set usable=false and give zeros.
 Write "name" fields and "notes" in the user's language. In notes, briefly say which references you used and remind the user to confirm the numbers with a tape measure.`;
 
 serve(async (req, body, lang) => {
+  // Health check (no AI call, no user data): { "status": true }
+  if (body.status === true) return json(aiStatus());
   const ctx = await authContext(req);
   await requireFeature(ctx, "ai_estimate");
   const limits = await aiLimits(ctx);
@@ -60,7 +62,7 @@ serve(async (req, body, lang) => {
     const images = await loadImages(ctx, "ew-project-photos", paths, limits.maxBytes);
     const prompt = `Estimate this room's length, width and height in metres. The user's language is ${LANG_NAME[lang]}.` +
       (hint ? `\nUser hint (may be wrong): ${hint}` : "");
-    const { data, usage, model } = await askClaudeJson<Estimate>({ system: SYSTEM, images, prompt, schema: SCHEMA });
+    const { data, usage, model } = await askClaudeJson<Estimate>({ system: SYSTEM, images, prompt, schema: SCHEMA, model: MODEL_FAST });
     await logCall(ctx, "estimate-room", { ok: true, started, usage });
 
     // Sanity-clamp: a result outside a plausible single-room range is reported as unusable.

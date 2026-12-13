@@ -65,7 +65,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final bytes = await ref.read(pdfServiceProvider).build(
           l: context.l,
           lang: s.locale,
-          title: doc.title.isEmpty ? context.l.projectUntitled : doc.title,
+          title: projectTitle(context.l, doc),
           plan: c.plan,
           materials: c.materials,
           diagrams: c.diagrams,
@@ -84,11 +84,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     if (doc == null || c == null) return Scaffold(appBar: AppBar(title: Text(l.resultTitle)), body: const Skeleton());
     final tabs = [l.tabPlan, l.tab3d, l.tabMaterials];
     return DefaultTabController(
+      animationDuration: Duration.zero,
       length: tabs.length,
       initialIndex: 1,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(doc.title.isEmpty ? l.resultTitle : doc.title),
+          title: Text(projectTitle(l, doc)),
           actions: [
             IconButton(onPressed: _exportPdf, icon: const Icon(Icons.picture_as_pdf), tooltip: l.exportPdf),
             PopupMenuButton<String>(
@@ -144,29 +145,58 @@ class _WarningsPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final issues = calc.issues;
+    final issues = groupIssues(calc.issues);
     if (issues.isEmpty) return const SizedBox.shrink();
     final lang = ref.watch(langProvider);
     final content = ref.watch(contentProvider).value!;
+    // Always dark text: the panel background is light yellow in both themes.
+    const ink = Color(0xFF3E2C00);
+    const accent = Color(0xFF8D6E00);
     return ExpansionTile(
-      leading: const Icon(Icons.warning_amber_rounded, color: Color(0xFF8D6E00)),
-      title: Text('${context.l.warningsTitle} (${issues.length})'),
+      leading: const Icon(Icons.warning_amber_rounded, color: accent),
+      title: Text('${context.l.warningsTitle} (${issues.length})', style: const TextStyle(color: ink, fontWeight: FontWeight.w600)),
+      textColor: ink,
+      collapsedTextColor: ink,
+      iconColor: ink,
+      collapsedIconColor: ink,
       backgroundColor: RiskColors.warnBg,
       collapsedBackgroundColor: RiskColors.warnBg,
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       children: [
-        for (final i in issues)
+        for (final (i, n) in issues)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(i.blocks ? Icons.dangerous : Icons.info_outline, size: 18, color: i.blocks ? RiskColors.danger : const Color(0xFF8D6E00)),
+              Icon(i.blocks ? Icons.dangerous : Icons.info_outline, size: 18, color: i.blocks ? RiskColors.danger : accent),
               const SizedBox(width: 8),
-              Expanded(child: Text(issueText(context.l, i.code, content, lang))),
+              Expanded(
+                child: Text(
+                  n > 1 ? '${issueText(context.l, i.code, content, lang)} (×$n)' : issueText(context.l, i.code, content, lang),
+                  style: const TextStyle(color: ink),
+                ),
+              ),
             ]),
           ),
       ],
     );
   }
+}
+
+/// Collapses repeated issues with the same code into one line with a count,
+/// blocking issues first.
+List<(ScopeIssue, int)> groupIssues(List<ScopeIssue> issues) {
+  final order = <String>[];
+  final first = <String, ScopeIssue>{};
+  final count = <String, int>{};
+  for (final i in issues) {
+    if (!first.containsKey(i.code)) {
+      order.add(i.code);
+      first[i.code] = i;
+    }
+    count[i.code] = (count[i.code] ?? 0) + 1;
+  }
+  final all = [for (final c in order) (first[c]!, count[c]!)];
+  return [...all.where((e) => e.$1.blocks), ...all.where((e) => !e.$1.blocks)];
 }
 
 // ------------------------------------------------------------------ Plan 2D
@@ -235,12 +265,19 @@ class _PlanTabState extends ConsumerState<_PlanTab> {
       Expanded(
         child: _elevations
             ? LayoutBuilder(
-                builder: (_, box) => SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: CustomPaint(
-                    size: Size(ElevationPainter.widthFor(plan.room, box.maxHeight), box.maxHeight),
-                    painter: ElevationPainter(plan: plan, colors: colors, dark: dark),
-                  ),
+                // All four walls stacked vertically, each fitted to the screen width.
+                builder: (_, box) => ListView(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  children: [
+                    for (final w in Wall.values)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: CustomPaint(
+                          size: Size(box.maxWidth, ElevationPainter.heightFor(plan.room, w, box.maxWidth)),
+                          painter: ElevationPainter(plan: plan, wall: w, colors: colors, dark: dark),
+                        ),
+                      ),
+                  ],
                 ),
               )
             : LayoutBuilder(builder: (_, box) {
@@ -357,15 +394,19 @@ class _MaterialsTab extends ConsumerWidget {
     Widget row(MaterialLine m) {
       final name = content.material(m.key)?.name(lang) ?? m.key;
       final reason = reasonText(l, m.reasonCode);
+      final noPrice = m.unitPrice <= 0;
       return ListTile(
         onTap: () => _edit(context, m, name, rate, usd),
         title: Text(name),
         subtitle: Text([
-          '${m.qty % 1 == 0 ? m.qty.toInt() : m.qty} ${unitLabel(l, m.unit)} × ${money(m.unitPrice)}',
+          // A line without a price (e.g. a tool you may rent or already own) says so instead of "× 0".
+          noPrice
+              ? '${m.qty % 1 == 0 ? m.qty.toInt() : m.qty} ${unitLabel(l, m.unit)} · ${l.priceNotSet}'
+              : '${m.qty % 1 == 0 ? m.qty.toInt() : m.qty} ${unitLabel(l, m.unit)} × ${money(m.unitPrice)}',
           if (reason.isNotEmpty) reason,
         ].join('\n')),
         isThreeLine: reason.isNotEmpty,
-        trailing: Text(m.optional && !m.included ? '—' : '${money(m.qty * m.unitPrice)} $cur', style: const TextStyle(fontWeight: FontWeight.w700)),
+        trailing: Text(noPrice || (m.optional && !m.included) ? '—' : '${money(m.qty * m.unitPrice)} $cur', style: const TextStyle(fontWeight: FontWeight.w700)),
       );
     }
 

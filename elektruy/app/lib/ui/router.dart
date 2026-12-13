@@ -34,7 +34,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(pendingConsentProvider, (_, _) => refresh.ping());
   ref.onDispose(refresh.dispose);
 
-  const open = {'/language', '/onboarding', '/consent', '/signin', '/legal'};
+  const open = {'/language', '/onboarding', '/consent', '/legal'};
 
   return GoRouter(
     initialLocation: '/',
@@ -46,7 +46,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!s.languageChosen) return loc == '/language' ? null : '/language';
       if (!s.onboardingDone) return (loc == '/onboarding' || loc.startsWith('/legal')) ? null : '/onboarding';
       if (ref.read(pendingConsentProvider)) return (loc == '/consent' || loc.startsWith('/legal')) ? null : '/consent';
-      if (!signedIn && !s.offlineMode) return (loc == '/signin' || loc.startsWith('/legal')) ? null : '/signin';
+      // Sign-in is optional: lessons, calculators and local projects work without an
+      // account. /signin is opened from the home banner, settings or a locked feature.
+      if (loc == '/signin') return signedIn ? '/home' : null;
       if (loc == '/' || open.contains(loc)) return '/home';
       return null;
     },

@@ -403,7 +403,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInBody.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with Google to save projects, sync progress and use AI checks.'**
+  /// **'Sign in with Google or Telegram to save projects, sync progress and use AI checks.'**
   String get signInBody;
 
   /// No description provided for @signInGoogle.
@@ -519,6 +519,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Room project'**
   String get projectUntitled;
+
+  /// No description provided for @projectRoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Room {dims} m'**
+  String projectRoomTitle(String dims);
 
   /// No description provided for @projectTitleLabel.
   ///
@@ -2116,6 +2122,18 @@ abstract class AppLocalizations {
   /// **'Previous checks'**
   String get checkHistory;
 
+  /// No description provided for @checkHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No checks yet'**
+  String get checkHistoryEmpty;
+
+  /// No description provided for @priceNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'no price, tap to add'**
+  String get priceNotSet;
+
   /// No description provided for @severityInfo.
   ///
   /// In en, this message translates to:
@@ -2637,6 +2655,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fit the frames. Check with a multimeter that there is no short circuit. Remove the sign, switch the breaker on and test every socket and switch.'**
   String get asmFinishBody;
+
+  /// No description provided for @signInLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get signInLater;
+
+  /// No description provided for @signInTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Telegram'**
+  String get signInTelegram;
+
+  /// No description provided for @signInErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check it and try again.'**
+  String get signInErrNetwork;
+
+  /// No description provided for @signInErrGoogleSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in does not work in this version of the app yet. Please sign in with Telegram for now.'**
+  String get signInErrGoogleSetup;
+
+  /// No description provided for @signInErrServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not respond. Please try again in a minute.'**
+  String get signInErrServer;
+
+  /// No description provided for @signInErrUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Please try again.'**
+  String get signInErrUnknown;
+
+  /// No description provided for @tgSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Telegram'**
+  String get tgSheetTitle;
+
+  /// No description provided for @tgStepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open our bot in Telegram and tap “Start”.'**
+  String get tgStepOpen;
+
+  /// No description provided for @tgOpenBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Telegram'**
+  String get tgOpenBot;
+
+  /// No description provided for @tgStepCode.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Enter the 6-digit code the bot sent you.'**
+  String get tgStepCode;
+
+  /// No description provided for @tgCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get tgCodeLabel;
+
+  /// No description provided for @tgConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get tgConfirm;
+
+  /// No description provided for @tgCannotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Telegram. Install Telegram and try again.'**
+  String get tgCannotOpen;
+
+  /// No description provided for @homeSignInBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in so your projects are saved to your account and AI checks work.'**
+  String get homeSignInBanner;
+
+  /// No description provided for @homeSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get homeSignInAction;
+
+  /// No description provided for @projectMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Project actions'**
+  String get projectMenu;
+
+  /// No description provided for @projectRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get projectRename;
+
+  /// No description provided for @projectNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Project name'**
+  String get projectNameLabel;
+
+  /// No description provided for @projectSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to account'**
+  String get projectSynced;
+
+  /// No description provided for @projectLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this phone'**
+  String get projectLocalOnly;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New version available'**
+  String get updateTitle;
+
+  /// No description provided for @updateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'ElektrUy {version} is out. Update to get the latest fixes.'**
+  String updateBody(String version);
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @onbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your room\'s wiring safely'**
+  String get onbTitle;
+
+  /// No description provided for @onbBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph the room and mark sockets, switches and lamps to get the cable route, diagram and material list. Lessons and calculators work without an account.'**
+  String get onbBody;
+
+  /// No description provided for @onbStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onbStart;
+
+  /// No description provided for @signedInTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Telegram: {name}'**
+  String signedInTelegram(String name);
 }
 
 class _AppLocalizationsDelegate

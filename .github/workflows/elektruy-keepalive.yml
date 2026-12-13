@@ -1,0 +1,33 @@
+# ElektrUy: bepul Supabase loyihasi 7 kun faoliyatsiz qolsa avtomatik to'xtatiladi (pause).
+# Bu workflow har 2 kunda bazaga kichik so'rov yuboradi (public.ew_ping RPC), shunda loyiha faol qoladi.
+# Anon kalit ommaviy (ilovaga ham yozilgan), ma'lumotlar RLS bilan himoyalangan.
+name: ElektrUy keep-alive
+
+on:
+  schedule:
+    - cron: "17 3 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ vars.ELEKTRUY_SUPABASE_URL || 'https://mjtdilcbwbqpibrooamz.supabase.co' }}
+      SUPABASE_ANON_KEY: ${{ vars.ELEKTRUY_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qdGRpbGNid2JxcGlicm9vYW16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTExMDQ1NDAsImV4cCI6MjEwNjY4MDU0MH0.4nbJH-H__PnqLHHpn4rdq6kgsM0CuE9Ac9GP4G6u2V8' }}
+    steps:
+      - name: Ping database
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o out.json -w '%{http_code}' -X POST "$SUPABASE_URL/rest/v1/rpc/ew_ping" \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              -H "Content-Type: application/json" -d '{}')
+            echo "HTTP $code"; cat out.json; echo
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::Supabase javob bermadi. Loyiha to'xtatilgan (paused) bo'lishi mumkin — dashboard'dan Restore qiling."
+          exit 1

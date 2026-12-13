@@ -88,6 +88,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
 
   String get _lang => ref.read(langProvider);
 
+  static bool _noLangShown = false;
+
   Future<void> _toggleVoice(bool on) async {
     if (!on) {
       await _cmdSub?.cancel();
@@ -115,7 +117,9 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
     });
     if (!commands) {
       showSnack(context, context.l.voiceUnavailable);
-    } else if (!hasVoice) {
+    } else if (!hasVoice && !_noLangShown) {
+      // Shown once per app run: the system voice still reads the text.
+      _noLangShown = true;
       showSnack(context, context.l.voiceNoLanguage);
     }
     _speakCurrent();

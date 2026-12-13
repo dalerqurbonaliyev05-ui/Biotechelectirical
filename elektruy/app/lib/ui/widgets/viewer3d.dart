@@ -43,6 +43,7 @@ class Viewer3DState extends State<Viewer3D> {
             _ready = true;
             _pushed = null;
             _push();
+            if (mounted) setState(() {});
           case 'tap':
             final id = msg['device'] as String?;
             if (id != null) widget.onTapDevice?.call(id);
@@ -96,6 +97,9 @@ class Viewer3DState extends State<Viewer3D> {
   Widget build(BuildContext context) {
     if (_failed) return EmptyState(icon: Icons.view_in_ar, title: context.l.viewer3dError);
     if (!_available) return ColoredBox(color: Theme.of(context).colorScheme.surfaceContainerHighest, child: const Center(child: Icon(Icons.view_in_ar, size: 64)));
-    return WebViewWidget(controller: _web);
+    return Stack(children: [
+      Positioned.fill(child: WebViewWidget(controller: _web)),
+      if (!_ready) const Positioned.fill(child: Center(child: CircularProgressIndicator())),
+    ]);
   }
 }
