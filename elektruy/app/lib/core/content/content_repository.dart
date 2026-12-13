@@ -42,7 +42,7 @@ class ContentRepository {
         'lessons': lessons['lessons'],
         'materials': materials['materials'],
         'regions': materials['regions'],
-        'prices': const <String, dynamic>{},
+        'prices': materials['prices'] ?? const <String, dynamic>{},
         'config': config,
         'legal': _legalFromBundle(legal),
       });
@@ -183,7 +183,7 @@ class ContentRepository {
       'lessons': lessons.isEmpty ? fallback.lessons.map((l) => l.toJson()).toList() : lessons,
       'materials': materials.isEmpty ? fallback.materials.map((m) => m.toJson()).toList() : materials,
       'regions': regions.isEmpty ? fallback.regions.map((r) => r.toJson()).toList() : regions,
-      'prices': prices,
+      'prices': prices.isEmpty ? fallback.prices : prices,
       'config': config,
       'legal': legal.isEmpty ? fallback.legal : legal,
       'synced_at': DateTime.now().toIso8601String(),
