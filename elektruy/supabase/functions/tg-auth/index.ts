@@ -15,7 +15,7 @@ const admin = () =>
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-serve(async (_req, body) => {
+serve(async (_req, body, lang) => {
   const token = botToken();
   const db = admin();
 
@@ -26,7 +26,8 @@ serve(async (_req, body) => {
     return json({
       request_id: id,
       bot_username: username,
-      bot_url: `https://t.me/${username}?start=${compactId(id)}`,
+      // The app's language rides in the start link, so the bot answers in it (not in the Telegram UI language).
+      bot_url: `https://t.me/${username}?start=${compactId(id)}_${lang}`,
       expires_in: 900,
     });
   }

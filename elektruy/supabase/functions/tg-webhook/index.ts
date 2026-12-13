@@ -45,12 +45,13 @@ Deno.serve(async (req) => {
     const text: string = typeof msg?.text === "string" ? msg.text.trim() : "";
     if (!msg || !from || from.is_bot || msg.chat?.type !== "private") return new Response("ok");
 
-    const lc = String(from.language_code ?? "");
-    const t = lc.startsWith("ru") ? TEXT.ru : lc.startsWith("en") ? TEXT.en : TEXT.uz;
+    // "/start <id>_<lang>": the app's language decides the reply. Without it, Uzbek (the app's
+    // default); Telegram's own language_code is often Russian for Uzbek users, so it is not used.
+    const m = text.match(/^\/start(?:@\w+)?\s+([0-9a-f]{32})(?:_(uz|ru|en))?$/);
+    const t = TEXT[(m?.[2] as keyof typeof TEXT | undefined) ?? "uz"];
     const reply = (body: string) =>
       tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: body, parse_mode: "HTML" });
 
-    const m = text.match(/^\/start(?:@\w+)?\s+(\S+)$/);
     const id = m ? expandId(m[1]) : null;
     if (!id) {
       await reply(t.hello);
