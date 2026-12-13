@@ -73,6 +73,21 @@ const MESSAGES: Record<string, Record<Lang, string>> = {
     ru: "Сервис ИИ не ответил. Попробуйте позже.",
     en: "The AI service did not respond. Please try again later.",
   },
+  tg_not_configured: {
+    uz: "Telegram orqali kirish hali sozlanmagan.",
+    ru: "Вход через Telegram ещё не настроен.",
+    en: "Telegram sign-in is not set up yet.",
+  },
+  tg_code_invalid: {
+    uz: "Kod noto'g'ri yoki eskirgan. Qaytadan urinib ko'ring.",
+    ru: "Код неверный или устарел. Попробуйте ещё раз.",
+    en: "The code is wrong or has expired. Please try again.",
+  },
+  tg_failed: {
+    uz: "Telegram javob bermadi. Keyinroq urinib ko'ring.",
+    ru: "Telegram не ответил. Попробуйте позже.",
+    en: "Telegram did not respond. Please try again later.",
+  },
   server_error: {
     uz: "Server xatosi.",
     ru: "Ошибка сервера.",
