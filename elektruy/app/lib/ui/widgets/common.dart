@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../core/project/project_doc.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../state/providers.dart';
 import '../theme.dart';
@@ -262,4 +263,15 @@ class RequiresAccount extends ConsumerWidget {
     }
     return child;
   }
+}
+
+
+/// A project's display title: the user's own title, else the room size ("Xona 2.5×3.0 m"),
+/// so several untitled projects can be told apart.
+String projectTitle(AppLocalizations l, ProjectDoc doc) {
+  if (doc.title.trim().isNotEmpty) return doc.title;
+  if ((doc.length ?? 0) > 0 && (doc.width ?? 0) > 0) {
+    return l.projectRoomTitle('${doc.length!.toStringAsFixed(1)}×${doc.width!.toStringAsFixed(1)}');
+  }
+  return l.projectUntitled;
 }

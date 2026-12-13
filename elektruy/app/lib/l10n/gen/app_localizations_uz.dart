@@ -237,6 +237,11 @@ class AppLocalizationsUz extends AppLocalizations {
   String get projectUntitled => 'Xona loyihasi';
 
   @override
+  String projectRoomTitle(String dims) {
+    return 'Xona $dims m';
+  }
+
+  @override
   String get projectTitleLabel => 'Loyiha nomi';
 
   @override
@@ -1115,6 +1120,12 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get checkHistory => 'Oldingi tekshiruvlar';
+
+  @override
+  String get checkHistoryEmpty => 'Hali tekshiruv yo\'q';
+
+  @override
+  String get priceNotSet => 'narx kiritilmagan, bosing';
 
   @override
   String get severityInfo => 'Maslahat';

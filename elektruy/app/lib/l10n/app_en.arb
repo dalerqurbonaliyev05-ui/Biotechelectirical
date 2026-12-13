@@ -98,6 +98,14 @@
   "noProjects": "No projects yet",
   "noProjectsHint": "Start by taking photos of one small room.",
   "projectUntitled": "Room project",
+  "projectRoomTitle": "Room {dims} m",
+  "@projectRoomTitle": {
+    "placeholders": {
+      "dims": {
+        "type": "String"
+      }
+    }
+  },
   "projectTitleLabel": "Project name",
   "deleteProjectConfirm": "Delete this project and its photos?",
   "statusDraft": "Draft",
@@ -575,6 +583,8 @@
   "checkFlagWrong": "The AI is wrong",
   "checkFlagged": "Thank you — an admin will review this result.",
   "checkHistory": "Previous checks",
+  "checkHistoryEmpty": "No checks yet",
+  "priceNotSet": "no price, tap to add",
   "severityInfo": "Info",
   "severityWarning": "Warning",
   "severityCritical": "Critical",

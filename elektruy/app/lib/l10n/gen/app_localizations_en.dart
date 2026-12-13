@@ -236,6 +236,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectUntitled => 'Room project';
 
   @override
+  String projectRoomTitle(String dims) {
+    return 'Room $dims m';
+  }
+
+  @override
   String get projectTitleLabel => 'Project name';
 
   @override
@@ -1115,6 +1120,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkHistory => 'Previous checks';
+
+  @override
+  String get checkHistoryEmpty => 'No checks yet';
+
+  @override
+  String get priceNotSet => 'no price, tap to add';
 
   @override
   String get severityInfo => 'Info';

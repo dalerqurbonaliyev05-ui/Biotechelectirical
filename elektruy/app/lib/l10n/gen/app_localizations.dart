@@ -520,6 +520,12 @@ abstract class AppLocalizations {
   /// **'Room project'**
   String get projectUntitled;
 
+  /// No description provided for @projectRoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Room {dims} m'**
+  String projectRoomTitle(String dims);
+
   /// No description provided for @projectTitleLabel.
   ///
   /// In en, this message translates to:
@@ -2115,6 +2121,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Previous checks'**
   String get checkHistory;
+
+  /// No description provided for @checkHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No checks yet'**
+  String get checkHistoryEmpty;
+
+  /// No description provided for @priceNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'no price, tap to add'**
+  String get priceNotSet;
 
   /// No description provided for @severityInfo.
   ///

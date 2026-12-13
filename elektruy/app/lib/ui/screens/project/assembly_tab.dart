@@ -85,7 +85,11 @@ class AssemblyTab extends ConsumerStatefulWidget {
   ConsumerState<AssemblyTab> createState() => _AssemblyTabState();
 }
 
-class _AssemblyTabState extends ConsumerState<AssemblyTab> {
+class _AssemblyTabState extends ConsumerState<AssemblyTab> with AutomaticKeepAliveClientMixin {
+  // Keeps the 3D WebView alive across tab switches so it is not reloaded blank.
+  @override
+  bool get wantKeepAlive => true;
+
   final _viewer = GlobalKey<Viewer3DState>();
   late List<AssemblyStep> _steps;
   int _i = 0;
@@ -226,6 +230,7 @@ class _AssemblyTabState extends ConsumerState<AssemblyTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l = context.l;
     final lang = ref.watch(langProvider);
     final content = ref.watch(contentProvider).value!;

@@ -160,7 +160,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       privacyVersion: p.getInt('consent_privacy_v') ?? 0,
       acceptedAt: DateTime.tryParse(p.getString('consent_at') ?? ''),
       themeMode: ThemeMode.values.firstWhere((m) => m.name == p.getString('theme'), orElse: () => ThemeMode.system),
-      voiceGuide: p.getBool('voice_guide') ?? true,
+      voiceGuide: p.getBool('voice_guide_v2') ?? false,
       units: p.getString('units') ?? 'm',
       region: p.getString('region') ?? 'tashkent_city',
       currency: p.getString('currency') ?? 'UZS',
@@ -180,7 +180,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   }
 
   Future<void> setVoice(bool v) async {
-    await _p.setBool('voice_guide', v);
+    await _p.setBool('voice_guide_v2', v);
     state = state.copyWith(voiceGuide: v);
   }
 

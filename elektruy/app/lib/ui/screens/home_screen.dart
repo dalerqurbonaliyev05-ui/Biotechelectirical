@@ -196,7 +196,7 @@ class _ProjectCard extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(doc.title.isEmpty ? l.projectUntitled : doc.title,
+                  Text(projectTitle(l, doc),
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16), maxLines: 1, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
                   Text(

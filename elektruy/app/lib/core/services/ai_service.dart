@@ -121,7 +121,8 @@ class AiService {
         .from('ew_work_checks')
         .select('id, created_at, overall, result, flagged_wrong, project_id')
         .order('created_at', ascending: false)
-        .limit(20);
+        .limit(20)
+        .timeout(const Duration(seconds: 15));
     return rows.cast<Map<String, dynamic>>();
   }
 

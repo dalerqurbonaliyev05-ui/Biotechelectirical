@@ -139,82 +139,88 @@ class PlanPainter extends CustomPainter {
 }
 
 /// Four wall elevations side by side (A, B, C, D): devices and the cable runs on each wall.
+/// One wall seen from inside the room, scaled to fit the given size.
 class ElevationPainter extends CustomPainter {
-  ElevationPainter({required this.plan, required this.colors, required this.dark});
+  ElevationPainter({required this.plan, required this.wall, required this.colors, required this.dark});
 
   final Plan plan;
+  final Wall wall;
   final Map<String, String> colors;
   final bool dark;
 
-  static double widthFor(RoomGeometry room, double height) {
-    final s = (height - 40) / room.height;
-    return 2 * (room.length + room.width) * s + 5 * 16;
+  static const _pad = 12.0;
+  static const _top = 22.0;
+
+  /// Height that keeps the wall's aspect ratio for a given width (capped).
+  static double heightFor(RoomGeometry room, Wall wall, double width, {double maxHeight = 260}) {
+    final s = (width - 2 * _pad) / room.wallLength(wall);
+    return (room.height * s + _top + _pad).clamp(120.0, maxHeight).toDouble();
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     final room = plan.room;
-    final s = (size.height - 40) / room.height;
+    final w = wall;
+    final len = room.wallLength(w);
+    final s = [(size.width - 2 * _pad) / len, (size.height - _top - _pad) / room.height].reduce((a, b) => a < b ? a : b);
     final ink = dark ? Colors.white70 : const Color(0xFF37474F);
     final phase = hexColor(colors['phase'], const Color(0xFF8B4513));
     final switched = hexColor(colors['phase_alt'], const Color(0xFFD32F2F));
-    var x0 = 16.0;
-    for (final w in Wall.values) {
-      final len = room.wallLength(w);
-      final rect = Rect.fromLTWH(x0, 20, len * s, room.height * s);
-      canvas.drawRect(rect, Paint()..color = dark ? const Color(0xFF263238) : const Color(0xFFFAFAFA));
-      canvas.drawRect(rect, Paint()
-        ..color = ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2);
-      // Ceiling band guide.
-      final bandY = 20 + 0.15 * s;
-      canvas.drawLine(Offset(rect.left, bandY), Offset(rect.right, bandY), Paint()
-        ..color = ink.withValues(alpha: 0.3)
-        ..strokeWidth = 1);
-      final tp = TextPainter(
-        text: TextSpan(text: w.label, style: const TextStyle(fontFamily: kPainterFont, color: Color(0xFF1565C0), fontWeight: FontWeight.w800, fontSize: 15)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, Offset(rect.center.dx - tp.width / 2, 0));
+    final x0 = (size.width - len * s) / 2;
+    final rect = Rect.fromLTWH(x0, _top, len * s, room.height * s);
+    canvas.drawRect(rect, Paint()..color = dark ? const Color(0xFF263238) : const Color(0xFFFAFAFA));
+    canvas.drawRect(rect, Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2);
+    final bandY = _top + 0.15 * s;
+    canvas.drawLine(Offset(rect.left, bandY), Offset(rect.right, bandY), Paint()
+      ..color = ink.withValues(alpha: 0.3)
+      ..strokeWidth = 1);
+    final tp = TextPainter(
+      text: TextSpan(
+        text: '${w.label}  ·  ${len.toStringAsFixed(2)} m',
+        style: TextStyle(fontFamily: kPainterFont, color: dark ? const Color(0xFF90CAF9) : const Color(0xFF1565C0), fontWeight: FontWeight.w800, fontSize: 14),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(rect.left, 0));
 
-      Offset toWall(Vec3 p) {
-        // Wall-local u from the 3D point (inverse of RoomGeometry.wallPoint).
-        final u = switch (w) {
-          Wall.a => p.x,
-          Wall.b => p.y,
-          Wall.c => room.length - p.x,
-          Wall.d => room.width - p.y,
+    Offset toWall(Vec3 p) {
+      final u = switch (w) {
+        Wall.a => p.x,
+        Wall.b => p.y,
+        Wall.c => room.length - p.x,
+        Wall.d => room.width - p.y,
+      };
+      return Offset(x0 + u * s, _top + (room.height - p.z) * s);
+    }
+
+    bool onWall(Vec3 p) => switch (w) {
+          Wall.a => p.y.abs() < 1e-6,
+          Wall.b => (p.x - room.length).abs() < 1e-6,
+          Wall.c => (p.y - room.width).abs() < 1e-6,
+          Wall.d => p.x.abs() < 1e-6,
         };
-        return Offset(x0 + u * s, 20 + (room.height - p.z) * s);
-      }
 
-      bool onWall(Vec3 p) => switch (w) {
-            Wall.a => p.y.abs() < 1e-6,
-            Wall.b => (p.x - room.length).abs() < 1e-6,
-            Wall.c => (p.y - room.width).abs() < 1e-6,
-            Wall.d => p.x.abs() < 1e-6,
-          };
-
-      for (final seg in plan.segments) {
-        final c = seg.purpose == SegmentPurpose.lamp || seg.purpose == SegmentPurpose.switchDrop ? switched : phase;
-        for (var i = 1; i < seg.points.length; i++) {
-          final a = seg.points[i - 1], b = seg.points[i];
-          if (onWall(a) && onWall(b)) {
-            canvas.drawLine(toWall(a), toWall(b), Paint()
-              ..color = c
-              ..strokeWidth = 3);
-          }
+    for (final seg in plan.segments) {
+      final c = seg.purpose == SegmentPurpose.lamp || seg.purpose == SegmentPurpose.switchDrop ? switched : phase;
+      for (var i = 1; i < seg.points.length; i++) {
+        final a = seg.points[i - 1], b = seg.points[i];
+        if (onWall(a) && onWall(b)) {
+          canvas.drawLine(toWall(a), toWall(b), Paint()
+            ..color = c
+            ..strokeWidth = 3);
         }
       }
-      for (final d in plan.devices.where((d) => d.wall == w && !d.onCeiling)) {
-        final p = toWall(d.position(room));
-        canvas.drawRect(Rect.fromCenter(center: p, width: 14, height: 14), Paint()..color = deviceColor(d.type));
-      }
-      x0 += len * s + 16;
+    }
+    for (final d in plan.devices.where((d) => d.wall == w && !d.onCeiling)) {
+      final p = toWall(d.position(room));
+      canvas.drawRect(Rect.fromCenter(center: p, width: 14, height: 14), Paint()..color = deviceColor(d.type));
     }
   }
 
   @override
-  bool shouldRepaint(covariant ElevationPainter old) => old.plan != plan || old.dark != dark;
+  bool shouldRepaint(covariant ElevationPainter old) => old.plan != plan || old.dark != dark || old.wall != wall;
 }
+

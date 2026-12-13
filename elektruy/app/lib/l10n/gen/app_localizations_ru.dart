@@ -236,6 +236,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get projectUntitled => 'Проект комнаты';
 
   @override
+  String projectRoomTitle(String dims) {
+    return 'Комната $dims м';
+  }
+
+  @override
   String get projectTitleLabel => 'Название проекта';
 
   @override
@@ -1113,6 +1118,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get checkHistory => 'Предыдущие проверки';
+
+  @override
+  String get checkHistoryEmpty => 'Проверок пока нет';
+
+  @override
+  String get priceNotSet => 'цена не указана, нажмите';
 
   @override
   String get severityInfo => 'Совет';

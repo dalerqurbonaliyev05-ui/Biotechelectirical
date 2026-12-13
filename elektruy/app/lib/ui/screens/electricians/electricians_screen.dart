@@ -43,6 +43,7 @@ class _ElectriciansScreenState extends ConsumerState<ElectriciansScreen> {
   final _query = TextEditingController();
   Timer? _debounce;
   Future<List<Electrician>>? _future;
+  List<Electrician>? _last;
 
   @override
   void initState() {
@@ -130,18 +131,34 @@ class _ElectriciansScreenState extends ConsumerState<ElectriciansScreen> {
             child: FutureBuilder<List<Electrician>>(
               future: _future,
               builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) return const Skeleton(lines: 3);
-                if (snap.hasError) return ErrorView(message: l.errorGeneric, onRetry: _search);
-                final list = snap.data ?? const [];
-                if (list.isEmpty) return EmptyState(icon: Icons.engineering_outlined, title: l.noElectricians);
-                return RefreshIndicator(
-                  onRefresh: () async => _search(),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: list.length,
-                    itemBuilder: (_, i) => _ElectricianCard(e: list[i], lang: lang, regionName: _regionName(list[i].city, lang)),
+                final loading = snap.connectionState != ConnectionState.done;
+                if (!loading && snap.hasData) _last = snap.data;
+                // While a new search runs, keep showing the previous list with a thin bar on top
+                // instead of replacing it with skeleton cards.
+                final list = loading ? _last : snap.data;
+                if (list == null) {
+                  if (loading) return const Skeleton(lines: 3);
+                  return ErrorView(message: l.errorGeneric, onRetry: _search);
+                }
+                if (!loading && snap.hasError) return ErrorView(message: l.errorGeneric, onRetry: _search);
+                return Column(children: [
+                  SizedBox(height: 3, child: loading ? const LinearProgressIndicator() : null),
+                  Expanded(
+                    child: list.isEmpty
+                        ? EmptyState(icon: Icons.engineering_outlined, title: l.noElectricians)
+                        : RefreshIndicator(
+                            onRefresh: () async {
+                              _search();
+                              await _future;
+                            },
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(16),
+                              itemCount: list.length,
+                              itemBuilder: (_, i) => _ElectricianCard(e: list[i], lang: lang, regionName: _regionName(list[i].city, lang)),
+                            ),
+                          ),
                   ),
-                );
+                ]);
               },
             ),
           ),
