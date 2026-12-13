@@ -5,7 +5,15 @@ import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { HttpError } from "./http.ts";
 import { type Ctx, getConfig } from "./supabase.ts";
 
+/** Strong model: check-work (safety review of wiring photos). */
 export const MODEL = Deno.env.get("EW_CLAUDE_MODEL") ?? "claude-opus-5-5";
+/** Cheaper model for simple tasks (room size estimate). */
+export const MODEL_FAST = Deno.env.get("EW_CLAUDE_MODEL_FAST") ?? "claude-sonnet-5-5";
+
+/** Health info without calling the API: is the key configured, which models are used. */
+export function aiStatus() {
+  return { ai_key: Boolean(Deno.env.get("ANTHROPIC_API_KEY")), model: MODEL, model_fast: MODEL_FAST };
+}
 
 type Fn = "estimate-room" | "check-work";
 
@@ -115,6 +123,7 @@ export async function askClaudeJson<T>(opts: {
   images: Anthropic.Beta.BetaImageBlockParam[];
   prompt: string;
   schema: Record<string, unknown>;
+  model?: string;
 }): Promise<{ data: T; usage: { input_tokens: number; output_tokens: number }; model: string }> {
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!apiKey) throw new HttpError(503, "ai_failed", "ANTHROPIC_API_KEY secret is not set");
@@ -123,7 +132,7 @@ export async function askClaudeJson<T>(opts: {
   let res: Anthropic.Beta.BetaMessage;
   try {
     res = await client.beta.messages.create({
-      model: MODEL,
+      model: opts.model ?? MODEL,
       max_tokens: 16000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
