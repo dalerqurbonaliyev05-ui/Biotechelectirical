@@ -10,9 +10,28 @@ export const MODEL = Deno.env.get("EW_CLAUDE_MODEL") ?? "claude-opus-5-5";
 /** Cheaper model for simple tasks (room size estimate). */
 export const MODEL_FAST = Deno.env.get("EW_CLAUDE_MODEL_FAST") ?? "claude-sonnet-5-5";
 
-/** Health info without calling the API: is the key configured, which models are used. */
+/**
+ * Free fallback provider (Google AI Studio free tier). Used only when ANTHROPIC_API_KEY is
+ * missing and GEMINI_API_KEY is set. Model ids are tried in order until one exists.
+ */
+const GEMINI_MODELS = [Deno.env.get("EW_GEMINI_MODEL"), "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]
+  .filter((m): m is string => Boolean(m));
+
+function provider(): "anthropic" | "gemini" | null {
+  if (Deno.env.get("ANTHROPIC_API_KEY")) return "anthropic";
+  if (Deno.env.get("GEMINI_API_KEY")) return "gemini";
+  return null;
+}
+
+/** Health info without calling the API: is a key configured, which provider and models are used. */
 export function aiStatus() {
-  return { ai_key: Boolean(Deno.env.get("ANTHROPIC_API_KEY")), model: MODEL, model_fast: MODEL_FAST };
+  const p = provider();
+  return {
+    ai_key: p !== null,
+    provider: p,
+    model: p === "gemini" ? GEMINI_MODELS[0] : MODEL,
+    model_fast: p === "gemini" ? GEMINI_MODELS[0] : MODEL_FAST,
+  };
 }
 
 type Fn = "estimate-room" | "check-work";
@@ -125,8 +144,9 @@ export async function askClaudeJson<T>(opts: {
   schema: Record<string, unknown>;
   model?: string;
 }): Promise<{ data: T; usage: { input_tokens: number; output_tokens: number }; model: string }> {
+  if (provider() === "gemini") return await askGeminiJson<T>(opts);
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) throw new HttpError(503, "ai_failed", "ANTHROPIC_API_KEY secret is not set");
+  if (!apiKey) throw new HttpError(503, "ai_failed", "no AI key: set ANTHROPIC_API_KEY or GEMINI_API_KEY");
   const client = new Anthropic({ apiKey, timeout: 120_000, maxRetries: 1 });
 
   let res: Anthropic.Beta.BetaMessage;
@@ -160,6 +180,74 @@ export async function askClaudeJson<T>(opts: {
   } catch {
     throw new HttpError(502, "ai_failed", "invalid JSON from model");
   }
+}
+
+/** Gemini generateContent with JSON output; images reuse the base64 blocks from loadImages. */
+async function askGeminiJson<T>(opts: {
+  system: string;
+  images: Anthropic.Beta.BetaImageBlockParam[];
+  prompt: string;
+  schema: Record<string, unknown>;
+}): Promise<{ data: T; usage: { input_tokens: number; output_tokens: number }; model: string }> {
+  const key = Deno.env.get("GEMINI_API_KEY")!;
+  const parts: unknown[] = opts.images.map((img) => {
+    const src = img.source as { media_type: string; data: string };
+    return { inline_data: { mime_type: src.media_type, data: src.data } };
+  });
+  parts.push({
+    text: `${opts.prompt}\n\nAnswer with ONE JSON object only (no markdown), matching this JSON Schema:\n${JSON.stringify(opts.schema)}`,
+  });
+  const body = JSON.stringify({
+    system_instruction: { parts: [{ text: opts.system }] },
+    contents: [{ role: "user", parts }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 8192 },
+  });
+
+  let lastErr = "no model";
+  for (const model of GEMINI_MODELS) {
+    let res: Response;
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body,
+        signal: AbortSignal.timeout(120_000),
+      });
+    } catch (err) {
+      throw new HttpError(502, "ai_failed", `gemini fetch: ${String(err)}`);
+    }
+    const raw = await res.text();
+    if (res.status === 404) {
+      lastErr = `gemini 404 ${model}`;
+      continue; // model id not available, try the next one
+    }
+    if (res.status === 429) throw new HttpError(503, "ai_failed", "gemini rate limit");
+    if (!res.ok) throw new HttpError(502, "ai_failed", `gemini ${res.status} ${raw.slice(0, 300)}`);
+
+    // deno-lint-ignore no-explicit-any
+    const j = JSON.parse(raw) as any;
+    const cand = j.candidates?.[0];
+    if (!cand || j.promptFeedback?.blockReason || cand.finishReason === "SAFETY") {
+      throw new HttpError(422, "ai_refused", j.promptFeedback?.blockReason ?? cand?.finishReason ?? "blocked");
+    }
+    if (cand.finishReason === "MAX_TOKENS") throw new HttpError(502, "ai_failed", "max_tokens");
+    const text = String((cand.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join(""))
+      .replace(/^\s*```(?:json)?\s*/i, "")
+      .replace(/\s*```\s*$/, "");
+    try {
+      return {
+        data: JSON.parse(text) as T,
+        usage: {
+          input_tokens: Number(j.usageMetadata?.promptTokenCount ?? 0),
+          output_tokens: Number(j.usageMetadata?.candidatesTokenCount ?? 0),
+        },
+        model: String(j.modelVersion ?? model),
+      };
+    } catch {
+      throw new HttpError(502, "ai_failed", "invalid JSON from gemini");
+    }
+  }
+  throw new HttpError(502, "ai_failed", lastErr);
 }
 
 export const LANG_NAME = { uz: "Uzbek (Latin script)", ru: "Russian", en: "English" } as const;
