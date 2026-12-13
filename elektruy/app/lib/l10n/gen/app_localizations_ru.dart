@@ -169,7 +169,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get signInBody =>
-      'Войдите через Google, чтобы сохранять проекты, синхронизировать прогресс и пользоваться ИИ-проверкой.';
+      'Войдите через Google или Telegram, чтобы сохранять проекты, синхронизировать прогресс и пользоваться ИИ-проверкой.';
 
   @override
   String get signInGoogle => 'Продолжить с Google';
@@ -1417,4 +1417,98 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get asmFinishBody =>
       'Установите рамки. Проверьте мультиметром, что нет КЗ. Снимите табличку, включите автомат и проверьте каждую розетку и выключатель.';
+
+  @override
+  String get signInLater => 'Не сейчас';
+
+  @override
+  String get signInTelegram => 'Войти через Telegram';
+
+  @override
+  String get signInErrNetwork =>
+      'Нет интернета. Проверьте подключение и попробуйте снова.';
+
+  @override
+  String get signInErrGoogleSetup =>
+      'Вход через Google пока не работает в этой версии приложения. Пока войдите через Telegram.';
+
+  @override
+  String get signInErrServer => 'Сервер не ответил. Попробуйте через минуту.';
+
+  @override
+  String get signInErrUnknown => 'Не удалось войти. Попробуйте ещё раз.';
+
+  @override
+  String get tgSheetTitle => 'Вход через Telegram';
+
+  @override
+  String get tgStepOpen =>
+      '1. Откройте нашего бота в Telegram и нажмите «Start».';
+
+  @override
+  String get tgOpenBot => 'Открыть Telegram';
+
+  @override
+  String get tgStepCode => '2. Введите 6-значный код, который прислал бот.';
+
+  @override
+  String get tgCodeLabel => 'Код';
+
+  @override
+  String get tgConfirm => 'Войти';
+
+  @override
+  String get tgCannotOpen =>
+      'Не удалось открыть Telegram. Установите Telegram и попробуйте снова.';
+
+  @override
+  String get homeSignInBanner =>
+      'Войдите, чтобы проекты сохранялись в аккаунте и работала ИИ-проверка.';
+
+  @override
+  String get homeSignInAction => 'Войти';
+
+  @override
+  String get projectMenu => 'Действия с проектом';
+
+  @override
+  String get projectRename => 'Переименовать';
+
+  @override
+  String get projectNameLabel => 'Название проекта';
+
+  @override
+  String get projectSynced => 'Сохранено в аккаунте';
+
+  @override
+  String get projectLocalOnly => 'Только на этом телефоне';
+
+  @override
+  String get updateTitle => 'Доступна новая версия';
+
+  @override
+  String updateBody(String version) {
+    return 'Вышла ElektrUy $version. Обновите, чтобы получить последние исправления.';
+  }
+
+  @override
+  String get updateNow => 'Обновить';
+
+  @override
+  String get updateLater => 'Позже';
+
+  @override
+  String get onbTitle => 'Безопасно спланируйте проводку в комнате';
+
+  @override
+  String get onbBody =>
+      'Сфотографируйте комнату и отметьте розетки, выключатели и светильники: получите трассу кабеля, схему и список материалов. Уроки и калькуляторы работают без аккаунта.';
+
+  @override
+  String get onbStart => 'Начать';
+
+  @override
+  String signedInTelegram(String name) {
+    return 'Вход через Telegram: $name';
+  }
 }

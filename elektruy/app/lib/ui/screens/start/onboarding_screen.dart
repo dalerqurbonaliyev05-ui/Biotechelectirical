@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../widgets/common.dart';
 import 'consent_screen.dart';
 
-/// Three intro slides, then the mandatory safety & disclaimer acceptance.
+/// One short intro screen, then the mandatory safety & disclaimer acceptance.
+/// Signing in is not part of the first run: it is offered later, when it helps.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -13,78 +14,37 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  final _page = PageController();
-  int _index = 0;
-
-  @override
-  void dispose() {
-    _page.dispose();
-    super.dispose();
-  }
+  bool _intro = true;
 
   @override
   Widget build(BuildContext context) {
+    if (!_intro) return const ConsentBody(firstTime: true);
     final l = context.l;
-    final slides = [
-      (Icons.photo_camera, 'cable_route', l.onb1Title, l.onb1Body),
-      (Icons.school, 'socket_wiring', l.onb2Title, l.onb2Body),
-      (Icons.health_and_safety, 'breaker_off', l.onb3Title, l.onb3Body),
-    ];
-    final isLastSlide = _index == slides.length - 1;
-    if (_index >= slides.length) return const ConsentBody(firstTime: true);
+    final t = Theme.of(context);
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          Align(
-            alignment: Alignment.topRight,
-            child: TextButton(onPressed: () => setState(() => _index = slides.length), child: Text(l.skip)),
-          ),
           Expanded(
-            child: PageView.builder(
-              controller: _page,
-              itemCount: slides.length,
-              onPageChanged: (i) => setState(() => _index = i),
-              itemBuilder: (_, i) {
-                final (icon, art, title, body) = slides[i];
-                return Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Illustration(art, height: 200),
-                    const SizedBox(height: 28),
-                    Icon(icon, size: 36, color: Theme.of(context).colorScheme.primary),
-                    const SizedBox(height: 12),
-                    Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 12),
-                    Text(body, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
-                  ]),
-                );
-              },
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(children: [
+                const SizedBox(height: 24),
+                const Illustration('cable_route', height: 200),
+                const SizedBox(height: 28),
+                Text(l.onbTitle, textAlign: TextAlign.center, style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 12),
+                Text(l.onbBody, textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
+                const SizedBox(height: 20),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(Icons.health_and_safety, color: t.colorScheme.primary),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(l.onb3Body, style: t.textTheme.bodyMedium)),
+                ]),
+              ]),
             ),
           ),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var i = 0; i < slides.length; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                margin: const EdgeInsets.all(4),
-                width: i == _index ? 22 : 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: i == _index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-          ]),
           BottomAction(
-            child: FilledButton(
-              onPressed: () {
-                if (isLastSlide) {
-                  setState(() => _index = slides.length);
-                } else {
-                  _page.nextPage(duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
-                }
-              },
-              child: Text(l.next),
-            ),
+            child: FilledButton(onPressed: () => setState(() => _intro = false), child: Text(l.onbStart)),
           ),
         ]),
       ),

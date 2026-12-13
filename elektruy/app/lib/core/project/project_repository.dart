@@ -29,7 +29,7 @@ class ProjectRepository {
     final uid = _uid;
     return rows
         .where((r) => r.ownerId == null || r.ownerId == uid)
-        .map((r) => ProjectDoc.fromJson(jsonDecode(r.json) as Map<String, dynamic>))
+        .map((r) => ProjectDoc.fromJson(jsonDecode(r.json) as Map<String, dynamic>)..synced = uid != null && !r.dirty)
         .toList();
   }
 
@@ -126,7 +126,7 @@ class ProjectRepository {
       photo.remotePath = path;
     }
 
-    await c.from('ew_projects').upsert({
+    final saved = await c.from('ew_projects').upsert({
       'id': doc.id,
       'user_id': uid,
       'title': doc.title,
@@ -146,7 +146,8 @@ class ProjectRepository {
       'result': doc.result ?? {},
       'out_of_scope': doc.outOfScope,
       'status': doc.status.db,
-    });
+    }).select('updated_at').single();
+    doc.remoteAt = saved['updated_at'] as String?;
 
     final uploaded = doc.photos.where((p) => p.remotePath != null).toList();
     if (uploaded.isNotEmpty) {
@@ -211,12 +212,14 @@ class ProjectRepository {
     await c.from('ew_projects').delete().eq('id', projectId);
   }
 
-  /// Restores projects that exist on the server but not on this phone (new device).
+  /// Restores projects that exist on the server but not on this phone (new device),
+  /// and refreshes local copies that were changed on another device. A local copy
+  /// with unsent changes is never overwritten (it is pushed first by [sync]).
   Future<int> pullMissing() async {
     final c = client;
     final uid = _uid;
     if (c == null || uid == null) return 0;
-    final local = {for (final r in await db.allProjects()) r.id};
+    final local = {for (final r in await db.allProjects()) r.id: r};
     final rows = await c
         .from('ew_projects')
         .select('*, ew_project_photos(id, storage_path, sort_order, wall, width, height), '
@@ -224,7 +227,13 @@ class ProjectRepository {
         .eq('user_id', uid);
     var n = 0;
     for (final r in rows) {
-      if (local.contains(r['id'])) continue;
+      final existing = local[r['id']];
+      ProjectDoc? old;
+      if (existing != null) {
+        if (existing.dirty || existing.deleted) continue;
+        old = ProjectDoc.fromJson(jsonDecode(existing.json) as Map<String, dynamic>);
+        if (!isRemoteNewer(old.remoteAt, r['updated_at'] as String?)) continue;
+      }
       final answers = ((r['answers'] as Map?) ?? const {}).cast<String, dynamic>();
       final photos = ((r['ew_project_photos'] as List?) ?? const []).cast<Map<String, dynamic>>()
         ..sort((a, b) => ((a['sort_order'] as num?) ?? 0).compareTo((b['sort_order'] as num?) ?? 0));
@@ -271,10 +280,25 @@ class ProjectRepository {
               },
         ],
       });
+      doc.remoteAt = r['updated_at'] as String?;
+      // Keep photos already on this phone (same id) so they still show offline.
+      for (final ph in doc.photos) {
+        final mine = old?.photo(ph.id);
+        if (mine?.localPath != null && File(mine!.localPath!).existsSync()) ph.localPath = mine.localPath;
+      }
       await db.saveProject(doc.id, jsonEncode(doc.toJson()), ownerId: uid, dirty: false);
       n++;
     }
     return n;
+  }
+
+  /// True when the server copy changed after the one this phone last saw. A project
+  /// synced before `remote_at` existed (null) is left alone.
+  static bool isRemoteNewer(String? seen, String? remote) {
+    if (seen == null || remote == null) return false;
+    final a = DateTime.tryParse(seen), b = DateTime.tryParse(remote);
+    if (a == null || b == null) return false;
+    return b.isAfter(a);
   }
 
   /// Short-lived URL for a photo that only exists on the server.

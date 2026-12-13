@@ -171,6 +171,7 @@ class ProjectDoc {
     this.outOfScope = false,
     DateTime? createdAt,
     DateTime? updatedAt,
+    this.remoteAt,
   })  : photos = photos ?? [],
         markers = markers ?? [],
         answers = answers ?? Answers(),
@@ -202,6 +203,13 @@ class ProjectDoc {
   bool outOfScope;
   final DateTime createdAt;
   DateTime updatedAt;
+
+  /// Server `updated_at` of the copy this phone last pushed or pulled; a newer server
+  /// value means the project was changed on another device.
+  String? remoteAt;
+
+  /// Not stored: true when this phone has no unsent changes (set by ProjectRepository.list).
+  bool synced = false;
 
   bool get hasDimensions => (length ?? 0) > 0 && (width ?? 0) > 0 && (height ?? 0) > 0;
 
@@ -301,6 +309,7 @@ class ProjectDoc {
         'out_of_scope': outOfScope,
         'created_at': createdAt.toIso8601String(),
         'updated_at': updatedAt.toIso8601String(),
+        if (remoteAt != null) 'remote_at': remoteAt,
       };
 
   factory ProjectDoc.fromJson(Map<String, dynamic> j) => ProjectDoc(
@@ -324,6 +333,7 @@ class ProjectDoc {
         outOfScope: j['out_of_scope'] == true,
         createdAt: DateTime.tryParse((j['created_at'] as String?) ?? ''),
         updatedAt: DateTime.tryParse((j['updated_at'] as String?) ?? ''),
+        remoteAt: j['remote_at'] as String?,
       );
 
   ProjectDoc copy() => ProjectDoc.fromJson(toJson());

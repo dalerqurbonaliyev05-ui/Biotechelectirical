@@ -169,7 +169,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get signInBody =>
-      'Loyihalarni saqlash, progressni sinxronlash va AI tekshiruvidan foydalanish uchun Google orqali kiring.';
+      'Loyihalarni saqlash, progressni sinxronlash va AI tekshiruvidan foydalanish uchun Google yoki Telegram orqali kiring.';
 
   @override
   String get signInGoogle => 'Google orqali davom etish';
@@ -1420,4 +1420,99 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get asmFinishBody =>
       'Ramkalarni o\'rnating. Multimetr bilan qisqa tutashuv yo\'qligini tekshiring. Yozuvni olib, avtomatni yoqing va har bir rozetka hamda kalitni sinab ko\'ring.';
+
+  @override
+  String get signInLater => 'Hozir emas';
+
+  @override
+  String get signInTelegram => 'Telegram orqali kirish';
+
+  @override
+  String get signInErrNetwork =>
+      'Internet yo\'q. Ulanishni tekshirib, qaytadan urinib ko\'ring.';
+
+  @override
+  String get signInErrGoogleSetup =>
+      'Google orqali kirish ilovaning bu versiyasida hali ishlamayapti. Hozircha Telegram orqali kiring.';
+
+  @override
+  String get signInErrServer =>
+      'Server javob bermadi. Bir daqiqadan keyin qaytadan urinib ko\'ring.';
+
+  @override
+  String get signInErrUnknown => 'Kirib bo\'lmadi. Qaytadan urinib ko\'ring.';
+
+  @override
+  String get tgSheetTitle => 'Telegram orqali kirish';
+
+  @override
+  String get tgStepOpen =>
+      '1. Telegram\'da botimizni oching va «Start» tugmasini bosing.';
+
+  @override
+  String get tgOpenBot => 'Telegram\'ni ochish';
+
+  @override
+  String get tgStepCode => '2. Bot yuborgan 6 xonali kodni kiriting.';
+
+  @override
+  String get tgCodeLabel => 'Kod';
+
+  @override
+  String get tgConfirm => 'Kirish';
+
+  @override
+  String get tgCannotOpen =>
+      'Telegram ochilmadi. Telegram\'ni o\'rnating va qaytadan urinib ko\'ring.';
+
+  @override
+  String get homeSignInBanner =>
+      'Loyihalar akkauntda saqlanishi va AI tekshiruvi ishlashi uchun tizimga kiring.';
+
+  @override
+  String get homeSignInAction => 'Kirish';
+
+  @override
+  String get projectMenu => 'Loyiha amallari';
+
+  @override
+  String get projectRename => 'Nomini o\'zgartirish';
+
+  @override
+  String get projectNameLabel => 'Loyiha nomi';
+
+  @override
+  String get projectSynced => 'Akkauntda saqlangan';
+
+  @override
+  String get projectLocalOnly => 'Faqat shu telefonda';
+
+  @override
+  String get updateTitle => 'Yangi versiya chiqdi';
+
+  @override
+  String updateBody(String version) {
+    return 'ElektrUy $version chiqdi. Eng so\'nggi tuzatishlarni olish uchun yangilang.';
+  }
+
+  @override
+  String get updateNow => 'Yangilash';
+
+  @override
+  String get updateLater => 'Keyinroq';
+
+  @override
+  String get onbTitle => 'Xona elektr simlarini xavfsiz rejalashtiring';
+
+  @override
+  String get onbBody =>
+      'Xonani suratga oling, rozetka, kalit va chiroqlarni belgilang: kabel trassasi, sxema va materiallar ro\'yxatini olasiz. Darslar va kalkulyatorlar akkauntsiz ishlaydi.';
+
+  @override
+  String get onbStart => 'Boshlash';
+
+  @override
+  String signedInTelegram(String name) {
+    return 'Telegram orqali kirilgan: $name';
+  }
 }

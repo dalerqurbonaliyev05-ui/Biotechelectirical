@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -250,7 +251,7 @@ class RequiresAccount extends ConsumerWidget {
         icon: Icons.lock_outline,
         title: l.needsSignIn,
         action: FilledButton.icon(
-          onPressed: () => ref.read(settingsProvider.notifier).setOfflineMode(false),
+          onPressed: () => context.push('/signin'),
           icon: const Icon(Icons.login),
           label: Text(l.signInTitle),
         ),

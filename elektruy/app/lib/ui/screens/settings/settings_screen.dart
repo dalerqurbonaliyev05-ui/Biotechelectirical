@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart' show User;
+
 import '../../../core/services/ai_service.dart';
+import '../../../l10n/gen/app_localizations.dart';
 import '../../../state/providers.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
@@ -212,7 +215,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           if (user != null) ...[
             ListTile(
               leading: const Icon(Icons.account_circle),
-              title: Text(l.signedInAs(user.email ?? '')),
+              title: Text(_accountLabel(l, user)),
             ),
             ListTile(leading: const Icon(Icons.logout), title: Text(l.signOut), onTap: _signOut),
             ListTile(
@@ -225,12 +228,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ListTile(
               leading: const Icon(Icons.no_accounts),
               title: Text(l.notSignedIn),
-              subtitle: s.offlineMode ? Text(l.offlineModeOn) : null,
             ),
             ListTile(
               leading: const Icon(Icons.login),
-              title: Text(l.signInGoogle),
-              onTap: () => n.setOfflineMode(false),
+              title: Text(l.signInTitle),
+              onTap: () => context.push('/signin'),
             ),
           ],
           _Header(l.about),
@@ -283,4 +285,15 @@ class _Header extends StatelessWidget {
         child: Text(text.toUpperCase(),
             style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 13, letterSpacing: 0.8)),
       );
+}
+
+/// Telegram accounts have a technical e-mail; show the Telegram name instead.
+String _accountLabel(AppLocalizations l, User user) {
+  final m = user.userMetadata ?? const {};
+  if (m['provider'] == 'telegram') {
+    final u = m['telegram_username'] as String?;
+    final name = (u != null && u.isNotEmpty) ? '@$u' : ((m['full_name'] as String?) ?? '');
+    return l.signedInTelegram(name);
+  }
+  return l.signedInAs(user.email ?? '');
 }
