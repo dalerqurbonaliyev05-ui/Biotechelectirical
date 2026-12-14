@@ -166,8 +166,15 @@ function calc(S){
   /* 3-bo'lim: TP soni */
   const Popt=interp(T32.d,T32.P,delta*1000), Fopt=interp(T32.d,T32.F,delta*1000);
   const Nraw=D.P/Popt, Nauto=Math.max(1,Math.ceil(Nraw-0.1));
-  const N=Math.max(1,Math.min(20,S.tp.N?Math.round(S.tp.N):Nauto));
+  const Nman=S.tp.N?Math.max(1,Math.min(20,Math.round(S.tp.N))):0;
   const pts=B.map(x=>({x:+x.b.x,y:+x.b.y,w:Math.max(x.L.P,1)}));
+  /* avtomatik rejimda: biror TP 1000 kVA dan oshsa, TP sonini bittaga oshirib qayta ajratiladi */
+  let N=Nman||Nauto;
+  if(!Nman){ for(;N<Math.min(20,B.length);N++){ const as=cluster(pts,N); let ok=true;
+      for(let j=0;j<N&&ok;j++){ const L=B.filter((x,i)=>as[i]===j), sp=L.reduce((s,x)=>s+x.L.P,0);
+        const yr={P:Pyor*sp/(sumBP||1),Q:Qyor*sp/(sumBP||1)}, G=group(L,S,yr), c2=L.some(x=>x.L.cat<=2);
+        const Sh=c2?G.P/(S.tp.over*S.tp.cos):G.P/(S.tp.cos*S.tp.kz1); if(Sh>IL14[IL14.length-1][0]+1e-6) ok=false; }
+      if(ok) break; } }
   const auto=cluster(pts,N);
   B.forEach((x,i)=>{ x.tpA=auto[i]; x.tp=(x.b.tp>0&&x.b.tp<=N)?x.b.tp-1:auto[i]; });
   const TP=[];
@@ -203,10 +210,12 @@ function calc(S){
       if(!fz) continue;
       const Kt=l04.kt1*kiOf(nc);
       const Fdu=100*(Lb.P/nc)*l/(l04.gamma*U4*U4*l04.dU)*1e-3*1e3/1000; // mm²  (P kVt, l km, U kV)
-      const cab=IL12.find(r=>Kt*r[3]>=Math.max(Ix,Iav)-1e-9&&r[3]>=l04.kz*fz.ins-1e-9&&r[0]>=Fdu-1e-9);
+      /* tok, himoya va ΔU (reaktiv qarshilik bilan birga) shartlarini qanoatlantiruvchi eng kichik kesim */
+      const dUof=(r,pp,qq)=>(pp*r[1]*l+qq*r[2]*l)/(10*U4*U4);
+      const cab=IL12.find(r=>Kt*r[3]>=Math.max(Ix,Iav)-1e-9&&r[3]>=l04.kz*fz.ins-1e-9&&r[0]>=Fdu-1e-9&&dUof(r,Lb.P/nc,Lb.Q/nc)<=l04.dU+1e-9);
       if(!cab) continue;
       const R=cab[1]*l, X=cab[2]*l;
-      const dUn=(Lb.P/nc*R+Lb.Q/nc*X)/(10*U4*U4), dUa=nk===2?(Lb.P/mp*R+Lb.Q/mp*X)/(10*U4*U4):dUn;
+      const dUn=dUof(cab,Lb.P/nc,Lb.Q/nc), dUa=nk===2?dUof(cab,Lb.P/mp,Lb.Q/mp):dUn;
       const Fi=IL12.find(r=>Kt*r[3]>=Math.max(Ix,Iav)-1e-9);
       res={nk,mp,nc,Ix,Iav,Imax,Ireq,fz,Kt,Ki:kiOf(nc),Fdu,FI:Fi?Fi[0]:null,F:cab[0],r0:cab[1],x0:cab[2],Irux:cab[3],R,X,dUn,dUa,
            mark:`${nc>1?nc+'×':''}АВВГ-(3×${cab[0]}+1×${NEUT04[cab[0]]})`};
@@ -303,7 +312,7 @@ function calc(S){
   L04.forEach(c=>{ c.dW=3*c.Ix*c.Ix*c.R*c.nc*tau/1e6; });
   const dW10=segs.reduce((s,x)=>s+x.dW,0), dWtr=TP.reduce((s,t)=>s+t.dWtr,0), dW04=L04.reduce((s,c)=>s+c.dW,0), dW=dW10+dWtr+dW04;
   const TQ={P:interp(T51.d,T51.P,delta)};
-  return {S,B,Fum,Fb,Fyor,Pyor,Qyor,D,Fkm,delta,Popt,Fopt,Nraw,Nauto,N,TP,L04,src,order,nodes,segs,Ltot,PA,PB,QA,flowC,dv,openSeg,normal,emerg,
+  return {S,B,Fum,Fb,Fyor,Pyor,Qyor,D,Fkm,delta,Popt,Fopt,Nraw,Nauto,Nman,N,TP,L04,src,order,nodes,segs,Ltot,PA,PB,QA,flowC,dv,openSeg,normal,emerg,
     Ik1,tish,Fqt,Fall,dUnorm,dUav,K,Ib10,Ib04,app,tau,W,dW10,dWtr,dW04,dW,TQ,warn,m}; }
 
 function f1(x){ return (Math.round(x*10)/10).toString().replace('.',','); }

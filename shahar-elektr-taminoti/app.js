@@ -159,6 +159,7 @@ function report(R){ const B=[], k=S.k, m=R.m;
   p(`Yuklama zichligi bo‘yicha (3.2-jadval) TP ning optimal quvvati P_{tp.opt} = ${N(R.Popt,0)} kVt, unga to‘g‘ri keladigan xizmat ko‘rsatish maydoni F_{opt} = ${N(R.Fopt,0)} ming m². ${R.delta*1000>12000?'Yuklama zichligi jadval chegarasidan (12 MVt/km²) katta bo‘lgani uchun jadvalning chetki qiymati olindi.':''}`);
   f(`N = P_{h} / P_{tp.opt} = ${N(R.D.P,1)} / ${N(R.Popt,0)} = ${N(R.Nraw,2)}  →  N = ${R.N} ta TP`,'(3.2)');
   if(S.tp.N) p(`TP lar soni o‘qituvchi tomonidan N = ${R.N} deb belgilangan (avtomatik hisob: ${R.Nauto}).`);
+  else if(R.N>R.Nauto) p(`N = ${R.Nauto} ta TP bo‘lganda ayrim TP larning talab qilingan quvvati eng katta standart transformator quvvatidan (1000 kVA) oshib ketadi, shuning uchun TP lar soni N = ${R.N} ta qabul qilindi.`);
   p("Binolar TP larga yuklamalar markaziga yaqinligi bo‘yicha guruhlanadi (yuklama bilan og‘irlangan eng yaqin markaz usuli), TP o‘rni esa guruh yuklamalarining markazida tanlanadi:");
   f("X_{0} = ΣP_{i}·x_{i} / ΣP_{i};   Y_{0} = ΣP_{i}·y_{i} / ΣP_{i}",'(3.5)');
   tbl(T(3)+' Binolarning koordinatalari va TP larga biriktirilishi',[['Bino №','x, sm','y, sm','Maydon, sm²','P_{h}, kVt','TP']],
@@ -176,7 +177,7 @@ function report(R){ const B=[], k=S.k, m=R.m;
   R.TP.forEach(t=>{ const G=t.G;
     B.push({t:'p',s:`${t.name} (binolar: ${t.B.map(x=>x.b.no).join(', ')||'—'}):`,b:true});
     f(`P_{h.tp} = ${G.comp.map((c,i)=>i===G.im?N(c.P,1):N(c.Ku,2)+'·'+N(c.P,1)).join(' + ')} + ${N(t.yor.P,1)} = ${N(t.P,1)} kVt;  Q = ${N(t.Q,1)} kvar`);
-    f(t.ntr>=2?`S_{tr} ≥ ${N(t.P,1)} / (${N(S.tp.over,1)}·${N(S.tp.cos,2)}) = ${N(t.Sh,1)} kVA  →  2×${t.Sn} kVA`:`S_{tr} ≥ ${N(t.P,1)} / ${N(S.tp.cos,2)} = ${N(t.Sh,1)} kVA  →  1×${t.Sn} kVA`);
+    f(t.ntr>=2?`S_{tr} ≥ ${N(t.P,1)} / (${N(S.tp.over,1)}·${N(S.tp.cos,2)}) = ${N(t.Sh,1)} kVA  →  2×${t.Sn} kVA`:`S_{tr} ≥ ${N(t.P,1)} / (${N(S.tp.cos,2)}${+S.tp.kz1!==1?'·'+N(S.tp.kz1,2):''}) = ${N(t.Sh,1)} kVA  →  1×${t.Sn} kVA`);
     f(t.ntr>=2?`K_{yuk} = ${N(t.P,1)} / (2·${t.Sn}·${N(S.tp.cos,2)}) = ${N(t.kyuk,2)};   K_{yuk.av} = ${N(t.P,1)} / (${t.Sn}·${N(S.tp.cos,2)}) = ${N(t.kyukAv,2)} ≤ ${N(S.tp.over,1)}`:`K_{yuk} = ${N(t.P,1)} / (${t.Sn}·${N(S.tp.cos,2)}) = ${N(t.kyuk,2)}`); });
   tbl(T(4)+' Tanlangan transformatorlar',[['TP','P_{h}, kVt','Q_{h}, kvar','S_{h}, kVA','n','S_{nom}, kVA','K_{yuk}','K_{yuk.av}','Transformator']],
     R.TP.map(t=>[t.name,N(t.P,1),N(t.Q,1),N(t.S,1),t.ntr,t.Sn,N(t.kyuk,2),t.kyukAv!=null?N(t.kyukAv,2):'—',`ТМГ-${t.Sn}/10`]));
@@ -222,13 +223,13 @@ function report(R){ const B=[], k=S.k, m=R.m;
   p(`Har bir bino TP ning 0,4 kV shinasidan radial kabel liniya bilan ta’minlanadi; II toifali binolarga ikkita o‘zaro zaxiralovchi kabel, III toifali binolarga bitta kabel tortiladi. Kabel uzunligi reja bo‘yicha ko‘chalar trassasi bilan aniqlanadi. Kabellar ПН-2 eruvchan saqlagichlar bilan himoyalanadi (11-ilova), saqlagich o‘rnatmasi I_{qur} ≥ I_{h.ish} va I_{qur} ≥ I_{max.ish}/α (α = ${N(l4.alpha,1)}) shartlari bo‘yicha tanlanadi; liftli binolarda I_{max.ish} lift dvigatelining ishga tushirish toki (k_{p} = ${N(l4.kp,1)}) bilan topiladi.`);
   f(`I_{h.ish} = P_{h} / (n_{k}·√3·U_{n}·cosφ), A;   I_{ish.zax} = P_{h} / (1,3·√3·U_{n}·cosφ), A`,'(4.3)');
   f(`K_{t}·I_{rux} ≥ I_{h};  K_{t} = K_{t}′·K_{i} = ${N(l4.kt1,2)}·K_{i};   I_{rux} ≥ ${N(l4.kz,2)}·I_{qur}`,'(4.2)');
-  f(`F = 100·P·l / (γ·U_{n}^{2}·ΔU%), mm^{2}   (γ = ${N(l4.gamma,4)} km/(Om·mm²), ΔU = ${N(l4.dU,1)} %)`,'(4.5)');
+  f(`F = P·l / (10·γ·U_{n}^{2}·ΔU%), mm^{2}   (P — kVt, l — km, U_{n} — kV, γ = ${N(l4.gamma,4)} km/(Om·mm²), ΔU = ${N(l4.dU,1)} %)`,'(4.5)');
   f("R_{l} = r_{0}·l;   X_{l} = x_{0}·l, Om",'(4.6)');
   const ex=R.L04.find(c=>c.nk===2)||R.L04[0];
   if(ex){ B.push({t:'p',s:`Namuna sifatida ${ex.no}-bino liniyasi hisobi:`,b:true});
     f(`I_{h.ish} = ${N(ex.P,1)} / (${ex.nc}·√3·${N(l4.U,2)}·${N(ex.cos,3)}) = ${N(ex.Ix,1)} A${ex.nk===2?`;  I_{ish.zax} = ${N(ex.Iav,1)} A`:''}`);
-    f(`I_{qur} ≥ ${N(ex.Ireq,1)} A  →  ПН-2-${ex.fz.body}, I_{qur} = ${ex.fz.ins} A;   F_{ΔU} = 100·${N(ex.P/ex.nc,1)}·${N(ex.l,3)} / (${N(l4.gamma,4)}·${N(l4.U,2)}²·${N(l4.dU,1)}) = ${N(ex.Fdu,1)} mm²`);
-    f(`Qabul qilindi: ${ex.mark};  I_{rux} = ${ex.Irux} A;  K_{t}·I_{rux} = ${N(ex.Kt*ex.Irux,1)} A ≥ ${N(Math.max(ex.Ix,ex.Iav),1)} A;  ΔU = ${N(ex.dUn,2)} %`); }
+    f(`I_{qur} ≥ ${N(ex.Ireq,1)} A  →  ПН-2-${ex.fz.body}, I_{qur} = ${ex.fz.ins} A;   F_{ΔU} = ${N(ex.P/ex.nc,1)}·${N(ex.l,3)} / (10·${N(l4.gamma,4)}·${N(l4.U,2)}²·${N(l4.dU,1)}) = ${N(ex.Fdu,1)} mm²`);
+    f(`Qabul qilindi: ${ex.mark};  I_{rux} = ${ex.Irux} A;  K_{t}·I_{rux} = ${N(ex.Kt*ex.Irux,1)} A ≥ ${N(Math.max(ex.Ix,ex.Iav),1)} A;  ΔU = ${N(ex.dUn,2)} % ≤ ${N(l4.dU,1)} %`); }
   tbl(T(7)+' 0,38 kV kabel liniyalarining hisob natijalari',[['Bino','TP','P_{h}, kVt','l, km','Kabellar soni','I_{h.ish}, A','I_{zax}, A','I_{qur}, A','F_{ΔU}, mm²','Kabel markasi','I_{rux}, A','ΔU, %','ΔU_{av}, %']],
     R.L04.map(c=>[c.no,R.TP[c.tp].name,N(c.P,1),N(c.l,3),c.nc,N(c.Ix,1),c.nk===2?N(c.Iav,1):'—',`${c.fz.ins} (ПН-2-${c.fz.body})`,N(c.Fdu,1),c.mark,c.Irux,N(c.dUn,2),N(c.dUa,2)]));
   { const mx=Math.max(...R.L04.map(c=>c.dUa)); p(`TP dan bino kirishigacha eng katta kuchlanish yo‘qotilishi ${N(mx,2)} % — ruxsat etilgan 3,3–5,5 % ${mx<=5.5?'chegarasida':'dan katta, kesimni oshirish kerak'}.`); }
@@ -285,8 +286,8 @@ function report(R){ const B=[], k=S.k, m=R.m;
   const trs=R.TP.map(t=>`${t.name} — ${t.ntr}×${t.Sn} kVA`).join(', ');
   p(`Kurs ishida ${S.v+1}-variant bo‘yicha shahar mikrorayonining elektr ta’minoti loyihalandi. Turar-joy va jamoat binolarining hisobiy yuklamalari qo‘llanma va ilovalardagi solishtirma yuklamalar bo‘yicha aniqlandi; tashqi yoritish yuklamasi ${N(R.Pyor,1)} kVt, mikrorayonning umumiy hisobiy yuklamasi P_{h} = ${N(R.D.P,1)} kVt, S_{h} = ${N(R.D.S,1)} kVA ni tashkil etdi.`);
   p(`Yuklama zichligi δ = ${N(R.delta,2)} MVt/km² bo‘yicha ${R.N} ta komplekt TP qabul qilindi: ${trs}. TP lar yuklamalar markazida joylashtirildi, transformatorlarning yuklanish koeffitsiyentlari normal rejimda ${N(Math.min(...R.TP.map(t=>t.kyuk)),2)}–${N(Math.max(...R.TP.map(t=>t.kyuk)),2)} oralig‘ida.`);
-  p(`10 kV taqsimlovchi tarmoq umumiy uzunligi ${N(R.Ltot,3)} km bo‘lgan sirtmoq sxemasi bo‘yicha qurildi, normal rejimda ${R.segs[R.openSeg].name} uchastkasi ochiq. Kabel kesimi iqtisodiy tok zichligi, avariya rejimidagi qizish va QT ga termik chidamlilik shartlari bo‘yicha tanlanib, ${R.segs[0].mark} kabeli qabul qilindi; avariya rejimida kuchlanish yo‘qotilishi ${N(R.dUav,2)} %.`);
-  p(`0,38 kV tarmoqda har bir binoga radial kabel liniyalari (II toifali binolarga ikkitadan) АВВГ markali kabellar bilan tanlandi va ПН-2 saqlagichlari bilan himoyalandi. TM shinasidagi QT toki ${N(R.Ik1,2)} kA, zarb toki ${N(R.K[0].iz,2)} kA; shu bo‘yicha ${A.brk[0]} uzgichi, ${A.dis[0]} ajratgichi, TP larda ${A.vn[0]} yuklama uzgichlari, ПКТ saqlagichlari va ВА88 avtomatlari tanlandi.`);
+  p(`10 kV taqsimlovchi tarmoq umumiy uzunligi ${N(R.Ltot,3)} km bo‘lgan sirtmoq sxemasi bo‘yicha qurildi, normal rejimda ${R.segs[R.openSeg].name} uchastkasi ochiq. Kabel kesimi iqtisodiy tok zichligi, avariya rejimidagi qizish va QT ga termik chidamlilik shartlari bo‘yicha tanlanib, ${[...new Set(R.segs.map(x=>x.mark))].join(', ')} kabel${new Set(R.segs.map(x=>x.mark)).size>1?'lari':'i'} qabul qilindi; avariya rejimida kuchlanish yo‘qotilishi ${N(R.dUav,2)} %.`);
+  p(`0,38 kV tarmoqda har bir binoga radial kabel liniyalari (II toifali binolarga ikkitadan) АВВГ markali kabellar bilan tanlandi va ПН-2 saqlagichlari bilan himoyalandi. TM shinasidagi QT toki ${N(R.Ik1,2)} kA, zarb toki ${N(R.K[0].iz,2)} kA; shu bo‘yicha ${A.brk[0]} uzgichi, ${A.dis[0]} ajratgichi, TP larda ${A.vn[0]} yuklama uzgichlari, ПКТ saqlagichlari va ${[...new Set(R.TP.map(t=>t.ab[0]))].join(', ')} avtomatlari tanlandi.`);
   p(`Yillik elektr energiyasi isroflari ${N(R.dW,1)} MVt·soat, ya’ni iste’molning ${N(R.dW/R.W*100,2)} % ini tashkil etadi. Loyihalangan tizim iste’molchilarni talab etilgan ishonchlilik va elektr energiyasi sifati bilan ta’minlaydi.`);
   h1('s12','12. FOYDALANILGAN ADABIYOTLAR RO‘YXATI');
   B.push({t:'ol',items:REFS});
@@ -337,7 +338,7 @@ function renderEdit(){ const tpOpts=[['','auto']].concat(R.TP.map((t,j)=>[j+1,t.
   h+=det('il8','8-ilova: jamoat binolari solishtirma yuklamalari, K<sub>m</sub> va toifa',`<div class="tbl"><table><thead><tr><th>Tur</th><th>Birlik</th><th>p<sub>sol</sub></th><th>cosφ</th><th>K<sub>m</sub> (2.8)</th><th>Toifa</th></tr></thead><tbody>${
     E.IL8.map((r,t)=>`<tr><td>${t+1}. ${esc(r[0])}</td><td>${esc(r[1])}</td><td>${inp(`k.ud.${t}`)}</td><td>${inp(`k.cos.${t}`)}</td><td>${inp(`k.km.${t}`)}</td><td>${sel(`k.cat.${t}`,[[2,'II'],[3,'III'],[1,'I']])}</td></tr>`).join('')}</tbody></table></div>
     <p class="note">K<sub>m</sub> — maksimumlarning to‘g‘ri kelish koeffitsiyenti; qo‘llanmada jadval berilmagan, namuna asosida (maktab 0,6; bog‘cha 0,7; boshqalar 0,8) qabul qilingan.</p>`);
-  h+=det('tp','Transformator podstansiyalari (3–4-bo‘lim)',`<div class="kgrid">${kf('TP soni (bo‘sh — auto)','tp.N',{nul:1,ph:String(R.Nauto)})}${kf('cosφ (TP)','tp.cos')}${kf('Avariyada o‘ta yuklanish','tp.over')}${kf('1 transformatorli K<sub>z</sub>','tp.kz1')}</div>
+  h+=det('tp','Transformator podstansiyalari (3–4-bo‘lim)',`<div class="kgrid">${kf('TP soni (bo‘sh — auto)','tp.N',{nul:1,ph:String(R.Nman?R.Nauto:R.N)})}${kf('cosφ (TP)','tp.cos')}${kf('Avariyada o‘ta yuklanish','tp.over')}${kf('1 transformatorli K<sub>z</sub>','tp.kz1')}</div>
     <div class="tbl" style="margin-top:8px"><table><thead><tr><th>TP</th><th>Transformatorlar soni</th><th>X, sm</th><th>Y, sm</th><th>Natija</th></tr></thead><tbody>${
     R.TP.map((t,j)=>`<tr><td>${t.name}</td><td>${sel(`tp.ntr.${j}`,[['','auto ('+(t.cat2?2:1)+')'],[1,'1'],[2,'2']],{nul:1})}</td><td>${inp(`tp.pos.${j}.x`,{nul:1,ph:N(t.X0,2)})}</td><td>${inp(`tp.pos.${j}.y`,{nul:1,ph:N(t.Y0,2)})}</td><td>${t.ntr}×${t.Sn} kVA, K<sub>yuk</sub> = ${N(t.kyuk,2)}</td></tr>`).join('')}</tbody></table></div>`);
   h+=det('l04','0,38 kV tarmoq (4-bo‘lim)',`<div class="kgrid">${kf('U<sub>n</sub>, kV','l04.U')}${kf('Ruxsat ΔU, %','l04.dU')}${kf('γ, km/(Om·mm²)','l04.gamma')}${kf('K<sub>t</sub>′ (harorat)','l04.kt1')}${kf('α (ishga tushish)','l04.alpha')}${kf('Lift ishga tushish karraligi','l04.kp')}${kf('I<sub>rux</sub> ≥ K·I<sub>qur</sub>, K','l04.kz')}${kf('Trassa koeffitsiyenti','l04.trassa')}</div>`);
@@ -360,7 +361,7 @@ function onEdit(e){ const el=e.target.closest('[data-k]'); if(!el) return; const
   save(); const n0=R.N; recalc(); refresh(R.N!==n0); }
 function updatePh(){ document.querySelectorAll('#edBody input[data-nul]').forEach(el=>{ const p=el.dataset.k.split('.'); let ph=null;
     if(p[0]==='bld'&&p[2]==='l') ph=N(R.L04[+p[1]].dist,3); else if(p[0]==='bld'&&p[2]==='pn') ph=N(R.B[+p[1]].L.pn,1);
-    else if(p[0]==='tp'&&p[1]==='N') ph=String(R.Nauto); else if(p[0]==='tp'&&p[1]==='pos'){ const t=R.TP[+p[2]]; if(t) ph=N(p[3]==='x'?t.X0:t.Y0,2); }
+    else if(p[0]==='tp'&&p[1]==='N') ph=String(R.Nman?R.Nauto:R.N); else if(p[0]==='tp'&&p[1]==='pos'){ const t=R.TP[+p[2]]; if(t) ph=N(p[3]==='x'?t.X0:t.Y0,2); }
     if(ph!=null) el.placeholder=ph; }); }
 
 let tmr=null;
