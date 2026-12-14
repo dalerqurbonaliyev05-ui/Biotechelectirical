@@ -14,6 +14,7 @@ const YOPIQ = [
   '/3kurs',                  // EET kurs loyihasi
   '/rele-himoya-kurs',       // Releli himoya va avtomatikasi
   '/sanoat-elektr-taminoti', // Sanoat korxonasining elektr ta'minoti
+  '/shahar-elektr-taminoti', // Shahar elektr ta'minoti kurs ishi
   '/transformator-kurs',     // Kuch transformatori hisobi
   '/yangiloyiha1',           // RES tizimi loyihasi
 ];
@@ -36,6 +37,8 @@ export const config = {
     '/rele-himoya-kurs/:path*',
     '/sanoat-elektr-taminoti',
     '/sanoat-elektr-taminoti/:path*',
+    '/shahar-elektr-taminoti',
+    '/shahar-elektr-taminoti/:path*',
     '/transformator-kurs',
     '/transformator-kurs/:path*',
     '/yangiloyiha1',

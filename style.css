@@ -594,6 +594,8 @@ ul, ol { list-style: none; }
 .t23 .tile-body { max-width: 46%; }
 .t24 { grid-column: span 4; color: #fff; background: linear-gradient(120deg, #1b1440 0%, #3a2a86 55%, #1f7a6b 100%); }
 .t24 .tile-body { max-width: 46%; }
+.t25 { grid-column: span 4; color: #fff; background: linear-gradient(120deg, #0b1f24 0%, #0e4a52 55%, #1d8a7e 100%); }
+.t25 .tile-body { max-width: 46%; }
 .mini-hm { position: absolute; right: 40px; top: 14px; bottom: 14px; height: calc(100% - 28px); width: auto; max-width: 50%; }
 .mini-hm path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mini-hm .hm-g { stroke: rgba(255, 255, 255, .14); stroke-width: 1; }
@@ -616,7 +618,7 @@ ul, ol { list-style: none; }
     .bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 200px; }
     .t1 { grid-column: span 2; grid-row: span 2; }
     .t2, .t3 { grid-column: span 1; }
-    .t4, .t5, .t6, .t7, .t8, .t9, .t10, .t11, .t12, .t13, .t14, .t15, .t16, .t17, .t18, .t19, .t20, .t21, .t22, .t23, .t24 { grid-column: span 2; }
+    .t4, .t5, .t6, .t7, .t8, .t9, .t10, .t11, .t12, .t13, .t14, .t15, .t16, .t17, .t18, .t19, .t20, .t21, .t22, .t23, .t24, .t25 { grid-column: span 2; }
     .apps .bento { grid-auto-rows: 280px; }
     .ap1, .ap6 { grid-column: span 2; }
     .ap2, .ap3, .ap4, .ap5 { grid-column: span 1; }
@@ -691,9 +693,9 @@ ul, ol { list-style: none; }
     .hero-waves { height: 130px; }
     .marquee-track { font-size: .85rem; gap: 20px; }
     .bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
-    .t1, .t2, .t3, .t4, .t5, .t6, .t7, .t8, .t9, .t10, .t11, .t12, .t13, .t14, .t15, .t16, .t17, .t18, .t19, .t20, .t21, .t22, .t23, .t24 { grid-column: span 1; grid-row: span 1; min-height: 200px; }
-    .t7, .t8, .t9, .t10, .t11, .t12, .t13, .t14, .t15, .t16, .t17, .t18, .t19, .t20, .t21, .t22, .t23, .t24 { min-height: 350px; }
-    .t13 .tile-body, .t14 .tile-body, .t15 .tile-body, .t16 .tile-body, .t17 .tile-body, .t18 .tile-body, .t19 .tile-body, .t20 .tile-body, .t21 .tile-body, .t22 .tile-body, .t23 .tile-body, .t24 .tile-body { max-width: none; }
+    .t1, .t2, .t3, .t4, .t5, .t6, .t7, .t8, .t9, .t10, .t11, .t12, .t13, .t14, .t15, .t16, .t17, .t18, .t19, .t20, .t21, .t22, .t23, .t24, .t25 { grid-column: span 1; grid-row: span 1; min-height: 200px; }
+    .t7, .t8, .t9, .t10, .t11, .t12, .t13, .t14, .t15, .t16, .t17, .t18, .t19, .t20, .t21, .t22, .t23, .t24, .t25 { min-height: 350px; }
+    .t13 .tile-body, .t14 .tile-body, .t15 .tile-body, .t16 .tile-body, .t17 .tile-body, .t18 .tile-body, .t19 .tile-body, .t20 .tile-body, .t21 .tile-body, .t22 .tile-body, .t23 .tile-body, .t24 .tile-body, .t25 .tile-body { max-width: none; }
     .mini-tk { left: 50%; right: auto; transform: translateX(-50%); top: 12px; bottom: auto; height: 112px; max-width: none; }
     .mini-py { left: 50%; right: auto; transform: translateX(-50%); top: 12px; bottom: auto; height: 112px; max-width: none; }
     .mini-hgi { left: 50%; right: auto; transform: translateX(-50%); top: 12px; bottom: auto; height: 112px; max-width: none; }
