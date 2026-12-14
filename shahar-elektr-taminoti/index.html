@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shahar elektr ta’minoti — kurs ishi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#eef2f1; --panel:#ffffff; --panel2:#f7f9f8; --ink:#16232a; --muted:#5a6b72; --line:#d3dcda;
+  --accent:#0e6a72; --accent-ink:#ffffff; --accent-soft:#dcecec;
+  --ok:#2c7a38; --ok-bg:#e3f1e5; --bad:#b0362a; --bad-bg:#f7e2df; --warn:#8a5f00; --warn-bg:#f6ecd2;
+  --hl:#d9480f;
+  --f-display:'Unbounded','Golos Text',system-ui,sans-serif;
+  --f-body:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#0f1619; --panel:#172126; --panel2:#1b272d; --ink:#e2ebe9; --muted:#93a5aa; --line:#2a3a40;
+  --accent:#5cc0c5; --accent-ink:#0b1416; --accent-soft:#16353a;
+  --ok:#7ccf88; --ok-bg:#16301f; --bad:#ff8c7d; --bad-bg:#3a1c19; --warn:#e8b94c; --warn-bg:#352a12; --hl:#ff8a4c; color-scheme:dark }}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+header.top a.back{font-size:13px;color:var(--accent);text-decoration:none}
+h1{font-family:var(--f-display);font-weight:600;font-size:clamp(20px,3vw,28px);margin:4px 0 0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:78ch}
+.panel{background:var(--panel);border:1px solid var(--line);padding:16px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);padding:6px 8px;border-radius:2px;min-width:0}
+input[type=number],input.num{font-family:var(--f-mono);font-size:13px}
+select:focus,input:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input.ov{border-color:var(--hl);background:var(--warn-bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cards div{background:var(--panel2);border:1px solid var(--line);padding:8px 10px;font-size:12px;color:var(--muted)}
+.cards b{display:block;color:var(--ink);font-family:var(--f-mono);font-size:15px;font-weight:600}
+.tbl{overflow-x:auto;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:middle;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:12px;background:var(--panel2)}
+td input,td select{width:72px;padding:3px 5px;font-size:13px}
+td input.w2{width:150px} td select.w3{width:210px}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0;max-width:85ch}
+.warn{background:var(--warn-bg);border-left:3px solid var(--warn);padding:8px 12px;font-size:13px}
+.warn:empty{display:none}
+details.ed{border-top:1px solid var(--line);padding:8px 0}
+details.ed>summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.kgrid input,.kgrid select{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:2px;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.6;cursor:progress}
+.plan{background:#fff;border:1px solid var(--line);overflow:auto}
+.plan svg{display:block;width:100%;height:auto;min-width:420px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:4px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+nav.toc a{font-size:12.5px;color:var(--accent);text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:3px 9px}
+#report{background:var(--panel);border:1px solid var(--line);padding:8px 22px 24px}
+#report h2{font-family:var(--f-display);font-size:17px;font-weight:600;margin:26px 0 8px;scroll-margin-top:56px;color:var(--accent)}
+#report h3{font-size:15px;margin:18px 0 6px}
+#report p{margin:6px 0;max-width:95ch}
+#report .fm{font-family:var(--f-mono);font-size:13px;background:var(--panel2);border-left:3px solid var(--accent);padding:5px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap;display:flex;justify-content:space-between;gap:16px}
+#report .fm .no{color:var(--muted)}
+#report .cap{font-weight:600;font-size:13px;margin:14px 0 2px}
+#report .fig{text-align:center;margin:12px 0}
+#report .fig .figcap{font-style:italic;font-size:13px;color:var(--muted);margin-top:4px}
+#report ul{margin:4px 0 8px 18px;padding:0}
+#report td,#report th{text-align:center}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+@media print{.noprint{display:none!important} body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <a class="back" href="/">← EnergyVibe · Vositalar</a>
+    <h1>Shahar elektr ta’minoti — kurs ishi</h1>
+    <p class="sub">«Shahar kichik hududi elektr ta’minoti» kurs ishi: variantni tanlang, reja va boshlang‘ich qiymatlarni tekshiring yoki o‘zgartiring — yuklamalar, TP, transformatorlar, 10 va 0,38 kV kabellar, qisqa tutashuv toklari, apparatlar va isroflar qo‘llanma formulalari bo‘yicha darhol qayta hisoblanadi. Tayyor kurs ishini Word faylda yuklab oling.</p>
+  </div>
+</header>
+
+<section class="panel noprint">
+  <h2>Variant</h2>
+  <div class="row">
+    <label class="f">Variant
+      <select id="vSel" style="min-width:230px"></select></label>
+    <label class="f">Plita turi (4-ilova)
+      <select id="stove" data-k="stove"></select></label>
+    <button class="ghost" id="btnReset" type="button">Variant qiymatlarini tiklash</button>
+  </div>
+  <p class="note" id="vNote"></p>
+</section>
+
+<div class="grid">
+  <section class="panel">
+    <h2>Mikrorayon rejasi</h2>
+    <div class="plan" id="plan"></div>
+    <div class="legend">
+      <span><i style="border-color:#c0392b"></i>10 kV kabel sirtmog‘i</span>
+      <span><i style="border-color:#c0392b;border-top-style:dashed"></i>normal ochiq uchastka</span>
+      <span><i style="border-color:#1f6fb2"></i>0,38 kV kabellar</span>
+      <span>■ TP · ● TM — ta’minot manbai</span>
+    </div>
+    <p class="note">Koordinatalar reja ramkasining chap pastki burchagidan, santimetrda (rejadagi masshtab bo‘yicha 1 sm = <span id="mNote"></span> m).</p>
+  </section>
+  <section class="panel">
+    <h2>Asosiy natijalar</h2>
+    <div class="cards" id="cards"></div>
+    <div class="warn" id="warns" style="margin-top:10px"></div>
+  </section>
+</div>
+
+<section class="panel noprint" id="edit">
+  <h2>Boshlang‘ich ma’lumotlar va koeffitsiyentlar (o‘qituvchi o‘zgartira oladi)</h2>
+  <p class="note" style="margin-top:0">Bo‘sh qoldirilgan katakcha avtomatik qiymatni oladi. O‘zgartirilgan qiymatlar shu brauzerda variant bo‘yicha saqlanadi.</p>
+  <div id="edBody"></div>
+</section>
+
+<section class="panel noprint" id="wordPanel">
+  <h2>Word hisobot (kurs ishi)</h2>
+  <p class="note" style="margin:0 0 10px">Namuna tuzilishida: titul varag‘i (1-ilova), mundarija, kirish, 2–10-bo‘limlar hisoblari, reja va sirtmoq sxemasi, xulosa va adabiyotlar. Barcha qiymatlar yuqoridagi hisobdan (o‘zgartirishlaringiz bilan) olinadi.</p>
+  <div class="row">
+    <label class="f">Talaba (F.I.Sh.)<input id="wStudent" style="min-width:220px" autocomplete="name"></label>
+    <label class="f">Guruh<input id="wGroup" style="width:110px"></label>
+    <label class="f">Kurs ishi rahbari<input id="wTeacher" style="min-width:200px"></label>
+    <button id="btnWord" type="button">Word faylni yuklab olish</button>
+  </div>
+  <div id="wordStatus" class="note" aria-live="polite"></div>
+</section>
+
+<nav class="toc noprint" id="toc"></nav>
+<article id="report"></article>
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="word.js"></script>
+</body></html>
