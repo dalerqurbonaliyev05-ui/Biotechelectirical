@@ -72,8 +72,11 @@
     '.x-user{align-self:flex-end;background:#6d4aff;color:#fff;border-bottom-right-radius:6px}',
     '.x-ai p{margin:0 0 6px}.x-ai p:last-child{margin:0}.x-ai ul{margin:4px 0 6px;padding-left:18px}',
     '.x-xato{align-self:flex-start;color:#b42350;font-size:13px}',
-    '.manba{margin-top:8px;padding-top:6px;border-top:1px dashed #ece6f5;font-size:12px;color:#57507a}',
-    '.manba a{color:#6d4aff;text-decoration:none}.manba a:hover{text-decoration:underline}',
+    '.manba{margin-top:8px;padding-top:6px;border-top:1px dashed #ece6f5;font-size:12px;line-height:1.45;color:#57507a}',
+    '.manba-sar{font-weight:700;margin-right:4px}.manba-q{display:inline}.manba-q+.manba-q:before{content:"; "}.kitob{font-style:italic}',
+    '.manba a{color:#6d4aff;text-decoration:none;font-weight:600}.manba a:hover{text-decoration:underline}',
+    '.ref{display:inline-block;min-width:16px;height:16px;margin-left:2px;padding:0 4px;border-radius:8px;background:#efeaff;color:#5b3df0;font-size:10px;font-weight:700;line-height:16px;text-align:center;vertical-align:super;text-decoration:none}',
+    '.ref:hover{background:#6d4aff;color:#fff}',
     '.misol{display:flex;flex-wrap:wrap;gap:6px}',
     '.misol button{border:1px solid #d9cffc;background:#fff;color:#4a35c9;border-radius:14px;padding:7px 11px;font-size:13px;cursor:pointer;text-align:left}',
     '.kut{align-self:flex-start;color:#57507a;font-size:13px}.kut i{animation:n 1.2s infinite}.kut i:nth-child(2){animation-delay:.2s}.kut i:nth-child(3){animation-delay:.4s}',
@@ -84,7 +87,16 @@
     'form button{height:42px;border:0;border-radius:14px;padding:0 14px;background:#6d4aff;color:#fff;font-weight:700;font-size:14px;cursor:pointer}',
     'form button:disabled{opacity:.5;cursor:default}',
     '.ogoh{margin:6px 2px 0;font-size:11px;color:#8a84a6}',
-    '@media (max-width:520px){.panel{right:0;bottom:0;width:100vw;height:100%;max-height:100dvh;border-radius:0}.tugma{right:14px;bottom:14px;padding:0 16px}.tugma span{display:none}.tugma{width:56px;padding:0;justify-content:center}}',
+    '@media (max-width:520px){' +
+      '.panel{right:0;bottom:0;left:0;top:0;width:100%;height:100%;height:100dvh;max-height:none;border-radius:0;border:0}' +
+      '.bosh{padding:12px 10px 12px 16px;padding-top:max(12px,env(safe-area-inset-top))}' +
+      '.bosh button{padding:8px 10px}.bosh button.x{padding:6px 12px;font-size:20px}' +
+      '.oqim{padding:12px}.x-ai,.x-user{max-width:94%;font-size:15px}' +
+      '.past{padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}' +
+      'textarea{font-size:16px}' +
+      '.tugma{right:14px;bottom:max(14px,env(safe-area-inset-bottom));width:52px;height:52px;padding:0;justify-content:center}.tugma span{display:none}' +
+      '.tugma.yashir{display:none}' +
+    '}',
     '@media print{.tugma,.panel{display:none!important}}',
   ].join('\n');
 
@@ -146,17 +158,47 @@
 
   function pastga() { oqim.scrollTop = oqim.scrollHeight; }
 
+  function havolaOk(h) { return !!h && /^\/kutubxona\/#\/kitob\/[\w-]+(\/\d+)?$/.test(h); }
+
+  // Manbalar: javobda [n] bilan tilga olinganlari (bo'lmasa hammasi), bitta kitob = bitta qator, betlar ketma-ket.
+  function manbaGuruh(manbalar, matn) {
+    var m = (manbalar || []).filter(function (s) { return s && s.t; });
+    var tilgaOlingan = m.filter(function (s) { return matn.indexOf('[' + s.n + ']') !== -1; });
+    if (tilgaOlingan.length) m = tilgaOlingan;
+    var kitoblar = [], joy = {};
+    m.forEach(function (s) {
+      if (!(s.t in joy)) { joy[s.t] = kitoblar.length; kitoblar.push({ t: s.t, betlar: [] }); }
+      var k = kitoblar[joy[s.t]];
+      if (s.bet && !k.betlar.some(function (b) { return b.bet === s.bet; })) k.betlar.push({ bet: s.bet, havola: s.havola });
+      else if (!s.bet && !k.havola) k.havola = s.havola;
+    });
+    kitoblar.forEach(function (k) { k.betlar.sort(function (a, b) { return a.bet - b.bet; }); });
+    return kitoblar;
+  }
+
   function aiXabar(x) {
     var d = document.createElement('div');
     d.className = 'x-ai';
-    d.innerHTML = format(x.matn);
-    var m = (x.manbalar || []).filter(function (s) { return s.t; });
-    if (m.length) {
-      var t = T(), h = '<div class="manba">' + esc(t.manba) + ':';
-      m.forEach(function (s) {
-        var nom = '[' + s.n + '] ' + esc(s.t) + (s.bet ? ', ' + s.bet + '-' + esc(t.bet) : '');
-        var ok = s.havola && /^\/kutubxona\/#\/kitob\/[\w-]+(\/\d+)?$/.test(s.havola);
-        h += '<br>' + (ok ? '<a href="' + esc(s.havola) + '" target="_blank" rel="noopener">' + nom + '</a>' : nom);
+    var t = T();
+    var byN = {};
+    (x.manbalar || []).forEach(function (s) { if (s && s.n) byN[s.n] = s; });
+    // Matndagi [1], [2] -> kichik havola (kitobning o'sha beti ochiladi).
+    d.innerHTML = format(x.matn).replace(/\[(\d{1,2})\]/g, function (all, n) {
+      var s = byN[n];
+      if (!s || !havolaOk(s.havola)) return '';
+      return '<a class="ref" href="' + esc(s.havola) + '" target="_blank" rel="noopener" title="' + esc(s.t + (s.bet ? ', ' + s.bet + '-' + t.bet : '')) + '">' + n + '</a>';
+    }).replace(/\s+(<a class="ref")/g, '$1');
+    var kitoblar = manbaGuruh(x.manbalar, x.matn);
+    if (kitoblar.length) {
+      var h = '<div class="manba"><span class="manba-sar">' + esc(t.manba) + ':</span>';
+      kitoblar.forEach(function (k) {
+        h += '<div class="manba-q"><span class="kitob">' + esc(k.t) + '</span>';
+        if (k.betlar.length) {
+          h += ' — ' + k.betlar.map(function (b) {
+            return havolaOk(b.havola) ? '<a href="' + esc(b.havola) + '" target="_blank" rel="noopener">' + b.bet + '</a>' : String(b.bet);
+          }).join(', ') + '-' + esc(t.bet);
+        }
+        h += '</div>';
       });
       d.innerHTML += h + '</div>';
     }
@@ -193,7 +235,12 @@
   function och(holat) {
     var ochiq = holat === undefined ? !panel.classList.contains('ochiq') : holat;
     panel.classList.toggle('ochiq', ochiq);
+    tugma.classList.toggle('yashir', ochiq);
     tugma.setAttribute('aria-expanded', String(ochiq));
+    // Telefonda oyna butun ekranni egallaydi: orqadagi sahifa aylanib ketmasin.
+    if (window.matchMedia && window.matchMedia('(max-width:520px)').matches) {
+      document.documentElement.style.overflow = ochiq ? 'hidden' : '';
+    } else document.documentElement.style.overflow = '';
     if (ochiq) { matnlar(); chiz(); setTimeout(function () { maydon.focus(); }, 30); }
   }
 
