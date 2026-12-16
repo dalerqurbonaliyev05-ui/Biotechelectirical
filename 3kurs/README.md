@@ -46,6 +46,7 @@ Sayt sof static (HTML+CSS+JS), server kerak emas.
 | `tests/topology.test.html` | Topologiya testlari — brauzerda oching (qo'llanma misoli, III kat., I kat. zanjir oxirida, ΔU cheklovi, regressiya) |
 | `app.js` | Forma, natijalar jadvallari, SVG chizmalar, yuklab olish |
 | `docx-builder.js` | DOCX hisobot (docx.js v8); sxemalar A4 landshaft sahifalarda |
+| `svg-to-dxf.js` | 1- va 2-rasmni AutoCAD DXF (R12) ga o'giradi — «DXF (AutoCAD) yuklab olish» tugmasi; DWG kerak bo'lsa AutoCAD da «Save As → DWG» |
 | `schema-components.js` | SVG elementlari: R, X, Q_c/2, tuproq, transformator, Γ/Π-simon sxemalar, strelkalar |
 | `schema-layout.js` | Sxemalar uchun avtomatik joylashuv (p/st va generatorlar soniga qarab) |
 | `schema-drawer.js` | 1-rasm (prinsipial) va 2-rasm (ekvivalent almashtiruv) sxemalari, zoom/pan, tooltip |

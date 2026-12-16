@@ -766,6 +766,12 @@
         const buf = await svgToPng(m.built.svg, m.built.W, m.built.H, 3);
         downloadBlob(new Blob([buf], { type: 'image/png' }), `${bar.dataset.file}.png`);
       } catch (e) { console.error(e); }
+    } else if (act === 'dxf') {
+      try {
+        const title = bar.dataset.file === 'prinsipial-sxema' ? 'Prinsipial sxema' : 'Ekvivalent almashtiruv sxemasi';
+        const dxf = window.SvgToDxf.convert(m.built.svg, { title: `${title} — energyvibe.uz/3kurs` });
+        downloadBlob(new Blob([dxf], { type: 'application/dxf' }), `${bar.dataset.file}.dxf`);
+      } catch (e) { console.error(e); }
     }
   }
 
