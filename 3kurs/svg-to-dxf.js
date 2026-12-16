@@ -38,6 +38,12 @@
   const layerOf = (color) => COLOR_LAYER[String(color || '').toLowerCase()] || 'ASOSIY';
   const textLayerOf = (color) => { const l = layerOf(color); return l === 'ASOSIY' ? 'MATN' : 'MATN_' + l; };
 
+  // ---------------------------------------------------------------- R12 shablon (HEADER…ENTITIES boshigacha)
+  // Qatlamlar va «DASHED» chiziq turi shablon ichida; @W@/@H@ — chizma o'lchami, @SEED@ — $HANDSEED.
+  const TEMPLATE = "  0\r\nSECTION\r\n  2\r\nHEADER\r\n  9\r\n$ACADVER\r\n  1\r\nAC1009\r\n  9\r\n$DWGCODEPAGE\r\n  3\r\nANSI_1251\r\n  9\r\n$INSBASE\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$EXTMIN\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$EXTMAX\r\n 10\r\n@W@\r\n 20\r\n@H@\r\n 30\r\n0.0\r\n  9\r\n$LIMMIN\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n  9\r\n$LIMMAX\r\n 10\r\n@W@\r\n 20\r\n@H@\r\n  9\r\n$ORTHOMODE\r\n 70\r\n0\r\n  9\r\n$REGENMODE\r\n 70\r\n1\r\n  9\r\n$FILLMODE\r\n 70\r\n1\r\n  9\r\n$DRAGMODE\r\n 70\r\n2\r\n  9\r\n$QTEXTMODE\r\n 70\r\n0\r\n  9\r\n$MIRRTEXT\r\n 70\r\n1\r\n  9\r\n$OSMODE\r\n 70\r\n20583\r\n  9\r\n$LTSCALE\r\n 40\r\n1.0\r\n  9\r\n$ATTMODE\r\n 70\r\n1\r\n  9\r\n$TEXTSIZE\r\n 40\r\n2.5\r\n  9\r\n$TRACEWID\r\n 40\r\n1.0\r\n  9\r\n$TEXTSTYLE\r\n  7\r\nARIAL\r\n  9\r\n$CLAYER\r\n  8\r\n0\r\n  9\r\n$CELTYPE\r\n  6\r\nByLayer\r\n  9\r\n$CECOLOR\r\n 62\r\n256\r\n  9\r\n$DIMSCALE\r\n 40\r\n1.0\r\n  9\r\n$DIMASZ\r\n 40\r\n2.5\r\n  9\r\n$DIMEXO\r\n 40\r\n0.625\r\n  9\r\n$DIMDLI\r\n 40\r\n3.75\r\n  9\r\n$DIMRND\r\n 40\r\n0.0\r\n  9\r\n$DIMDLE\r\n 40\r\n0.0\r\n  9\r\n$DIMEXE\r\n 40\r\n1.25\r\n  9\r\n$DIMTP\r\n 40\r\n0.0\r\n  9\r\n$DIMTM\r\n 40\r\n0.0\r\n  9\r\n$DIMTXT\r\n 40\r\n2.5\r\n  9\r\n$DIMCEN\r\n 40\r\n2.5\r\n  9\r\n$DIMTSZ\r\n 40\r\n0.0\r\n  9\r\n$DIMTOL\r\n 70\r\n0\r\n  9\r\n$DIMLIM\r\n 70\r\n0\r\n  9\r\n$DIMTIH\r\n 70\r\n0\r\n  9\r\n$DIMTOH\r\n 70\r\n0\r\n  9\r\n$DIMSE1\r\n 70\r\n0\r\n  9\r\n$DIMSE2\r\n 70\r\n0\r\n  9\r\n$DIMTAD\r\n 70\r\n1\r\n  9\r\n$DIMZIN\r\n 70\r\n8\r\n  9\r\n$DIMBLK\r\n  1\r\n\r\n  9\r\n$DIMASO\r\n 70\r\n1\r\n  9\r\n$DIMSHO\r\n 70\r\n1\r\n  9\r\n$DIMPOST\r\n  1\r\n\r\n  9\r\n$DIMAPOST\r\n  1\r\n\r\n  9\r\n$DIMALT\r\n 70\r\n0\r\n  9\r\n$DIMALTD\r\n 70\r\n3\r\n  9\r\n$DIMALTF\r\n 40\r\n0.03937007874\r\n  9\r\n$DIMLFAC\r\n 40\r\n1.0\r\n  9\r\n$DIMTOFL\r\n 70\r\n1\r\n  9\r\n$DIMTVP\r\n 40\r\n0.0\r\n  9\r\n$DIMTIX\r\n 70\r\n0\r\n  9\r\n$DIMSOXD\r\n 70\r\n0\r\n  9\r\n$DIMSAH\r\n 70\r\n0\r\n  9\r\n$DIMBLK1\r\n  1\r\n\r\n  9\r\n$DIMBLK2\r\n  1\r\n\r\n  9\r\n$DIMSTYLE\r\n  2\r\nISO-25\r\n  9\r\n$DIMCLRD\r\n 70\r\n0\r\n  9\r\n$DIMCLRE\r\n 70\r\n0\r\n  9\r\n$DIMCLRT\r\n 70\r\n0\r\n  9\r\n$DIMTFAC\r\n 40\r\n1.0\r\n  9\r\n$DIMGAP\r\n 40\r\n0.625\r\n  9\r\n$COORDS\r\n 70\r\n1\r\n  9\r\n$ATTDIA\r\n 70\r\n0\r\n  9\r\n$ATTREQ\r\n 70\r\n1\r\n  9\r\n$HANDLING\r\n 70\r\n1\r\n  9\r\n$LUNITS\r\n 70\r\n2\r\n  9\r\n$LUPREC\r\n 70\r\n4\r\n  9\r\n$SKETCHINC\r\n 40\r\n1.0\r\n  9\r\n$FILLETRAD\r\n 40\r\n10.0\r\n  9\r\n$AUNITS\r\n 70\r\n0\r\n  9\r\n$AUPREC\r\n 70\r\n2\r\n  9\r\n$MENU\r\n  1\r\n.\r\n  9\r\n$ELEVATION\r\n 40\r\n0.0\r\n  9\r\n$PELEVATION\r\n 40\r\n0.0\r\n  9\r\n$THICKNESS\r\n 40\r\n0.0\r\n  9\r\n$LIMCHECK\r\n 70\r\n0\r\n  9\r\n$CHAMFERA\r\n 40\r\n0.0\r\n  9\r\n$CHAMFERB\r\n 40\r\n0.0\r\n  9\r\n$SKPOLY\r\n 70\r\n0\r\n  9\r\n$TDCREATE\r\n 40\r\n2461391.526828704\r\n  9\r\n$TDUPDATE\r\n 40\r\n2461391.526828704\r\n  9\r\n$TDINDWG\r\n 40\r\n0.0\r\n  9\r\n$TDUSRTIMER\r\n 40\r\n0.0\r\n  9\r\n$USRTIMER\r\n 70\r\n1\r\n  9\r\n$ANGBASE\r\n 50\r\n0.0\r\n  9\r\n$ANGDIR\r\n 70\r\n0\r\n  9\r\n$PDMODE\r\n 70\r\n0\r\n  9\r\n$PDSIZE\r\n 40\r\n0.0\r\n  9\r\n$PLINEWID\r\n 40\r\n0.0\r\n  9\r\n$SPLFRAME\r\n 70\r\n0\r\n  9\r\n$SPLINETYPE\r\n 70\r\n6\r\n  9\r\n$SPLINESEGS\r\n 70\r\n8\r\n  9\r\n$HANDSEED\r\n  5\r\n@SEED@\r\n  9\r\n$SURFTAB1\r\n 70\r\n6\r\n  9\r\n$SURFTAB2\r\n 70\r\n6\r\n  9\r\n$SURFTYPE\r\n 70\r\n6\r\n  9\r\n$SURFU\r\n 70\r\n6\r\n  9\r\n$SURFV\r\n 70\r\n6\r\n  9\r\n$UCSNAME\r\n  2\r\n\r\n  9\r\n$UCSORG\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$UCSXDIR\r\n 10\r\n1.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$UCSYDIR\r\n 10\r\n0.0\r\n 20\r\n1.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSNAME\r\n  2\r\n\r\n  9\r\n$PUCSORG\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSXDIR\r\n 10\r\n1.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSYDIR\r\n 10\r\n0.0\r\n 20\r\n1.0\r\n 30\r\n0.0\r\n  9\r\n$USERI1\r\n 70\r\n0\r\n  9\r\n$USERI2\r\n 70\r\n0\r\n  9\r\n$USERI3\r\n 70\r\n0\r\n  9\r\n$USERI4\r\n 70\r\n0\r\n  9\r\n$USERI5\r\n 70\r\n0\r\n  9\r\n$USERR1\r\n 40\r\n0.0\r\n  9\r\n$USERR2\r\n 40\r\n0.0\r\n  9\r\n$USERR3\r\n 40\r\n0.0\r\n  9\r\n$USERR4\r\n 40\r\n0.0\r\n  9\r\n$USERR5\r\n 40\r\n0.0\r\n  9\r\n$WORLDVIEW\r\n 70\r\n1\r\n  9\r\n$SHADEDGE\r\n 70\r\n3\r\n  9\r\n$SHADEDIF\r\n 70\r\n70\r\n  9\r\n$TILEMODE\r\n 70\r\n1\r\n  9\r\n$MAXACTVP\r\n 70\r\n64\r\n  9\r\n$PLIMCHECK\r\n 70\r\n0\r\n  9\r\n$PEXTMIN\r\n 10\r\n1e+20\r\n 20\r\n1e+20\r\n 30\r\n1e+20\r\n  9\r\n$PEXTMAX\r\n 10\r\n-1e+20\r\n 20\r\n-1e+20\r\n 30\r\n-1e+20\r\n  9\r\n$PLIMMIN\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n  9\r\n$PLIMMAX\r\n 10\r\n420.0\r\n 20\r\n297.0\r\n  9\r\n$UNITMODE\r\n 70\r\n0\r\n  9\r\n$VISRETAIN\r\n 70\r\n1\r\n  9\r\n$PLINEGEN\r\n 70\r\n0\r\n  9\r\n$PSLTSCALE\r\n 70\r\n1\r\n  0\r\nENDSEC\r\n  0\r\nSECTION\r\n  2\r\nTABLES\r\n  0\r\nTABLE\r\n  2\r\nVPORT\r\n 70\r\n1\r\n  0\r\nVPORT\r\n  5\r\n23\r\n  2\r\n*Active\r\n 70\r\n0\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 11\r\n1.0\r\n 21\r\n1.0\r\n 12\r\n0.0\r\n 22\r\n0.0\r\n 13\r\n0.0\r\n 23\r\n0.0\r\n 14\r\n0.5\r\n 24\r\n0.5\r\n 15\r\n0.5\r\n 25\r\n0.5\r\n 16\r\n0.0\r\n 26\r\n0.0\r\n 36\r\n1.0\r\n 17\r\n0.0\r\n 27\r\n0.0\r\n 37\r\n0.0\r\n 40\r\n1000.0\r\n 41\r\n1.34\r\n 42\r\n50.0\r\n 43\r\n0.0\r\n 44\r\n0.0\r\n 50\r\n0.0\r\n 51\r\n0.0\r\n 71\r\n0\r\n 72\r\n1000\r\n 73\r\n1\r\n 74\r\n3\r\n 75\r\n0\r\n 76\r\n0\r\n 77\r\n0\r\n 78\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nLTYPE\r\n 70\r\n4\r\n  0\r\nLTYPE\r\n  5\r\n24\r\n  2\r\nByBlock\r\n 70\r\n0\r\n  3\r\n\r\n 72\r\n65\r\n 73\r\n0\r\n 40\r\n0.0\r\n  0\r\nLTYPE\r\n  5\r\n25\r\n  2\r\nByLayer\r\n 70\r\n0\r\n  3\r\n\r\n 72\r\n65\r\n 73\r\n0\r\n 40\r\n0.0\r\n  0\r\nLTYPE\r\n  5\r\n26\r\n  2\r\nContinuous\r\n 70\r\n0\r\n  3\r\n\r\n 72\r\n65\r\n 73\r\n0\r\n 40\r\n0.0\r\n  0\r\nLTYPE\r\n  5\r\n2D\r\n  2\r\nDASHED\r\n 70\r\n0\r\n  3\r\n__ __ __\r\n 72\r\n65\r\n 73\r\n2\r\n 40\r\n10.0\r\n 49\r\n6.0\r\n 49\r\n-4.0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nLAYER\r\n 70\r\n12\r\n  0\r\nLAYER\r\n  5\r\n27\r\n  2\r\n0\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n28\r\n  2\r\nDefpoints\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n2E\r\n  2\r\nASOSIY\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n2F\r\n  2\r\nLINIYA\r\n 70\r\n0\r\n 62\r\n3\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n30\r\n  2\r\nZARYAD\r\n 70\r\n0\r\n 62\r\n5\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n31\r\n  2\r\nISROF\r\n 70\r\n0\r\n 62\r\n1\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n32\r\n  2\r\nIZOH\r\n 70\r\n0\r\n 62\r\n8\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n33\r\n  2\r\nMATN\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n34\r\n  2\r\nMATN_LINIYA\r\n 70\r\n0\r\n 62\r\n3\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n35\r\n  2\r\nMATN_ZARYAD\r\n 70\r\n0\r\n 62\r\n5\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n36\r\n  2\r\nMATN_ISROF\r\n 70\r\n0\r\n 62\r\n1\r\n  6\r\nContinuous\r\n  0\r\nLAYER\r\n  5\r\n37\r\n  2\r\nMATN_IZOH\r\n 70\r\n0\r\n 62\r\n8\r\n  6\r\nContinuous\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nSTYLE\r\n 70\r\n2\r\n  0\r\nSTYLE\r\n  5\r\n29\r\n  2\r\nStandard\r\n 70\r\n0\r\n 40\r\n0.0\r\n 41\r\n1.0\r\n 50\r\n0.0\r\n 71\r\n0\r\n 42\r\n2.5\r\n  3\r\ntxt\r\n  4\r\n\r\n  0\r\nSTYLE\r\n  5\r\n38\r\n  2\r\nARIAL\r\n 70\r\n0\r\n 40\r\n0.0\r\n 41\r\n1.0\r\n 50\r\n0.0\r\n 71\r\n0\r\n 42\r\n2.5\r\n  3\r\narial.ttf\r\n  4\r\n\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nVIEW\r\n 70\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nUCS\r\n 70\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nAPPID\r\n 70\r\n2\r\n  0\r\nAPPID\r\n  5\r\n2A\r\n  2\r\nACAD\r\n 70\r\n0\r\n  0\r\nAPPID\r\n  5\r\n3A\r\n  2\r\nHATCHBACKGROUNDCOLOR\r\n 70\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nDIMSTYLE\r\n 70\r\n1\r\n  0\r\nDIMSTYLE\r\n105\r\n2B\r\n  2\r\nStandard\r\n 70\r\n0\r\n  3\r\n\r\n  4\r\n\r\n  5\r\n\r\n  6\r\n\r\n  7\r\n\r\n 40\r\n1.0\r\n 41\r\n2.5\r\n 42\r\n0.625\r\n 43\r\n3.75\r\n 44\r\n1.25\r\n 45\r\n0.0\r\n 46\r\n0.0\r\n 47\r\n0.0\r\n 48\r\n0.0\r\n140\r\n2.5\r\n141\r\n2.5\r\n142\r\n0.0\r\n143\r\n0.03937007874\r\n144\r\n1.0\r\n145\r\n0.0\r\n146\r\n1.0\r\n147\r\n0.625\r\n 71\r\n0\r\n 72\r\n0\r\n 73\r\n0\r\n 74\r\n0\r\n 75\r\n0\r\n 76\r\n0\r\n 77\r\n1\r\n 78\r\n8\r\n170\r\n0\r\n171\r\n3\r\n172\r\n1\r\n173\r\n0\r\n174\r\n0\r\n175\r\n0\r\n176\r\n0\r\n177\r\n0\r\n178\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nENDSEC\r\n  0\r\nSECTION\r\n  2\r\nBLOCKS\r\n  0\r\nBLOCK\r\n  5\r\n18\r\n  8\r\n0\r\n  2\r\n$Model_Space\r\n 70\r\n0\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  3\r\n$Model_Space\r\n  1\r\n\r\n1001\r\nEZDXF\r\n1000\r\nCREATED_BY_EZDXF\r\n1000\r\n1.4.5 @ 2026-12-16T12:38:38.163227+00:00\r\n1000\r\nWRITTEN_BY_EZDXF\r\n1000\r\n1.4.5 @ 2026-12-16T12:38:38.164388+00:00\r\n  0\r\nENDBLK\r\n  5\r\n19\r\n  8\r\n0\r\n  0\r\nBLOCK\r\n  5\r\n1C\r\n  8\r\n0\r\n  2\r\n$Paper_Space\r\n 70\r\n0\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  3\r\n$Paper_Space\r\n  1\r\n\r\n  0\r\nENDBLK\r\n  5\r\n1D\r\n  8\r\n0\r\n  0\r\nENDSEC\r\n  0\r\nSECTION\r\n  2\r\nENTITIES";
+  const FIRST_HANDLE = 0x100;
+  const pad = (code) => String(code).padStart(3, ' ');
+
   // ---------------------------------------------------------------- yordamchilar
   const num = (v) => {
     const x = Math.round(Number(v) * 1000) / 1000;
@@ -255,42 +261,20 @@
       }
     }
 
-    // ---------------- sarlavha, jadvallar
-    const out = [];
-    const o = (code, val) => { out.push(String(code), String(val)); };
-    o(999, dxfText(opts.title || 'energyvibe.uz — sxema'));
-    o(0, 'SECTION'); o(2, 'HEADER');
-    o(9, '$ACADVER'); o(1, 'AC1009');
-    o(9, '$DWGCODEPAGE'); o(3, 'ANSI_1251');
-    o(9, '$INSBASE'); o(10, 0); o(20, 0); o(30, 0);
-    o(9, '$EXTMIN'); o(10, 0); o(20, 0); o(30, 0);
-    o(9, '$EXTMAX'); o(10, num(W * k)); o(20, num(H * k)); o(30, 0);
-    o(9, '$LIMMIN'); o(10, 0); o(20, 0);
-    o(9, '$LIMMAX'); o(10, num(W * k)); o(20, num(H * k));
-    o(9, '$TEXTSTYLE'); o(7, 'ARIAL');
-    o(9, '$CLAYER'); o(8, '0');
-    o(9, '$LTSCALE'); o(40, 1);
-    o(0, 'ENDSEC');
-
-    o(0, 'SECTION'); o(2, 'TABLES');
-    o(0, 'TABLE'); o(2, 'LTYPE'); o(70, 2);
-    o(0, 'LTYPE'); o(2, 'CONTINUOUS'); o(70, 0); o(3, 'Solid line'); o(72, 65); o(73, 0); o(40, 0);
-    o(0, 'LTYPE'); o(2, 'DASHED'); o(70, 0); o(3, '__ __ __'); o(72, 65); o(73, 2); o(40, num(10 * k)); o(49, num(6 * k)); o(49, num(-4 * k));
-    o(0, 'ENDTAB');
-    o(0, 'TABLE'); o(2, 'LAYER'); o(70, LAYERS.length);
-    LAYERS.forEach((l) => { o(0, 'LAYER'); o(2, l.name); o(70, 0); o(62, l.color); o(6, 'CONTINUOUS'); });
-    o(0, 'ENDTAB');
-    o(0, 'TABLE'); o(2, 'STYLE'); o(70, 2);
-    o(0, 'STYLE'); o(2, 'STANDARD'); o(70, 0); o(40, 0); o(41, 1); o(50, 0); o(71, 0); o(42, 2.5); o(3, 'txt'); o(4, '');
-    o(0, 'STYLE'); o(2, 'ARIAL'); o(70, 0); o(40, 0); o(41, 1); o(50, 0); o(71, 0); o(42, 2.5); o(3, 'arial.ttf'); o(4, '');
-    o(0, 'ENDTAB');
-    o(0, 'ENDSEC');
-
-    o(0, 'SECTION'); o(2, 'ENTITIES');
-    out.push(...E);
-    o(0, 'ENDSEC');
-    o(0, 'EOF');
-    return out.join('\r\n') + '\r\n';
+    // ---------------- sarlavha, jadvallar, bloklar (AutoCAD R12 shabloni) + obyektlar
+    // Shablon ezdxf ning R12 chiqishidan olingan (AutoCAD bilan tekshirilgan tuzilma): to'liq HEADER,
+    // VPORT/LTYPE/LAYER/STYLE/VIEW/UCS/APPID/DIMSTYLE jadvallari, $Model_Space/$Paper_Space bloklari,
+    // har bir obyektda handle (5-guruh). Izoh (999) yozilmaydi — ayrim AutoCAD versiyalari uni rad etadi.
+    let h = FIRST_HANDLE;
+    const body = [];
+    for (let i = 0; i < E.length; i += 2) {
+      body.push(pad(E[i]), E[i + 1]);
+      if (E[i] === '0') body.push(pad(5), (h++).toString(16).toUpperCase());
+    }
+    const head = TEMPLATE
+      .replace(/@W@/g, num(W * k)).replace(/@H@/g, num(H * k))
+      .replace('@SEED@', h.toString(16).toUpperCase());
+    return head + '\r\n' + body.join('\r\n') + '\r\n  0\r\nENDSEC\r\n  0\r\nEOF\r\n';
   }
 
   return { convert, pathToPolylines, dxfText };
