@@ -66,7 +66,7 @@
 
   // ================================================================ 2-rasm: ekvivalent almashtiruv sxemasi
   function equivalentLayout(r) {
-    const A = 108, CAP = 26, RW = 36, XL = 44, G = 10;
+    const A = 124, CAP = 26, RW = 36, XL = 44, G = 10;
 
     // chap qism: generator → Ug tugun → S_G → xususiy ehtiyoj ↑ → S → ΔS_po'l ↓ → S → R_t, X_t → S → shina
     const L = cursor(34);
@@ -121,7 +121,7 @@
     // generator qismi shinaning chap tomonida, qatorlar o'rtasida (o'ng qatorlar bilan kesishmaydi)
     const genY = (yFirst + yLast) / 2;
     const W = Math.max(...rows.map((row) => labelX + row.dx)) + 200;
-    const H = yLast + 110;
+    const H = yLast + 124;
     return {
       W, H, genY, rows,
       bus: { x: busX, y1: yFirst - 58, y2: yLast + 40 },

@@ -248,8 +248,16 @@
     return { ...t, n, k, Sreq, note, kz: S / (n * t.Sn), kAv: n === 2 ? S / t.Sn : null };
   }
 
+  /**
+   * Generator bloki uchun ko'taruvchi transformator turi: ТД, ТДЦ, ТЦ (ПБВ li, bitta PK cho'lg'amli).
+   * Ajratilgan cho'lg'amli (Р) va RPN li (Н) turlar — ТРДН, ТРДЦН, ТДН, ТДНС — pasaytiruvchi, generatorga olinmaydi.
+   */
+  const isStepUpType = (t) => !/[РН]/.test(String(t.marka).split('-')[0]);
+
   function selectStepUp(Sg, U, data) {
-    const cat = trafoCatalog(U, data);
+    const all = trafoCatalog(U, data);
+    const upOnly = all.filter(isStepUpType);
+    const cat = upOnly.length ? upOnly : all;
     let cands = cat.filter((t) => t.Sn >= Sg - 1e-9);
     // qo'llanma 5.3.а: ko'taruvchi transformator nol shahobchasi 1.1·U_nom (242/121/38.5 kV)
     const hv = cands.filter((t) => t.UnYuK >= 1.05 * U);

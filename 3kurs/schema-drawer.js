@@ -113,8 +113,8 @@
     const Ubus = r.volt[0].Ubus;
     const busX = lay.bus.x;
     let body = '';
-    let k = 0;                       // quvvat oqimlarining tartib raqami
-    const nextS = () => `S${++k}`;
+    // quvvat oqimlarining nomlari DOCX hisobotdagi bilan bir xil (har p/st uchun S1…S4, qavsda p/st nomi):
+    // S4 — liniya boshi, S3 — Z boshi, S2 — Z oxiri, S1/S_tug — liniya oxiri (tugun), S′1 — cho'lg'amlarga kiruvchi
 
     // --- shina
     body += group(
@@ -129,7 +129,10 @@
       const R = Lay.shiftR(lay.R, row.dx);        // ichki uchastkalar ota-tugundan boshlanadi
       const y = row.y, p = row.pst, ln = row.ln, tr = row.tr;
       const c = r.chains[p], v = r.volt.find((x) => x.pst === p), ld = r.loads[p];
-      const n = { S1: nextS(), S2: nextS(), S3: nextS(), S4: nextS(), S5: nextS() };
+      const n = {
+        S1: `S′1(${p})`, S2: c.children.length ? `S_tug(${p})` : `S1(${p})`,
+        S3: `S2(${p})`, S4: `S3(${p})`, S5: `S4(${p})`
+      };
 
       // Π-liniya (ichki uchastka: ota-tugundan pastga tushadi)
       let sl = K.powerLabel(R.s5.x1, R.s5.x2, y, n.S5, c.S4);
@@ -172,7 +175,7 @@
     {
       const y = lay.genY;
       const sv = r.stepUpVolt[0];
-      const names = { G: nextS(), xe: nextS(), pul: nextS(), bus: nextS() };
+      const names = { G: 'S_G', xe: 'S′_G', pul: 'S″_G', bus: 'S_T.ko\'tar' };
       let s = K.sourceSymbol(L.gen.xc, y, 'gen', { r: 22 });
       s += wire([[L.gen.x2, y], [L.genBar.xc, y]]);
       s += K.nodeBar(L.genBar.xc, y, { h: 22 }) + K.voltageBox(L.genBar.xc, y - 32, `${f2(sv.tap.Ug)} kV`);
@@ -200,7 +203,7 @@
       const y = row.y, ln = row.ln;
       const rev = st.S6.p < 0;
       const afterZ = sub(st.Sp, { p: st.dP6, q: st.dQ6 });
-      const nm = { a: nextS(), b: nextS(), c: nextS(), d: nextS() };
+      const nm = { a: 'S_HL-6', b: 'S′_HL-6', c: 'S″_HL-6', d: 'S_sist' };
       let s = wire([[busX, y], [R.cap1.xc, y]]);
       s += K.powerLabel(R.s5.x1, R.s5.x2, y, nm.a, st.S6, { reverse: rev });
       s += K.lineSymbol(R.cap1.xc, R.cap2.xc, y, R.rl, R.xl, { R: f2(ln.R), X: 'j' + f2(ln.X), qc: '−j' + f2(ln.Qc / 2) });
@@ -216,6 +219,7 @@
     }
 
     // izoh
+    body += text(20, lay.H - 28, "S4 — liniya boshi, S3 va S2 — liniya qarshiligi boshi va oxiri, S1 — p/st transformatori kirishi (S_tug — tugun, boshqa p/st lar bilan), S′1 = S1 − ΔS_po'l; belgilar hisobotdagi kabi", { size: 10, color: COL.muted });
     body += text(20, lay.H - 14, "S — MVA, R va X — Om, Q_c/2 — MVAr (ko'k); ΔS_po'l — transformator po'lat isrofi; maksimal rejim", { size: 10, color: COL.muted });
 
     const title = 'Radial variantning ekvivalent almashtiruv sxemasi';
