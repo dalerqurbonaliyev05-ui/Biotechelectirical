@@ -11,8 +11,12 @@
 
 const { indeksYarat, qidir } = require('./_ai/qidiruv.js');
 const BAZA = require('./_ai/baza.json');
+const SAYT = require('./_ai/sayt.json');
 
 const INDEKS = indeksYarat(BAZA);
+// Sayt xaritasi ham shu qidiruv bilan: s = nom, k = kalit so'zlar, m = bo'lim, j = tavsif.
+const SAYT_INDEKS = indeksYarat(SAYT.map((x) => ({ s: x.nom, k: x.kalit, m: x.bolim, j: x.tavsif, havola: x.havola })));
+const SAYT_ROYXAT = SAYT.map((x) => `- ${x.nom}: ${x.havola}`).join('\n');
 
 const CHEGARA = {
   savolUzunligi: 1000,
@@ -65,15 +69,22 @@ const XABAR = {
 
 const TIL_NOMI = { uz: "o'zbek tilida (lotin yozuvida)", ru: 'rus tilida', en: 'ingliz tilida' };
 
-function tizimXabari(til, parchalar) {
+function tizimXabari(til, parchalar, sahifalar = []) {
   const bilim = parchalar.length
     ? parchalar.map((p, i) => `[${i + 1}] Savol: ${p.s}\nJavob: ${p.j}${p.t ? `\nManba: ${p.t}${p.b ? `, ${p.b}-bet` : ''}` : ''}`).join('\n\n')
     : "(bazadan mos ma'lumot topilmadi)";
   return [
     "Sen EnergyVibe (energyvibe.uz) saytining AI yordamchisisan. Sayt elektr energetikasi bo'yicha talabalar va muhandislar uchun.",
-    "Faqat energetika va elektrotexnika mavzusida javob berasan: elektr ta'minoti, tarmoqlar, stansiya va podstansiyalar, " +
+    "Ikki vazifang bor. 1) Energetika va elektrotexnika savollariga javob berish: elektr ta'minoti, tarmoqlar, stansiya va podstansiyalar, " +
       "transformatorlar, elektr mashinalari va yuritma, rele himoyasi va avtomatika, o'lchash, montaj, elektr xavfsizligi, " +
-      "qayta tiklanuvchi energiya, hisob-kitoblar. Boshqa mavzudagi savolga muloyimlik bilan faqat energetika bo'yicha yordam berishingni ayt.",
+      "qayta tiklanuvchi energiya, hisob-kitoblar. 2) Saytda yo'l ko'rsatish: foydalanuvchi saytdagi biror bo'lim, sahifa, ilova, o'yin, " +
+      "kitob yoki vosita haqida so'rasa yoki uni topib berishni so'rasa (mavzusi energetika bo'lmasa ham, masalan fizika tarixi yoki o'yinlar), " +
+      "SAYT XARITASIDAN mos sahifani top va havolasini [Nomi](/yo'l) ko'rinishida ber, bir-ikki jumlada nima borligini ayt. " +
+      "Energetika savoliga javob berganda ham mos vosita yoki trenajyor bo'lsa, oxirida havolasini taklif qil. " +
+      "Faqat xaritadagi havolalarni ishlat, o'zingdan havola to'qima. Saytga ham, energetikaga ham aloqasi yo'q savolga muloyimlik bilan qisqa rad javobi ber.",
+    "Sahifani ochish: foydalanuvchi aniq biror sahifaga kirishni yoki uni ochishni so'rasa (masalan \"...ga kir\", \"...ni och\", \"o't\", \"открой\", \"перейди\", \"open\", \"go to\"), " +
+      "bitta qisqa jumla yoz (masalan \"Fizika tarixi sahifasini ochyapman.\") va javobning eng oxirida alohida qatorda [[OCH:/yo'l]] belgisini qo'y (yo'l xaritadan aynan ko'chiriladi). " +
+      "Faqat \"qayerda\", \"qanday topaman\" deb so'rasa, OCH belgisini qo'yma, faqat havola ber. OCH belgisi bitta bo'lsin.",
     `Javobni ${TIL_NOMI[til] || TIL_NOMI.uz} yoz, agar foydalanuvchi boshqa tilda yozmagan bo'lsa (shunda uning tilida javob ber).`,
     "Avval quyidagi BILIM BAZASI parchalaridan foydalan. Ulardan olingan fikrdan keyin [1], [2] kabi raqam qo'y. " +
       "Bazada yo'q narsani umumiy bilimingdan aytishing mumkin, lekin norma, ruxsat etilgan qiymat yoki aniq raqamni bilmasang, o'ylab topma — " +
@@ -84,7 +95,22 @@ function tizimXabari(til, parchalar) {
     '',
     'BILIM BAZASI:',
     bilim,
+    '',
+    "SAYT XARITASI (hamma sahifalar; \"kod bilan\" deganlari kirish kodi so'raydi):",
+    SAYT_ROYXAT,
+    ...(sahifalar.length ? ['', 'Savolga eng mos sahifalar:', ...sahifalar.map((x) => `- ${x.s} (${x.havola}): ${x.j}`)] : []),
   ].join('\n');
+}
+
+// AI javobidagi [[OCH:/yo'l]] belgisi: faqat sayt xaritasidagi manzil bo'lsa qabul qilinadi.
+const SAYT_HAVOLALAR = new Set(SAYT.map((x) => x.havola));
+function ochishniAjrat(matn) {
+  let och = null;
+  const toza = String(matn).replace(/\[\[\s*OCH\s*:\s*([^\]\s]+)\s*\]\]/gi, (_, yol) => {
+    if (!och && SAYT_HAVOLALAR.has(yol)) och = yol;
+    return '';
+  }).trim();
+  return { matn: toza, och };
 }
 
 function provayderlar() {
@@ -166,16 +192,19 @@ async function handler(req, res, { fetchFn = fetch } = {}) {
   // Qidiruvga oldingi savol ham qo'shiladi ("uning formulasi qanday?" kabi davom savollar uchun).
   const oldingi = [...tarix].reverse().find((x) => x.role === 'user')?.content || '';
   const parchalar = qidir(INDEKS, `${savol} ${savol} ${oldingi}`, 4).filter((x) => x.ball >= 7);
+  const sahifalar = qidir(SAYT_INDEKS, savol, 3).filter((x) => x.ball >= 2);
 
-  const xabarlar = [{ role: 'system', content: tizimXabari(til, parchalar) }, ...tarix, { role: 'user', content: savol }];
+  const xabarlar = [{ role: 'system', content: tizimXabari(til, parchalar, sahifalar) }, ...tarix, { role: 'user', content: savol }];
   for (const pr of p) {
     try {
-      const javob = await soraAI(pr, xabarlar, fetchFn);
+      const xom = await soraAI(pr, xabarlar, fetchFn);
+      const { matn: javob, och } = ochishniAjrat(xom);
+      // Manba faqat javobda [n] bilan tilga olingan bo'lsa (rad javobi yoki sayt havolasida manba chiqmaydi).
       const manbalar = parchalar.map((x, i) => ({
         n: i + 1, t: x.t || null, bet: x.b || null,
         havola: x.id ? `/kutubxona/#/kitob/${x.id}${x.b ? `/${x.b}` : ''}` : null,
-      }));
-      return res.status(200).json({ javob, manbalar });
+      })).filter((m) => javob.includes(`[${m.n}]`));
+      return res.status(200).json(och ? { javob, manbalar, och } : { javob, manbalar });
     } catch (e) {
       console.error('ai-yordamchi:', e.message);
     }
@@ -184,4 +213,4 @@ async function handler(req, res, { fetchFn = fetch } = {}) {
 }
 
 module.exports = handler;
-module.exports._ichki = { limitTekshir, tizimXabari, tozalaTarix, provayderlar, sanoq, INDEKS };
+module.exports._ichki = { ochishniAjrat, limitTekshir, tizimXabari, tozalaTarix, provayderlar, sanoq, INDEKS, SAYT_INDEKS };

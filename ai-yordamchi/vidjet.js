@@ -24,7 +24,7 @@
       salom: "Salom! Men EnergyVibe yordamchisiman. Elektr ta'minoti, transformatorlar, rele himoyasi, elektr mashinalari va xavfsizlik bo'yicha savol bering.",
       misollar: ['Differensial himoya qanday ishlaydi?', "Transformatorning salt ishlash tajribasi nima?", "Yerga ulash qurilmasi nima uchun kerak?"],
       joy: 'Savolingizni yozing…', yubor: 'Yuborish', tozala: 'Yangi suhbat', manba: 'Manba', bet: 'bet',
-      kutish: 'Javob yozilmoqda', xato: "Ulanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
+      kutish: 'Javob yozilmoqda', ochilmoqda: 'Sahifa ochilmoqda…', xato: "Ulanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
       ogoh: "AI xato qilishi mumkin. Muhim raqamlarni me'yoriy hujjatdan tekshiring.",
     },
     ru: {
@@ -32,7 +32,7 @@
       salom: 'Здравствуйте! Я помощник EnergyVibe. Задайте вопрос об электроснабжении, трансформаторах, релейной защите, электрических машинах или технике безопасности.',
       misollar: ['Как работает дифференциальная защита?', 'Что такое опыт холостого хода трансформатора?', 'Зачем нужно заземляющее устройство?'],
       joy: 'Напишите вопрос…', yubor: 'Отправить', tozala: 'Новый диалог', manba: 'Источник', bet: 'стр.',
-      kutish: 'Пишу ответ', xato: 'Не удалось подключиться. Проверьте интернет и попробуйте снова.',
+      kutish: 'Пишу ответ', ochilmoqda: 'Открываю страницу…', xato: 'Не удалось подключиться. Проверьте интернет и попробуйте снова.',
       ogoh: 'AI может ошибаться. Важные значения сверяйте с нормативными документами.',
     },
     en: {
@@ -40,7 +40,7 @@
       salom: "Hi! I'm the EnergyVibe assistant. Ask about power supply, transformers, relay protection, electric machines or electrical safety.",
       misollar: ['How does differential protection work?', 'What is a transformer no-load test?', 'Why is an earthing system needed?'],
       joy: 'Type your question…', yubor: 'Send', tozala: 'New chat', manba: 'Source', bet: 'p.',
-      kutish: 'Writing an answer', xato: 'Could not connect. Check your internet and try again.',
+      kutish: 'Writing an answer', ochilmoqda: 'Opening the page…', xato: 'Could not connect. Check your internet and try again.',
       ogoh: 'AI can make mistakes. Check important values against the standards.',
     },
   };
@@ -77,6 +77,8 @@
     '.manba a{color:#6d4aff;text-decoration:none;font-weight:600}.manba a:hover{text-decoration:underline}',
     '.ref{display:inline-block;min-width:16px;height:16px;margin-left:2px;padding:0 4px;border-radius:8px;background:#efeaff;color:#5b3df0;font-size:10px;font-weight:700;line-height:16px;text-align:center;vertical-align:super;text-decoration:none}',
     '.ref:hover{background:#6d4aff;color:#fff}',
+    '.x-ai a.sayt{color:#5b3df0;font-weight:700;text-decoration:underline;text-underline-offset:2px}',
+    '.x-ai a.sayt:hover{color:#ff5c8a}',
     '.misol{display:flex;flex-wrap:wrap;gap:6px}',
     '.misol button{border:1px solid #d9cffc;background:#fff;color:#4a35c9;border-radius:14px;padding:7px 11px;font-size:13px;cursor:pointer;text-align:left}',
     '.kut{align-self:flex-start;color:#57507a;font-size:13px}.kut i{animation:n 1.2s infinite}.kut i:nth-child(2){animation-delay:.2s}.kut i:nth-child(3){animation-delay:.4s}',
@@ -108,7 +110,13 @@
 
   // AI matnini xavfsiz HTML ga: **qalin**, ro'yxat (- / * / 1.), bo'sh qator = yangi paragraf.
   function format(matn) {
-    var qatorlar = esc(matn).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n/);
+    var qatorlar = esc(matn).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      // [Nomi](/yo'l) -> sayt ichidagi havola (faqat "/" bilan boshlanadigan, tashqi emas)
+      .replace(/\[([^\]\n]{1,120})\]\((\/[A-Za-z0-9\-_\/.#]*)\)/g, function (all, nom, yol) {
+        if (!ichkiYol(yol)) return nom;
+        return '<a class="sayt" href="' + yol + '">' + nom + '</a>';
+      })
+      .split(/\n/);
     var html = '', royxat = false, para = [];
     function paraYop() { if (para.length) { html += '<p>' + para.join('<br>') + '</p>'; para = []; } }
     qatorlar.forEach(function (q) {
@@ -158,13 +166,15 @@
 
   function pastga() { oqim.scrollTop = oqim.scrollHeight; }
 
+  function ichkiYol(y) { return /^\/(?!\/)[A-Za-z0-9\-_\/.#]*$/.test(y) && y.indexOf('..') === -1; }
+
   function havolaOk(h) { return !!h && /^\/kutubxona\/#\/kitob\/[\w-]+(\/\d+)?$/.test(h); }
 
   // Manbalar: javobda [n] bilan tilga olinganlari (bo'lmasa hammasi), bitta kitob = bitta qator, betlar ketma-ket.
   function manbaGuruh(manbalar, matn) {
     var m = (manbalar || []).filter(function (s) { return s && s.t; });
-    var tilgaOlingan = m.filter(function (s) { return matn.indexOf('[' + s.n + ']') !== -1; });
-    if (tilgaOlingan.length) m = tilgaOlingan;
+    // Faqat javobda [n] bilan tilga olinganlari; hech biri bo'lmasa manba ko'rsatilmaydi.
+    m = m.filter(function (s) { return matn.indexOf('[' + s.n + ']') !== -1; });
     var kitoblar = [], joy = {};
     m.forEach(function (s) {
       if (!(s.t in joy)) { joy[s.t] = kitoblar.length; kitoblar.push({ t: s.t, betlar: [] }); }
@@ -265,6 +275,7 @@
       if (o.ok && o.d.javob) {
         tarix.push({ rol: 'ai', matn: o.d.javob, manbalar: o.d.manbalar || [] });
         saqla(); chiz();
+        if (typeof o.d.och === 'string' && ichkiYol(o.d.och)) ot(o.d.och);
       } else {
         tarix.pop(); saqla(); chiz();
         xatoKorsat(o.d.xato || T().xato, savol);
@@ -275,6 +286,20 @@
     }).then(function () {
       band = false; yubor.disabled = false;
     });
+  }
+
+  // AI "och" desa: chat yozishmasi saqlanadi va yangi sahifada oyna yana ochiq turadi.
+  function ot(yol) {
+    var k = document.createElement('div');
+    k.className = 'kut';
+    k.textContent = T().ochilmoqda;
+    oqim.appendChild(k); pastga();
+    try { sessionStorage.setItem('ev-ai-ochiq', '1'); } catch (e) { /* */ }
+    setTimeout(function () {
+      var joriy = location.pathname + location.hash;
+      if (yol === joriy || yol === location.pathname) { k.remove(); return; }
+      location.assign(yol);
+    }, 900);
   }
 
   function xatoKorsat(xabar, savol) {
@@ -307,4 +332,7 @@
 
   matnlar();
   (document.body || document.documentElement).appendChild(host);
+  try {
+    if (sessionStorage.getItem('ev-ai-ochiq') === '1') { sessionStorage.removeItem('ev-ai-ochiq'); och(true); }
+  } catch (e) { /* */ }
 })();

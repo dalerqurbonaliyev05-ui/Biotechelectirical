@@ -63,6 +63,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>Real loyihalar, aniq hisob-kitoblar.</p>
           </div>
         </footer>
+        {/* EnergyVibe AI yordamchi (o'ng past burchak) */}
+        <script src="/ai-yordamchi/vidjet.js" defer />
       </body>
     </html>
   );

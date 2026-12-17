@@ -53,6 +53,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <SiteFooter />
         <Providers />
+        {/* EnergyVibe AI yordamchi (o'ng past burchak) */}
+        <script src="/ai-yordamchi/vidjet.js" defer />
       </body>
     </html>
   );

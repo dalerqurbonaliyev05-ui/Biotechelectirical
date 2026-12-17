@@ -98,3 +98,34 @@ test('tarix tozalanadi va qisqartiriladi', async () => {
   assert.ok(m.length <= 1 + 6 + 1);
   assert.equal(m.filter((x) => x.role === 'system').length, 1);
 });
+
+test('sayt xaritasidagi har bir havola repoda bor', async () => {
+  const fs = await import('node:fs');
+  const sayt = require('../../api/_ai/sayt.json');
+  assert.ok(sayt.length >= 40);
+  for (const x of sayt) {
+    const p = x.havola.split('#')[0].replace(/^\//, '');
+    assert.ok(p === '' || fs.existsSync(p) || fs.existsSync(p + 'index.html'), x.havola);
+  }
+});
+
+test('OCH belgisi faqat xaritadagi sahifa uchun qabul qilinadi', () => {
+  const { ochishniAjrat } = handler._ichki;
+  assert.deepEqual(ochishniAjrat('Ochyapman.\n[[OCH:/fizika-tarixi/]]'), { matn: 'Ochyapman.', och: '/fizika-tarixi/' });
+  assert.deepEqual(ochishniAjrat('x [[OCH:https://yomon.example]]'), { matn: 'x', och: null });
+  assert.deepEqual(ochishniAjrat('x [[OCH:/yoq-sahifa/]]'), { matn: 'x', och: null });
+});
+
+test('"och" javobi va manbasiz rad javobi', async () => {
+  process.env.GROQ_API_KEY = 'a';
+  let res = soxtaRes();
+  await handler(sorov({ savol: 'fizika tarixiga kir' }), res, { fetchFn: soxtaAI('Fizika tarixi sahifasini ochyapman.\n[[OCH:/fizika-tarixi/]]') });
+  assert.equal(res.tana.och, '/fizika-tarixi/');
+  assert.equal(res.tana.javob, 'Fizika tarixi sahifasini ochyapman.');
+  assert.match(soxtaAI.oxirgi.messages[0].content, /SAYT XARITASI/);
+  assert.match(soxtaAI.oxirgi.messages[0].content, /Fizika tarixi \(\/fizika-tarixi\/\)/);
+  res = soxtaRes();
+  await handler(sorov({ savol: 'Differensial himoyaning ishlash prinsipi qanday?' }), res, { fetchFn: soxtaAI('Kechirasiz, bu mavzu emas.') });
+  assert.deepEqual(res.tana.manbalar, []);
+  assert.equal(res.tana.och, undefined);
+});

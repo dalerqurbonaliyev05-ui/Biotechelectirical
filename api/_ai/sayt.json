@@ -1,0 +1,289 @@
+[
+ {
+  "bolim": "Asosiy",
+  "nom": "Bosh sahifa",
+  "havola": "/",
+  "tavsif": "EnergyVibe bosh sahifasi: muallif haqida, vositalar, ilovalar, loyihalar, aloqa.",
+  "kalit": "bosh sahifa, men haqimda, aloqa, loyihalar, yo'nalishlar"
+ },
+ {
+  "bolim": "Asosiy",
+  "nom": "Laboratoriya",
+  "havola": "/laboratoriya/",
+  "tavsif": "Elektr sxemalarini 2D, 3D va VR ko'rinishda yig'ish, tekshirish va o'rganish trenajori (21 ta sxema: yoritish, uy shiti, motor boshqaruvi, avtomatika, o'lchash).",
+  "kalit": "laboratoriya, sxema yig'ish, montaj, VR, 3D, motor, yoritish, kontaktor"
+ },
+ {
+  "bolim": "Asosiy",
+  "nom": "Sxemalar katalogi (simulyator)",
+  "havola": "/laboratoriya/simulyator/",
+  "tavsif": "Laboratoriyadagi barcha sxemalar ro'yxati: yo'nalish, daraja va rejim bo'yicha filtr.",
+  "kalit": "simulyator, sxemalar, katalog"
+ },
+ {
+  "bolim": "Asosiy",
+  "nom": "Kutubxona",
+  "havola": "/kutubxona/",
+  "tavsif": "40 ga yaqin kitob va qo'llanma kitobdek varaqlanadi: elektr qurilmalari, stansiya va podstansiyalar, rele himoyasi, transformatorlar, elektr mashinalari, o'lchash, quyosh energetikasi, ShNQ normalari. Kitob ichidan qidirish bor.",
+  "kalit": "kutubxona, kitob, qo'llanma, darslik, PDF, EUTQ, PUE, ShNQ"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Energetika sistemasi simulyatori",
+  "havola": "/energygrid/energy_grid_simulator/index.html",
+  "tavsif": "IES, AES va quyosh EES stansiyalari hamda iste'molchilar demo modeli.",
+  "kalit": "energetika sistemasi, IES, AES, quyosh, simulyator, tarmoq"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "RES tizimi loyihasi (kod bilan)",
+  "havola": "/yangiloyiha1/login.html",
+  "tavsif": "RES amaliyot portali prototipi: talaba kabineti va boshqaruv (admin) paneli. Kirish uchun kod kerak.",
+  "kalit": "RES, amaliyot portali, talaba kabineti"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Aholi iste'moli animatsiyasi",
+  "havola": "/transformator.html",
+  "tavsif": "10 kV liniyadan transformator orqali 0,4 kV aholi tarmog'igacha taqsimot animatsiyasi.",
+  "kalit": "taqsimot, 10 kV, 0,4 kV, transformator, aholi, animatsiya"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "EET kurs loyihasi (kod bilan)",
+  "havola": "/3kurs/",
+  "tavsif": "Elektr tarmoqlari kurs loyihasi va uni tekshiruvchi dastur. Kirish uchun kod kerak.",
+  "kalit": "kurs loyihasi, elektr tarmoqlari, EET"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Iqtisodiy kalkulyator",
+  "havola": "/hisob/energiya.html",
+  "tavsif": "Elektr energiyasi sarfi va xarajatini hisoblash kalkulyatori.",
+  "kalit": "kalkulyator, elektr sarfi, xarajat, tarif, kVt soat"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Yuklama grafigi",
+  "havola": "/elektr_yuklamalari_grafik.html",
+  "tavsif": "Sutkalik elektr yuklamalari grafigi va eng katta/eng kichik yuklama vaqtlari.",
+  "kalit": "yuklama grafigi, sutkalik yuklama, maksimum, minimum"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Elektr shit montaji (3D)",
+  "havola": "/shit-montaji/",
+  "tavsif": "Uy shitini 3D da yig'ish: avtomat, UZO, hisoblagich; qisqa tutashuv va sizish tokida himoya qanday ishlashi.",
+  "kalit": "shit, shit montaji, UZO, avtomat, hisoblagich, 3D trenajyor"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Avtomat o'chirgich yig'ish (3D)",
+  "havola": "/avtomat-yigish/",
+  "tavsif": "Avtomatni detalma-detal 3D da yig'ish: klemma, kontakt, yoy kamerasi, g'altak, bimetall.",
+  "kalit": "avtomat o'chirgich, avtomatik o'chirgich, bimetall, yoy kamerasi"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Chastota o'zgartirgich ulash (3D)",
+  "havola": "/chastota-yigish/",
+  "tavsif": "Chastota o'zgartirgich, motor, tormoz rezistori, potensiometr va START/STOP tugmalarini ulash.",
+  "kalit": "chastota o'zgartirgich, invertor, motor, potensiometr"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Reversiv yuritma: sensorli boshqaruv (3D)",
+  "havola": "/reversiv-yuritma/",
+  "tavsif": "Avtomat, ikki kontaktor, 24 V blok, oraliq relelar va PNP sensorlar bilan reversiv yuritmani yig'ish.",
+  "kalit": "reversiv, kontaktor, sensor, PNP, yuritma, motor reversi"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Uy elektr shiti: hisoblagich va difavtomatlar (3D)",
+  "havola": "/uy-elektr-shiti/",
+  "tavsif": "Hisoblagich, kirish avtomati, kuchlanish relesi, difavtomatlar, rozetkalar va kalitlarni ulash.",
+  "kalit": "uy elektr shiti, difavtomat, kuchlanish relesi, rozetka"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Podstansiya simulyatori",
+  "havola": "/podstansiya-simulyatori/",
+  "tavsif": "Dispetcher buyrug'ini qabul qilib, bir chiziqli sxemada kommutatsiyani to'g'ri tartibda bajarish, plakat osish va jurnal yuritish.",
+  "kalit": "podstansiya, kommutatsiya, dispetcher, blokirovka, bir chiziqli sxema"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Fizika tarixi",
+  "havola": "/fizika-tarixi/",
+  "tavsif": "Arximeddan Eynshteyngacha: fizika xronologiyasi, buyuk olimlar va brauzerda takrorlanadigan 6 ta tarixiy tajriba.",
+  "kalit": "fizika tarixi, olimlar, xronologiya, tajribalar, Nyuton, Faradey, Eynshteyn"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Elektr muhandisi: bir ish kuni (o'yin)",
+  "havola": "/muhandis-oyini/",
+  "tavsif": "Zavodda bir kunlik ish: dvigatel nosozliklarini asboblar bilan aniqlash, xavfsiz ta'mirlash, energiya tejash taklifi.",
+  "kalit": "muhandis o'yini, dvigatel nosozligi, ta'mirlash"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Releli himoya va avtomatikasi kurs ishi (kod bilan)",
+  "havola": "/rele-himoya-kurs/",
+  "tavsif": "Sxema va variant tanlab QT toklari, liniya va transformator himoyalarini hisoblash. Kirish uchun kod kerak.",
+  "kalit": "rele himoyasi kurs ishi, QT toki, MTH, TO"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Sanoat korxonasining elektr ta'minoti (kod bilan)",
+  "havola": "/sanoat-elektr-taminoti/",
+  "tavsif": "Kurs loyihasi: korxona va variant, sex maydonlari, yuklamalar, transformator tanlash. Kirish uchun kod kerak.",
+  "kalit": "sanoat korxonasi, elektr ta'minoti, kurs loyihasi, sex"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Shahar elektr ta'minoti kurs ishi (kod bilan)",
+  "havola": "/shahar-elektr-taminoti/",
+  "tavsif": "44 variant: mikrorayon rejasi, yuklamalar, TP va transformatorlar, 10 kV sirtmoq, 0,38 kV tarmoq. Kirish uchun kod kerak.",
+  "kalit": "shahar elektr ta'minoti, mikrorayon, TP, kurs ishi"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Elektromobil zaryadlash (ilova demosi)",
+  "havola": "/ev-zaryad/",
+  "tavsif": "Zaryad stansiyasi ilovasi: batareya foizi, masofa va narx real vaqtda o'zgaradi.",
+  "kalit": "elektromobil, zaryad stansiyasi, EV"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Shahar quruvchi (o'yin)",
+  "havola": "/shahar-quruvchi/",
+  "tavsif": "40 bosqichli o'yin: stansiya, liniya va transformator bilan shaharni yoritish; biogaz va shamol generatorlari.",
+  "kalit": "shahar quruvchi, o'yin, stansiya, liniya"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Transformatorni yig'ing (3D)",
+  "havola": "/transformator-yigish/",
+  "tavsif": "TM-630/10 transformatorini 13 qadamda yig'ish: o'zak, o'ramlar, Δ/Y₀ ulash, bak, moy, konservator.",
+  "kalit": "transformator yig'ish, TM-630, o'zak, chulg'am"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Kuch transformatori hisobi (kod bilan)",
+  "havola": "/transformator-kurs/",
+  "tavsif": "«Elektr mashinalari» kurs loyihasi: asosiy o'lchamlar, PK va salt ishlash parametrlari hisobi. Kirish uchun kod kerak.",
+  "kalit": "kuch transformatori hisobi, kurs loyihasi, elektr mashinalari"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Python Dars",
+  "havola": "/python-dars/",
+  "tavsif": "8 ta amaliy mashg'ulot nazorati: variantlar avtomatik tarqatiladi, kod brauzerda Python'da ishlaydi.",
+  "kalit": "python, dasturlash, amaliy mashg'ulot"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "2-HGI: murakkab o'zgarmas tok zanjiri",
+  "havola": "/hgi-2/",
+  "tavsif": "«Nazariy elektrotexnika» hisob-grafik ishi, 30 variant: Kirxgof qonunlari, kontur toklari va boshqa usullar.",
+  "kalit": "HGI, hisob-grafik ish, Kirxgof, o'zgarmas tok zanjiri, TOE"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Mexanik rele 3D yig'ish",
+  "havola": "/rele-yigish/",
+  "tavsif": "RN-54/320 kuchlanish relesini detalma-detal yig'ish: g'altaklar, yakor, prujina, kontaktlar.",
+  "kalit": "rele yig'ish, RN-54, kuchlanish relesi"
+ },
+ {
+  "bolim": "Vositalar",
+  "nom": "Aqlli hisoblagich",
+  "havola": "/hisoblagich/",
+  "tavsif": "Shitga qo'yiladigan o'lchagich: qurilmalarning odatdagi ishini o'rganadi va og'ish boshlansa Telegram'ga yozadi. Do'kon, ulanish sxemasi va simulyator.",
+  "kalit": "aqlli hisoblagich, anomaliya, nosozlik, Telegram"
+ },
+ {
+  "bolim": "Ilovalar",
+  "nom": "Rele Lug'at",
+  "havola": "/rele-lugat/",
+  "tavsif": "Releli himoyani o'ynab o'rganish ilovasi: 214 atama, 24 sxema, 170 test savoli, internetsiz ishlaydi (Android, iPhone).",
+  "kalit": "rele lug'at, atamalar, test, ilova"
+ },
+ {
+  "bolim": "Ilovalar",
+  "nom": "Uy taomlari",
+  "havola": "/uyovqat/",
+  "tavsif": "Uyda tayyorlangan taomlar bozori: xaridor, sotuvchi va kuryer ilovalari.",
+  "kalit": "uy taomlari, ovqat, yetkazib berish"
+ },
+ {
+  "bolim": "Ilovalar",
+  "nom": "Mushuk va Itlar",
+  "havola": "/mushuk-it/",
+  "tavsif": "Ko'chadagi mushuk va itlarni suratga olish, joylashuv avtomatik belgilanadi.",
+  "kalit": "mushuk, it, hayvonlar"
+ },
+ {
+  "bolim": "Ilovalar",
+  "nom": "Fizika (ilova)",
+  "havola": "/fizika/",
+  "tavsif": "6–11-sinf va abituriyentlar uchun fizika: darslik testlari, sertifikatga tayyorlov, laboratoriya o'yinlari.",
+  "kalit": "fizika, test, abituriyent, sertifikat"
+ },
+ {
+  "bolim": "Ilovalar",
+  "nom": "ElektrUy",
+  "havola": "/elektr-uy/",
+  "tavsif": "Xona rasmidan kabel trassasi, sxema, 3D ko'rinish va materiallar ro'yxati; ovozli darslar.",
+  "kalit": "elektr uy, xona montaji, kabel trassasi"
+ },
+ {
+  "bolim": "Ilovalar",
+  "nom": "O'yinlar",
+  "havola": "/oyinlar/",
+  "tavsif": "Milliy o'zbek o'yinlari to'plami: arqon tortish, besh tosh, oshiq, chillak, kurash va boshqalar, reyting bilan.",
+  "kalit": "milliy o'yinlar, oshiq, chillak, kurash"
+ },
+ {
+  "bolim": "Ilovalar",
+  "nom": "Uy (VR)",
+  "havola": "/uy/",
+  "tavsif": "Ko'p xonali VR uy: zaldan xonalarga kirib elektr sxemalarini yig'ish (VR, telefon, kompyuter).",
+  "kalit": "VR uy, xonalar, sxema yig'ish"
+ },
+ {
+  "bolim": "Ilovalar",
+  "nom": "Energetika shaxmati",
+  "havola": "/oyinlar/energetika-shaxmati/",
+  "tavsif": "Klassik shaxmat energetika tarmog'ida: figura faqat generatorga ulangan bo'lsa yuradi.",
+  "kalit": "energetika shaxmati, shaxmat"
+ },
+ {
+  "bolim": "Ilovalar",
+  "nom": "Yuklama Jangi",
+  "havola": "/oyinlar/yuklama-jangi/",
+  "tavsif": "Sutkalik yuklama grafigi ustida energetik strategiya o'yini: stansiya sotib olish, soatlarga joylash, narx belgilash; sinf bilan o'ynash mumkin.",
+  "kalit": "yuklama jangi, strategiya, sinf o'yini"
+ },
+ {
+  "bolim": "Kelajak loyihalari",
+  "nom": "Simsiz elektr energiya uzatish",
+  "havola": "/kelajak/simsiz-energiya/",
+  "tavsif": "Kelajak loyihasi: simsiz energiya uzatish texnologiyasi, bosqichma-bosqich animatsiya.",
+  "kalit": "simsiz energiya, wireless power"
+ },
+ {
+  "bolim": "Kelajak loyihalari",
+  "nom": "Vodorod generatori",
+  "havola": "/kelajak/vodorod-motori/",
+  "tavsif": "Kelajak loyihasi: quyosh panellaridagi ortiqcha tok bilan vodorod ishlab chiqarish.",
+  "kalit": "vodorod, generator, quyosh"
+ },
+ {
+  "bolim": "Kelajak loyihalari",
+  "nom": "Aqlli hisoblagich (kelajak loyihasi)",
+  "havola": "/kelajak/aqlli-hisoblagich/",
+  "tavsif": "Kelajak loyihasi: ma'lumotlarni masofadan real vaqtda uzatuvchi aqlli hisoblagich.",
+  "kalit": "aqlli hisoblagich, smart meter"
+ }
+]
